@@ -1,4 +1,4 @@
-/* ds 8.0.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.1.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -1215,8 +1215,9 @@
      [{x, label}] a dot on each day given (purchases), its label on hover; hover: the day and value under the pointer or
      the finger, with a cursor; now: the day that is today, when the curve goes on with what is foreseen: from it the
      curve is dashed and its ground paler, a thin rule stands on it, nowLabel over it (« aujourd’hui »).
-   ds.chart.bars(holder, rows, {color, average, unit, short, value, onPick}): bars on a round scale (0, 500, 1 000…),
-     the figure on each bar, a dashed line at the average. rows: [{key, label, value, parts: [{value, color}], live,
+   ds.chart.bars(holder, rows, {color, average, unit, short, value, onPick, top}): bars on a round scale (0, 500, 1 000…),
+     the figure on each bar, a dashed line at the average. top (8.1.0): a value the scale must reach, to share one scale
+     between charts shown side by side (Studio's two Patreon accounts: give each the larger of their tallest bars). rows: [{key, label, value, parts: [{value, color}], live,
      title}]: parts stack their colours in the bar; live hatches a period still running; a "2026-11" key is named by its
      month. onPick(key) makes the bars buttons, value the one lit.
      Paired, with pairs: [{key, label, color}] (Bank's money in and out), each row carries one value per series under its
@@ -1403,7 +1404,7 @@
     var pairs = o.pairs && o.pairs.length ? o.pairs : null, say = o.format || function (v) { return fig(v) + unit; };
     // paired, the scale is the tallest of every series
     function top(r) { return pairs ? Math.max.apply(null, pairs.map(function (q) { return r[q.key] || 0; })) : r.value || 0; }
-    var sc = scale(Math.max.apply(null, rows.map(top).concat([avg || 0])));
+    var sc = scale(Math.max.apply(null, rows.map(top).concat([avg || 0, +o.top || 0])));
     function pc(v) { return (Math.max(0, v) / sc.top * 100).toFixed(2) + "%"; }
     var box = paint(el("div", "chart-bars" + (n > 12 ? " is-dense" : "") + (pairs ? " is-pairs" : "")), o.color), axis = el("div", "chart-bars-axis"), grid = el("div", "chart-bars-grid"), cols = el("div", "chart-bars-cols");
     if (pairs) box.style.setProperty("--pairs", String(pairs.length));

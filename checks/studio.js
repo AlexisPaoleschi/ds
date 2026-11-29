@@ -197,6 +197,9 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const long = await p.evaluate(() => ({ n: barsLong.querySelectorAll('.chart-bar').length, dense: barsLong.classList.contains('is-dense'), divs: barsLong.querySelectorAll('div.chart-bar').length,
     labels: [...barsLong.querySelectorAll('.chart-bar-l')].map(l => l.textContent).filter(Boolean) }));
   assert(long.n === 30 && long.dense && long.divs === 30 && JSON.stringify(long.labels) === '["2025","2026"]', 'trente mois : serrés, les chiffres au survol, seules les années nommées, sans clic sans pick');
+  // two accounts side by side: given the same top, the smaller takes the larger's scale (8.1.0)
+  const sh = await p.evaluate(() => [barsSmall, barsShared, bars].map(b => [...b.querySelectorAll('.chart-bars-axis span')].map(s => s.textContent).join('|')));
+  assert(sh[0] !== sh[2] && sh[1] === sh[2], 'deux graphiques côte à côte : avec le même top, la même échelle ' + JSON.stringify(sh));
   // the year of days: a square per day, coloured by count, the future left out, the weeks' figures, the legend
   const ht = await p.evaluate(() => {
     const days = [...document.querySelectorAll('#heat .chart-heat-days .heat-day')];

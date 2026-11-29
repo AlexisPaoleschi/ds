@@ -101,6 +101,7 @@ Il se lie après `ds.js`, dont il prend la bulle, le serveur et le noyau.
 * Une ligne qui se met en pause a son interrupteur en tête, contre son nom (`on` et `toggle(on)`, qui rend une promesse, 8.0.0 ; en tête depuis 8.0.1) ; arrêtée, elle est grise (`li.is-off`) et son point se dit « en pause ». La rangée d'interrupteurs à part (`subs`) n'existe plus depuis 8.0.0 : chaque interrupteur est en tête de sa ligne.
 * `ds.chart.line` prend `format`, `formatDay`, `floor` (une échelle jusqu’à 0) et `ref` (un niveau à sa vraie hauteur).
 * `bars` et `donut` prennent `value` et `onPick` ; `heat` et `spark` prennent `tip` ; `bars` avec `pairs` dessine des barres en paires.
+* `bars` prend `top` (8.1.0) : la valeur que son échelle doit atteindre. Deux graphiques côte à côte qui reçoivent le même `top` (le plus haut des deux) ont la même échelle, et leurs barres se comparent.
 * `ds.calendar` avec `ready` garde le mois affiché tant que l’appli lit encore les jours demandés.
 
 ## `ds-photo.js`, pour les pages de photos

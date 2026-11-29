@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.1.0 · 29 novembre 2026
+
+- `ds.chart.bars` prend `top` : la valeur que son échelle doit atteindre. Deux graphiques côte à côte qui reçoivent le même `top` (le plus haut des deux) ont la même échelle, et leurs barres se comparent d'un coup d'œil : les revenus des deux comptes Patreon de Studio s'arrêtaient l'un à 8k€, l'autre à 6k€. La vitrine montre deux comptes sur la même échelle ; `checks/studio.js` le vérifie.
+
 ## 8.0.1 · 29 novembre 2026
 
 - L'interrupteur d'une ligne de synchro (`parts` de `ds.jobs`) passe en tête de la ligne, contre son nom : au bout d'une ligne large, on ne voyait plus à quelle ligne il appartenait. Il s'aligne sur l'interrupteur « En marche » de la synchro.

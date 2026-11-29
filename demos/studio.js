@@ -150,8 +150,15 @@
       ds.chart.split(split, [{ label: "Abonnements", value: x.abo, color: "--c-bleu" }, { label: "Achats uniques", value: x.achats, color: "--accent" }], { format: money });
     }
     show(months[11].key);
-    ds.chart.bars(chart, months, { color: "--c-bleu", average: average, unit: "€", value: months[11].key, onPick: show });
-    holder.append(top, split, chart);
+    // a second account beside it, smaller: both on the scale of the taller (top), so that their bars compare
+    var other = months.map(function (x, i) { return { key: x.key, value: Math.round(x.value * (0.45 + 0.02 * (i % 4))), live: x.live }; });
+    var shared = Math.max.apply(null, months.concat(other).map(function (x) { return x.value; }));
+    var second = node("div");
+    second.setAttribute("data-bars", "second");
+    ds.chart.bars(chart, months, { color: "--c-bleu", average: average, unit: "€", value: months[11].key, onPick: show, top: shared });
+    ds.chart.bars(second, other, { color: "--c-rose", unit: "€", top: shared });
+    second.style.marginTop = "var(--s-16)";
+    holder.append(top, split, chart, second);
   });
 
   /* a year of Instagram posts, and the followers gained each week under it */

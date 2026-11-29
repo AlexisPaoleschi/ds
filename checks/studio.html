@@ -10,6 +10,7 @@
   <div id="line-none"></div>
   <div id="bars"></div>
   <div id="bars-long"></div>
+  <div id="bars-small"></div><div id="bars-shared"></div>
   <div id="heat"></div>
   <div id="spark"></div>
   <div id="split"></div>
@@ -58,6 +59,10 @@
     window.bars = ds.chart.bars(document.getElementById("bars"), months, { color: "--c-bleu", average: 1200, unit: "€", value: "2026-11", onPick: k => picked.push(k) });
     const long = Array.from({ length: 30 }, (_, i) => { const d = new Date(Date.UTC(2024, 5 + i, 15)); return { key: d.toISOString().slice(0, 7), value: 500 + i * 10 }; });
     window.barsLong = ds.chart.bars(document.getElementById("bars-long"), long);
+    // a smaller account alone, then on the scale it shares with the first (top: the larger of their tallest bars)
+    const small = months.map(x => ({ key: x.key, value: Math.round(x.value / 2) }));
+    window.barsSmall = ds.chart.bars(document.getElementById("bars-small"), small, { unit: "€" });
+    window.barsShared = ds.chart.bars(document.getElementById("bars-shared"), small, { unit: "€", top: Math.max(...months.map(x => x.value)) });
 
     window.counts = { "2026-11-09": 2, "2026-11-08": 1, "2026-11-02": 1, "2026-06-01": 3, "2025-11-10": 1, "2026-11-10": 1 };
     window.heat = ds.chart.heat(document.getElementById("heat"), counts, { color: "--c-rouge", to: today, from: "2026-05-01", below: ws => ws >= "2026-10-01" ? "+" + (Number(ws.slice(8)) + 10) : null, note: "en vert : abonnés gagnés" });
