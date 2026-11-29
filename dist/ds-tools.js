@@ -1,4 +1,4 @@
-/* ds 8.0.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.0.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -124,7 +124,7 @@
      {key, label, state ("run", true, false or null: its dot), when, summary, bad (the summary in red), parts (the lines of
      what the job does, 7.9.0: [{name, every, when, state, on, toggle}], each with its own dot, its rhythm and its last and
      next time, in red when its state is false; toggle(on), a function that gives back a promise, puts its own switch at the
-     end of the line, 8.0.0, and a line whose on is false is greyed, its dot said « en pause »). The label is the job's
+     head of the line, by its name (8.0.0, there since 8.0.1), and a line whose on is false is greyed, its dot said « en pause »). The label is the job's
      name alone: its rhythm starts its when (« Toutes les 5 min · dernier passage il y a 3 min »), as each line's has its
      own. run (a function that starts it and returns a promise; no button without it),
      running, paused, own (a node: its switch; a switch for one of its parts is that part's, 8.0.0: the row of switches,
@@ -172,13 +172,14 @@
     mark.setAttribute("aria-label", off ? w.jobOff : state === "run" ? w.jobRun : state === true ? w.jobGood : state === false ? w.jobBad : w.jobNone);
     return mark;
   }
-  // one line of what a job does: its dot, its name and rhythm, when it ran and runs next, its own switch at the end
+  // one line of what a job does: its own switch first, right by its name (8.0.1: at the end of a wide line it was too far
+  // to tell which line it was), its dot, its name and rhythm, when it ran and runs next
   function jobPart(p, w) {
     var off = p.on === false;
-    return el("li", off ? "is-off" : p.state === false ? "is-bad" : "", [jobDot(p.state, w, off),
+    return el("li", off ? "is-off" : p.state === false ? "is-bad" : "", [
+      p.toggle ? window.ds.switch({ label: p.name, on: !off, text: false }, p.toggle) : null, jobDot(p.state, w, off),
       el("span", "job-part-name", [p.name || "", p.every ? tag("span", "job-part-every", " · " + p.every) : null]),
-      tag("span", "job-part-when", p.when || ""),
-      p.toggle ? window.ds.switch({ label: p.name, on: !off, text: false }, p.toggle) : null]);
+      tag("span", "job-part-when", p.when || "")]);
   }
   var shownJobs = null;
   function jobs(holder, list, opts) {

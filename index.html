@@ -20,7 +20,7 @@
   ds.autosave("#demo-note", { note: '[data-forms="note"]', save: v => new Promise(ok => setTimeout(() => ok(v.trim()), 300)) });
   document.querySelectorAll('[data-rest="thumb"]').forEach(im => { im.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#c9a96e"/></svg>'); });
   const scores = [1.4, 0.8, 1.1, 2.3];
-  document.querySelector('[data-rest="figures"]').innerHTML = "Visibilité médiane " + ds.median(scores).toFixed(2) + ", moyenne " + ds.mean(scores).toFixed(2) + ", d’un mois à l’autre " + ds.delta(12).html + " et " + ds.delta(-3).html + ".";
+  document.querySelector('[data-rest="figures"]').innerHTML = "Visibilité médiane " + ds.number(ds.median(scores), 2) + ", moyenne " + ds.number(ds.mean(scores), 2) + ", d’un mois à l’autre " + ds.delta.html(12) + " et " + ds.delta.html(-3) + ".";
   document.querySelector('[data-rest="boot"]').addEventListener("click", () => {
     const was = document.querySelector(".boot");
     if (was) { was.hidden = false; was.classList.remove("is-gone", "is-failed"); was.querySelector(".boot-retry")?.remove(); }
@@ -102,6 +102,8 @@
   .spec.is-stack > dd:not(:last-child) { margin-bottom: var(--s-16); padding-bottom: var(--s-16); border-bottom: 1px solid var(--line); }
   .spec-k { margin: var(--s-32) 0 var(--s-10); }
   .spec-k:first-child, .ct + .spec-k { margin-top: 0; }
+  /* a card that piles several pieces, one under the other: room between them, as an app's own layout gives them */
+  .card.demo-flow > * + :not(.note) { margin-top: var(--s-16); }
   @media (max-width: 480px) {
     .spec { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-8); }
     .spec > dd:not(:last-child) { margin-bottom: var(--s-12); }
@@ -200,7 +202,7 @@
       <div class="sw" data-swatches="--bg --panel --panel-2 --line --line-2 --ink --dim --faint --accent --accent-text --good --bad --mid --c-rouge --c-corail --c-orange --c-ambre --c-jaune --c-vert --c-emeraude --c-turquoise --c-ciel --c-bleu --c-violet --c-mauve --c-rose --c-ardoise"></div>
     </div>
     <div class="card"><h3 class="ct">Rôles de texte et espaces</h3>
-      <div class="scale" data-roles="cover:Lyon price:2 900€ display:Grand titre cover-line:Somone title-1:Titre 1 title-2:Titre 2 title-3:Titre 3 figure:12 480 subtitle:Sous-titre text:Texte strong:Texte fort small:Petit texte caption:Légende caps:Capitales smallcaps:Petites capitales button:Bouton"></div>
+      <div class="scale" data-roles="cover:Lyon display:Grand titre cover-line:Somone title-1:Titre 1 title-2:Titre 2 title-3:Titre 3 figure:12 480 subtitle:Sous-titre text:Texte strong:Texte fort small:Petit texte caption:Légende caps:Capitales smallcaps:Petites capitales button:Bouton"></div>
       <div class="scale" style="margin-top: var(--s-14)" data-sp="2 4 6 8 10 12 14 16 20 24 32 48"></div>
       <div class="boxes" style="margin-top: var(--s-14)">
         <div style="border-radius: var(--r-s)">--r-s</div><div style="border-radius: var(--r-m)">--r-m</div><div style="border-radius: var(--r-l)">--r-l</div>
@@ -319,10 +321,13 @@
     </div>
     <h2 class="cat" data-cat="cartes">Cartes, listes et tableaux</h2>
     <div class="card"><h3 class="ct">Résumés, parties et arbres</h3>
-      <p class="spec-k"><code>.sum-head</code>, <code>.sum-line</code>, <code>.sum-link</code> le résumé d’un compte et de ses lignes</p>
+      <p class="spec-k"><code>.sum-head</code>, <code>.sum-line</code>, <code>.sum-note</code> le résumé d’une banque et de ses comptes, puis ce qu’un compte attend, sous sa ligne</p>
       <div class="card is-ruled"><a class="sum-head" href="#"><span class="sum-name">BoursoBank</span><span class="sum-fig">4 210,00€</span></a>
         <a class="sum-line" href="#"><span class="sum-name">Compte courant</span><span class="sum-fig">3 120,00€</span></a><a class="sum-line" href="#"><span class="sum-name">Compte facture</span><span class="sum-fig">1 090,00€</span></a>
-        <a class="sum-link" href="#"><span><b>320,00€</b><small>à envoyer</small></span></a></div>
+        <a class="sum-note is-bad" href="#">fin du mois estimée −320,00€ · verse 320,00€<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+      <p class="spec-k"><code>.sum-row</code> et <code>.sum-link</code> une banque d’un seul compte : son chiffre de fin de mois à droite de sa ligne, avec sa flèche</p>
+      <div class="card is-ruled"><a class="sum-head" href="#"><span class="sum-name">Qonto</span><span class="sum-fig">1 090,00€</span></a>
+        <div class="sum-row"><a class="sum-line" href="#"><span class="sum-name">Compte facture</span></a><a class="sum-link" href="#"><span><b>940,00€</b><small>fin du mois estimée</small></span><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div></div>
       <p class="spec-k"><code>h4.sect.is-ruled</code> et <code>.sect-sum</code> une partie et son total, puis <code>.tbl.is-dense</code> son tableau, groupé par jour</p>
       <h4 class="sect is-ruled">Factures<span class="sect-sum">ce mois <b>1 090,00€</b></span></h4>
       <div class="tbl-wrap"><table class="tbl is-dense"><tbody>
@@ -396,16 +401,16 @@
       <p class="note">La fenêtre garde sa hauteur d’un réseau à l’autre, 24 posts ou un seul : son haut reste en place, seule la liste défile.</p>
       <div class="sheet is-list" data-studio="listsheet" hidden><div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Les posts d’Irina"><button class="sheet-close" type="button" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><div class="sheet-head"><p class="sheet-sub">Tous les posts</p><h2 class="sheet-t">Irina</h2><span data-studio="listnets"></span><h4 class="sect is-ruled">Du plus récent au plus ancien</h4></div><div class="sheet-list"><ul class="rows" data-studio="listrows"></ul></div></div></div>
     </div>
-    <div class="card" id="build-demo"><h3 class="ct">Constructeurs · 4.18.0</h3>
+    <div class="card demo-flow" id="build-demo"><h3 class="ct">Constructeurs · 4.18.0</h3>
       <p class="note">ds.card, ds.tile, ds.tiles, ds.tabs, ds.meter, ds.legend : les pièces que chaque appli écrivait à la main, construites par ds.</p>
       <div data-build="tabs"></div>
       <div data-build="tiles"></div>
       <div class="stats"><div class="stat"><span class="stat-value">36</span><span class="stat-label">Photos</span></div><div class="stat is-accent"><span class="stat-value">9</span><span class="stat-label">Choisies</span></div><div class="stat"><span class="stat-value">40</span><span class="stat-label">Maximum</span></div></div>
       <div data-build="meter"></div>
     </div>
-    <div class="card is-raised"><h3 class="ct">Pièces génériques · 4.15.0</h3>
+    <div class="card is-raised demo-flow"><h3 class="ct">Pièces génériques · 4.15.0</h3>
       <a class="big-fig" href="#"><span class="big-fig-label">Tous les comptes</span><span class="big-fig-value">12 345,67€</span><span class="big-fig-note">sur 6 comptes</span></a>
-      <label class="field-label" for="demo-mail">Adresse e-mail</label><input id="demo-mail" type="email" placeholder="nom@exemple.fr">
+      <div class="field-group"><label class="field-label" for="demo-mail">Adresse e-mail</label><input id="demo-mail" type="email" placeholder="nom@exemple.fr"></div>
       <span class="search-field has-help"><input type="search" placeholder="Chercher : nom, montant…" aria-label="Rechercher" aria-describedby="demo-q-help"><button type="button" class="search-clear" aria-label="Effacer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><button type="button" class="search-info" aria-expanded="false" aria-label="Ce que la recherche comprend"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg></button>
         <span class="search-help" id="demo-q-help" role="tooltip"><dl><dt>loyer</dt><dd>le mot, où qu’il soit</dd><dt>-amazon</dt><dd>sans ce mot</dd><dt>&gt;100</dt><dd>plus de 100€</dd></dl></span></span>
       <p class="note">Une carte parmi d’autres (.card.is-raised), un grand chiffre (.big-fig) et ce qu’il compte dessous (.big-fig-note), l’aide d’une recherche (.search-info) ; la barre pleine d’une appli est .topbar.is-solid.</p>
@@ -617,7 +622,7 @@
       <div class="photo-frame" style="margin-top: var(--s-12)"><div class="photo-frame-empty"></div><div class="spinner is-medium on-photo"></div></div>
       <div class="note is-faint upload-total"><span class="meter" role="progressbar" aria-valuenow="40" aria-label="Envoi"><i style="width: 40%"></i></span><span>2 sur 5</span></div>
       <ul class="rows is-cards"><li style="position: relative"><img class="row-thumb" alt="" data-rest="thumb"><span class="row-title">IMG_0412.jpg</span><button class="thumb-x" type="button" aria-label="Retirer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></li></ul>
-      <div class="viewer-bar is-tools" style="position: relative; background: var(--overlay-black-strong)"><div class="viewer-tools"><span class="viewer-name">IMG_0412.jpg</span><span class="viewer-count">14 / 248</span><button class="btn is-icon" type="button" aria-label="Choisir"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button></div><p class="viewer-hint">Flèches pour passer d’une photo à l’autre, espace pour choisir.</p></div>
+      <div class="viewer-bar is-tools" style="position: relative; margin-top: var(--s-12); background: var(--overlay-black-strong)"><div class="viewer-tools"><span class="viewer-name">IMG_0412.jpg</span><span class="viewer-count">14 / 248</span><button class="btn is-icon" type="button" aria-label="Choisir"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button></div><p class="viewer-hint">Flèches pour passer d’une photo à l’autre, espace pour choisir.</p></div>
       <p data-rest="figures"></p>
       <p class="note"><button class="btn" type="button" data-rest="boot">Voir l’écran de chargement</button> L’écran du premier chargement (ds.boot), son fondu, son échec et son « Réessayer ».</p>
       <p class="note"><button class="btn" type="button" data-rest="confirm">Renommer (ds.confirm)</button> une fenêtre qui demande un nom et propose une case ; <button class="btn" type="button" data-rest="pick" aria-expanded="false">Choisir un voyage</button> un sélecteur dont une option propose une action.</p>

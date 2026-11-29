@@ -1,5 +1,15 @@
 # Changelog
 
+## 8.0.1 · 29 novembre 2026
+
+- L'interrupteur d'une ligne de synchro (`parts` de `ds.jobs`) passe en tête de la ligne, contre son nom : au bout d'une ligne large, on ne voyait plus à quelle ligne il appartenait. Il s'aligne sur l'interrupteur « En marche » de la synchro.
+- Le chiffre d'un bouton (`.pop-count`, la cloche) reste sur son bouton sur un téléphone : il partait dans le coin de la page.
+- Une ligne-carte qui commence par une petite photo (`ul.rows.is-cards` avec `.row-thumb`) laisse de la place entre la photo et son nom, qui la touchait.
+- Sur un téléphone, la croix qui retire une vignette (`.thumb-x`) prend le rond de son thème : clair en Vitrine, sombre avec l'anneau doré de l'ordinateur en Atelier (`--thumb-x-bg`, `--thumb-x-ring`). En Atelier, elle avait le rond clair de Selecta.
+- Une légende juste sous une barre (`ds.meter` puis `ds.legend`) a la place qu'elle a sous un graphique partagé.
+- Une ligne et le chiffre qui va avec, côte à côte (`.sum-row`), viennent de Bank : le compte unique d'une banque et sa fin de mois estimée, à droite avec sa flèche ; `.sum-link` seul se range à droite. La vitrine montre les deux cas de Bank (la ligne sous un compte, `.sum-note`, et le chiffre à droite) au lieu d'un « à envoyer » seul à gauche.
+- Vitrine : le rôle « price », parti en 6.0.0, n'est plus dans la liste des rôles ; les cartes qui empilent plusieurs pièces les espacent ; le champ e-mail est dans son groupe ; les chiffres d'un mois à l'autre s'écrivent (« undefined » avant) et les moyennes ont la virgule.
+
 ## 8.0.0 · 29 novembre 2026
 
 - Chaque ligne d'une synchro (`parts` de `ds.jobs`) peut avoir son interrupteur, au bout de la ligne (`on` et `toggle(on)`) : arrêtée, la ligne est grise (`li.is-off`) et son point se dit « en pause ». La rangée d'interrupteurs à part (`subs`, `.subs`) disparaît : elle n'était pas alignée sur le reste et faisait une deuxième façon de dire la même chose. Studio la remplace par une ligne par réseau.

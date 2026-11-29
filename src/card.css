@@ -116,7 +116,8 @@
   .figline i { font-style: normal; color: var(--faint); margin-left: var(--s-6); }
   /* a card's total and its lines (a bank and its accounts): .sum-head, its name in small capitals in its colour (--n) and
      its figure large; .sum-line under it, a line's name and figure, quieter; .sum-link, a figure and its word aligned right
-     with its arrow (where the money goes at the month's end; is-bad in red); each may be a link, gold under the pointer */
+     with its arrow (where the money goes at the month's end; is-bad in red), beside its line in a .sum-row; each may be a
+     link, gold under the pointer */
   :is(.sum-head, .sum-line) { display: flex; align-items: center; gap: var(--s-12); color: inherit; text-decoration: none; }
   :is(.sum-head, .sum-line) > .sum-name { flex: 1; min-width: 0; }
   .sum-head > .sum-name { color: var(--n, var(--accent-text)); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
@@ -127,7 +128,13 @@
   .sum-line > .sum-fig { margin-left: auto; }
   .sum-line > .sum-name { color: var(--dim); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-ui) var(--type-strong-font); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   .sum-line > .sum-fig { color: var(--dim); font: var(--type-title-3-weight) var(--type-title-3-size)/var(--lh-tight) var(--type-title-3-font); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
-  .sum-link { display: flex; align-items: center; gap: var(--s-4); padding-top: var(--s-10); color: var(--faint); text-align: right; text-decoration: none; }
+  .sum-link { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-4); padding-top: var(--s-10); color: var(--faint); text-align: right; text-decoration: none; }
+  /* a line and the figure that goes with it, side by side (.sum-row, 8.0.1, from Bank: a bank's only account and the
+     balance it ends the month on): the line takes the room, the figure and its arrow stand on its right, under it when
+     the screen is too narrow */
+  .sum-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-12); }
+  .sum-row > .sum-line { flex: 1 1 auto; min-width: 0; }
+  .sum-row > .sum-link { margin-left: auto; }
   .sum-link > span { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s-2); }
   .sum-link b { color: var(--dim); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--type-strong-font); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   /* a note under a line, a link to its detail (the bills account's « fin du mois estimée 412 € → », 4.25.0): set in as the

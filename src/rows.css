@@ -21,6 +21,9 @@
      next, its name and its figure a step larger */
   ul.rows.is-cards > li:not(.rows-head) { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-l); display: block; margin-top: var(--s-8); padding: var(--s-14); }
   ul.rows.is-cards > li:not(.rows-head) .row-title { line-height: var(--lh-ui); }
+  /* a card row that starts with a small picture: the picture, then the words beside it, with room between (8.0.1: the
+     name touched the picture) */
+  ul.rows.is-cards > li:not(.rows-head):has(> .row-thumb) { align-items: center; display: flex; gap: var(--s-12); }
   ul.rows.is-cards > li:not(.rows-head) .row-value { font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   /* a card row that opens, lit under the pointer (Selecta's galleries waiting), and one not read yet, its gold dot
      before its title (Selecta's notifications) */

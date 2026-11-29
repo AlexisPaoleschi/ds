@@ -101,6 +101,8 @@
 
 /* atelier: the default theme */
 :root, [data-theme="atelier"] {
+  /* the cross that takes a thumbnail away, on a phone (.thumb-x): a dark round with the gold ring of the computer's cross */
+  --thumb-x-bg: var(--panel); --thumb-x-ring: var(--accent-soft);
   color-scheme: dark;
   /* a figure put forward (.big-fig): the label above it 10px away, room above and under it */
   --big-fig-gap: var(--s-10); --big-fig-pt: var(--s-16); --big-fig-pb: var(--s-24);
@@ -247,6 +249,8 @@
 /* vitrine: the public sites, alexispaoleschi.com and Selecta. Every value here is the site's own. */
 [data-theme="vitrine"] {
   color-scheme: light;
+  /* the cross that takes a thumbnail away, on a phone (.thumb-x): Selecta's light round, without a ring */
+  --thumb-x-bg: var(--overlay-white-strong); --thumb-x-ring: var(--overlay-white-strong);
   /* a figure put forward (.big-fig), what it stands for under it */
   --big-fig-gap: var(--s-12); --big-fig-pt: 0; --big-fig-pb: 0;
   /* the site's grounds: a cream page, white cards and fields, beige bands */

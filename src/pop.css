@@ -13,6 +13,9 @@
   .pop-count { position: absolute; top: var(--s-6); right: var(--s-4); display: grid; place-items: center; min-width: var(--count-h); height: var(--count-h);
     padding: 0 var(--s-4); color: var(--on-accent); background: var(--accent); border-radius: var(--r-l); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); pointer-events: none; text-transform: var(--type-caption-case); }
   .pop-count[hidden] { display: none; }
+  /* the figure sits on its button, on a phone too, where the panel is placed by the bar and not by .pop (8.0.1: it went
+     to the corner of the page) */
+  :is(button, a):has(> .pop-count) { position: relative; }
 @media (min-width: 769px) {
   .pop { position: relative; }
   .pop-panel { top: calc(100% + var(--s-8)); right: 0; left: auto; width: var(--pop-w); }

@@ -1,4 +1,4 @@
-/* ds 8.0.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.0.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -118,6 +118,8 @@
 
 /* atelier: the default theme */
 :root, [data-theme="atelier"] {
+  /* the cross that takes a thumbnail away, on a phone (.thumb-x): a dark round with the gold ring of the computer's cross */
+  --thumb-x-bg: var(--panel); --thumb-x-ring: var(--accent-soft);
   color-scheme: dark;
   /* a figure put forward (.big-fig): the label above it 10px away, room above and under it */
   --big-fig-gap: var(--s-10); --big-fig-pt: var(--s-16); --big-fig-pb: var(--s-24);
@@ -264,6 +266,8 @@
 /* vitrine: the public sites, alexispaoleschi.com and Selecta. Every value here is the site's own. */
 [data-theme="vitrine"] {
   color-scheme: light;
+  /* the cross that takes a thumbnail away, on a phone (.thumb-x): Selecta's light round, without a ring */
+  --thumb-x-bg: var(--overlay-white-strong); --thumb-x-ring: var(--overlay-white-strong);
   /* a figure put forward (.big-fig), what it stands for under it */
   --big-fig-gap: var(--s-12); --big-fig-pt: 0; --big-fig-pb: 0;
   /* the site's grounds: a cream page, white cards and fields, beige bands */
@@ -1068,7 +1072,8 @@
   .figline i { font-style: normal; color: var(--faint); margin-left: var(--s-6); }
   /* a card's total and its lines (a bank and its accounts): .sum-head, its name in small capitals in its colour (--n) and
      its figure large; .sum-line under it, a line's name and figure, quieter; .sum-link, a figure and its word aligned right
-     with its arrow (where the money goes at the month's end; is-bad in red); each may be a link, gold under the pointer */
+     with its arrow (where the money goes at the month's end; is-bad in red), beside its line in a .sum-row; each may be a
+     link, gold under the pointer */
   :is(.sum-head, .sum-line) { display: flex; align-items: center; gap: var(--s-12); color: inherit; text-decoration: none; }
   :is(.sum-head, .sum-line) > .sum-name { flex: 1; min-width: 0; }
   .sum-head > .sum-name { color: var(--n, var(--accent-text)); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
@@ -1079,7 +1084,13 @@
   .sum-line > .sum-fig { margin-left: auto; }
   .sum-line > .sum-name { color: var(--dim); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-ui) var(--type-strong-font); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   .sum-line > .sum-fig { color: var(--dim); font: var(--type-title-3-weight) var(--type-title-3-size)/var(--lh-tight) var(--type-title-3-font); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
-  .sum-link { display: flex; align-items: center; gap: var(--s-4); padding-top: var(--s-10); color: var(--faint); text-align: right; text-decoration: none; }
+  .sum-link { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-4); padding-top: var(--s-10); color: var(--faint); text-align: right; text-decoration: none; }
+  /* a line and the figure that goes with it, side by side (.sum-row, 8.0.1, from Bank: a bank's only account and the
+     balance it ends the month on): the line takes the room, the figure and its arrow stand on its right, under it when
+     the screen is too narrow */
+  .sum-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-12); }
+  .sum-row > .sum-line { flex: 1 1 auto; min-width: 0; }
+  .sum-row > .sum-link { margin-left: auto; }
   .sum-link > span { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s-2); }
   .sum-link b { color: var(--dim); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--type-strong-font); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   /* a note under a line, a link to its detail (the bills account's « fin du mois estimée 412 € → », 4.25.0): set in as the
@@ -1298,6 +1309,9 @@
   .pop-count { position: absolute; top: var(--s-6); right: var(--s-4); display: grid; place-items: center; min-width: var(--count-h); height: var(--count-h);
     padding: 0 var(--s-4); color: var(--on-accent); background: var(--accent); border-radius: var(--r-l); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); pointer-events: none; text-transform: var(--type-caption-case); }
   .pop-count[hidden] { display: none; }
+  /* the figure sits on its button, on a phone too, where the panel is placed by the bar and not by .pop (8.0.1: it went
+     to the corner of the page) */
+  :is(button, a):has(> .pop-count) { position: relative; }
 @media (min-width: 769px) {
   .pop { position: relative; }
   .pop-panel { top: calc(100% + var(--s-8)); right: 0; left: auto; width: var(--pop-w); }
@@ -1652,6 +1666,9 @@
      next, its name and its figure a step larger */
   ul.rows.is-cards > li:not(.rows-head) { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-l); display: block; margin-top: var(--s-8); padding: var(--s-14); }
   ul.rows.is-cards > li:not(.rows-head) .row-title { line-height: var(--lh-ui); }
+  /* a card row that starts with a small picture: the picture, then the words beside it, with room between (8.0.1: the
+     name touched the picture) */
+  ul.rows.is-cards > li:not(.rows-head):has(> .row-thumb) { align-items: center; display: flex; gap: var(--s-12); }
   ul.rows.is-cards > li:not(.rows-head) .row-value { font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   /* a card row that opens, lit under the pointer (Selecta's galleries waiting), and one not read yet, its gold dot
      before its title (Selecta's notifications) */
@@ -2278,10 +2295,12 @@
 @media (hover: hover) {
   .thumb-x:not(:disabled):hover { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
 }
-/* a phone or a tablet: in the thumbnail's corner, as large as a finger, on a light round */
+/* a phone or a tablet: in the thumbnail's corner, as large as a finger, on a round of its theme (8.0.1): light in Vitrine,
+   dark with the gold ring of the computer's cross in Atelier (--thumb-x-bg, --thumb-x-ring) */
 @media (max-width: 1024px) {
   .thumb-x, .thumb-x:not(:disabled):hover { position: absolute; top: calc(-1 * var(--s-10)); right: calc(-1 * var(--s-10)); z-index: var(--z-raise); width: var(--touch-target); height: var(--touch-target);
-    color: var(--accent); background: radial-gradient(circle at center, var(--overlay-white-strong) 0 var(--thumb-x-r), transparent var(--thumb-x-r)); border: none; }
+    color: var(--accent); background: radial-gradient(circle at center, var(--thumb-x-bg) 0 calc(var(--thumb-x-r) - 1px), var(--thumb-x-ring) calc(var(--thumb-x-r) - 1px) var(--thumb-x-r), transparent var(--thumb-x-r));
+    border: none; }
 }
 
   .tile-caption { position: absolute; right: 0; bottom: 0; left: 0; margin: 0; padding: var(--s-6) var(--s-8); overflow: hidden; color: var(--white);
@@ -2520,12 +2539,13 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .job .job-sum { color: var(--faint); font-size: var(--type-small-size); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   :where(.settings) .job .job-sum.is-bad { color: var(--bad); }
   /* the lines of what a job does (7.9.0, Studio's Patreon: its posts, its members, its revenue, its posts' figures): its
-     dot, its name and rhythm, then when it ran and runs next, in red when it failed; its own switch at the end (8.0.0),
-     the line greyed while it is off */
+     dot, its name and rhythm, then when it ran and runs next, in red when it failed; its own switch at its head, by its
+     name (8.0.0; at its end until 8.0.1), the line greyed while it is off */
   :where(.settings) .job-parts { display: grid; gap: var(--s-6); list-style: none; margin: var(--s-2) 0 0; padding: 0; }
-  :where(.settings) .job-parts li { align-items: baseline; display: grid; gap: var(--s-4) var(--s-10); grid-template-columns: auto minmax(0, 20em) minmax(0, 1fr) auto; }
+  :where(.settings) .job-parts li { align-items: baseline; display: grid; gap: var(--s-4) var(--s-10); grid-template-columns: auto minmax(0, 20em) minmax(0, 1fr); }
+  :where(.settings) .job-parts li:has(> label.switch) { grid-template-columns: auto auto minmax(0, 20em) minmax(0, 1fr); }
   :where(.settings) .job-parts .sync-dot { align-self: center; height: 6px; width: 6px; }
-  :where(.settings) .job-parts li > label.switch { align-self: center; grid-column: -2; grid-row: 1; }
+  :where(.settings) .job-parts li > label.switch { align-self: center; }
   :where(.settings) .job-parts li.is-off :is(.job-part-name, .job-part-every, .job-part-when) { color: var(--faint); }
   :where(.settings) .job-part-name { color: var(--ink); font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-strong-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   :where(.settings) .job-part-every { color: var(--dim); font-weight: var(--type-small-weight); }
@@ -2587,8 +2607,9 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   /* the bar of links to the cards, for a phone where the page is long */
   :where(.settings) .jump { display: flex; }
   :where(.settings) .log-line { gap: 0; grid-template-columns: 1fr; }
-  :where(.settings) .job-parts li { grid-template-columns: auto minmax(0, 1fr) auto; }
-  :where(.settings) .job-part-when { grid-column: 2; }
+  :where(.settings) .job-parts li { grid-template-columns: auto minmax(0, 1fr); }
+  :where(.settings) .job-parts li:has(> label.switch) { grid-template-columns: auto auto minmax(0, 1fr); }
+  :where(.settings) .job-part-when { grid-column: -2; }
   :where(.settings) .job .acts { flex-wrap: nowrap; }
   :where(.settings) .job .acts .btns { gap: var(--s-6); }
   :where(.settings) .field { align-items: start; }
