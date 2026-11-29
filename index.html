@@ -321,11 +321,11 @@
     </div>
     <h2 class="cat" data-cat="cartes">Cartes, listes et tableaux</h2>
     <div class="card"><h3 class="ct">Résumés, parties et arbres</h3>
-      <p class="spec-k"><code>.sum-head</code>, <code>.sum-line</code>, <code>.sum-note</code> le résumé d’une banque et de ses comptes, puis ce qu’un compte attend, sous sa ligne</p>
+      <p class="spec-k"><code>.sum-head</code>, <code>.sum-line</code>, <code>.sum-note</code> une banque de plusieurs comptes : la fin de mois estimée sous la ligne du compte, puisque sa droite porte déjà son solde ; en rouge (<code>is-bad</code>) quand elle passe sous la marge</p>
       <div class="card is-ruled"><a class="sum-head" href="#"><span class="sum-name">BoursoBank</span><span class="sum-fig">4 210,00€</span></a>
         <a class="sum-line" href="#"><span class="sum-name">Compte courant</span><span class="sum-fig">3 120,00€</span></a><a class="sum-line" href="#"><span class="sum-name">Compte facture</span><span class="sum-fig">1 090,00€</span></a>
-        <a class="sum-note is-bad" href="#">fin du mois estimée −320,00€ · verse 320,00€<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
-      <p class="spec-k"><code>.sum-row</code> et <code>.sum-link</code> une banque d’un seul compte : son chiffre de fin de mois à droite de sa ligne, avec sa flèche</p>
+        <a class="sum-note" href="#">fin du mois estimée 940,00€<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+      <p class="spec-k"><code>.sum-row</code> et <code>.sum-link</code> une banque d’un seul compte : la même fin de mois, à droite de la ligne, où il y a la place ; rouge aussi sous la marge</p>
       <div class="card is-ruled"><a class="sum-head" href="#"><span class="sum-name">Qonto</span><span class="sum-fig">1 090,00€</span></a>
         <div class="sum-row"><a class="sum-line" href="#"><span class="sum-name">Compte facture</span></a><a class="sum-link" href="#"><span><b>940,00€</b><small>fin du mois estimée</small></span><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div></div>
       <p class="spec-k"><code>h4.sect.is-ruled</code> et <code>.sect-sum</code> une partie et son total, puis <code>.tbl.is-dense</code> son tableau, groupé par jour</p>
@@ -599,7 +599,7 @@
       <a class="big-fig-link" href="#">Ce mois-ci : <span class="tone is-good">+2 100,00€</span> · <span class="tone is-bad">−1 830,00€</span></a>
       <div class="card is-ruled"><a class="sum-head" href="#"><span class="sum-name">BoursoBank</span><span class="sum-fig">4 210,00€</span></a>
         <a class="sum-line" href="#"><span class="sum-name">Compte facture</span><span class="sum-fig">412,00€</span></a>
-        <a class="sum-note is-bad" href="#">fin du mois estimée 120,00€ · verse 300,00€<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+        <a class="sum-note is-bad" href="#">fin du mois estimée −120,00€<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
       <h4 class="sect">Actions Air Liquide <span class="sect-note tone is-good">+1,2 % à 17h</span></h4>
       <p class="figline"><span>☀ <b>7h52 → 8h40</b><i>48 min</i></span><span><b>16h10 → 17h02</b><i>52 min</i> ☾</span></p>
       <p>Les tons d’un mot : <span class="tone is-gold">en attente</span>, <span class="tone is-ink">ce chiffre</span>, <span class="tone is-strong">ce total</span>, <span class="tone is-mid">pas vu</span>.
