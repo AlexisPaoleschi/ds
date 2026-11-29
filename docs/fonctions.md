@@ -87,7 +87,7 @@ Il se lie après `ds.js`, dont il prend la bulle, le serveur et le noyau.
 | `query.js` | `ds.query`, la langue de recherche ; `ds.filters`, le panneau de filtres ; `ds.filterChips`, les filtres en cours |
 | `table.js` | `ds.sortable(table, {by, up, key, menu, onSort})` |
 | `calendar.js` | `ds.calendar(holder, {view, value, today, items, panel, row, body, years, lines, onChange, ready})` |
-| `chart.js` | `ds.chart.line`, `bars`, `donut`, `heat`, `spark`, `split` |
+| `chart.js` | `ds.chart.line`, `lines`, `bars`, `donut`, `heat`, `spark`, `split` |
 | `figures.js` | `ds.rank(holder, rows, options)`, `ds.minitiles(holder, items)`, `ds.verdict(holder, ratio, options)`, `ds.periodPick(holder, options, {value, onPick, label})` |
 | `reorder.js` | `ds.reorder(list, {item, handle, onEnd})`, à la souris, au doigt ou au clavier |
 | `datepick.js` | `ds.datePick(holder, {value, quick, modes, min, max, onPick, opener})` ; `ds.datePick.label`, `step`, `of`, `kind` |
@@ -101,6 +101,7 @@ Il se lie après `ds.js`, dont il prend la bulle, le serveur et le noyau.
 * Une ligne qui se met en pause a son interrupteur en tête, contre son nom (`on` et `toggle(on)`, qui rend une promesse, 8.0.0 ; en tête depuis 8.0.1) ; arrêtée, elle est grise (`li.is-off`) et son point se dit « en pause ». La rangée d'interrupteurs à part (`subs`) n'existe plus depuis 8.0.0 : chaque interrupteur est en tête de sa ligne.
 * `ds.chart.line` prend `format`, `formatDay`, `floor` (une échelle jusqu’à 0) et `ref` (un niveau à sa vraie hauteur).
 * `bars` et `donut` prennent `value` et `onPick` ; `heat` et `spark` prennent `tip` ; `bars` avec `pairs` dessine des barres en paires.
+* `lines` (8.2.0) dessine plusieurs courbes sur une échelle qui les suit, la dernière valeur de chacune à droite, et une légende qui allume ou éteint chaque courbe (`keys`, `onToggle`).
 * `bars` prend `top` (8.1.0) : la valeur que son échelle doit atteindre. Deux graphiques côte à côte qui reçoivent le même `top` (le plus haut des deux) ont la même échelle, et leurs barres se comparent.
 * `ds.calendar` avec `ready` garde le mois affiché tant que l’appli lit encore les jours demandés.
 

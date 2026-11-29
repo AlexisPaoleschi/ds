@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.2.0 · 29 novembre 2026
+
+- `ds.chart.lines` : plusieurs courbes sur les mêmes jours (les soldes de Bank, compte par compte ou par usage). L'échelle suit les montants au lieu de partir de 0, ses paliers ronds écrits à gauche, les mois dessous ; la dernière valeur de chaque courbe à droite, à sa couleur, sans qu'elles se chevauchent ; le pointeur ou le doigt montre le jour et chaque valeur. Une légende en dessous allume ou éteint chaque courbe (`keys`, `onToggle`) : éteinte, elle est grise et son chiffre barré. Une courbe peut avoir son fond (`area`). La vitrine la montre avec trois comptes ; `checks/studio.js` la vérifie.
+- Vitrine : le solde d'un mois autour d'aujourd'hui (« aujourd'hui » et ce qui vient) prend deux semaines avant et deux après ; le dernier jour d'un mois, il n'avait plus rien devant lui.
+
 ## 8.1.0 · 29 novembre 2026
 
 - `ds.chart.bars` prend `top` : la valeur que son échelle doit atteindre. Deux graphiques côte à côte qui reçoivent le même `top` (le plus haut des deux) ont la même échelle, et leurs barres se comparent d'un coup d'œil : les revenus des deux comptes Patreon de Studio s'arrêtaient l'un à 8k€, l'autre à 6k€. La vitrine montre deux comptes sur la même échelle ; `checks/studio.js` le vérifie.

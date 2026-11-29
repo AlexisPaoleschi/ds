@@ -11,6 +11,7 @@
   <div id="bars"></div>
   <div id="bars-long"></div>
   <div id="bars-small"></div><div id="bars-shared"></div>
+  <div id="lines"></div>
   <div id="heat"></div>
   <div id="spark"></div>
   <div id="split"></div>
@@ -63,6 +64,13 @@
     const small = months.map(x => ({ key: x.key, value: Math.round(x.value / 2) }));
     window.barsSmall = ds.chart.bars(document.getElementById("bars-small"), small, { unit: "€" });
     window.barsShared = ds.chart.bars(document.getElementById("bars-shared"), small, { unit: "€", top: Math.max(...months.map(x => x.value)) });
+    // two balances over 90 days: two curves on one fitted scale, a legend that switches them (8.2.0)
+    const days90 = Array.from({ length: 90 }, (_, i) => { const d = new Date(Date.UTC(2026, 8, 1 + i)); return d.toISOString().slice(0, 10); });
+    window.toggled = [];
+    window.lines = ds.chart.lines(document.getElementById("lines"), [
+      { key: "a", label: "Courant", color: "--c-bleu", points: days90.map((x, i) => ({ x, v: 3000 + i * 10 })) },
+      { key: "b", label: "Livret", color: "--c-vert", points: days90.map((x, i) => ({ x, v: 21000 + i * 5 })), area: true }],
+      { format: v => Math.round(v) + "€", onToggle: k => toggled.push(k) });
 
     window.counts = { "2026-11-09": 2, "2026-11-08": 1, "2026-11-02": 1, "2026-06-01": 3, "2025-11-10": 1, "2026-11-10": 1 };
     window.heat = ds.chart.heat(document.getElementById("heat"), counts, { color: "--c-rouge", to: today, from: "2026-05-01", below: ws => ws >= "2026-10-01" ? "+" + (Number(ws.slice(8)) + 10) : null, note: "en vert : abonnés gagnés" });

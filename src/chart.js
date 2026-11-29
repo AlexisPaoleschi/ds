@@ -9,6 +9,13 @@
      [{x, label}] a dot on each day given (purchases), its label on hover; hover: the day and value under the pointer or
      the finger, with a cursor; now: the day that is today, when the curve goes on with what is foreseen: from it the
      curve is dashed and its ground paler, a thin rule stands on it, nowLabel over it (« aujourd’hui »).
+   ds.chart.lines(holder, series, {format, short, keys, onToggle, summary}) (8.2.0, Bank's balances): several curves
+     over the same days on one scale fitted to them (its round steps written on the left, the months under it), each
+     curve's last value on its right in its colour, the pointer or the finger showing the day and each value. series:
+     [{key, label, color, points: [{x: "2026-11-09", v}], area}], the days the same in each. Under it, a legend that
+     switches: keys ([{key, label, color, value, on}], by default one per series with its last value), each a button
+     that calls onToggle(key) (the page draws the chart again with what it keeps); a key off is greyed and struck.
+     format(v) writes a full value (the legend, the bubble), short(v) a value where room is tight (the scale, the ends).
    ds.chart.bars(holder, rows, {color, average, unit, short, value, onPick, top}): bars on a round scale (0, 500, 1 000…),
      the figure on each bar, a dashed line at the average. top (8.1.0): a value the scale must reach, to share one scale
      between charts shown side by side (Studio's two Patreon accounts: give each the larger of their tallest bars). rows: [{key, label, value, parts: [{value, color}], live,
@@ -47,6 +54,8 @@
   var WORDS = _.table({
     fr: { none: "rien", one: "1", many: function (n) { return n + " et plus"; }, live: "en cours",
           line: function (a) { return "Courbe du " + a.from + " au " + a.to + " : de " + a.first + " à " + a.last + ", au plus haut " + a.hi + ", au plus bas " + a.lo + "."; },
+          lines: function (a) { return count(a.n, "courbe") + " du " + a.from + " au " + a.to + ", au " + a.to + " : " + a.lasts + "."; },
+          off: "masqué", hide: function (x) { return "Masquer " + x; }, show: function (x) { return "Afficher " + x; },
           bars: function (a) { return count(a.n, "barre") + ", de " + a.from + " à " + a.to + " : la plus haute " + a.hi + " (" + a.hiAt + "), la plus basse " + a.lo + " (" + a.loAt + ")" + (a.avg ? ", moyenne " + a.avg : "") + "."; },
           pairs: function (a) { return count(a.n, "période") + ", de " + a.from + " à " + a.to + " : " + a.sums + "."; },
           heat: function (a) { return "Du " + a.from + " au " + a.to + " : " + count(a.days, "jour") + " avec au moins " + a.one + (a.many ? ", dont " + a.many + " avec " + a.two + " et plus" : "") + (a.best ? " ; le plus chargé, le " + a.best + " (" + a.bestN + ")" : "") + "."; },
@@ -54,6 +63,8 @@
           donut: function (a) { return "Total " + a.total + " en " + count(a.n, "part") + " : " + a.parts + "."; } },
     en: { none: "none", one: "1", many: function (n) { return n + " or more"; }, live: "running",
           line: function (a) { return "Curve from " + a.from + " to " + a.to + ": from " + a.first + " to " + a.last + ", highest " + a.hi + ", lowest " + a.lo + "."; },
+          lines: function (a) { return count(a.n, "curve") + " from " + a.from + " to " + a.to + ", on " + a.to + ": " + a.lasts + "."; },
+          off: "hidden", hide: function (x) { return "Hide " + x; }, show: function (x) { return "Show " + x; },
           bars: function (a) { return count(a.n, "bar") + ", from " + a.from + " to " + a.to + ": highest " + a.hi + " (" + a.hiAt + "), lowest " + a.lo + " (" + a.loAt + ")" + (a.avg ? ", average " + a.avg : "") + "."; },
           pairs: function (a) { return count(a.n, "period") + ", from " + a.from + " to " + a.to + ": " + a.sums + "."; },
           heat: function (a) { return "From " + a.from + " to " + a.to + ": " + count(a.days, "day") + " with at least " + a.one + (a.many ? ", " + a.many + " of them with " + a.two + " or more" : "") + (a.best ? "; the busiest, " + a.best + " (" + a.bestN + ")" : "") + "."; },
@@ -171,6 +182,96 @@
     if (o.tall && pts.length > 2) xs.append(el("span", "", label(pts[Math.floor((pts.length - 1) / 2)].x)));
     xs.append(el("span", "", label(last.x)));
     box.append(plot, ys, xs);
+    return put(holder, box);
+  }
+
+  /* several curves on one scale fitted to them (8.2.0): round steps around their lowest and highest values, not from 0,
+     so that a balance's moves stay readable; drawn in a 1000 × 240 box stretched to the chart's width, the lines kept
+     thin. The scale's steps and the months are HTML over it, the last values in a column of their own on its right
+     (moved apart when two would touch) */
+  function lines(holder, series, o) {
+    o = o || {};
+    var all = (series || []).filter(function (x) { return x && x.points && x.points.length > 1; });
+    var value = o.format || num, tight = o.short || short, w = words();
+    var keys = o.keys || all.map(function (x) { return { key: x.key, label: x.label, color: x.color, value: x.points[x.points.length - 1].v, on: true }; });
+    var box = el("div", "chart-lines");
+    var legend = el("div", "chart-lines-keys");
+    keys.forEach(function (k) {
+      var b = paint(el("button", "chart-lines-key"), k.color);
+      b.type = "button";
+      b.setAttribute("aria-pressed", k.on === false ? "false" : "true");
+      b.title = (k.on === false ? w.show : w.hide)(k.label);
+      b.append(el("i", "swatch"), el("span", "", k.label), k.value != null ? el("b", "", value(k.value)) : null);
+      if (o.onToggle) b.addEventListener("click", function () { o.onToggle(k.key); });
+      else b.disabled = true;
+      legend.append(b);
+    });
+    if (!all.length) { box.append(el("p", "empty-note", w.none), legend); return put(holder, box); }
+    var days = all[0].points.map(function (p) { return p.x; }), n = days.length;
+    var vals = [];
+    all.forEach(function (x) { x.points.forEach(function (p) { if (typeof p.v === "number") vals.push(p.v); }); });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), range = Math.max(hi - lo, Math.abs(hi) * 0.02, 1);
+    var raw = range / 4, p10 = Math.pow(10, Math.floor(Math.log10(raw)));
+    var step = [1, 2, 2.5, 5, 10].map(function (m) { return m * p10; }).filter(function (v) { return v >= raw; })[0];
+    var bottom = Math.floor(lo / step) * step, top = Math.ceil(hi / step) * step;
+    if (top === bottom) top = bottom + step;
+    var W = 1000, H = 240;
+    function X(i) { return n > 1 ? i / (n - 1) * W : 0; }
+    function Y(v) { return H - (v - bottom) / (top - bottom) * H; }
+    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none", "aria-hidden": "true", "class": "chart-lines-svg" });
+    var steps = [];
+    for (var t = bottom; t <= top + step / 1e6; t += step) steps.push(t);
+    steps.forEach(function (t) { s.append(svg("line", { x1: "0", x2: String(W), y1: Y(t).toFixed(1), y2: Y(t).toFixed(1), "class": "chart-rule", "vector-effect": "non-scaling-stroke" })); });
+    all.forEach(function (x) {
+      var pts = x.points.map(function (q, i) { return X(i).toFixed(1) + "," + Y(q.v).toFixed(1); });
+      if (x.area) s.append(paint(svg("polygon", { "class": "chart-area", points: "0," + H + " " + pts.join(" ") + " " + W + "," + H }), x.color));
+      s.append(paint(svg("polyline", { "class": "chart-path", "vector-effect": "non-scaling-stroke", points: pts.join(" ") }), x.color));
+    });
+    var plot = el("div", "chart-lines-plot"), ends = el("div", "chart-lines-ends"), months = el("div", "chart-lines-x");
+    plot.append(s);
+    steps.forEach(function (t) {
+      var l = el("span", "chart-lines-y", t === 0 ? "0" : tight(t));
+      l.style.top = (Y(t) / H * 100) + "%";
+      plot.append(l);
+    });
+    // the months: their first days, one in two beyond seven of them
+    var firsts = [];
+    days.forEach(function (d, i) { if (/-01$/.test(String(d))) firsts.push(i); });
+    firsts.filter(function (i, k) { return firsts.length <= 7 || k % 2 === 0; }).forEach(function (i) {
+      // a month that starts on the left edge is laid from it, the others are centred on their first day
+      var m = el("span", X(i) / W < 0.04 ? "is-edge" : "", monthShort(String(days[i]).slice(0, 7)));
+      m.style.left = (X(i) / W * 100) + "%";
+      months.append(m);
+    });
+    // each curve's last value on its right, in its colour, never on top of another
+    var last = all.map(function (x) { return { y: Y(x.points[n - 1].v) / H * 100, text: tight(x.points[n - 1].v), color: x.color }; })
+      .sort(function (a, b) { return a.y - b.y; });
+    for (var k = 1; k < last.length; k++) if (last[k].y - last[k - 1].y < 7) last[k].y = last[k - 1].y + 7;
+    last.forEach(function (e) { var v = paint(el("span", "chart-lines-end", e.text), e.color); v.style.top = e.y + "%"; ends.append(v); });
+    // the pointer or the finger: the day, and each curve's value on it
+    var cur = el("i", "chart-cursor"), tip = el("span", "chart-tip chart-lines-tip");
+    cur.hidden = tip.hidden = true;
+    plot.append(cur, tip);
+    var dayText = o.formatDay || function (x) { return window.ds.date(x, "day"); };
+    function show(e) {
+      var r = plot.getBoundingClientRect();
+      if (!r.width) return;
+      var i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (n - 1));
+      cur.style.left = (X(i) / W * 100) + "%";
+      tip.replaceChildren(el("b", "", dayText(days[i])));
+      all.forEach(function (x) { var line = paint(el("span", "", ""), x.color); line.append(el("i", "swatch"), x.label + " " + value(x.points[i].v)); tip.append(line); });
+      cur.hidden = tip.hidden = false;
+      // beside the cursor, on the side with room, so that it never leaves the plot
+      var tw = tip.offsetWidth, px = X(i) / W * r.width, gap = 8;
+      tip.style.left = (px + gap + tw <= r.width ? px + gap : Math.max(0, px - gap - tw)) + "px";
+    }
+    function hide() { cur.hidden = tip.hidden = true; }
+    plot.addEventListener("pointermove", show);
+    plot.addEventListener("pointerdown", show);
+    plot.addEventListener("pointerleave", hide);
+    summed(box, w.lines({ n: all.length, from: dayText(days[0]), to: dayText(days[n - 1]),
+      lasts: all.map(function (x) { return x.label + " " + value(x.points[n - 1].v); }).join(", ") }), o, "img");
+    box.append(el("div", "chart-lines-body", [plot, ends]), months, legend);
     return put(holder, box);
   }
 
@@ -491,5 +592,5 @@
   }
 
   window.ds = window.ds || {};
-  window.ds.chart = { line: line, bars: bars, heat: heat, spark: spark, split: split, donut: donut };
+  window.ds.chart = { line: line, lines: lines, bars: bars, heat: heat, spark: spark, split: split, donut: donut };
 })();

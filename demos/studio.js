@@ -84,11 +84,13 @@
       format: function (x) { return ds.number(x, 3) + "€"; } });
   });
   // a month's balance (Bank's bills account): as it was up to today, then as it should go, each thing to come a dot
+  // (a month around today, two weeks before it and two after, so that today is never the last day: on the last day of a
+  // month the calendar month had nothing ahead, and the « aujourd’hui » rule did not show)
   each("ahead", function (holder) {
-    var start = today.slice(0, 8), last = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0)).getUTCDate(), v = 7400, pts = [], marks = [];
+    var v = 7400, pts = [], marks = [];
     var out = { 2: 300, 4: 1040, 5: 400, 6: 2194, 9: 83, 10: 100, 14: 6, 22: 24, 26: 544, 28: 60, 30: 16 };
-    for (var d = 1; d <= last; d++) {
-      var k = start + String(d).padStart(2, "0");
+    for (var i = -14; i <= 15; i++) {
+      var k = addDays(today, i), d = +k.slice(8);
       if (out[d]) { v -= out[d]; if (k > today) marks.push({ x: k, label: "≈ " + ds.date(k, "day") + " · −" + out[d] + "€" }); }
       pts.push({ x: k, v: v });
     }
@@ -159,6 +161,26 @@
     ds.chart.bars(second, other, { color: "--c-rose", unit: "€", top: shared });
     second.style.marginTop = "var(--s-16)";
     holder.append(top, split, chart, second);
+  });
+
+  /* three accounts' balances over four months: one curve each on a fitted scale, a legend that switches them (8.2.0) */
+  var accounts = [["courant", "Compte courant", "--c-bleu", 3200, 1400], ["livret", "Livret A", "--c-vert", 21000, 0], ["pro", "Compte pro", "--c-violet", 7400, 2100]];
+  var span = 120, start = addDays(today, -(span - 1));
+  var balances = accounts.map(function (a, k) {
+    return { key: a[0], label: a[1], color: a[2], points: Array.from({ length: span }, function (_, i) {
+      var wave = Math.sin((i + k * 9) / 30 * Math.PI * 2);
+      return { x: addDays(start, i), v: Math.round(a[3] + a[4] * 0.5 * wave + (k === 1 ? i * 8 : i * 3)) };
+    }) };
+  });
+  each("lines", function (holder) {
+    var off = {};
+    function draw() {
+      ds.chart.lines(holder, balances.filter(function (x) { return !off[x.key]; }), {
+        format: function (v) { return ds.money(v, { decimals: 0 }); }, short: function (v) { return ds.number(Math.round(v / 100) / 10, 1).replace(/,0$/, "") + "k€"; },
+        keys: balances.map(function (x) { return { key: x.key, label: x.label, color: x.color, value: x.points[span - 1].v, on: !off[x.key] }; }),
+        onToggle: function (k) { off[k] = !off[k]; draw(); } });
+    }
+    draw();
   });
 
   /* a year of Instagram posts, and the followers gained each week under it */

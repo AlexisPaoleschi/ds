@@ -197,6 +197,17 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const long = await p.evaluate(() => ({ n: barsLong.querySelectorAll('.chart-bar').length, dense: barsLong.classList.contains('is-dense'), divs: barsLong.querySelectorAll('div.chart-bar').length,
     labels: [...barsLong.querySelectorAll('.chart-bar-l')].map(l => l.textContent).filter(Boolean) }));
   assert(long.n === 30 && long.dense && long.divs === 30 && JSON.stringify(long.labels) === '["2025","2026"]', 'trente mois : serrés, les chiffres au survol, seules les années nommées, sans clic sans pick');
+  // several curves: one path each, its last value on its right, the months under them, a legend that calls back,
+  // the pointer showing the day and each value (8.2.0)
+  const ln = await p.evaluate(() => ({ paths: lines.querySelectorAll('.chart-path').length, areas: lines.querySelectorAll('.chart-area').length,
+    ends: [...lines.querySelectorAll('.chart-lines-end')].map(e => e.textContent).join('|'), months: [...lines.querySelectorAll('.chart-lines-x span')].map(m => m.textContent).join('|'),
+    keys: lines.querySelectorAll('.chart-lines-key[aria-pressed="true"]').length, label: lines.getAttribute('aria-label') }));
+  await p.locator('#lines .chart-lines-key').nth(1).click();
+  const box = await p.locator('#lines .chart-lines-plot').boundingBox();
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const tipLines = await p.evaluate(() => [toggled.join(), lines.querySelectorAll('.chart-lines-tip > span').length, !lines.querySelector('.chart-lines-tip').hidden]);
+  assert(ln.paths === 2 && ln.areas === 1 && ln.ends.split('|').length === 2 && /sept\|oct\|nov/.test(ln.months) && ln.keys === 2 && /2 courbes/.test(ln.label)
+    && JSON.stringify(tipLines) === '["b",2,true]', 'plusieurs courbes : une échelle, leurs dernières valeurs, les mois, la légende qui rappelle la page, le jour sous le pointeur ' + JSON.stringify([ln, tipLines]));
   // two accounts side by side: given the same top, the smaller takes the larger's scale (8.1.0)
   const sh = await p.evaluate(() => [barsSmall, barsShared, bars].map(b => [...b.querySelectorAll('.chart-bars-axis span')].map(s => s.textContent).join('|')));
   assert(sh[0] !== sh[2] && sh[1] === sh[2], 'deux graphiques côte à côte : avec le même top, la même échelle ' + JSON.stringify(sh));
