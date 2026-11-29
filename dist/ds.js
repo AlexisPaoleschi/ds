@@ -1,4 +1,4 @@
-/* ds 7.9.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.0.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The core every bundle of ds starts with (ds.js, ds-photo.js, ds-site.js): the small helpers its modules share, written
    once. A page that links several bundles keeps the first core, so that its listeners are wired once.
    Public: ds.h(tag, attrs, kids) builds a node: attrs.class, attrs.text, attrs.style, on… as real listeners (an inline
@@ -2327,7 +2327,8 @@
   var _ = window.ds._;
   /* A settings page's pieces, built (Studio's and Bank's settings wrote them by hand):
      ds.switch({label, on, help, text}, save): a switch (label.switch) that saves at once: save(on) gives back a promise; the
-     switch waits disabled, and goes back with a red bubble if saving failed.
+     switch waits disabled, and goes back with a red bubble if saving failed. text: the words beside it (its label without);
+     false: none, the label then only heard (8.0.0, a switch at the end of a line that already says its name).
      ds.conn({name, tone, details, action}) and ds.conns(holder, rows): a connection's row (.conn): its dot (tone "good" or
      "bad"), its name, its details (a text, or {text, tone}), its action (a node, or {href, text}: another site opens in
      a new tab, « ↗ », the app's own page « → »); ds.conn.html for a page that writes strings (name and details as HTML).
@@ -2345,7 +2346,7 @@
         window.ds.toast({ type: "bad", text: e && e.message ? e.message : String(e) });
       });
     });
-    return h("label", { class: "switch", title: sw.help || null }, [input, sw.text || sw.label]);
+    return h("label", { class: "switch", title: sw.help || null }, [input, sw.text === false ? null : sw.text || sw.label]);
   }
   function connAction(a) {
     var h = window.ds.h;

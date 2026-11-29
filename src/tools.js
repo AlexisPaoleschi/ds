@@ -12,13 +12,13 @@
           live: "En direct, passage en cours", lastRuns: "Derniers passages", loading: "Chargement…", loaded: "Chargement terminé", failed: "Échec",
           nothing: "Rien d’écrit depuis le démarrage du serveur.", journalOf: function (x) { return "Journal : " + x; },
           retry: "Réessayer", tryingAgain: "nouvel essai…", stillFailing: "toujours impossible.", upToDate: "à jour",
-          jobGood: "dernier passage réussi", jobBad: "dernier passage en erreur", jobRun: "en cours", jobNone: "pas encore passé" },
+          jobGood: "dernier passage réussi", jobBad: "dernier passage en erreur", jobRun: "en cours", jobNone: "pas encore passé", jobOff: "en pause" },
     en: { openFilters: "Open the filters", closeFilters: "Close the filters",
           journal: "Log", run: "Run", runNow: " now", started: "Started", running: "Running", allLogs: "All on Render ↗",
           live: "Live, running now", lastRuns: "Last runs", loading: "Loading…", loaded: "Loading done", failed: "Failed",
           nothing: "Nothing written since the server started.", journalOf: function (x) { return "Log: " + x; },
           retry: "Try again", tryingAgain: "trying again…", stillFailing: "still failing.", upToDate: "up to date",
-          jobGood: "last run fine", jobBad: "last run failed", jobRun: "running", jobNone: "not run yet" }
+          jobGood: "last run fine", jobBad: "last run failed", jobRun: "running", jobNone: "not run yet", jobOff: "paused" }
   });
   // read when a word is shown, so that a page that changes its language is followed
   function words() { return _.words(WORDS); }
@@ -121,9 +121,13 @@
 
   /* ds.jobs(holder, jobs, {logsLink, reload}) draws a settings page's syncs, one block per job:
      {key, label, state ("run", true, false or null: its dot), when, summary, bad (the summary in red), parts (the lines of
-     what the job does, 7.9.0: [{name, every, when, state}], each with its own dot, its rhythm and its last and next time,
-     in red when its state is false), run (a function that starts it and returns a promise; no button without it),
-     running, paused, own (a node: its switch), subs ([nodes]: more switches)}. « Journal » opens the job's last lines, read from GET /api/jobs/<key>/logs?after=<n>
+     what the job does, 7.9.0: [{name, every, when, state, on, toggle}], each with its own dot, its rhythm and its last and
+     next time, in red when its state is false; toggle(on), a function that gives back a promise, puts its own switch at the
+     end of the line, 8.0.0, and a line whose on is false is greyed, its dot said « en pause »). The label is the job's
+     name alone: its rhythm starts its when (« Toutes les 5 min · dernier passage il y a 3 min »), as each line's has its
+     own. run (a function that starts it and returns a promise; no button without it),
+     running, paused, own (a node: its switch; a switch for one of its parts is that part's, 8.0.0: the row of switches,
+     subs, is gone)}. « Journal » opens the job's last lines, read from GET /api/jobs/<key>/logs?after=<n>
      every 2 s while it is open and the page seen; the list follows its end unless one scrolls up. logsLink: where all
      the lines are; reload: what to call once a job was started. Call it again with the jobs' new state: the open logs stay.
      It draws ds buttons (.btn, .is-act for « Lancer » and an open « Journal », found by [data-job="run"] and
@@ -161,17 +165,19 @@
     Object.keys(logs).forEach(function (k) { if (logs[k].open) fetchLogs(k); });
   }, 2000);
   // a job's dot in its colour, said in words to a screen reader (a job's, one of its parts')
-  function jobDot(state, w) {
-    var mark = tag("i", "sync-dot" + (state === "run" ? " is-running" : state === true ? " is-good" : state === false ? " is-bad" : ""));
+  function jobDot(state, w, off) {
+    var mark = tag("i", "sync-dot" + (off ? "" : state === "run" ? " is-running" : state === true ? " is-good" : state === false ? " is-bad" : ""));
     mark.setAttribute("role", "img");
-    mark.setAttribute("aria-label", state === "run" ? w.jobRun : state === true ? w.jobGood : state === false ? w.jobBad : w.jobNone);
+    mark.setAttribute("aria-label", off ? w.jobOff : state === "run" ? w.jobRun : state === true ? w.jobGood : state === false ? w.jobBad : w.jobNone);
     return mark;
   }
-  // one line of what a job does: its dot, its name and rhythm, when it ran and runs next
+  // one line of what a job does: its dot, its name and rhythm, when it ran and runs next, its own switch at the end
   function jobPart(p, w) {
-    return el("li", p.state === false ? "is-bad" : "", [jobDot(p.state, w),
+    var off = p.on === false;
+    return el("li", off ? "is-off" : p.state === false ? "is-bad" : "", [jobDot(p.state, w, off),
       el("span", "job-part-name", [p.name || "", p.every ? tag("span", "job-part-every", " · " + p.every) : null]),
-      tag("span", "job-part-when", p.when || "")]);
+      tag("span", "job-part-when", p.when || ""),
+      p.toggle ? window.ds.switch({ label: p.name, on: !off, text: false }, p.toggle) : null]);
   }
   var shownJobs = null;
   function jobs(holder, list, opts) {
@@ -235,7 +241,6 @@
         tag("div", "when", j.when || ""),
         j.summary ? tag("div", "job-sum" + (j.bad ? " is-bad" : ""), j.summary) : null,
         j.parts && j.parts.length ? el("ul", "job-parts", j.parts.map(function (p) { return jobPart(p, w); })) : null,
-        j.subs && j.subs.length ? el("div", "subs", j.subs) : null,
         el("div", "acts", [j.own || null, el("div", "btns", [jl, go])]),
         panel
       ]);

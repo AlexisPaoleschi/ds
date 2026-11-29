@@ -46,15 +46,19 @@ window.fetch = function (url, o) {
 document.addEventListener("DOMContentLoaded", function () {
   var wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
   ds.jobs(document.getElementById("jobs"), [
-    { key: "demo-patreon", label: "Patreon · toutes les heures", state: true, when: "Dernier passage il y a 12 min · prochain dans 48 min", summary: "214 posts, 31 ventes",
-      parts: [{ name: "Posts", every: "toutes les heures", when: "lus il y a 12 min · prochains dans 48 min", state: true },
-        { name: "Membres", every: "toutes les heures", when: "relus à 10h48 · prochains vers 11h48", state: true },
-        { name: "Revenus, ventes et boutique", every: "tous les jours", when: "lus ce matin à 6h05 · prochains demain vers 6h05", state: true },
-        { name: "Chiffres des posts", every: "tous les jours", when: "refusés ce matin à 6h10, session expirée · nouvel essai dans 1h", state: false }],
+    // the job's name alone; its rhythm starts its words, each line has its own rhythm and its own switch
+    { key: "demo-patreon", label: "Patreon", state: false, when: "Toutes les 5 min · dernier passage il y a 3 min · prochain dans 2 min",
+      summary: "Alexis ✖, Katline ✓ · 0 écriture Notion", bad: true,
+      parts: [{ name: "Posts", every: "toutes les 5 min", when: "dernière lecture il y a 3 min · prochaine dans 2 min", state: true, on: true, toggle: function () { return wait(400); } },
+        { name: "Membres", every: "toutes les heures", when: "dernière lecture il y a 12 min · prochaine dans 48 min", state: true, on: true, toggle: function () { return wait(400); } },
+        { name: "Revenus, ventes et boutique", every: "toutes les 24h", when: "Alexis : non lus à 6h05, revenus (session expirée) · nouvel essai dans 52 min", state: false, on: true, toggle: function () { return wait(400); } },
+        { name: "Chiffres des posts", every: "toutes les 24h", when: "en pause", state: null, on: false, toggle: function () { return wait(400); } }],
       run: function () { return wait(1200); }, own: ds.switch({ label: "Patreon", on: true, text: "En marche" }, function () { return wait(400); }) },
-    { key: "demo-socials", label: "Réseaux · toutes les 2h", state: "run", when: "Passage en cours depuis 2 min", running: true,
-      subs: ["Instagram", "X", "Bluesky"].map(function (n, i) { return ds.switch({ label: n, on: i !== 1 }, function () { return wait(400); }); }) },
-    { key: "demo-notion", label: "Notion · toutes les 5 minutes", state: false, when: "Dernier passage il y a 3 min", summary: "Notion ne répond pas", bad: true }
+    { key: "demo-socials", label: "Réseaux", state: "run", when: "Toutes les 20 min · passage en cours depuis 2 min", running: true,
+      parts: ["Instagram", "X", "Bluesky"].map(function (n, i) {
+        return { name: n, every: "toutes les 20 min", when: i === 1 ? "en pause" : "dernière lecture il y a 22 min", state: i === 1 ? null : true, on: i !== 1, toggle: function () { return wait(400); } };
+      }), own: ds.switch({ label: "Réseaux", on: true, text: "En marche" }, function () { return wait(400); }) },
+    { key: "demo-notion", label: "Notion", state: false, when: "Toutes les 5 min · dernier passage il y a 3 min", summary: "Notion ne répond pas", bad: true }
   ], { logsLink: "#" });
   document.getElementById("switches").append(ds.switch({ label: "Lecture du matin", on: true, help: "Chaque jour à 6h" }, function () { return wait(400); }));
   var typed = { edited: {}, wrong: 0 };

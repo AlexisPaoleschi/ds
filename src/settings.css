@@ -28,15 +28,17 @@
   :where(.settings) .job .job-sum { color: var(--faint); font-size: var(--type-small-size); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   :where(.settings) .job .job-sum.is-bad { color: var(--bad); }
   /* the lines of what a job does (7.9.0, Studio's Patreon: its posts, its members, its revenue, its posts' figures): its
-     dot, its name and rhythm, then when it ran and runs next, in red when it failed */
+     dot, its name and rhythm, then when it ran and runs next, in red when it failed; its own switch at the end (8.0.0),
+     the line greyed while it is off */
   :where(.settings) .job-parts { display: grid; gap: var(--s-6); list-style: none; margin: var(--s-2) 0 0; padding: 0; }
-  :where(.settings) .job-parts li { align-items: baseline; display: grid; gap: var(--s-4) var(--s-10); grid-template-columns: auto minmax(0, 20em) minmax(0, 1fr); }
+  :where(.settings) .job-parts li { align-items: baseline; display: grid; gap: var(--s-4) var(--s-10); grid-template-columns: auto minmax(0, 20em) minmax(0, 1fr) auto; }
   :where(.settings) .job-parts .sync-dot { align-self: center; height: 6px; width: 6px; }
+  :where(.settings) .job-parts li > label.switch { align-self: center; grid-column: -2; grid-row: 1; }
+  :where(.settings) .job-parts li.is-off :is(.job-part-name, .job-part-every, .job-part-when) { color: var(--faint); }
   :where(.settings) .job-part-name { color: var(--ink); font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-strong-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   :where(.settings) .job-part-every { color: var(--dim); font-weight: var(--type-small-weight); }
   :where(.settings) .job-part-when { color: var(--dim); font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   :where(.settings) .job-parts li.is-bad .job-part-when { color: var(--bad); }
-  :where(.settings) .subs { display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-16); margin-top: var(--s-2); }
   :where(.settings) .job .acts { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-10); margin-top: var(--s-2); }
   :where(.settings) .job .acts .btns { display: flex; gap: var(--s-8); margin-left: auto; }
   :where(.settings) label.switch { align-items: center; color: var(--dim); cursor: pointer; display: inline-flex; font-size: var(--type-text-size); gap: var(--s-8); user-select: none; white-space: nowrap; font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
@@ -93,8 +95,7 @@
   /* the bar of links to the cards, for a phone where the page is long */
   :where(.settings) .jump { display: flex; }
   :where(.settings) .log-line { gap: 0; grid-template-columns: 1fr; }
-  :where(.settings) .subs { display: grid; gap: var(--s-10) var(--s-12); grid-template-columns: 1fr 1fr; }
-  :where(.settings) .job-parts li { grid-template-columns: auto minmax(0, 1fr); }
+  :where(.settings) .job-parts li { grid-template-columns: auto minmax(0, 1fr) auto; }
   :where(.settings) .job-part-when { grid-column: 2; }
   :where(.settings) .job .acts { flex-wrap: nowrap; }
   :where(.settings) .job .acts .btns { gap: var(--s-6); }

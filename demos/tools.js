@@ -27,12 +27,16 @@
   each("jobs", function (holder) {
     var t = theme(holder);
     ds.jobs(holder, [
-      { key: "demo-banks-" + t, label: "Lecture des banques · 4 fois par jour", state: true, when: "Dernier passage il y a 50 min · prochain dans 10 min",
-        summary: "7 comptes lus, sans erreur", run: function () { return new Promise(function (ok) { setTimeout(ok, 1200); }); },
-        parts: [{ name: "Comptes", every: "4 fois par jour", when: "lus à 11h10 · prochains vers 12h", state: true },
-          { name: "Placements", every: "chaque matin", when: "refusés à 6h05, session expirée · nouvel essai dans 1h", state: false }] },
-      { key: "demo-notion-" + t, label: "Notion · toutes les 5 minutes", state: false, when: "Dernier passage il y a 3 min", summary: "Notion ne répond pas", bad: true },
-      { key: "demo-relay-" + t, label: "Relais de l’ODROID · chaque matin à 5h45", state: null, when: "Rien reçu pour l’instant" }]);
+      { key: "demo-banks-" + t, label: "Lecture des banques", state: false, when: "4 fois par jour · dernier passage il y a 50 min · prochain dans 10 min",
+        summary: "7 comptes lus, 1 placement en échec", bad: true, run: function () { return new Promise(function (ok) { setTimeout(ok, 1200); }); },
+        parts: [{ name: "Comptes", every: "4 fois par jour", when: "dernière lecture à 11h10 · prochaine vers 12h", state: true, on: true,
+            toggle: function () { return new Promise(function (ok) { setTimeout(ok, 400); }); } },
+          { name: "Placements", every: "chaque matin", when: "refusés à 6h05, session expirée · nouvel essai dans 1h", state: false, on: true,
+            toggle: function () { return new Promise(function (ok) { setTimeout(ok, 400); }); } },
+          { name: "Cartes cadeaux", every: "chaque matin", when: "en pause", state: null, on: false,
+            toggle: function () { return new Promise(function (ok) { setTimeout(ok, 400); }); } }] },
+      { key: "demo-notion-" + t, label: "Notion", state: false, when: "Toutes les 5 min · dernier passage il y a 3 min", summary: "Notion ne répond pas", bad: true },
+      { key: "demo-relay-" + t, label: "Relais de l’ODROID", state: null, when: "Chaque matin à 5h45 · rien reçu pour l’instant" }]);
   });
 
   /* the address after #: what the page reads of it, a link that writes it without jumping, and a card found again */

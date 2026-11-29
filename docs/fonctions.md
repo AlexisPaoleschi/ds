@@ -96,7 +96,9 @@ Il se lie après `ds.js`, dont il prend la bulle, le serveur et le noyau.
 * `ds.drawer` : sa mise en page `.side-layout[data-drawer]`, `data-drawer-toggle`, `data-drawer-close` ; `mark(true)` pose le point d’or `.filter-pip`.
 * `ds.busy` : `start(text, {key})`, `pct(p)`, `say(word)`, `done()`, `done(false)` (s’arrête sans rien dire, la page est passée ailleurs), `fail(word)` (le chargement a échoué : « Échec » en rouge quatre secondes). Un lecteur d’écran entend les mots de `start`, puis « Chargement terminé » ou le mot de l’échec.
 * `ds.jobs` dessine des boutons de ds, `[data-job="run"]` et `[data-job="journal"]`, et le point `.sync-dot` dans son ton.
+* Le titre d'une synchro est son nom seul ; son rythme ouvre la ligne dessous (« Toutes les 5 min · dernier passage il y a 3 min · prochain dans 2 min »).
 * Une synchro qui fait plusieurs choses les montre avec `parts` (7.9.0) : une ligne chacune (`ul.job-parts`), son point, son nom et son rythme (`.job-part-name`, `.job-part-every`), puis quand elle est passée et repasse (`.job-part-when`), en rouge quand son `state` est `false`.
+* Une ligne qui se met en pause a son interrupteur au bout (`on` et `toggle(on)`, qui rend une promesse, 8.0.0) ; arrêtée, elle est grise (`li.is-off`) et son point se dit « en pause ». La rangée d'interrupteurs à part (`subs`) n'existe plus depuis 8.0.0 : chaque interrupteur est au bout de sa ligne.
 * `ds.chart.line` prend `format`, `formatDay`, `floor` (une échelle jusqu’à 0) et `ref` (un niveau à sa vraie hauteur).
 * `bars` et `donut` prennent `value` et `onPick` ; `heat` et `spark` prennent `tip` ; `bars` avec `pairs` dessine des barres en paires.
 * `ds.calendar` avec `ready` garde le mois affiché tant que l’appli lit encore les jours demandés.

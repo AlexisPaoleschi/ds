@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.0.0 · 29 novembre 2026
+
+- Chaque ligne d'une synchro (`parts` de `ds.jobs`) peut avoir son interrupteur, au bout de la ligne (`on` et `toggle(on)`) : arrêtée, la ligne est grise (`li.is-off`) et son point se dit « en pause ». La rangée d'interrupteurs à part (`subs`, `.subs`) disparaît : elle n'était pas alignée sur le reste et faisait une deuxième façon de dire la même chose. Studio la remplace par une ligne par réseau.
+- Le titre d'une synchro est son nom seul ; son rythme ouvre la ligne dessous (« Toutes les 5 min · dernier passage il y a 3 min »). La vitrine montre ainsi chaque synchro, avec ses lignes, une en échec et une en pause.
+- `ds.switch` prend `text: false` : un interrupteur sans mots à côté, son nom seulement entendu, pour le bout d'une ligne qui le dit déjà.
+
 ## 7.9.0 · 29 novembre 2026
 
 - Une synchro de `ds.jobs` peut montrer ce qu'elle fait, ligne par ligne (`parts`) : chaque ligne a son point, son nom et son rythme, puis quand elle est passée et quand elle repasse (`ul.job-parts`, `.job-part-name`, `.job-part-every`, `.job-part-when`). Une ligne en échec a son point et ses mots en rouge. Sur un téléphone, ses mots passent sous son nom. Pour la synchro Patreon de Studio, qui lit les posts, les membres, les revenus et les chiffres des posts, chacun à son rythme. La vitrine les montre dans les synchros et dans la page de réglages.

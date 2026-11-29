@@ -120,12 +120,16 @@ async function tools(b, base) {
   await p.waitForSelector(col + '[data-tools="jobs"] .log-line', { timeout: 5000 }).catch(() => {});
   const jb = await p.evaluate(c => [document.querySelectorAll(c + '[data-tools="jobs"] .job').length, [...document.querySelectorAll(c + '[data-tools="jobs"] .job > .name .sync-dot')].map(d => d.getAttribute('aria-label')).join('|'),
     (document.querySelector(c + '[data-tools="jobs"] .log-line') || {}).textContent || ''], col);
-  assert(jb[0] === 3 && jb[1] === 'dernier passage réussi|dernier passage en erreur|pas encore passé' && /Lecture de BoursoBank/.test(jb[2]), 'page vitrine, ds.jobs : trois synchros, leur état en mots, le journal lu au serveur ' + JSON.stringify(jb));
-  // a job's parts: one line each, its dot said in words, the one that failed in red
+  assert(jb[0] === 3 && jb[1] === 'dernier passage en erreur|dernier passage en erreur|pas encore passé' && /Lecture de BoursoBank/.test(jb[2]), 'page vitrine, ds.jobs : trois synchros, leur état en mots, le journal lu au serveur ' + JSON.stringify(jb));
+  // a job's parts: one line each, its dot said in words, the one that failed in red, the one that is off greyed; each its
+  // own switch at the end, heard by the line's name, no row of switches apart (8.0.0)
   const jp = await p.evaluate(c => { const li = [...document.querySelectorAll(c + '[data-tools="jobs"] .job-parts li')], bad = li.find(x => x.classList.contains('is-bad'));
     return [li.length, li.map(x => x.querySelector('.sync-dot').getAttribute('aria-label')).join('|'), bad && getComputedStyle(bad.querySelector('.job-part-when')).color === getComputedStyle(document.querySelector(c + '[data-tools="jobs"] .job-sum.is-bad')).color,
-      li[0].querySelector('.job-part-name').textContent]; }, col);
-  assert(JSON.stringify(jp) === '[2,"dernier passage réussi|dernier passage en erreur",true,"Comptes · 4 fois par jour"]', 'page vitrine, ds.jobs : les lignes d’une synchro, chacune son point, celle en échec en rouge ' + JSON.stringify(jp));
+      li[0].querySelector('.job-part-name').textContent, li.map(x => (x.querySelector('label.switch input') || {}).ariaLabel || '').join('|'),
+      li.map(x => x.querySelector('label.switch input').checked).join(), li[2].classList.contains('is-off'), document.querySelectorAll(c + '[data-tools="jobs"] .subs').length,
+      Math.round(li[0].querySelector('label.switch').getBoundingClientRect().right) === Math.round(li[0].getBoundingClientRect().right)]; }, col);
+  assert(JSON.stringify(jp) === '[3,"dernier passage réussi|dernier passage en erreur|en pause",true,"Comptes · 4 fois par jour","Comptes|Placements|Cartes cadeaux","true,true,false",true,0,true]',
+    'page vitrine, ds.jobs : les lignes d’une synchro, chacune son point, celle en échec en rouge, celle arrêtée en gris, chacune son interrupteur au bout ' + JSON.stringify(jp));
   // the address: written without the page jumping, read back, then emptied; a card found again and lit
   await p.click(col + 'a[href^="#analyse"]'); await p.waitForTimeout(100);
   const ro = await p.evaluate(c => [location.hash, document.querySelector(c + '[data-tools="route"]').textContent], col);
