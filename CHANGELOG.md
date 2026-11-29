@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.9.0 · 29 novembre 2026
+
+- Une synchro de `ds.jobs` peut montrer ce qu'elle fait, ligne par ligne (`parts`) : chaque ligne a son point, son nom et son rythme, puis quand elle est passée et quand elle repasse (`ul.job-parts`, `.job-part-name`, `.job-part-every`, `.job-part-when`). Une ligne en échec a son point et ses mots en rouge. Sur un téléphone, ses mots passent sous son nom. Pour la synchro Patreon de Studio, qui lit les posts, les membres, les revenus et les chiffres des posts, chacun à son rythme. La vitrine les montre dans les synchros et dans la page de réglages.
+
 ## 7.8.1 · 28 novembre 2026
 
 - Les cases à choisir (`.choices`) sont une seule barre coupée en cases, comme dans la maquette retenue : la case choisie est toute dorée, ses mots de la couleur d'un bouton doré, et il n'y a plus de rond à cocher (le bouton radio reste là, caché, pour le clavier et les lecteurs d'écran). Un trait fin sépare les cases ; sur un téléphone, elles sont l'une sous l'autre. Le clavier montre son anneau dans la case, une case oubliée met la barre en rouge. `checks/site.js` vérifie qu'aucun rond ne se voit et que la case choisie a l'or d'un bouton.

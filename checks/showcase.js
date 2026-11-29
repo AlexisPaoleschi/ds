@@ -121,6 +121,11 @@ async function tools(b, base) {
   const jb = await p.evaluate(c => [document.querySelectorAll(c + '[data-tools="jobs"] .job').length, [...document.querySelectorAll(c + '[data-tools="jobs"] .job > .name .sync-dot')].map(d => d.getAttribute('aria-label')).join('|'),
     (document.querySelector(c + '[data-tools="jobs"] .log-line') || {}).textContent || ''], col);
   assert(jb[0] === 3 && jb[1] === 'dernier passage réussi|dernier passage en erreur|pas encore passé' && /Lecture de BoursoBank/.test(jb[2]), 'page vitrine, ds.jobs : trois synchros, leur état en mots, le journal lu au serveur ' + JSON.stringify(jb));
+  // a job's parts: one line each, its dot said in words, the one that failed in red
+  const jp = await p.evaluate(c => { const li = [...document.querySelectorAll(c + '[data-tools="jobs"] .job-parts li')], bad = li.find(x => x.classList.contains('is-bad'));
+    return [li.length, li.map(x => x.querySelector('.sync-dot').getAttribute('aria-label')).join('|'), bad && getComputedStyle(bad.querySelector('.job-part-when')).color === getComputedStyle(document.querySelector(c + '[data-tools="jobs"] .job-sum.is-bad')).color,
+      li[0].querySelector('.job-part-name').textContent]; }, col);
+  assert(JSON.stringify(jp) === '[2,"dernier passage réussi|dernier passage en erreur",true,"Comptes · 4 fois par jour"]', 'page vitrine, ds.jobs : les lignes d’une synchro, chacune son point, celle en échec en rouge ' + JSON.stringify(jp));
   // the address: written without the page jumping, read back, then emptied; a card found again and lit
   await p.click(col + 'a[href^="#analyse"]'); await p.waitForTimeout(100);
   const ro = await p.evaluate(c => [location.hash, document.querySelector(c + '[data-tools="route"]').textContent], col);

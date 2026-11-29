@@ -47,6 +47,10 @@ document.addEventListener("DOMContentLoaded", function () {
   var wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
   ds.jobs(document.getElementById("jobs"), [
     { key: "demo-patreon", label: "Patreon · toutes les heures", state: true, when: "Dernier passage il y a 12 min · prochain dans 48 min", summary: "214 posts, 31 ventes",
+      parts: [{ name: "Posts", every: "toutes les heures", when: "lus il y a 12 min · prochains dans 48 min", state: true },
+        { name: "Membres", every: "toutes les heures", when: "relus à 10h48 · prochains vers 11h48", state: true },
+        { name: "Revenus, ventes et boutique", every: "tous les jours", when: "lus ce matin à 6h05 · prochains demain vers 6h05", state: true },
+        { name: "Chiffres des posts", every: "tous les jours", when: "refusés ce matin à 6h10, session expirée · nouvel essai dans 1h", state: false }],
       run: function () { return wait(1200); }, own: ds.switch({ label: "Patreon", on: true, text: "En marche" }, function () { return wait(400); }) },
     { key: "demo-socials", label: "Réseaux · toutes les 2h", state: "run", when: "Passage en cours depuis 2 min", running: true,
       subs: ["Instagram", "X", "Bluesky"].map(function (n, i) { return ds.switch({ label: n, on: i !== 1 }, function () { return wait(400); }); }) },

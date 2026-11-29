@@ -120,9 +120,10 @@
 
 
   /* ds.jobs(holder, jobs, {logsLink, reload}) draws a settings page's syncs, one block per job:
-     {key, label, state ("run", true, false or null: its dot), when, summary, bad (the summary in red), run (a function
-     that starts it and returns a promise; no button without it), running, paused, own (a node: its switch),
-     subs ([nodes]: more switches)}. « Journal » opens the job's last lines, read from GET /api/jobs/<key>/logs?after=<n>
+     {key, label, state ("run", true, false or null: its dot), when, summary, bad (the summary in red), parts (the lines of
+     what the job does, 7.9.0: [{name, every, when, state}], each with its own dot, its rhythm and its last and next time,
+     in red when its state is false), run (a function that starts it and returns a promise; no button without it),
+     running, paused, own (a node: its switch), subs ([nodes]: more switches)}. « Journal » opens the job's last lines, read from GET /api/jobs/<key>/logs?after=<n>
      every 2 s while it is open and the page seen; the list follows its end unless one scrolls up. logsLink: where all
      the lines are; reload: what to call once a job was started. Call it again with the jobs' new state: the open logs stay.
      It draws ds buttons (.btn, .is-act for « Lancer » and an open « Journal », found by [data-job="run"] and
@@ -159,6 +160,19 @@
     if (document.visibilityState !== "visible") return;
     Object.keys(logs).forEach(function (k) { if (logs[k].open) fetchLogs(k); });
   }, 2000);
+  // a job's dot in its colour, said in words to a screen reader (a job's, one of its parts')
+  function jobDot(state, w) {
+    var mark = tag("i", "sync-dot" + (state === "run" ? " is-running" : state === true ? " is-good" : state === false ? " is-bad" : ""));
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", state === "run" ? w.jobRun : state === true ? w.jobGood : state === false ? w.jobBad : w.jobNone);
+    return mark;
+  }
+  // one line of what a job does: its dot, its name and rhythm, when it ran and runs next
+  function jobPart(p, w) {
+    return el("li", p.state === false ? "is-bad" : "", [jobDot(p.state, w),
+      el("span", "job-part-name", [p.name || "", p.every ? tag("span", "job-part-every", " · " + p.every) : null]),
+      tag("span", "job-part-when", p.when || "")]);
+  }
   var shownJobs = null;
   function jobs(holder, list, opts) {
     holder = _.find(holder);
@@ -169,7 +183,7 @@
     var w = words();
     function draw() { jobs(holder, list, opts); }
     holder.replaceChildren.apply(holder, list.map(function (j) {
-      var st = logState(j.key), dot = j.state === "run" ? " is-running" : j.state === true ? " is-good" : j.state === false ? " is-bad" : "";
+      var st = logState(j.key);
       var go = null;
       if (j.run) {
         go = tag("button", "btn is-act");
@@ -216,13 +230,11 @@
         panel = el("div", "logbox", [el("div", "loghead", [live, link]), lines]);
       }
       // its dot says the job's state in its colour; a screen reader hears it in words
-      var mark = tag("i", "sync-dot" + dot);
-      mark.setAttribute("role", "img");
-      mark.setAttribute("aria-label", j.state === "run" ? w.jobRun : j.state === true ? w.jobGood : j.state === false ? w.jobBad : w.jobNone);
       var block = el("div", "job", [
-        el("div", "name", [mark, j.label]),
+        el("div", "name", [jobDot(j.state, w), j.label]),
         tag("div", "when", j.when || ""),
         j.summary ? tag("div", "job-sum" + (j.bad ? " is-bad" : ""), j.summary) : null,
+        j.parts && j.parts.length ? el("ul", "job-parts", j.parts.map(function (p) { return jobPart(p, w); })) : null,
         j.subs && j.subs.length ? el("div", "subs", j.subs) : null,
         el("div", "acts", [j.own || null, el("div", "btns", [jl, go])]),
         panel
