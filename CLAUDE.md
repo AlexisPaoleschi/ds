@@ -13,6 +13,7 @@ Les sources sont dans `src/`. `dist/` se refait avec `scripts/build.sh`, jamais 
 | publier une version, pas à pas | [docs/publier.md](docs/publier.md) |
 | les vérifications de `checks/` | [docs/verifications.md](docs/verifications.md) |
 | les règles des noms, du texte, des jetons et des largeurs | [docs/regles.md](docs/regles.md) |
+| les règles des journaux de chaque appli | [docs/journaux.md](docs/journaux.md) |
 | l'histoire de chaque version | [CHANGELOG.md](CHANGELOG.md) |
 
 Une classe ou une fonction nouvelle se montre sur une page de la vitrine : `checks/coverage.js` échoue sinon.

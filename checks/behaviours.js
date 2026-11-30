@@ -19,6 +19,21 @@ const server = http.createServer((req, res) => {
     served += 1;
     return json(200, { lines, last: after + lines.length });
   }
+  // a journal in parts (8.4.0, docs/journaux.md): a run by the clock with nothing new, then one by hand with a detail,
+  // a warning and an error
+  if (req.url.startsWith('/api/jobs/claude/logs')) {
+    const after = +new URL(req.url, 'http://x').searchParams.get('after'), t = 1794200000;
+    const lines = after ? [] : [
+      { t, level: 'info', run: 7, pass: 'start', by: 'clock' }, { t: t + 2, level: 'info', run: 7, where: ['Revolut'], text: '42 opérations lues', took: 1.4 },
+      { t: t + 25, level: 'info', run: 7, pass: 'end', text: 'rien de changé', took: 25 },
+      { t: t + 600, level: 'info', run: 8, pass: 'start', by: 'hand', text: 'tous les comptes' },
+      { t: t + 602, level: 'info', run: 8, where: ['BoursoBank', 'Compte courant'], text: '12 opérations lues', took: 13.9 },
+      { t: t + 603, level: 'debug', run: 8, where: ['BoursoBank'], text: 'Page relue au 2e essai' },
+      { t: t + 610, level: 'warning', run: 8, where: ['Fortuneo', 'PEA'], text: 'Lignes du placement non lues : une colonne attendue manque' },
+      { t: t + 700, level: 'error', run: 8, where: ['Revolut'], text: 'Revolut ne répond pas : nouvel essai à 12h', took: 62 },
+      { t: t + 710, level: 'info', run: 8, pass: 'end', text: '12 opérations ajoutées', took: 110 }];
+    return json(200, { lines, last: after + lines.length });
+  }
   if (req.url === '/api/refused') return json(400, { detail: 'Refusé par le serveur' });
   if (req.url === '/api/studio-refused') return json(400, { error: { code: 'tool_error', message: 'Notion a répondu 502' } });
   if (req.url === '/api/echo') return json(200, { header: req.headers['x-test'] || null });
@@ -222,6 +237,30 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const opened = await p.evaluate(() => [document.querySelector('#job-claude [data-job="journal"]').getAttribute('aria-expanded'), !!document.querySelector('#job-claude .logs')]);
   await p.evaluate(() => drawJobs(false));
   assert(opened[0] === 'true' && opened[1] && !!(await p.evaluate(() => document.querySelector('#job-claude .logs'))), 'ds.jobs.open ouvre le journal d’une tâche, qui reste ouvert redessiné');
+  // its lines in parts: the runs as blocks, the latest first and open, the quiet one folded; each line in columns, its
+  // level in a word, where below the job, how long; the detail hidden until asked, « Soucis » only the warnings and errors
+  await p.waitForFunction(() => document.querySelectorAll('#job-claude .log-run').length === 2);
+  const parts = await p.evaluate(() => {
+    const runs = [...document.querySelectorAll('#job-claude .log-run')], cells = l => [...l.children].map(c => c.textContent);
+    return { open: runs.map(r => r.open), heads: runs.map(r => r.querySelector('.log-run-head').textContent),
+      lines: [...runs[0].querySelectorAll('.log-line')].map(cells), tones: [...runs[0].querySelectorAll('.log-line')].map(l => l.className),
+      dot: runs[0].querySelector('.log-run-head .sync-dot').className };
+  });
+  assert(JSON.stringify(parts.open) === '[true,false]' && /Lancé à la main · tous les comptes/.test(parts.heads[0]) && /en 1 min 50 s · 12 opérations ajoutées · 1 erreur · 1 attention/.test(parts.heads[0])
+    && /Horloge/.test(parts.heads[1]) && /en 25 s · rien de changé/.test(parts.heads[1]) && parts.dot === 'sync-dot is-bad',
+    'ds.jobs, le journal en morceaux : un bloc par passage, le dernier ouvert en haut, ce qui l’a lancé, sa durée, ses erreurs ' + JSON.stringify(parts.heads));
+  assert(JSON.stringify(parts.lines.map(l => l.slice(1))) === JSON.stringify([['Info', 'BoursoBank · Compte courant12 opérations lues', '14 s'],
+    ['Attention', 'Fortuneo · PEALignes du placement non lues : une colonne attendue manque', ''], ['Erreur', 'RevolutRevolut ne répond pas : nouvel essai à 12h', '1 min 2 s']])
+    && /^\d\d:\d\d:\d\d$/.test(parts.lines[0][0])
+    && JSON.stringify(parts.tones) === '["log-line","log-line is-mid","log-line is-bad"]',
+    'ds.jobs, une ligne en colonnes : l’heure, le niveau en mot, le « où », le message, la durée ; le détail caché ' + JSON.stringify(parts.lines));
+  await p.locator('#job-claude .log-show label').nth(1).click();
+  const issues = await p.evaluate(() => [document.querySelectorAll('#job-claude .log-run').length, [...document.querySelectorAll('#job-claude .log-level')].map(l => l.textContent).join()]);
+  await p.locator('#job-claude .log-show label').nth(2).click();
+  const detail = await p.evaluate(() => [...document.querySelectorAll('#job-claude .log-run[open] .log-level')].map(l => l.textContent).join());
+  await p.locator('#job-claude .log-show label').nth(0).click();
+  assert(JSON.stringify(issues) === '[1,"Attention,Erreur"]' && detail === 'Info,Détail,Attention,Erreur',
+    '« Soucis » ne garde que les passages et les lignes en attention ou en erreur, « Détail » montre tout ' + JSON.stringify([issues, detail]));
   // ds 2.19: the server's calls
   await p.setViewportSize({ width: 375, height: 812 });
   const calls = await p.evaluate(async () => {

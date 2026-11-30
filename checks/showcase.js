@@ -21,7 +21,9 @@ const server = http.createServer((req, res) => {
   }
   if (req.url.startsWith('/api/jobs/')) {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ lines: [{ t: 1794200000, level: 'INFO', text: 'Lecture de BoursoBank' }], last: 1 }));
+    return res.end(JSON.stringify({ lines: [{ t: 1794200000, level: 'info', run: 1, pass: 'start', by: 'clock' },
+      { t: 1794200002, level: 'info', run: 1, where: ['BoursoBank'], text: 'Lecture de BoursoBank : 12 opérations', took: 1.4 },
+      { t: 1794200004, level: 'info', run: 1, pass: 'end', text: '12 opérations ajoutées', took: 4 }], last: 3 }));
   }
   const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
   if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }

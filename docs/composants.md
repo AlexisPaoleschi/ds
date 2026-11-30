@@ -82,7 +82,7 @@ Une carte se plie avec `details.fold`, ou par son titre avec `ds.foldCard`.
 | `photokit.css` | le kit photo : `.dropzone`, `.upload-total`, `.upload-row`, `.tile-acts`, `button.box.on-photo`, `.is-picked`, `.tile-caption`, `.thumb-x`, `.viewer-bar.is-tools` |
 | `gallery.css` | le kit galerie, venu de Selecta : sa page, sa connexion, les cœurs, le choix, l’export, les notes, la cloche |
 | `doc.css` | les petites pages d’une appli (`body.doc`) ; une page légale d’un site (`body.doc.is-legal`) |
-| `settings.css` | la page de réglages, rangée sous `.settings` |
+| `settings.css` | la page de réglages, rangée sous `.settings` ; le journal d’une synchro : ses passages (`details.fold.log-run`, `.log-run-head`), ses lignes en colonnes (`.log-line`, `.log-time`, `.log-level`, `.log-where`, `.log-text`, `.log-took`) et le choix des lignes (`.tabs.log-show`) |
 
 * `.hero` seul est le bandeau des pages du site ; `.is-full` celui d’une page d’événement ; `.is-short.is-bottom` la couverture de Selecta.
 * La page donne sa photo au bandeau : `style="--hero-photo: url('/chemin/depuis/la/racine.jpg')"`. Le chemin part de la racine, puisque c’est le fichier du design system qui le lit.

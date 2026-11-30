@@ -1,4 +1,4 @@
-/* ds 8.3.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.4.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -2589,24 +2589,51 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .mem { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-text) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   :where(.settings) .err { color: var(--bad); font-size: var(--type-small-size); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   :where(.settings) .logbox { background: var(--bg); border-radius: var(--r-m); border: 1px solid var(--line-2); grid-column: 1 / -1; margin-top: var(--s-6); overflow: hidden; }
-  :where(.settings) .loghead { align-items: center; border-bottom: 1px solid var(--line); color: var(--dim); display: flex; font-size: var(--type-caption-size); gap: var(--s-10); justify-content: space-between; padding: var(--s-8) var(--s-12); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
+  :where(.settings) .loghead { align-items: center; border-bottom: 1px solid var(--line); color: var(--dim); display: flex; flex-wrap: wrap; font-size: var(--type-caption-size); gap: var(--s-6) var(--s-10); padding: var(--s-6) var(--s-12); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   :where(.settings) .loghead .live { align-items: center; display: inline-flex; gap: var(--s-8); }
-  :where(.settings) .loghead a { color: var(--dim); text-decoration: none; white-space: nowrap; }
+  /* which lines the journal shows (8.4.0): all but the detail, only the warnings and errors, or everything */
+  :where(.settings) .loghead .log-show { --tab-py: var(--s-2); --tab-px: var(--s-8); }
+  :where(.settings) .loghead a { color: var(--dim); margin-left: auto; text-decoration: none; white-space: nowrap; }
   :where(.settings) .loghead a:hover { color: var(--accent-text); }
-  :where(.settings) .logs { font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-text) var(--mono); max-height: 380px; overflow: auto; overscroll-behavior: contain; padding: var(--s-8) 0 var(--s-10); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  :where(.settings) .log-line { display: grid; gap: var(--s-10); grid-template-columns: 64px minmax(0, 1fr); padding: 0 var(--s-12); }
+  :where(.settings) .logs { font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-text) var(--mono); max-height: 420px; overflow: auto; overscroll-behavior: contain; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
+  /* a run (8.4.0): a block that folds, its head saying when and what started it, then how it ended, how long it took,
+     and its errors and warnings; the latest first */
+  :where(.settings) .log-run { border-bottom: 1px solid var(--line); padding-bottom: var(--s-4); }
+  :where(.settings) .log-run:not([open]) { padding-bottom: 0; }
+  :where(.settings) .log-run > .log-run-head { flex-wrap: wrap; gap: var(--s-2) var(--s-8); padding: var(--s-6) var(--s-12); }
+  :where(.settings) .log-run-head .log-time { color: var(--faint); font-variant-numeric: tabular-nums; }
+  :where(.settings) .log-run-head .log-by { color: var(--ink); font-weight: var(--type-strong-weight); }
+  :where(.settings) .log-run-head .log-sum { color: var(--dim); }
+  :where(.settings) .log-run-head .log-sum > span { white-space: nowrap; }
+  :where(.settings) .log-run-head .log-sum .is-mid { color: var(--mid); }
+  :where(.settings) .log-run-head .log-sum .is-bad { color: var(--bad); }
+  :where(.settings) .sync-dot.is-mid { background: var(--mid); }
+  /* a line, in columns: its time, its level in a word, where below the job and what happened, how long it took; under
+     its run's head, its time under the head's */
+  :where(.settings) .log-line { display: grid; gap: var(--s-10); grid-template-columns: 64px 72px minmax(0, 1fr) auto; padding: 0 var(--s-12) 0 calc(var(--s-12) + var(--s-16)); }
   :where(.settings) .log-line .log-time { color: var(--faint); font-variant-numeric: tabular-nums; }
+  :where(.settings) .log-line .log-level { color: var(--dim); }
   :where(.settings) .log-line .log-text { color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; }
-  :where(.settings) .log-line.banner { margin-top: var(--s-8); }
-  :where(.settings) .log-line.banner:first-child { margin-top: 0; }
-  :where(.settings) .log-line.banner .log-text { color: var(--accent-text); font-weight: var(--type-strong-weight); }
-  :where(.settings) .log-line.is-mid .log-text { color: var(--mid); }
-  :where(.settings) .log-line.is-bad .log-text { color: var(--bad); }
-  :where(.settings) .logs .log-empty { color: var(--faint); padding: 0 var(--s-12); }
+  :where(.settings) .log-line .log-where { color: var(--dim); margin-right: var(--s-8); }
+  :where(.settings) .log-line .log-took { color: var(--faint); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  :where(.settings) .log-line.is-mid :is(.log-level, .log-text) { color: var(--mid); }
+  :where(.settings) .log-line.is-bad :is(.log-level, .log-text) { color: var(--bad); }
+  :where(.settings) .log-line.is-faint :is(.log-level, .log-text, .log-where) { color: var(--faint); }
+  :where(.settings) .logs .log-empty { color: var(--faint); margin: 0; padding: var(--s-8) var(--s-12); }
 @media (max-width: 768px) {
   /* the bar of links to the cards, for a phone where the page is long */
   :where(.settings) .jump { display: flex; }
-  :where(.settings) .log-line { gap: 0; grid-template-columns: 1fr; }
+  /* on a phone, « Tout sur Render » beside the state, the choice of lines below; a run's head on two lines, what
+     started it, then how it ended */
+  :where(.settings) .loghead .log-show { order: 3; }
+  :where(.settings) .log-run-head .log-by { flex: 1 1 0; min-width: 0; }
+  :where(.settings) .log-run-head .log-sum { flex-basis: 100%; order: 4; padding-left: var(--s-16); }
+  /* on a phone, the time, the level and how long on one line, what happened below */
+  :where(.settings) .log-line { gap: 0 var(--s-8); grid-template-areas: "time level took" "text text text"; grid-template-columns: auto minmax(0, 1fr) auto; padding: var(--s-2) var(--s-12); }
+  :where(.settings) .log-line .log-time { grid-area: time; }
+  :where(.settings) .log-line .log-level { grid-area: level; }
+  :where(.settings) .log-line .log-text { grid-area: text; }
+  :where(.settings) .log-line .log-took { grid-area: took; }
   :where(.settings) .job-parts li { grid-template-columns: auto minmax(0, 1fr); }
   :where(.settings) .job-parts li:has(> label.switch) { grid-template-columns: auto auto minmax(0, 1fr); }
   :where(.settings) .job-part-when { grid-column: -2; }

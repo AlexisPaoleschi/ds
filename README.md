@@ -50,4 +50,5 @@ for c in checks/*.js; do node "$c"; done
 | 🚀 [Publier](docs/publier.md) | d’un changement dans `src/` à la copie dans les quatre applis |
 | 🧪 [Vérifications](docs/verifications.md) | ce que vérifie chaque script de `checks/` |
 | 📐 [Règles](docs/regles.md) | une seule façon de nommer, les quinze rôles du texte, les jetons, les largeurs |
+| 📜 [Journaux](docs/journaux.md) | comment chaque appli écrit ses journaux, et le panneau « Journal » qui les montre |
 | 🤖 [Consignes pour Claude](CLAUDE.md) | les règles à suivre dans ce dépôt |

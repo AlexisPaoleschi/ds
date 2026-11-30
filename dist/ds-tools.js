@@ -1,4 +1,4 @@
-/* ds 8.3.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.4.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -12,12 +12,22 @@
           journal: "Journal", run: "Lancer", runNow: " maintenant", started: "Lancé", running: "En cours", allLogs: "Tout sur Render ↗",
           live: "En direct, passage en cours", lastRuns: "Derniers passages", loading: "Chargement…", loaded: "Chargement terminé", failed: "Échec",
           nothing: "Rien d’écrit depuis le démarrage du serveur.", journalOf: function (x) { return "Journal : " + x; },
+          levels: { info: "Info", warning: "Attention", error: "Erreur", debug: "Détail" },
+          by: { clock: "Horloge", hand: "Lancé à la main", webhook: "Webhook", boot: "Démarrage" },
+          shows: { all: "Tout", issues: "Soucis", debug: "Détail" }, show: "Lignes montrées", none: "Rien à montrer avec ce choix.",
+          runOn: "en cours", tookIn: function (x) { return "en " + x; }, loose: "Hors passage",
+          errors: function (n) { return n + (n > 1 ? " erreurs" : " erreur"); }, warnings: function (n) { return n + (n > 1 ? " attentions" : " attention"); },
           retry: "Réessayer", tryingAgain: "nouvel essai…", stillFailing: "toujours impossible.", upToDate: "à jour",
           jobGood: "dernier passage réussi", jobBad: "dernier passage en erreur", jobRun: "en cours", jobNone: "pas encore passé", jobOff: "en pause" },
     en: { openFilters: "Open the filters", closeFilters: "Close the filters",
           journal: "Log", run: "Run", runNow: " now", started: "Started", running: "Running", allLogs: "All on Render ↗",
           live: "Live, running now", lastRuns: "Last runs", loading: "Loading…", loaded: "Loading done", failed: "Failed",
           nothing: "Nothing written since the server started.", journalOf: function (x) { return "Log: " + x; },
+          levels: { info: "Info", warning: "Warning", error: "Error", debug: "Detail" },
+          by: { clock: "Clock", hand: "Run by hand", webhook: "Webhook", boot: "Start" },
+          shows: { all: "All", issues: "Issues", debug: "Detail" }, show: "Lines shown", none: "Nothing to show with this choice.",
+          runOn: "running", tookIn: function (x) { return "in " + x; }, loose: "Outside a run",
+          errors: function (n) { return n + (n > 1 ? " errors" : " error"); }, warnings: function (n) { return n + (n > 1 ? " warnings" : " warning"); },
           retry: "Try again", tryingAgain: "trying again…", stillFailing: "still failing.", upToDate: "up to date",
           jobGood: "last run fine", jobBad: "last run failed", jobRun: "running", jobNone: "not run yet", jobOff: "paused" }
   });
@@ -129,19 +139,123 @@
      own. run (a function that starts it and returns a promise; no button without it),
      running, paused, own (a node: its switch; a switch for one of its parts is that part's, 8.0.0: the row of switches,
      subs, is gone)}. « Journal » opens the job's last lines, read from GET /api/jobs/<key>/logs?after=<n>
-     every 2 s while it is open and the page seen; the list follows its end unless one scrolls up. logsLink: where all
-     the lines are; reload: what to call once a job was started. Call it again with the jobs' new state: the open logs stay.
+     every 2 s while it is open and the page seen. logsLink: where all the lines are; reload: what to call once a job was
+     started. Call it again with the jobs' new state: the open logs stay.
+     The journal (8.4.0, the rules in docs/journaux.md): each line comes in parts, {t, level, text, where, took, run, pass,
+     by}: its time (seconds), its level (info, warning, error or debug, written as a word: Info, Attention, Erreur,
+     Détail), where it happened below the job (["Alexis", "Posts"]), what happened, how long it took (seconds), and the
+     run it belongs to. A run opens with a line whose pass is "start" (by: clock, hand, webhook, boot, or the app's own
+     words; its text adds what started it) and closes with "end" (its text the outcome, its took the run's length). The
+     runs are blocks, the latest first, each line inside in its order: the latest, one still running and one with a
+     warning or an error open, the others folded (what one opens or folds stays so). « Tout », « Soucis », « Détail »
+     choose the lines shown: the detail is hidden unless asked, and the choice stays on the device. A line written before
+     (only {t, level, text}) is still read: its ✖ and ⚠ give its level, and a « ===== … » line opens a run.
      It draws ds buttons (.btn, .is-act for « Lancer » and an open « Journal », found by [data-job="run"] and
      [data-job="journal"]) and returns holder.
      A job's block has the id « job-<key> »; ds.jobs.open(key) opens its journal as its button does, for a page's address
      that asks for it (/settings#patreon/journal). */
   var logs = {};
-  function logState(key) { return logs[key] || (logs[key] = { open: false, lines: [], last: 0, stick: true, top: 0, list: null, loaded: false, busy: false }); }
-  function lineEl(x) {
-    var bad = /^(ERROR|ERREUR|CRITICAL)$/.test(x.level) || x.text.indexOf("✖") >= 0;
-    var warn = !bad && (/^(WARNING|ATTENTION)$/.test(x.level) || x.text.indexOf("⚠") >= 0);
-    var at = _.intl("DateTimeFormat", "fr-FR", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(date(x.t));
-    return el("div", "log-line" + (/^=====/.test(x.text) ? " banner" : "") + (bad ? " is-bad" : warn ? " is-mid" : ""), [tag("span", "log-time", at), tag("span", "log-text", x.text)]);
+  function logState(key) { return logs[key] || (logs[key] = { open: false, lines: [], last: 0, top: 0, list: null, loaded: false, busy: false, runs: {} }); }
+  var SHOW_KEY = "ds-journal-show";
+  function shownLevels() { var v = _.read(SHOW_KEY); return v === "issues" || v === "debug" ? v : "all"; }
+  // a line's level, one of four: what the app wrote (in English or in French), or for a line written before 8.4.0 its symbol
+  function levelOf(x) {
+    var l = String(x.level || "").toLowerCase(), text = String(x.text || "");
+    if (/^(error|erreur|critical|fatal)$/.test(l) || (!x.pass && text.indexOf("✖") >= 0)) return "error";
+    if (/^(warning|warn|attention)$/.test(l) || (!x.pass && text.indexOf("⚠") >= 0)) return "warning";
+    if (/^(debug|detail|détail|trace)$/.test(l)) return "debug";
+    return "info";
+  }
+  var TONE = { error: "is-bad", warning: "is-mid", debug: "is-faint", info: "" };
+  // how long, in words a person reads: 1,4 s, 23 s, 1 min 2 s, 1 h 5 min
+  function took(sec) {
+    sec = +sec;
+    if (!(sec >= 0)) return "";
+    if (sec < 10) return _.intl("NumberFormat", _.english() ? "en-GB" : "fr-FR", { maximumFractionDigits: 1 }).format(sec) + " s";
+    sec = Math.round(sec);
+    if (sec < 60) return sec + " s";
+    if (sec < 3600) return Math.floor(sec / 60) + " min" + (sec % 60 ? " " + (sec % 60) + " s" : "");
+    return Math.floor(sec / 3600) + " h" + (Math.floor(sec % 3600 / 60) ? " " + Math.floor(sec % 3600 / 60) + " min" : "");
+  }
+  function clock(t) { return _.intl("DateTimeFormat", "fr-FR", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(date(t)); }
+  // one line, in columns: its time, its level in a word (its colour only adds to it), where below the job, what
+  // happened, how long it took
+  function lineEl(x, w) {
+    var lv = levelOf(x), where = Array.isArray(x.where) ? x.where.filter(Boolean).join(" · ") : String(x.where || "");
+    return el("div", "log-line" + (TONE[lv] ? " " + TONE[lv] : ""), [
+      tag("span", "log-time", clock(x.t)),
+      tag("span", "log-level", w.levels[lv]),
+      el("span", "log-text", [where ? tag("span", "log-where", where) : null, String(x.text || "").replace(/^\s*[✖⚠✓]\s*/, "")]),
+      tag("span", "log-took", x.took != null && x.took !== "" ? took(x.took) : "")]);
+  }
+  // the lines in runs: a run's lines by its id; a line before 8.4.0 that starts « ===== » opens one, the lines after it
+  // without a run going in it; the other lines without a run in blocks of their own, between the runs
+  function runsOf(lines) {
+    var blocks = [], byId = {}, legacy = null, loose = null;
+    lines.forEach(function (x, i) {
+      var b;
+      if (x.run != null && x.run !== "") {
+        b = byId[x.run];
+        if (!b) { b = byId[x.run] = { id: "r" + x.run, start: null, end: null, lines: [], t: x.t }; blocks.push(b); }
+        legacy = null; loose = null;
+      } else if (/^=====/.test(String(x.text || ""))) {
+        b = legacy = { id: "l" + x.t + "-" + i, start: { t: x.t, by: "", text: String(x.text).replace(/^=+\s*|\s*=+$/g, "") }, end: null, lines: [], t: x.t, old: true };
+        blocks.push(b); loose = null;
+        return;
+      } else if (legacy) {
+        b = legacy;
+      } else {
+        if (!loose) { loose = { id: "o" + x.t + "-" + i, loose: true, lines: [], t: x.t }; blocks.push(loose); }
+        b = loose;
+      }
+      if (x.pass === "start") b.start = x;
+      else if (x.pass === "end") b.end = x;
+      else b.lines.push(x);
+    });
+    blocks.forEach(function (b) {
+      b.errors = b.lines.filter(function (x) { return levelOf(x) === "error"; }).length + (b.end && levelOf(b.end) === "error" ? 1 : 0);
+      b.warnings = b.lines.filter(function (x) { return levelOf(x) === "warning"; }).length + (b.end && levelOf(b.end) === "warning" ? 1 : 0);
+    });
+    return blocks.reverse();
+  }
+  // a run's head: when it started and what started it; then how it ended, how long it took, and its errors and warnings
+  function runHead(b, w, running) {
+    if (b.loose) return el("summary", "log-run-head", [tag("span", "log-time", clock(b.t)), tag("span", "log-by", w.loose)]);
+    var s = b.start || {}, by = w.by[s.by] || s.by || "", said = [by, s.text].filter(Boolean).join(" · ");
+    var tone = b.errors ? "is-bad" : b.warnings ? "is-mid" : b.end ? "is-good" : running ? "is-running" : "";
+    var dot = tag("i", "sync-dot" + (tone ? " " + tone : ""));
+    dot.setAttribute("aria-hidden", "true");
+    // how it ended, in grey; its errors and warnings in their colour
+    var out = [];
+    if (b.end) {
+      if (b.end.took != null && b.end.took !== "") out.push(w.tookIn(took(b.end.took)));
+      if (b.end.text) out.push(b.end.text);
+    } else if (running || !b.old) out.push(w.runOn);
+    var sum = tag("span", "log-sum", out.join(" · "));
+    [[b.errors, w.errors, "is-bad"], [b.warnings, w.warnings, "is-mid"]].forEach(function (c) {
+      if (!c[0]) return;
+      if (sum.childNodes.length) sum.append(" · ");
+      sum.append(tag("span", c[2], c[1](c[0])));
+    });
+    return el("summary", "log-run-head", [dot, tag("span", "log-time", clock((b.start && b.start.t) || b.t)), tag("span", "log-by", said), sum]);
+  }
+  // the journal's lines, drawn again whole when new ones come (at most 800): its runs and the lines the choice shows
+  function drawLogs(st, list, running) {
+    var w = words(), show = shownLevels(), first = true;
+    var keep = function (x) { var lv = levelOf(x); return show === "debug" || (show === "issues" ? lv === "error" || lv === "warning" : lv !== "debug"); };
+    var blocks = runsOf(st.lines).filter(function (b) { return show !== "issues" || b.errors || b.warnings; });
+    if (!st.lines.length) { list.replaceChildren(tag("p", "log-empty", st.loaded ? w.nothing : w.loading)); return; }
+    if (!blocks.length) { list.replaceChildren(tag("p", "log-empty", w.none)); return; }
+    list.replaceChildren.apply(list, blocks.map(function (b) {
+      var d = tag("details", "fold log-run" + (b.loose ? " is-loose" : "")), rows = b.lines.filter(keep);
+      var live = first && !b.end && !b.loose && running;
+      d.open = b.id in st.runs ? st.runs[b.id] : (first || live || b.errors > 0 || b.warnings > 0);
+      first = false;
+      d.addEventListener("toggle", function () { st.runs[b.id] = d.open; });
+      d.append(runHead(b, w, live));
+      rows.forEach(function (x) { d.append(lineEl(x, w)); });
+      return d;
+    }));
   }
   function fetchLogs(key) {
     var st = logState(key);
@@ -151,14 +265,13 @@
       st.busy = false;
       var first = !st.loaded, list = st.list;
       st.loaded = true;
-      if (!d.lines.length) { if (first && list) list.replaceChildren(tag("p", "log-empty", words().nothing)); return; }
+      if (!d.lines.length && !first) return;
       st.lines = st.lines.concat(d.lines).slice(-800);
-      st.last = d.last;
+      if (d.lines.length) st.last = d.last;
       if (!list || !list.isConnected) return;
-      if (first) list.textContent = "";
-      d.lines.forEach(function (x) { list.append(lineEl(x)); });
-      while (list.children.length > 800) list.removeChild(list.firstChild);
-      if (st.stick) list.scrollTop = list.scrollHeight;
+      var top = list.scrollTop;
+      drawLogs(st, list, st.running);
+      list.scrollTop = top;
     }).catch(function () { st.busy = false; });
   }
   setInterval(function () {
@@ -217,25 +330,32 @@
         if (st.open) fetchLogs(j.key);
       });
       var panel = null;
+      st.running = !!j.running;
       if (st.open) {
         var lines = tag("div", "logs");
         lines.setAttribute("role", "log");
         lines.setAttribute("aria-label", w.journalOf(j.label));
         lines.tabIndex = 0;
-        if (st.lines.length) st.lines.forEach(function (x) { lines.append(lineEl(x)); });
-        else lines.append(tag("p", "log-empty", st.loaded ? w.nothing : w.loading));
-        lines.addEventListener("scroll", function () {
-          st.stick = lines.scrollTop + lines.clientHeight >= lines.scrollHeight - 8;
-          st.top = lines.scrollTop;
-        });
+        drawLogs(st, lines, st.running);
+        lines.addEventListener("scroll", function () { st.top = lines.scrollTop; });
         st.list = lines;
-        // drawn again with its job, the list keeps its place, or follows the end
-        requestAnimationFrame(function () { lines.scrollTop = st.stick ? lines.scrollHeight : st.top; });
+        // drawn again with its job, the list keeps its place
+        requestAnimationFrame(function () { lines.scrollTop = st.top; });
         var link = null;
         if (opts.logsLink) { link = tag("a", "", w.allLogs); link.href = opts.logsLink; link.target = "_blank"; link.rel = "noopener"; }
         var live = el("span", "live", [tag("i", "sync-dot" + (j.running ? " is-running" : "")), j.running ? w.live : w.lastRuns]);
         live.firstChild.setAttribute("aria-hidden", "true");
-        panel = el("div", "logbox", [el("div", "loghead", [live, link]), lines]);
+        // which lines: all but the detail, only the warnings and errors, or everything; the same for every journal
+        var pick = tag("div", "tabs log-show");
+        pick.setAttribute("role", "radiogroup");
+        pick.setAttribute("aria-label", w.show);
+        ["all", "issues", "debug"].forEach(function (v) {
+          var r = tag("input", "visually-hidden");
+          r.type = "radio"; r.name = "log-show-" + j.key; r.value = v; r.checked = shownLevels() === v;
+          r.addEventListener("change", function () { _.write(SHOW_KEY, v); Object.keys(logs).forEach(function (k) { if (logs[k].list && logs[k].list.isConnected) drawLogs(logs[k], logs[k].list, logs[k].running); }); draw(); });
+          pick.append(el("label", "", [r, w.shows[v]]));
+        });
+        panel = el("div", "logbox", [el("div", "loghead", [live, pick, link]), lines]);
       }
       // its dot says the job's state in its colour; a screen reader hears it in words
       var block = el("div", "job", [

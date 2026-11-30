@@ -36,9 +36,21 @@ window.fetch = function (url, o) {
   if (/\/api\/jobs\/[^/]+\/logs/.test(String(url))) {
     var t = Date.now() / 1000, after = +((String(url).match(/after=(\d+)/) || [])[1] || 0);
     if (after >= 4) return Promise.resolve(new Response(JSON.stringify({ lines: [], last: 4 }), { headers: { "Content-Type": "application/json" } }));
+    // two runs of Patreon, in parts (docs/journaux.md): the one started by hand, then one by the clock with nothing new
+    var a = ["Alexis"], k = ["Katline"];
     return Promise.resolve(new Response(JSON.stringify({ lines: [
-      { t: t - 120, level: "INFO", text: "===== Patreon · passage de 11h00 =====" }, { t: t - 110, level: "INFO", text: "214 posts lus" },
-      { t: t - 100, level: "WARNING", text: "⚠ 2 posts sans date, laissés" }, { t: t - 90, level: "ERROR", text: "✖ Notion a refusé une ligne" }], last: 4 }),
+      { t: t - 900, level: "info", run: 1, pass: "start", by: "clock" },
+      { t: t - 896, level: "info", run: 1, where: a.concat("Posts"), text: "1 018 posts sur Patreon, 1 020 dans Notion : aucun nouveau ni modifié", took: 3.8 },
+      { t: t - 880, level: "info", run: 1, where: k.concat("Posts"), text: "602 posts sur Patreon : aucun nouveau ni modifié", took: 2.1 },
+      { t: t - 875, level: "info", run: 1, pass: "end", text: "rien de changé", took: 25 },
+      { t: t - 120, level: "info", run: 2, pass: "start", by: "hand", text: "toutes les lignes en marche" },
+      { t: t - 118, level: "info", run: 2, where: a, text: "Campagne lue : 2 745 membres, payants et gratuits, sur 5 paliers" },
+      { t: t - 104, level: "info", run: 2, where: a.concat("Posts"), text: "1 018 posts sur Patreon, 1 020 dans Notion : aucun nouveau ni modifié", took: 13.9 },
+      { t: t - 103, level: "debug", run: 2, where: a.concat("Posts"), text: "Page 3 sur 21 relue au 2e essai (Patreon a mis 30 s à répondre)" },
+      { t: t - 80, level: "info", run: 2, where: a.concat("Revenus, ventes et boutique"), text: "Ventes : 370 lues, aucune nouvelle ni changée", took: 23 },
+      { t: t - 70, level: "warning", run: 2, where: k.concat("Chiffres des posts"), text: "Notion a refusé 2 écritures sur 40 : reprises au prochain passage", took: 8 },
+      { t: t - 62, level: "error", run: 2, where: k.concat("Membres"), text: "Membres non lus (Patreon ne répond pas) : nouvel essai à 15h05, rien n’est perdu", took: 30 },
+      { t: t - 48, level: "info", run: 2, pass: "end", text: "1 post ajouté", took: 72 }], last: 4 }),
       { headers: { "Content-Type": "application/json" } }));
   }
   return realFetch.apply(this, arguments);

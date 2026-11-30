@@ -1,5 +1,13 @@
 # Changelog
 
+## 8.4.0 · 30 novembre 2026
+
+- `docs/journaux.md` : les règles des journaux, les mêmes pour toutes les applis. Chaque ligne dit où elle se passe (la synchro, le compte, la ligne des réglages, avec les noms de la page), puis ce qui s'est passé en une phrase qui se lit seule, chaque chiffre avec son mot, la durée à la fin. Quatre niveaux (Info, Attention, Erreur, Détail), en mots et sans symbole écrit à la main ; un passage s'ouvre sur ce qui l'a lancé et se ferme sur son résultat ; rien de privé, jamais.
+- Le journal de `ds.jobs` lit des lignes en morceaux (`t`, `level`, `text`, `where`, `took`, `run`, `pass`, `by`). Chaque passage est un bloc qui se replie, le plus récent en haut : sa tête dit l'heure, ce qui l'a lancé (l'horloge, la main, un webhook, le démarrage), sa durée, son résultat, ses erreurs et ses attentions. Le dernier, celui en cours et ceux qui ont un souci sont ouverts.
+- Chaque ligne a ses colonnes : l'heure, le niveau en mot, le compte et la ligne des réglages, le message, la durée (« 1,4 s », « 23 s », « 1 min 2 s »). Sur un téléphone, l'heure, le niveau et la durée sur une ligne, le reste dessous.
+- « Tout », « Soucis », « Détail » choisissent les lignes montrées : le détail (les nouveaux essais, les étapes fines) est caché sauf si on le demande, et le choix reste sur l'appareil.
+- Une ligne écrite à l'ancienne (`{t, level, text}`) se lit encore, le temps que les applis passent aux morceaux : ses ✖ et ⚠ donnent son niveau, une ligne « ===== » ouvre un passage.
+
 ## 8.3.1 · 30 novembre 2026
 
 - `ds.chart.lines` : la dernière valeur de chaque courbe reste à côté du graphique, près de sa courbe. Les plus grandes passent d'abord, chacune à la hauteur de sa courbe ou à une étiquette d'écart au plus ; celle qui ne trouve pas de place est laissée à la légende, qui donne toutes les valeurs. Avec les onze comptes de Bank sur un téléphone, la plupart serrés sous 10k€, elles descendaient sous les mois jusque sur la légende.
