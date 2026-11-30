@@ -31,7 +31,7 @@
         summary: "7 comptes lus, 1 placement en échec", bad: true, run: function () { return new Promise(function (ok) { setTimeout(ok, 1200); }); },
         parts: [{ name: "Comptes", every: "4 fois par jour", when: "dernière lecture à 11h10 · prochaine vers 12h", state: true, on: true,
             toggle: function () { return new Promise(function (ok) { setTimeout(ok, 400); }); } },
-          { name: "Placements", every: "chaque matin", when: "refusés à 6h05, session expirée · nouvel essai dans 1h", state: false, on: true,
+          { name: "Placements", every: "chaque matin", when: "refusés à 6h05, session expirée · nouvel essai dans 1 h", state: false, on: true,
             toggle: function () { return new Promise(function (ok) { setTimeout(ok, 400); }); } },
           { name: "Cartes cadeaux", every: "chaque matin", when: "en pause", state: null, on: false,
             toggle: function () { return new Promise(function (ok) { setTimeout(ok, 400); }); } }] },
