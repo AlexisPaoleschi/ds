@@ -38,7 +38,8 @@
   .chart-lines-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-10); min-width: 0; padding-top: var(--s-14); }
   .chart-lines-plot { position: relative; min-width: 0; cursor: crosshair; touch-action: pan-y; }
   .chart-lines-svg { display: block; width: 100%; height: var(--lines-h); overflow: visible; }
-  .chart-lines-y { position: absolute; left: 0; transform: translateY(calc(-100% - var(--s-2))); color: var(--faint); pointer-events: none;
+  /* a step's figure on the card's ground, so that a curve passing under it does not cross it out (8.3.1) */
+  .chart-lines-y { position: absolute; left: 0; transform: translateY(calc(-100% - var(--s-2))); color: var(--faint); pointer-events: none; background: var(--card-bg); padding-right: var(--s-4);
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-lines-ends { position: relative; min-width: 6ch; }
   .chart-lines-end { position: absolute; left: 0; transform: translateY(-50%); color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink), var(--ink)); white-space: nowrap;

@@ -1,4 +1,4 @@
-/* ds 8.3.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.3.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -1394,7 +1394,7 @@
   /* several curves on one scale fitted to them (8.2.0): round steps around their lowest and highest values, not from 0,
      so that a balance's moves stay readable; drawn in a 1000 × 240 box stretched to the chart's width, the lines kept
      thin. The scale's steps and the months are HTML over it, the last values in a column of their own on its right
-     (moved apart when two would touch) */
+     (moved apart when two would touch, left out when there is no room near their curve) */
   function lines(holder, series, o) {
     o = o || {};
     var all = (series || []).filter(function (x) { return x && x.points && x.points.length > 1; });
@@ -1449,11 +1449,21 @@
       m.style.left = (X(i) / W * 100) + "%";
       months.append(m);
     });
-    // each curve's last value on its right, in its colour, never on top of another
-    var last = all.map(function (x) { return { y: Y(x.points[n - 1].v) / H * 100, text: tight(x.points[n - 1].v), color: x.color }; })
-      .sort(function (a, b) { return a.y - b.y; });
-    for (var k = 1; k < last.length; k++) if (last[k].y - last[k - 1].y < 7) last[k].y = last[k - 1].y + 7;
-    last.forEach(function (e) { var v = paint(el("span", "chart-lines-end", e.text), e.color); v.style.top = e.y + "%"; ends.append(v); });
+    // each curve's last value on its right, in its colour, beside its curve: the largest first, each at its curve's height
+    // or at most one label away, never on another and never out of the plot. One that finds no room is left out, the
+    // legend giving every value: eleven accounts packed under 10k€ ran down past the months onto the legend (8.3.1)
+    var GAP = 7, placed = [];
+    all.map(function (x) { var v = x.points[n - 1].v; return { y: Y(v) / H * 100, v: v, text: tight(v), color: x.color }; })
+      .sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); })
+      .forEach(function (e) {
+        var spots = [e.y];
+        placed.forEach(function (q) { spots.push(q.y - GAP, q.y + GAP); });
+        var free = spots.filter(function (y) {
+          return y >= 0 && y <= 100 && Math.abs(y - e.y) <= GAP + 1e-6 && placed.every(function (q) { return Math.abs(q.y - y) >= GAP - 1e-6; });
+        }).sort(function (a, b) { return Math.abs(a - e.y) - Math.abs(b - e.y); });
+        if (free.length) placed.push({ y: free[0], text: e.text, color: e.color });
+      });
+    placed.forEach(function (e) { var v = paint(el("span", "chart-lines-end", e.text), e.color); v.style.top = e.y + "%"; ends.append(v); });
     // the pointer or the finger: the day, and each curve's value on it
     var cur = el("i", "chart-cursor"), tip = el("span", "chart-tip chart-lines-tip");
     cur.hidden = tip.hidden = true;

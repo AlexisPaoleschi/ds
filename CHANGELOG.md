@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.3.1 · 30 novembre 2026
+
+- `ds.chart.lines` : la dernière valeur de chaque courbe reste à côté du graphique, près de sa courbe. Les plus grandes passent d'abord, chacune à la hauteur de sa courbe ou à une étiquette d'écart au plus ; celle qui ne trouve pas de place est laissée à la légende, qui donne toutes les valeurs. Avec les onze comptes de Bank sur un téléphone, la plupart serrés sous 10k€, elles descendaient sous les mois jusque sur la légende.
+- Les paliers de l'échelle (« 30k€ ») sont posés sur le fond de la carte : une courbe qui passe dessous ne les barre plus.
+- `checks/studio.js` se relance : un nom en double l'arrêtait depuis 8.2.0. Il vérifie aussi onze courbes serrées.
+
 ## 8.3.0 · 30 novembre 2026
 
 - Vitrine : le petit texte pèse 400 au lieu de 500, comme le texte et non plus comme le texte fort. Les dates sous un choix de séance, l'aide sous une case, l'adresse d'un lieu et les temps de trajet se lisent comme des précisions : ils pesaient autant que les noms qu'ils précisent.
