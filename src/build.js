@@ -13,7 +13,12 @@
    the next, as a tab list does.
    ds.meter(value, of, {label, color, cls}): a bar of value against of (.meter); ds.legend(items): the legend under a gauge,
    [{label, value, color, open}] (open: the part still to come, a ring); both have .html(…) for strings.
-   ds.median(list) and ds.mean(list): of the figures in a list (null when there is none). */
+   ds.median(list) and ds.mean(list): of the figures in a list (null when there is none).
+   ds.seeAll(holder, {count, shown, words, text, onOpen}) (8.6.0): the link at the foot of a list cut at a few lines,
+   « Tout voir, 48 arrivées → » (a button.go-link and the sprite's arrow), only when the list holds more than it shows
+   (count over shown); words: the lines' noun, [one, many] or one word (its plural by ds.plural); text: other words in
+   place of « Tout voir, 48 arrivées »; onOpen(button): what it opens, the whole list in a sheet (ds.listSheet). Gives
+   back the button, or null when there is nothing more to see (the holder then emptied). */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._, h = ds.h;
@@ -139,5 +144,18 @@
   }
   function mean(xs) { var a = figures(xs); return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
 
-  ds.tile = tile; ds.tiles = tiles; ds.card = card; ds.tabs = tabs; ds.meter = meter; ds.legend = legend; ds.median = median; ds.mean = mean;
+  /* ---------- the foot of a cut list ---------- */
+  var WORDS = _.table({ fr: { all: "Tout voir, " }, en: { all: "See all, " } });
+  function seeAll(holder, o) {
+    o = o || {};
+    holder = _.find(holder);
+    var n = o.count || 0, w = list(o.words), more = o.shown == null || n > o.shown;
+    var said = o.text || _.words(WORDS).all + (w.length ? ds.count(n, w[0], w[1]) : ds.number(n));
+    var b = more ? h("button", { type: "button", class: "go-link" }, [said, ds.ico("arrow-right")]) : null;
+    if (b && o.onOpen) b.addEventListener("click", function () { o.onOpen(b); });
+    if (holder) holder.replaceChildren.apply(holder, b ? [b] : []);
+    return b;
+  }
+
+  ds.tile = tile; ds.tiles = tiles; ds.card = card; ds.tabs = tabs; ds.meter = meter; ds.legend = legend; ds.median = median; ds.mean = mean; ds.seeAll = seeAll;
 })();

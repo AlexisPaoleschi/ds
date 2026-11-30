@@ -73,7 +73,9 @@
 /* A search field and its cross (.search-field > input + .search-clear): the cross shows once something is typed, on a
    phone too, where the browser drew none, and empties the field (ds.js tells the page, as typing would). The browser's
    own cross goes. The field needs a placeholder: an empty field is one that shows it, whoever emptied it. */
-  .search-field { position: relative; display: block; min-width: 0; }
+  /* as wide as its placeholder at the least (--search-min, 8.6.0: « Chercher un nom » was cut in a narrow column), never
+     wider than its place */
+  .search-field { position: relative; display: block; min-width: min(100%, var(--search-min)); }
   .search-field > input { width: 100%; padding-right: calc(var(--field-px) + var(--field-btn-h)); }
   .search-field > input::-webkit-search-cancel-button, .search-field > input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
   .search-field > .search-clear { position: absolute; top: 0; bottom: 0; right: var(--s-4); display: flex; align-items: center; justify-content: center;

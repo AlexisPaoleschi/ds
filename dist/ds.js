@@ -1,4 +1,4 @@
-/* ds 8.5.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.6.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The core every bundle of ds starts with (ds.js, ds-photo.js, ds-site.js): the small helpers its modules share, written
    once. A page that links several bundles keeps the first core, so that its listeners are wired once.
    Public: ds.h(tag, attrs, kids) builds a node: attrs.class, attrs.text, attrs.style, on… as real listeners (an inline
@@ -714,10 +714,18 @@
   // a figure too long for its tile: the largest of the sizes a pixel apart under its own (down to the smallest text) at
   // which it holds, found in a few steps, halving the choice each time, instead of trying each one and measuring the page
   // after each; still too long at the smallest, it goes on two lines
+  // whether the figure's own line (its figure and its unit; not the line that compares under it, which wraps) runs past
+  // its tile, to a fraction of a pixel (8.6.0: scrollWidth, in whole pixels, let a figure 0,2px too long end in « … »)
+  function over(dd) {
+    var r = document.createRange(), stop = dd.querySelector(":scope > .tile-delta");
+    r.setStart(dd, 0);
+    if (stop) r.setEndBefore(stop); else r.setEnd(dd, dd.childNodes.length);
+    return r.getBoundingClientRect().right - dd.getBoundingClientRect().right > 0.01;
+  }
   function shrinkFigure(dd) {
     var size = parseFloat(getComputedStyle(dd).fontSize), least = floor(), steps = Math.ceil(size - least);
     var at = function (k) { return Math.max(least, size - k); };
-    var fits = function (k) { dd.style.fontSize = at(k) + "px"; return dd.scrollWidth <= dd.clientWidth; };
+    var fits = function (k) { dd.style.fontSize = at(k) + "px"; return !over(dd); };
     if (steps < 1 || !fits(steps)) { dd.style.fontSize = least + "px"; dd.style.whiteSpace = "normal"; dd.style.overflowWrap = "anywhere"; return; }
     var lo = 1, hi = steps;
     while (lo < hi) { var mid = (lo + hi) >> 1; if (fits(mid)) hi = mid; else lo = mid + 1; }
@@ -741,7 +749,7 @@
     var list = holder.querySelectorAll(".tile dd");
     // every figure back to its own size first, then every width read at once: the page is measured once, not once a figure
     list.forEach(function (dd) { dd.style.fontSize = dd.style.whiteSpace = dd.style.overflowWrap = ""; });
-    [].filter.call(list, function (dd) { return dd.clientWidth && dd.scrollWidth > dd.clientWidth; }).forEach(shrinkFigure);
+    [].filter.call(list, function (dd) { return dd.clientWidth && over(dd); }).forEach(shrinkFigure);
   }
   // the tiles a change brings, or draws anew: only those are fitted again (21 November 2026: every tile of every view
   // was, each time Bank drew its three figures over the operations)
@@ -957,7 +965,7 @@
    ds.plural(n, one, many) the word for n (« opération », « opérations »; many is one + « s » when not given);
    ds.count(n, one, many) the figure and its word (« 3 opérations »); ds.list(items, {or}) « Léa, Irina et Zoé »;
    ds.duration(days) « 3 jours », « 2 mois », « 1 an et 3 mois »; ds.every(seconds) « toutes les heures », « toutes les
-   2h », « toutes les 30 min », « toutes les minutes »; ds.since(t) the time gone by, « 3 min », « 1 h », « 2 h 5 min » (rounded
+   2 h » (a span spaced, 8.6.0), « toutes les 30 min », « toutes les minutes »; ds.since(t) the time gone by, « 3 min », « 1 h », « 2 h 5 min » (rounded
    to the minute, then split, as ds.ago, 8.5.1), "" just now, null from six hours;
    ds.date(key, "relative") « aujourd’hui », « demain », « hier », « dans 3 jours », « il y a 3 jours »;
    ds.date(key, "heading") a day over its rows, « Aujourd’hui », « Hier », « Vendredi 6 novembre » (its year when not this one).
@@ -972,7 +980,8 @@
    « Réessayer » button that reloads the page or runs retry), shown().
    ds.ext(url, text, {cls}): a link to another site, in a new tab, only for an https address; plain text otherwise.
    ds.delta(n, {format, decimals, min, max, unit, invert}): a change, signed and in its tone (.delta, is-good when it
-   rose, is-bad when it fell, the other way round with invert), « ±0 » without a tone; format "money", "percent" or a
+   rose, is-bad when it fell, the other way round with invert), « 0 » without a tone (8.6.0: « ±0 », against the study of
+   the tiles); format "money", "percent" or a
    number (the default); ds.delta.html(n, o) the same as HTML for a page that writes strings. */
 (function () {
   "use strict";
@@ -1015,7 +1024,7 @@
   function every(sec) {
     var m = Math.round(sec / 60), en = english();
     if (m >= 1440 && m % 1440 === 0) return m === 1440 ? (en ? "every day" : "tous les jours") : (en ? "every " + m / 1440 + " days" : "tous les " + m / 1440 + " jours");
-    if (m >= 60 && m % 60 === 0) return m === 60 ? (en ? "every hour" : "toutes les heures") : (en ? "every " + m / 60 + "h" : "toutes les " + m / 60 + "h");
+    if (m >= 60 && m % 60 === 0) return m === 60 ? (en ? "every hour" : "toutes les heures") : (en ? "every " + m / 60 + " h" : "toutes les " + m / 60 + " h");
     // one minute is every minute, never « toutes les 1 min »
     if (m === 1) return en ? "every minute" : "toutes les minutes";
     return (en ? "every " : "toutes les ") + m + " min";
@@ -1146,7 +1155,7 @@
     if (n == null || isNaN(n)) return "—";
     var f = { decimals: o.decimals, min: o.min, max: o.max == null && o.decimals == null && o.min == null ? (o.format === "money" ? undefined : 3) : o.max, signed: true };
     var text = o.format === "money" ? ds.money(n, f) : o.format === "percent" ? ds.percent(n, f) : ds.number(n, f);
-    return (n === 0 ? "±" : "") + text + (o.unit || "");
+    return text + (o.unit || "");
   }
   function deltaTone(n, o) { return !n || isNaN(n) ? "" : (n > 0) !== !!(o && o.invert) ? " is-good" : " is-bad"; }
   function delta(n, o) { return ds.h("span", { class: "delta" + deltaTone(n, o), text: deltaText(n, o) }); }
@@ -1169,7 +1178,12 @@
    the next, as a tab list does.
    ds.meter(value, of, {label, color, cls}): a bar of value against of (.meter); ds.legend(items): the legend under a gauge,
    [{label, value, color, open}] (open: the part still to come, a ring); both have .html(…) for strings.
-   ds.median(list) and ds.mean(list): of the figures in a list (null when there is none). */
+   ds.median(list) and ds.mean(list): of the figures in a list (null when there is none).
+   ds.seeAll(holder, {count, shown, words, text, onOpen}) (8.6.0): the link at the foot of a list cut at a few lines,
+   « Tout voir, 48 arrivées → » (a button.go-link and the sprite's arrow), only when the list holds more than it shows
+   (count over shown); words: the lines' noun, [one, many] or one word (its plural by ds.plural); text: other words in
+   place of « Tout voir, 48 arrivées »; onOpen(button): what it opens, the whole list in a sheet (ds.listSheet). Gives
+   back the button, or null when there is nothing more to see (the holder then emptied). */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._, h = ds.h;
@@ -1295,7 +1309,20 @@
   }
   function mean(xs) { var a = figures(xs); return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
 
-  ds.tile = tile; ds.tiles = tiles; ds.card = card; ds.tabs = tabs; ds.meter = meter; ds.legend = legend; ds.median = median; ds.mean = mean;
+  /* ---------- the foot of a cut list ---------- */
+  var WORDS = _.table({ fr: { all: "Tout voir, " }, en: { all: "See all, " } });
+  function seeAll(holder, o) {
+    o = o || {};
+    holder = _.find(holder);
+    var n = o.count || 0, w = list(o.words), more = o.shown == null || n > o.shown;
+    var said = o.text || _.words(WORDS).all + (w.length ? ds.count(n, w[0], w[1]) : ds.number(n));
+    var b = more ? h("button", { type: "button", class: "go-link" }, [said, ds.ico("arrow-right")]) : null;
+    if (b && o.onOpen) b.addEventListener("click", function () { o.onOpen(b); });
+    if (holder) holder.replaceChildren.apply(holder, b ? [b] : []);
+    return b;
+  }
+
+  ds.tile = tile; ds.tiles = tiles; ds.card = card; ds.tabs = tabs; ds.meter = meter; ds.legend = legend; ds.median = median; ds.mean = mean; ds.seeAll = seeAll;
 })();
 /* Behaviours of forms and lists the apps wrote each for itself (the audit of 23 November 2026).
    ds.rows(holder, {open, row}): rows that open something (a sheet), by a click anywhere but on a control of theirs, and by
@@ -2090,7 +2117,12 @@
    Opening it moves the focus into the panel, and Tab stays there; closing gives the focus back to what had it (or to
    from, e.g. the row that opened it). Escape, a click on the veil, its cross (.sheet-close) or a [data-sheet-close] close
    it: the last one opened first, and a window of ds.confirm over it keeps its own Escape. On a phone the page behind
-   does not scroll while it is open (sheet.css). */
+   does not scroll while it is open (sheet.css).
+   ds.listSheet({parent, onClose}) (8.6.0): the sheet of a whole list (.sheet.is-list: Studio's « Tout voir, 48 arrivées »,
+   the notifications sent), made once and put at the end of the page (or in parent): its small line (sub: the card · the
+   account · the period), its title, its list (the same rows as the card's, a ds.rank). Gives back ds.sheet's sheet with
+   show({sub, title, list}, from), which fills it and opens it, and fill({sub, title, list}), which draws it anew while it
+   is open, its list keeping its scroll. */
 (function () {
   "use strict";
   var _ = window.ds._;
@@ -2134,8 +2166,31 @@
     });
     return s;
   }
+  var lists = 0;
+  function listSheet(o) {
+    o = o || {};
+    var h = window.ds.h, id = "ds-list-t-" + (++lists);
+    var sub = h("p", { class: "sheet-sub" }), title = h("h2", { class: "sheet-t", id: id }), list = h("div", { class: "sheet-list" });
+    var el = h("div", { class: "sheet is-list", hidden: true }, [h("div", { class: "sheet-panel", role: "dialog", "aria-modal": "true", "aria-labelledby": id }, [
+      h("button", { type: "button", class: "sheet-close", "aria-label": _.words().close }, [window.ds.ico("close")]), h("div", { class: "sheet-head" }, [sub, title]), list])]);
+    (_.find(o.parent) || document.body).append(el);
+    var s = sheet(el, { onClose: o.onClose });
+    s.list = list;
+    s.fill = function (c) {
+      c = c || {};
+      var top = list.scrollTop;
+      sub.textContent = c.sub || ""; sub.hidden = !c.sub;
+      title.textContent = c.title || "";
+      list.replaceChildren.apply(list, [].concat(c.list == null ? [] : c.list).filter(Boolean));
+      list.scrollTop = top;
+      return s;
+    };
+    s.show = function (c, from) { s.fill(c); list.scrollTop = 0; return s.open(from); };
+    return s;
+  }
   window.ds = window.ds || {};
   window.ds.sheet = sheet;
+  window.ds.listSheet = listSheet;
 })();
 /* The behaviour of src/pick.css.
    ds.pills(root): each pill of root (or the page, or root itself when it is one) says its menu’s choice in its .pill-value,
@@ -2371,11 +2426,11 @@
     fr: { def: "Par défaut ", between: ", entre ", and: " et ", least: ", au moins ", most: ", au plus ", saved: "Enregistré.",
           phone: "Téléphone", linked: "Relié", unlinked: "Pas relié", kinds: "Ce qui part", sent: "Dernières envoyées",
           none: "Rien d’envoyé pour l’instant.", test: "Envoyer une notification de test", tested: "Notification de test envoyée.",
-          levels: { urgent: "urgent", normal: "normal", quiet: "discret" }, never: "jamais par ce moyen" },
+          levels: { urgent: "urgent", normal: "normal", quiet: "discret" }, never: "jamais par ce moyen", notifications: "Notifications", sentWords: ["envoyée", "envoyées"] },
     en: { def: "Default ", between: ", between ", and: " and ", least: ", at least ", most: ", at most ", saved: "Saved.",
           phone: "Phone", linked: "Linked", unlinked: "Not linked", kinds: "What is sent", sent: "Last sent",
           none: "Nothing sent yet.", test: "Send a test notification", tested: "Test notification sent.",
-          levels: { urgent: "urgent", normal: "normal", quiet: "quiet" }, never: "never this way" }
+          levels: { urgent: "urgent", normal: "normal", quiet: "quiet" }, never: "never this way", notifications: "Notifications", sentWords: ["sent", "sent"] }
   });
   function words() { return _.words(WORDS); }
   function fail(e) { window.ds.toast({ type: "bad", text: e && e.message ? e.message : String(e) }); }
@@ -2514,9 +2569,12 @@
          delay), each saved when left.
        columns: [{key, label, test}]: the variant with a column of switches per way (Selecta: « Téléphone » and « Mail »):
          a kind's on is then {phone: true, mail: false}, a way it never takes null (« — »); each column may have its own
-         test button (test: its words).
+         test button (test: its words). Its switches start the row, before the name, their columns' names above them
+         (8.6.0), and the list takes its card's whole width, as with one switch.
        sent: [{t, title, level, way}]: « Dernières envoyées », the latest first: when in words (ds.ago(t, "long"): « il y a
-         3 min », « le 30 novembre à 6h05 »), what it said, its level; way: the column it went by.
+         3 min », « le 30 novembre à 6h05 »), what it said, its level; way: the column it went by. The last five show (last:
+         another count); « Tout voir, 20 envoyées → » under them opens them all in a list sheet (ds.listSheet), the test
+         staying last (8.6.0).
        title: the kinds' heading (« Ce qui part » by default; Selecta's « Ce qui me prévient »).
      opts: onToggle(kind, on, way) when a switch moves (a promise: the switch goes back with a red bubble when it fails),
      onSave(field, value, kind) when a field is left changed, onTest(way) for « Envoyer une notification de test » (the
@@ -2530,6 +2588,9 @@
   }
   var LEVEL_TONE = { urgent: " is-bad", normal: "", quiet: " is-faint" };
   function levelTag(l) { var k = levelOf(l); return window.ds.h("span", { class: "tag notify-level" + LEVEL_TONE[k], text: words().levels[k] }); }
+  // the sheet of every notification sent, made the first time it opens, the same for every list
+  var sentSheetMade = null;
+  function sentSheet() { return sentSheetMade || (sentSheetMade = window.ds.listSheet()); }
   function notifications(holder, data, o) {
     var h = window.ds.h, w = words();
     holder = _.find(holder);
@@ -2578,23 +2639,31 @@
         box = h("div", { class: "notify-fields" });
         fields(box, k.fields, { prefix: "notify-" + k.key + "-", onSave: function (key, value, f) { return o.onSave ? o.onSave(key, value, k.key, f) : null; } });
       }
-      // one column: the switch first, by the name (as a sync's lines); the columns at the end, under their names
-      (cols ? [name].concat(cells) : cells.concat([name])).forEach(function (x) { li.append(x); });
+      // the switches first, before the name (as a sync's lines); with columns too, under their names (8.6.0: the columns
+      // stood at the end of the row, far from the name on a wide card)
+      cells.concat([name]).forEach(function (x) { li.append(x); });
       if (k.text) li.append(h("span", { class: "notify-text", text: k.text }));
       if (box) li.append(box);
       paint();
       return li;
     });
     out.append(head, h("ul", { class: "notify-kinds" }, kinds));
-    // the last ones sent, the latest first
+    // the last ones sent, the latest first: the last five, then all of them in a sheet (8.6.0)
     if (data.sent) {
       out.append(h("h3", { class: "notify-title", text: w.sent }));
-      var byWay = {};
+      var byWay = {}, last = data.last || 5;
       (cols || []).forEach(function (c) { byWay[c.key] = c.label; });
-      out.append(data.sent.length ? h("ul", { class: "notify-sent" }, data.sent.map(function (s) {
-        return h("li", null, [h("span", { class: "notify-when", text: window.ds.ago(s.t, "long") + (s.way && byWay[s.way] ? " · " + byWay[s.way] : "") }),
-          h("span", { class: "notify-what", text: s.title || "" }), levelTag(s.level)]);
-      })) : h("p", { class: "notify-empty", text: w.none }));
+      var sentList = function (list) {
+        return h("ul", { class: "notify-sent" }, list.map(function (s) {
+          return h("li", null, [h("span", { class: "notify-when", text: window.ds.ago(s.t, "long") + (s.way && byWay[s.way] ? " · " + byWay[s.way] : "") }),
+            h("span", { class: "notify-what", text: s.title || "" }), levelTag(s.level)]);
+        }));
+      };
+      out.append(data.sent.length ? sentList(data.sent.slice(0, last)) : h("p", { class: "notify-empty", text: w.none }));
+      var more = window.ds.seeAll(null, { count: data.sent.length, shown: last, words: w.sentWords, onOpen: function (b) {
+        sentSheet().show({ sub: w.notifications, title: w.sent, list: h("div", { class: "settings" }, [sentList(data.sent)]) }, b);
+      } });
+      if (more) out.append(more);
     }
     var tests = cols ? cols.filter(function (c) { return c.test; }).map(function (c) { return testButton(c.key, c.test); }) : [testButton(undefined, data.test || w.test)];
     if (o.onTest && tests.length) out.append(h("div", { class: "notify-acts" }, tests));

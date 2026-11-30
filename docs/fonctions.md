@@ -32,13 +32,13 @@ Sur iPhone et iPad, il ajoute `maximum-scale=1` à la balise viewport : toucher 
 |:--|:--|
 | `ds.js` | `ds.toast`, `ds.confirm`, `ds.when`, `ds.ago`, `ds.soon`, `ds.date`, `ds.time`, `ds.number`, `ds.money`, `ds.percent`, `ds.compact`, `ds.api`, `ds.avatar`, `ds.fold`, `ds.foldCard`, `ds.fitFigures`, `ds.route`, `ds.seek` |
 | `kit.js` | `ds.text`, `ds.plural`, `ds.count`, `ds.list`, `ds.duration`, `ds.every`, `ds.since`, `ds.store`, `ds.poll`, `ds.onSeen`, `ds.boot` (`done({images, wait})` attend les photos du premier écran avant de s’en aller), `ds.ext`, `ds.delta` |
-| `build.js` | `ds.tile`, `ds.tiles`, `ds.card`, `ds.tabs`, `ds.meter`, `ds.legend`, `ds.median`, `ds.mean` |
+| `build.js` | `ds.tile`, `ds.tiles`, `ds.card`, `ds.tabs`, `ds.meter`, `ds.legend`, `ds.median`, `ds.mean`, `ds.seeAll` (8.6.0) |
 | `forms.js` | `ds.rows`, `ds.password`, `ds.autosave` |
 | `validate.js` | `ds.validate(form, {words})` : les contrôles d’un formulaire, dans les mots de la page plutôt que les bulles du navigateur (aussi dans `ds-site.js`) |
 | `gestures.js` | `ds.undo`, `ds.optimistic`, `ds.copy`, `ds.openAll`, `ds.pop`, `ds.enter`, `ds.leave`, `ds.redraw`, `ds.keepPlace`, `ds.highlight`, `ds.suggest` |
 | `selection.js` | `ds.selection(holder, {bar, count, sum, onPick, cls})` : choisir des lignes ou des tuiles, par leur case `.sel-box` (`.sel-all` pour toutes) |
 | `images.js` | `ds.images.renew` : redemander l’adresse signée d’une image qui a expiré |
-| `sheet.js` | `ds.sheet(el, {onOpen, onClose})` : ouvrir et fermer la fiche |
+| `sheet.js` | `ds.sheet(el, {onOpen, onClose})` : ouvrir et fermer la fiche ; `ds.listSheet({parent, onClose})` (8.6.0) : la fiche d’une liste entière |
 | `pick.js` | `ds.pills(root)`, `ds.picker(holder, items, {value, first, limit, empty, placeholder, label, onPick, opener, check})` |
 | `settings.js` | `ds.switch`, `ds.conn`, `ds.conns`, `ds.fields`, `ds.notifications` : la case qui enregistre, une connexion, les champs de chiffres, la liste des notifications (voir [Une page de réglages](#une-page-de-réglages)) |
 
@@ -47,11 +47,32 @@ Les plus utilisées :
 * `ds.toast({type, text, action, duration, key})` : la bulle, de type `good`, `info`, `busy` ou `bad`. Une même `key` la change au lieu d’en ajouter une.
 * `ds.confirm({title, text, ok, danger, value, placeholder, inputmode, autocomplete, maxlength, check})` répond par une promesse. Elle remplace `confirm()` et `prompt()`.
 * `ds.number` et `ds.money` prennent `{decimals}`, `{min, max}` et `{signed}` ; `ds.percent(part, {decimals, signed})` écrit « 12 % » ; `ds.time(t, {pad})` « 9h05 ».
+* `ds.delta(n, {format, invert})` écrit un écart signé dans son ton : « +12 » en vert, « −3 » en rouge, « 0 » sans ton (8.6.0 : « ±0 », que l’étude des cases écarte).
 * Les dates en mots, à l’heure de Paris (voir plus bas) : `ds.when`, `ds.ago`, `ds.soon`, `ds.date`, et les durées : `ds.duration`, `ds.every`, `ds.since`.
 * `ds.foldCard(card, key, {open})` fait du titre d’une carte le bouton qui la plie ; l’appareil s’en souvient comme d’un `details.fold`.
 
 Tant que `ds.confirm` est ouverte, Tab tourne à l’intérieur et la page derrière ne répond plus (`inert`).
 Avec `check: {label, checked}`, une case paraît sous le champ et la réponse est `{value, checked}`.
+
+## Une liste coupée et sa liste entière (8.6.0)
+
+Une carte montre les premières lignes d’une liste ; « Tout voir, 48 arrivées → » ouvre toutes ses lignes dans une
+fiche, les mêmes lignes dans le même ordre.
+
+| Fonction | Ce qu’elle fait |
+|:--|:--|
+| `ds.seeAll(holder, {count, shown, words, text, onOpen})` | le lien au pied d’une liste coupée, « Tout voir, 48 arrivées → » (`button.go-link` et la flèche de la planche), seulement quand la liste a plus de lignes qu’elle n’en montre (`count` plus grand que `shown`) ; `words` : le nom des lignes, `["arrivée", "arrivées"]` ou un mot ; `text` : d’autres mots ; `onOpen(bouton)` : ce qu’il ouvre ; rend `null` quand il n’y a rien de plus |
+| `ds.listSheet({parent, onClose})` | la fiche d’une liste entière (`.sheet.is-list`), faite une fois et posée en fin de page (ou dans `parent`) ; elle rend la fiche de `ds.sheet`, avec `show({sub, title, list}, depuis)` qui la remplit et l’ouvre, et `fill({sub, title, list})` qui la redessine ouverte, sa liste gardant son défilement. `sub` dit la carte, le compte et la période : « Abonnés · Patreon Alexis · 30 jours » |
+| le `more` de `ds.rank` | `ds.seeAll` sous un classement, `shown` étant ses lignes |
+
+```js
+var sheet = ds.listSheet();
+ds.rank("#arrivals", rows.slice(0, 5), { title: "Derniers membres", more: { count: rows.length, words: ["arrivée", "arrivées"],
+  onOpen: function (b) { sheet.show({ sub: "Abonnés · Patreon Alexis · 30 jours", title: "Derniers membres",
+    list: ds.rank(null, rows, { title: ds.count(rows.length, "arrivée", "arrivées") }) }, b); } } });
+```
+
+Plusieurs liens au pied d’un bloc vont l’un sous l’autre dans un `<div class="go-links">`.
 
 ## `ds.api`, le serveur de l’appli
 
@@ -82,7 +103,7 @@ Jamais « 30/11/2026 », « 06h05 » ni « 8 j » sur une page : une date et une
 | `ds.date(t, "heading")` | un jour au-dessus de ses lignes : « Vendredi 6 novembre » |
 | `ds.time(t)` | « 6h05 », jamais « 06h05 » (sauf `{pad: true}`, pour une colonne) |
 | `ds.duration(jours)` | « 8 jours », « 2 mois », « 1 an et 3 mois » |
-| `ds.every(secondes)` | « toutes les 5 min », « toutes les heures », « tous les jours » |
+| `ds.every(secondes)` | « toutes les 5 min », « toutes les heures », « toutes les 2 h » (8.6.0 : « toutes les 2h »), « tous les jours » |
 | `ds.since(t)` | le temps passé, « 3 min », « 1 h », « 2 h 5 min » ; `""` à l’instant, `null` à partir de six heures |
 | `ds.count(n, un, plusieurs)` | le chiffre et son mot, les milliers à part : « 1 000 fiches » |
 
@@ -136,15 +157,16 @@ ds.jobs("#jobs", [{ key: "notion", label: "Notion", state: true, when: "Toutes l
 
 ### `ds.notifications(holder, données, {onToggle, onSave, onTest})` (8.5.0)
 
-La liste d’une carte « Notifications », la même dans les trois applis. Rappelée sur le même holder, elle se redessine ;
-elle rend son élément (`.notify`), sans holder aussi.
+La liste d’une carte « Notifications », la même dans les trois applis, sur toute la largeur de sa carte (8.6.0). Rappelée
+sur le même holder, elle se redessine ; elle rend son élément (`.notify`), sans holder aussi. Chaque interrupteur est avant
+le nom de sa sorte. Un serveur écrit la même liste sans script : voir [Composants](composants.md#écrit-par-le-serveur-sans-script).
 
 | Donnée | Ce que c’est |
 |:--|:--|
 | `phone: {linked, text, action, name}` | la première ligne, comme une connexion : « Téléphone », son point, relié ou ce qui manque et où le mettre (`text`, les mots de l’appli, jamais une clé), un lien (`action`, comme celle de `ds.conn`) ; `null` : pas de ligne |
 | `kinds: [{key, name, level, on, text, fields}]` | une ligne par sorte : son nom, son niveau en mot (`"urgent"`, `"normal"`, `"discret"`, ou la priorité de Pushover : 1 et 2 urgent, 0 normal, −1 et −2 discret), son interrupteur (`on`), une ligne sous son nom (`text`), des chiffres sous elle (`fields`, comme ceux de `ds.fields` : un seuil, un délai), chacun enregistré quand on le quitte |
-| `columns: [{key, label, test}]` | la variante à une colonne d’interrupteurs par moyen (Selecta : « Téléphone », « Mail ») ; `on` est alors `{phone: true, mail: false}`, un moyen jamais pris `null` (« — ») ; chaque colonne peut avoir son bouton de test (`test` : ses mots) |
-| `sent: [{t, title, level, way}]` | « Dernières envoyées », la plus récente d’abord : quand (`ds.ago(t, "long")`), ce qu’elle disait, son niveau ; `way`, la colonne par où elle est partie ; `[]` : « Rien d’envoyé pour l’instant. » |
+| `columns: [{key, label, test}]` | la variante à une colonne d’interrupteurs par moyen (Selecta : « Téléphone », « Mail ») ; `on` est alors `{phone: true, mail: false}`, un moyen jamais pris `null` (« — ») ; chaque colonne peut avoir son bouton de test (`test` : ses mots). Ses interrupteurs ouvrent la ligne, avant le nom, sous le nom de leur colonne (8.6.0 : ils étaient au bout) |
+| `sent: [{t, title, level, way}]` | « Dernières envoyées », la plus récente d’abord : quand (`ds.ago(t, "long")`), ce qu’elle disait, son niveau ; `way`, la colonne par où elle est partie ; `[]` : « Rien d’envoyé pour l’instant. ». Les cinq dernières (`last` : un autre nombre), puis « Tout voir, 20 envoyées → », qui les ouvre toutes dans une fiche (`ds.listSheet`) ; le test reste en dernier (8.6.0) |
 | `title`, `test` | le titre des sortes (« Ce qui part » par défaut ; « Ce qui me prévient » pour Selecta), les mots du bouton de test |
 
 | Option | Quand |
@@ -214,6 +236,9 @@ Il se lie après `ds.js`, dont il prend la bulle, le serveur et le noyau.
 | `datepick.js` | `ds.datePick(holder, {value, quick, modes, min, max, onPick, opener})` ; `ds.datePick.label`, `step`, `of`, `kind` |
 | `live.js` | `ds.version`, le témoin de nouvelle version ; `ds.stream`, le direct du serveur ; `ds.keep`, la copie sur l’appareil (`get`, `put`, `del`, `fresh`) |
 
+* `ds.minitiles(holder, [{label, value, unit, delta, note, tone}])` : `delta`, la ligne qui compare sous le chiffre (8.6.0), du ton de son signe (« + » en vert, « − » en rouge) sauf si `tone` (`good`, `bad`, `mid`) en dit un autre ; le ton colore cette ligne, jamais le chiffre, qui reste à l’encre (8.6.0 : il colorait le chiffre). Un titre long passe à la ligne dans une case étroite (8.6.0).
+* `ds.verdict(holder, ratio, {words, high, low})` : un mot, « fort » en vert à partir de 1,2 fois l’habituel, « moyen » en jaune à partir de 0,8, « faible » en rouge dessous, « par rapport à un post habituel » sous le pointeur ; jamais « ×1,4 » (8.6.0). `words` : la grande forme, son mot plus grand. Un classement (`ds.rank`) qui montre des verdicts montre donc leurs mots.
+* `ds.rank(holder, rows, {title, note, empty, plain, more})` : `more: {count, words, text, onOpen}` (8.6.0) écrit « Tout voir, 48 arrivées → » sous le classement quand la liste entière (`count`) a plus de lignes que lui (`ds.seeAll`).
 * `ds.drawer` : sa mise en page `.side-layout[data-drawer]`, `data-drawer-toggle`, `data-drawer-close` ; `mark(true)` pose le point d’or `.filter-pip`.
 * `ds.busy` : `start(text, {key})`, `pct(p)`, `say(word)`, `done()`, `done(false)` (s’arrête sans rien dire, la page est passée ailleurs), `fail(word)` (le chargement a échoué : « Échec » en rouge quatre secondes). Un lecteur d’écran entend les mots de `start`, puis « Chargement terminé » ou le mot de l’échec.
 * `ds.jobs` dessine des boutons de ds, `[data-job="settings"]` (8.5.0), `[data-job="journal"]` et `[data-job="run"]`, et le point `.sync-dot` dans son ton. Redessinées, ses synchros gardent le focus où il était.

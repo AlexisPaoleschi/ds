@@ -4,6 +4,8 @@
    the width, however many there are; on a tablet and a phone, one under the other */
   .ranks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 var(--s-24); align-items: start; }
   .rank-col { min-width: 0; }
+  /* « Tout voir, 48 arrivées → » under a ranking that holds more (ds.rank's more, 8.6.0) */
+  .rank-col > .go-link { margin-top: var(--s-6); }
   .rank-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-10); margin: 0; padding-bottom: var(--s-8); border-bottom: 1px solid var(--line-2);
     color: var(--faint); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .rank-note { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
@@ -32,12 +34,13 @@
 @media (max-width: 1024px) {
   .ranks { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: var(--s-16); }
 }
-/* the verdict: « ×1,4 » in green from 1.2 times the usual, yellow (never grey) in between, red under 0.8; the tall one says
-   it in a word under it. An empty one keeps its room, so that the figures beside it stay in line */
-  .verdict { display: inline-grid; justify-items: center; gap: var(--s-2); box-sizing: border-box; min-width: 50px; padding: var(--s-4) var(--s-8);
+/* the verdict, in a word (8.6.0: never « ×1,4 », the study of the tiles): « fort » in green from 1.2 times the usual,
+   « moyen » in yellow (never grey) in between, « faible » in red under 0.8, each as wide as the others; the tall one (a
+   post's line) its word larger. An empty one keeps its room, so that the figures beside it stay in line */
+  .verdict { display: inline-grid; justify-items: center; gap: var(--s-2); box-sizing: border-box; min-width: 60px; padding: var(--s-4) var(--s-8);
     color: var(--dim); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-m);
-    font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  .verdict.is-tall { width: 72px; padding: var(--s-6) 0; font-size: var(--type-strong-size); font-weight: var(--type-strong-weight); font-family: var(--mono); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
+    font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); text-align: center; white-space: nowrap; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  .verdict.is-tall { width: 72px; padding: var(--s-6) 0; font-size: var(--type-strong-size); font-weight: var(--type-strong-weight); font-family: var(--type-strong-font); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   .verdict small { color: inherit; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); opacity: .85; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .verdict.is-good { color: var(--good); background: var(--good-soft); border-color: var(--good-line); }
   .verdict.is-mid { color: var(--mid); background: var(--mid-soft); border-color: var(--mid-line); }

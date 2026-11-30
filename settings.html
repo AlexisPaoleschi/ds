@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Réglages · Design system</title>
+<!-- the same page in either theme (8.6.0): settings.html in Atelier, Bank's and Studio's; settings.html?theme=vitrine in
+     Vitrine, Selecta's; only the colours and the fonts change -->
+<script>if (/[?&]theme=vitrine\b/.test(location.search)) document.documentElement.setAttribute("data-theme", "vitrine");</script>
 <link rel="stylesheet" href="dist/ds.css">
 <link rel="stylesheet" href="dist/ds-tools.css">
 <script src="dist/ds.js" defer></script>
@@ -14,13 +17,18 @@
 <!-- The settings page every app draws the same way (src/settings.css), in the order every app follows (8.5.0): its syncs
      (ds.jobs, each with its journal and its settings), the app's own settings (ds.fields and ds.switch), its
      notifications (ds.notifications), its connections (ds.conns), then the account and « Se déconnecter », in red, last.
-     The showcase's own page, with invented data; Bank's, Studio's and Selecta's take the same pieces. -->
+     The showcase's own page, with invented data; Bank's, Studio's and Selecta's take the same pieces. One layout in the
+     three apps (8.6.0): every card across its width, a switch before its name, a setting's label and help on the left
+     and its control on the right, whether ds.fields draws it or a server writes it (the last group of « Réglages de
+     l’appli », and the list in two columns under « Notifications », as Selecta writes them). -->
 <body class="settings">
 <div class="wrap">
   <header>
     <div><p class="eyebrow"><a href="index.html">← Design system</a></p><h1>Réglages</h1></div>
     <div class="hacts"><button class="btn is-icon" id="reload" type="button" aria-label="Recharger"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg></button></div>
   </header>
+  <!-- the showcase's own choice: the page in Atelier (Bank, Studio) or in Vitrine (Selecta) -->
+  <nav class="tabs" id="theme" aria-label="Thème"><a href="settings.html" data-theme-link="atelier">Atelier</a><a href="settings.html?theme=vitrine" data-theme-link="vitrine">Vitrine</a></nav>
   <nav class="jump" aria-label="Aller à"><a class="btn is-pill" href="#synchros"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg>Synchros</a><a class="btn is-pill" href="#reglages"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>Réglages</a><a class="btn is-pill" href="#notifications"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>Notifications</a><a class="btn is-pill" href="#connexions"><svg class="ico" aria-hidden="true"><use href="#i-plug"/></svg>Connexions</a><a class="btn is-pill" href="#compte"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>Compte</a></nav>
   <div class="outrow"><p class="lede">Ce que l’appli fait seule, comment elle se règle, ce qui te prévient et les comptes qu’elle utilise. Un passage se lance d’un clic ; ses réglages et son journal s’ouvrent en dessous.</p>
     <span id="switches"></span></div>
@@ -31,17 +39,55 @@
     <p class="mem" id="mem">Mémoire du serveur en ce moment : 182 Mo sur 512 Mo.</p></section>
 
   <section class="card" id="reglages" aria-labelledby="t-set"><h2 class="ct" id="t-set">Réglages de l’appli</h2>
-    <p class="lede">Ce qui tient au métier de l’appli : ici, ses listes. Pris en compte dès le passage suivant.</p>
+    <p class="lede">Ce qui tient au métier de l’appli : ici, ses listes, et ses galeries telles qu’un serveur les écrit, sans script. Pris en compte dès le passage suivant.</p>
     <form id="form" novalidate><div id="fields"></div>
-      <div class="group"><h3>Sur une page faite par le serveur</h3>
-        <div class="field-group"><label class="field-label" for="remind">Relancer au bout de</label>
-          <span class="field-with-unit"><input id="remind" name="remind" type="number" inputmode="numeric" min="1" max="90" value="7" aria-describedby="remind-unit"><span class="field-unit" id="remind-unit">jours</span></span>
-          <small class="field-note">Sans script (.field-with-unit) : l’unité suit la case, jamais entre parenthèses dans l’étiquette.</small></div></div>
+      <!-- written by the server (8.6.0), the same rows as ds.fields': a figure and its unit, a text, a choice, a refusal -->
+      <div class="group" id="written"><h3>Galeries</h3>
+        <div class="field"><label class="lab" for="welcome">Mot d’accueil</label>
+          <div class="help">En tête de chaque galerie. Laisser vide pour ne rien dire.</div>
+          <div class="inp"><textarea id="welcome" name="welcome" rows="2" maxlength="600">Bienvenue ! Prenez votre temps : rien ne part tant que vous n’avez pas terminé.</textarea></div></div>
+        <div class="field"><label class="lab" for="cap">Photos incluses à la création</label>
+          <div class="help">Laisser vide pour ne rien proposer. <span class="def">Par défaut 40 photos, entre 1 et 2&nbsp;000 photos.</span></div>
+          <div class="inp"><input id="cap" name="cap" type="number" inputmode="numeric" min="1" max="2000" step="1" value="40"><span class="unit">photos</span></div></div>
+        <div class="field"><label class="lab" for="contact">E-mail de contact</label>
+          <div class="help">En bas des pages des clients.</div>
+          <div class="inp"><input id="contact" name="contact" type="email" autocomplete="email" value="studio@exemple.fr"></div></div>
+        <div class="field"><label class="lab" for="layout">Affichage par défaut</label>
+          <div class="help">Ce que voit un client à sa première visite ; il peut en changer.</div>
+          <div class="inp"><select id="layout" name="layout"><option value="grid" selected>Grille</option><option value="masonry">Mosaïque</option></select></div></div>
+        <div class="field"><label class="lab" for="zoom">Taille des photos par défaut</label>
+          <div class="help">La loupe du client : petites à gauche, grandes à droite.</div>
+          <div class="inp"><input class="zoom-slider" id="zoom" name="zoom" type="range" min="1" max="4" step="1" value="2"></div></div>
+        <div class="field"><label class="lab" for="raw">Extension des RAW</label>
+          <div class="help">Celle de l’export de Lightroom.</div>
+          <div class="inp"><input id="raw" name="raw" type="text" value=".CR3 !" aria-invalid="true" aria-describedby="raw-error" spellcheck="false"></div>
+          <small class="field-note is-bad" id="raw-error">Une extension de 1 à 8 lettres ou chiffres, comme « .CR3 ».</small></div></div>
       <div class="bar"><span class="msg" id="msg" role="status" aria-live="polite"></span><button class="btn is-save" id="save" type="submit" disabled>Enregistrer</button></div></form></section>
 
   <section class="card" id="notifications" aria-labelledby="t-notify"><h2 class="ct" id="t-notify">Notifications</h2>
     <p class="lede">Ce qui arrive sur ton téléphone, et quand. Une sorte coupée ne part plus ; un seuil se règle sous sa ligne et s’enregistre quand tu quittes la case.</p>
-    <div id="notify"></div></section>
+    <div id="notify"></div>
+    <!-- a column of switches per way, as Selecta's server writes it (8.6.0): the switches first, before the name, under
+         their columns' names; then its own settings, the same rows as ds.fields' -->
+    <p class="lede" style="margin-top: var(--s-24)">Avec une colonne par moyen, comme l’écrit le serveur de Selecta : les interrupteurs avant le nom, sous le nom de leur colonne.</p>
+    <div class="notify is-cols" id="notify-written">
+      <div class="notify-head"><h3 class="notify-title">Ce qui me prévient</h3><span class="notify-col">Téléphone</span><span class="notify-col">Mail</span></div>
+      <ul class="notify-kinds">
+        <li class="notify-kind"><span class="notify-cell"><label class="switch"><input name="phone" value="DONE" type="checkbox" role="switch" aria-label="Sélection terminée · Téléphone" checked></label></span><span class="notify-cell"><label class="switch"><input name="mail" value="DONE" type="checkbox" role="switch" aria-label="Sélection terminée · Mail" checked></label></span><span class="notify-name"><span class="notify-kind-name">Sélection terminée</span> <span class="tag notify-level">normal</span></span><span class="notify-text">Dès qu’un client termine : ses photos choisies et ses notes.</span></li>
+        <li class="notify-kind"><span class="notify-cell"><label class="switch"><input name="phone" value="VISIT" type="checkbox" role="switch" aria-label="Séance de sélection · Téléphone" checked></label></span><span class="notify-cell"><span class="notify-none" title="jamais par ce moyen">—</span></span><span class="notify-name"><span class="notify-kind-name">Séance de sélection</span> <span class="tag notify-level is-faint">discret</span></span><span class="notify-text">Les cœurs d’un client, une fois qu’il s’arrête, quand il n’a rien écrit.</span></li>
+        <li class="notify-kind is-off"><span class="notify-cell"><label class="switch"><input name="phone" value="MAIL_FAILED" type="checkbox" role="switch" aria-label="Mail client non parti · Téléphone"></label></span><span class="notify-cell"><label class="switch"><input name="mail" value="MAIL_FAILED" type="checkbox" role="switch" aria-label="Mail client non parti · Mail"></label></span><span class="notify-name"><span class="notify-kind-name">Mail client non parti</span> <span class="tag notify-level is-bad">urgent</span></span></li>
+      </ul></div>
+    <div class="group" id="written-notify"><h3>Fin d’une séance</h3>
+      <div class="field"><label class="lab" for="quiet">Après</label>
+        <div class="help">Pour la cloche, le téléphone et le mail. <span class="def">Par défaut 30 min, entre 5 et 1&nbsp;440 min.</span></div>
+        <div class="inp"><input id="quiet" name="quiet" type="number" inputmode="numeric" min="5" max="1440" step="1" value="30"><span class="unit">min sans rien faire</span></div></div>
+      <div class="field"><label class="lab" for="most">Au plus tard après</label>
+        <div class="help"><span class="def">Par défaut 180 min, entre 5 et 1&nbsp;440 min.</span></div>
+        <div class="inp"><input id="most" name="most" type="number" inputmode="numeric" min="5" max="1440" step="1" value="180"><span class="unit">min</span></div></div>
+      <div class="field"><label class="lab" for="to">Adresse des mails</label>
+        <div class="help">Laisser vide pour l’adresse du compte.</div>
+        <div class="inp"><input id="to" name="to" type="email" autocomplete="email" placeholder="alexis@exemple.fr"></div></div></div>
+    </section>
 
   <section class="card" id="connexions" aria-labelledby="t-conn"><h2 class="ct" id="t-conn">Connexions</h2>
     <p class="lede">Les comptes et les clés que l’appli utilise, et où les réparer. Un lien dit où il mène : « Site · page ↗ » vers un autre site, « Verbe … → » dans l’appli.</p>
@@ -79,6 +125,9 @@ window.fetch = function (url, o) {
 };
 document.addEventListener("DOMContentLoaded", function () {
   var wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+  // the theme shown, its tab current
+  var shownTheme = document.documentElement.getAttribute("data-theme");
+  document.querySelectorAll("[data-theme-link]").forEach(function (a) { if (a.getAttribute("data-theme-link") === shownTheme) a.setAttribute("aria-current", "page"); });
   var now = Date.now(), min = 60000, hour = 60 * min, day = 24 * hour;
 
   /* ---------- 1. the syncs: each with its lines, its switch, « Réglages » (its own figures, the technical ones under
@@ -148,7 +197,11 @@ document.addEventListener("DOMContentLoaded", function () {
     sent: [{ t: now - 3 * min, title: "Notion ne répond pas : 3 échecs d’affilée", level: "urgent" },
       { t: now - 2 * hour - 10 * min, title: "Nouvelle version en ligne", level: "discret" },
       { t: now - day - 3 * hour, title: "Espace disque : 82 % utilisés", level: "normal" },
-      { t: now - 7 * day, title: "Rappel : une échéance dans 7 jours", level: "normal" }]
+      { t: now - 7 * day, title: "Rappel : une échéance dans 7 jours", level: "normal" },
+      // more than the last five: « Tout voir, 7 envoyées → » opens them all (8.6.0)
+      { t: now - 9 * day, title: "Session expirée : Google", level: "urgent" },
+      { t: now - 12 * day, title: "Nouvelle version en ligne", level: "discret" },
+      { t: now - 15 * day, title: "Notion ne répond pas : 3 échecs d’affilée", level: "urgent" }]
   }, { onToggle: function () { return wait(400); }, onSave: function () { return wait(400); }, onTest: function () { return wait(800); } });
 
   /* ---------- 4. the connections: each link says where it goes ---------- */

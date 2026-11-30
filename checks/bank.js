@@ -265,17 +265,20 @@ function stylesheets() {
   await drag('#order li[data-key="b2"] .grip', -itemH * 3);
   assert(await keys(p, '#order div[data-key="bourso"] li') === 'b2,b3,b1', 'tiré plus haut que sa liste, un compte y reste, et rien n’est dit');
 
-  // the compact tiles: small frames apart, the label above its figure; in vitrine, the site's small cards
+  // the compact tiles: small frames apart, the label above its figure; in vitrine, the site's small cards. A tile's tone
+  // (is-good) colours its line that compares, never its figure (8.6.0); that line wraps; its bottom line comes last
   const tilesLook = pg => pg.evaluate(() => {
     const color = name => { const i = document.createElement('i'); i.style.color = 'var(' + name + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
     const list = document.getElementById('ctiles'), [one, up] = list.querySelectorAll('.tile'), dt = one.querySelector('dt'), dd = one.querySelector('dd');
-    return { gap: getComputedStyle(list).columnGap, shadow: getComputedStyle(one).boxShadow !== 'none', figureFirst: dd.getBoundingClientRect().top < dt.getBoundingClientRect().top,
-      size: getComputedStyle(dd).fontSize, gold: getComputedStyle(dd).color === color('--accent-strong'), up: getComputedStyle(up.querySelector('dd')).color === color('--good'),
-      radius: getComputedStyle(one).borderTopLeftRadius };
+    const r = e => e.getBoundingClientRect(), delta = up.querySelector('.tile-delta'), note = up.querySelector('.tile-note');
+    return { gap: getComputedStyle(list).columnGap, shadow: getComputedStyle(one).boxShadow !== 'none', figureFirst: r(dd).top < r(dt).top,
+      size: getComputedStyle(dd).fontSize, gold: getComputedStyle(dd).color === color('--accent-strong'), ink: getComputedStyle(up.querySelector('dd')).color === getComputedStyle(dd).color,
+      up: getComputedStyle(delta).color === color('--good'), wraps: getComputedStyle(delta).whiteSpace === 'normal',
+      last: r(note).top >= Math.max(r(up.querySelector('dt')).bottom, r(up.querySelector('dd')).bottom) - 1, radius: getComputedStyle(one).borderTopLeftRadius };
   });
   const ta = await tilesLook(p);
-  assert(ta.gap === '8px' && !ta.shadow && !ta.figureFirst && ta.size === '17px' && ta.up && ta.radius === '6px',
-    'les tuiles compactes : de petits cadres à 8px les uns des autres, le libellé au-dessus du chiffre, sans ombre ' + JSON.stringify(ta));
+  assert(ta.gap === '8px' && !ta.shadow && !ta.figureFirst && ta.size === '17px' && ta.ink && ta.up && ta.wraps && ta.last && ta.radius === '6px',
+    'les tuiles compactes : de petits cadres à 8px les uns des autres, le libellé au-dessus du chiffre, sans ombre ; le ton colore la ligne qui compare (qui passe à la ligne), jamais le chiffre ' + JSON.stringify(ta));
   // the bars and the coloured cards
   const look = await p.evaluate(() => { const probe = document.createElement('i'); probe.style.color = 'var(--c-rose)'; document.body.append(probe); const rose = getComputedStyle(probe).color; probe.style.color = 'var(--accent)'; const gold = getComputedStyle(probe).color; probe.remove();
     const m = document.getElementById('meter'), fill = m.firstElementChild;
@@ -351,8 +354,8 @@ function stylesheets() {
   assert(/0px 4px 16px/.test(shadows.card) && /0px 2px 8px/.test(shadows.soft) && shadows.none === 'none',
     'Vitrine : une carte a l’ombre du site ; --card-shadow lui donne l’ombre légère d’une barre, ou aucune pour une ligne de liste ' + JSON.stringify(shadows));
   const tv = await tilesLook(v);
-  assert(tv.gap === '20px' && tv.shadow && tv.figureFirst && tv.size === '28px' && tv.gold && tv.up && tv.radius === '0px',
-    'Vitrine : les tuiles compactes sont les petites cartes du site, à part, avec une ombre douce, le chiffre or au-dessus de son libellé ' + JSON.stringify(tv));
+  assert(tv.gap === '20px' && tv.shadow && tv.figureFirst && tv.size === '28px' && tv.gold && tv.ink && tv.up && tv.last && tv.radius === '0px',
+    'Vitrine : les tuiles compactes sont les petites cartes du site, à part, avec une ombre douce, le chiffre or au-dessus de son libellé, la petite ligne du bas en dernier ' + JSON.stringify(tv));
   await v.setViewportSize({ width: 375, height: 812 });
   const tp = await tilesLook(v);
   assert(tp.gap === '16px' && tp.size === '28px' && tp.figureFirst, 'Vitrine, sur téléphone : les cartes plus serrées, le chiffre de même taille (un rôle, 5.0.0) ' + JSON.stringify(tp));

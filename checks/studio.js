@@ -267,9 +267,11 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(rk.cols === 3 && rk.rows === 4 && rk.top === 3 && rk.n === '1234' && rk.share === '0.667' && rk.href === '_blank' && rk.note === '30 jours' && rk.plain === 0
     && rk.verdict === 'verdict is-good' && rk.empty === 'Rien sur cette période.' && rk.side === 'column', 'les classements côte à côte : la place, les trois premiers en or, la barre de part, sans place, vide');
   const vd = await p.evaluate(() => verdicts.map(v => [v.className, v.textContent]));
-  assert(JSON.stringify(vd) === JSON.stringify([['verdict is-good', '×1,4'], ['verdict is-mid', '×1'], ['verdict is-bad', '×0,6'], ['verdict is-good is-tall', '×1,3fort'], ['verdict is-none', ''],
+  assert(JSON.stringify(vd) === JSON.stringify([['verdict is-good', 'fort'], ['verdict is-mid', 'moyen'], ['verdict is-bad', 'faible'], ['verdict is-good is-tall', 'fort'], ['verdict is-none', ''],
     ['verdict is-soon is-tall', 'Prévudans 5j']]),
-    'les verdicts : vert, jaune, rouge, avec leur mot, la place gardée sans chiffre, et celui à venir ' + JSON.stringify(vd));
+    'les verdicts en un mot (8.6.0, jamais « ×1,4 ») : vert, jaune, rouge, la place gardée sans chiffre, et celui à venir ' + JSON.stringify(vd));
+  const vw = await p.evaluate(() => [new Set(verdicts.slice(0, 3).map(v => Math.round(v.getBoundingClientRect().width))).size, Math.round(verdicts[0].getBoundingClientRect().width), verdicts[0].title]);
+  assert(vw[0] === 1 && vw[1] > 0 && vw[2] === 'par rapport à un post habituel', 'les trois mots aussi larges l’un que l’autre, « par rapport à un post habituel » sous le pointeur ' + JSON.stringify(vw));
   // the one still to come: in gold, as large as a tall one beside it
   const soon = await p.evaluate(() => { const a = verdicts[3].getBoundingClientRect(), b = verdicts[5].getBoundingClientRect(), c = getComputedStyle(verdicts[5]);
     return [Math.round(a.width) === Math.round(b.width), c.color === getComputedStyle(document.documentElement).getPropertyValue('--accent-text').trim() || c.color, verdicts[5].title]; });
@@ -395,7 +397,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     document.documentElement.lang = 'fr'; holder.remove();
     return out;
   });
-  assert(JSON.stringify(en) === JSON.stringify(['Month Week List', 'Today', 'November 2026', 'Monday 9 November', '×1.5strong']), 'en anglais : les vues, « Today », le mois, le jour, les verdicts ' + JSON.stringify(en));
+  assert(JSON.stringify(en) === JSON.stringify(['Month Week List', 'Today', 'November 2026', 'Monday 9 November', 'strong']), 'en anglais : les vues, « Today », le mois, le jour, les verdicts ' + JSON.stringify(en));
   assert(errors.length === 0, 'aucune erreur dans la page ' + errors.join(' '));
   await b.close();
   server.close();

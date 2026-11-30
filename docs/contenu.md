@@ -99,7 +99,7 @@ En ligne sur [alexispaoleschi-ds.onrender.com](https://alexispaoleschi-ds.onrend
 | `site.html` | le kit du site, comme une page d’événement le dessine |
 | `site-*.html` | une copie des vraies pages du site : l’accueil, deux événements, leur liste, la newsletter, un document légal |
 | `gallery.html` et `gallery-*.html` | une copie des vraies pages de Selecta, de la connexion aux réglages |
-| `settings.html` | la page de réglages, dans l’ordre commun : Synchros, Réglages de l’appli, Notifications, Connexions, Compte |
+| `settings.html` | la page de réglages, dans l’ordre commun : Synchros, Réglages de l’appli, Notifications, Connexions, Compte ; dans les deux thèmes (`settings.html?theme=vitrine`), avec des réglages écrits par un serveur à côté de ceux que dessine ds (8.6.0) |
 | `demos/` | les scripts des démonstrations d’`index.html` |
 
 Les copies se refont quand le site ou Selecta change. Les photos y sont remplacées par un fond doré.

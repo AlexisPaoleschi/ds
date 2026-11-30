@@ -7,9 +7,9 @@ Chaque feuille de style de `src/` et ce qu’elle dessine, rangée comme dans `d
 
 | Fichier | Ce qu’il dessine |
 |:--|:--|
-| `tokens.css` | les couleurs, les polices, les arrondis (`--r-s`, `--r-m`, `--r-l`), la palette, les quinze rôles du texte, les deux thèmes ; l’interrupteur de chaque thème (`--switch-off`, `--switch-on`, `--switch-knob`, `--switch-knob-r`, 8.5.0) |
+| `tokens.css` | les couleurs, les polices, les arrondis (`--r-s`, `--r-m`, `--r-l`), la palette, les quinze rôles du texte, les deux thèmes ; l’interrupteur de chaque thème (`--switch-off`, `--switch-on`, `--switch-knob`, `--switch-knob-r`, 8.5.0) ; la flèche d’une case qui s’ouvre (`--arrow`, 8.6.0) ; la largeur la plus petite d’un champ de recherche (`--search-min`, 8.6.0) |
 | `fonts.css` | les polices des deux thèmes, faites par `scripts/fonts.py` |
-| `base.css` | les champs, les cases à cocher et le focus, les mêmes partout ; la ligne sous un champ (`.field-note`, `is-good`, `is-bad`, `is-reserved`) ; l’étoile dorée d’un champ obligatoire (`.field-label.is-required`, ou `<span class="is-required">` dans une `.check`) |
+| `base.css` | les champs, les cases à cocher et le focus, les mêmes partout ; la ligne sous un champ (`.field-note`, `is-good`, `is-bad`, `is-reserved`) ; l’étoile dorée d’un champ obligatoire (`.field-label.is-required`, ou `<span class="is-required">` dans une `.check`) ; un champ de recherche (`.search-field`) au moins aussi large que son texte d’aide, jamais plus que sa place (`--search-min`, 14em, 8.6.0) |
 | `heads.css` | les titres des parties d’une page (`.title-1`, `.title-2`, `.title-3`) ; l’en-tête d’une page (`.page-head`, `.eyebrow`, `.lede`) |
 | `forms.css` | un champ et son étiquette (`.field-group`, `.field-label`), un formulaire en carte (`.card.is-form`), sur toute sa largeur avec ses champs deux par deux (`.is-wide`), `.field-row`, un chiffre et son unité après la case, sans script (`.field-with-unit`, `.field-unit`, 8.5.0), les cases (`.check`, ses mots dans un `<span>` quand ils portent un lien, sans quoi le lien s’écarte d’eux ; `.check-hint`, `.checks`), un choix parmi quelques-uns dans une barre coupée en cases (`.choices`, un `div` `role=radiogroup` nommé par sa `.field-label`, et ses `label.choice` : un bouton radio caché, `.choice-title`, `.choice-text` dessous ; la choisie toute dorée, l’une sous l’autre sur téléphone, sur toute la largeur d’un formulaire `.is-wide`), `.pager` |
 | `page.css` | la page de Bank et Studio : son en-tête et son chargement, sa largeur, la place de la barre d’onglets, ses boutons carrés `.btn.is-icon` |
@@ -48,7 +48,7 @@ et restent gris sans s’allumer quand ils n’ont rien à faire (`disabled`).
 | `msg.css` | le message durable, avec son icône, son ton et son action |
 | `toast.css` | la bulle, en bas à droite ; au-dessus de la barre d’onglets sur téléphone, de sa largeur (`--tabbar-w`) |
 | `dialog.css` | la fenêtre qui demande avant une action sans retour, ou un court texte (`ds.confirm`) |
-| `sheet.css` | la fiche (`.sheet`, `.sheet-panel`, `.sheet-close`, `.sheet-sub`, `.sheet-t`, `.sheet-fig`, `.sheet-acts`) : au milieu sur ordinateur, du bas sur téléphone |
+| `sheet.css` | la fiche (`.sheet`, `.sheet-panel`, `.sheet-close`, `.sheet-sub`, `.sheet-t`, `.sheet-fig`, `.sheet-acts`) : au milieu sur ordinateur, du bas sur téléphone ; la fiche d’une liste entière (`.sheet.is-list`, `.sheet-head`, `.sheet-list`), que `ds.listSheet` fait et remplit (8.6.0) |
 | `pop.css` | le panneau sous un bouton de la barre du haut (`.pop`, `.pop-panel`, `.pop-head`, `.pop-foot`, `.pop-count`) |
 | `viewer.css` | la visionneuse de photos (`.viewer`, `.viewer-count`), et ce que `ds.viewer` y ajoute |
 
@@ -58,14 +58,26 @@ Une carte se plie avec `details.fold`, ou par son titre avec `ds.foldCard`.
 
 | Fichier | Ce qu’il dessine |
 |:--|:--|
-| `tiles.css` | les chiffres en tuiles (`.tiles`, `.tile`), la forme compacte (`.tiles.is-compact`), `.is-cols`, `.tile.is-link`, `.is-shrink` |
+| `tiles.css` | les chiffres en tuiles (`.tiles`, `.tile`, `.tile-unit`, `.tile-delta`, `.tile-note`), la forme compacte (`.tiles.is-compact`), `.is-cols`, `.tile.is-link`, `.tile.is-wide`, `.is-shrink` ; les chiffres en ligne (`.stats`, `.stat`, `.stat-value`, `.stat-unit`, `.stat-label`) |
 | `meter.css` | une barre par catégorie (`.meter`) |
 | `table.css` | le tableau qui se trie et se choisit (`table.tbl`, `.is-num`, `.tbl-ck`, `.tbl-main`, `.tbl-end`, `.tbl-wide`, `.tbl-phone`), en cartes sur téléphone (`.is-cards`, `.tbl-sortmenu`), la barre du choix (`.selbar`, `.selbar-n`, `.selbar-x`, `.selbar-acts`) |
 | `rows.css` | les lignes séparées d’un trait (`ul.rows`, `--row-py`), en cartes (`.is-cards`), `.rows-head`, `.late-tag`, `.tint`, les paires de mots (`dl.facts`) ; les photos d’un post en tête de sa ligne (`.row-thumb`, `.row-thumb-n`, `.is-video`, `.is-empty`, `.rank.has-thumb`) ; les stories d’un jour en vignettes (`.thumb-strip`, `.thumb-strip-photo`, `.thumb-strip-fig`, `.is-best`) ; la ligne jugée (`ul.rows.is-scored`, ses chiffres `.row-figs`), sur une ligne sur un ordinateur, sur deux sur un téléphone, les chiffres sous le nom ; une ligne sans heure (`.row-date.is-none`), sa colonne gardée sur un ordinateur, laissée au titre sur un téléphone |
 
-* `.tiles.is-compact` est pour le haut d’un écran. Vitrine la dessine en petites cartes ombrées, le chiffre au-dessus.
-* `.tiles.is-cols` fixe les colonnes : `--tile-cols` (4), `--tile-cols-phone` (2) sur téléphone.
-* `.tile.is-link` s’ouvre d’un clic n’importe où, par son lien `a.row-link` (Tab l’atteint).
+Une case se lit toujours dans le même ordre (l’étude des cases, 8.6.0) : son titre, son chiffre à l’encre et son unité,
+la ligne qui compare, seule en couleur, puis une petite ligne pour la période ou le détail.
+
+```html
+<div class="tile"><dt>Fin du mois estimée</dt>
+  <dd>412,34€<span class="tile-delta is-good">+112,34€ par rapport à la marge</span></dd>
+  <span class="tile-note">marge 300€</span></div>
+```
+
+* Le ton d’une case (`.tile.is-good`, `.is-bad`, `.is-mid`, le `tone` de `ds.minitiles`) colore sa ligne qui compare, jamais son chiffre (8.6.0). Une ligne qui compare peut porter son propre ton (`.tile-delta.is-bad`).
+* `.tiles.is-compact` est pour le haut d’un écran. Vitrine la dessine en petites cartes ombrées, le chiffre en or au-dessus de son titre, la petite ligne du bas en dessous (8.6.0). Sa ligne qui compare passe à la ligne (8.6.0).
+* `.tiles.is-cols` fixe les colonnes : `--tile-cols` (4), `--tile-cols-phone` (2) sur téléphone. Les chiffres d’une rangée restent alignés quand un titre passe sur deux lignes, et les petites lignes du bas aussi (8.6.0) : chaque case partage les trois lignes de sa rangée, tant que ses cases ne tiennent qu’un titre, un chiffre et une petite ligne.
+* `.tile.is-wide` (8.6.0) : sur un téléphone, dans `.tiles.is-cols`, une case seule sur sa rangée la prend en entier.
+* `.tile.is-link` s’ouvre d’un clic n’importe où, par son lien `a.row-link` (Tab l’atteint). Elle dessine sa flèche après son titre, celle de la planche (8.6.0) : une appli n’écrit plus « → » dans ses mots.
+* `.stat-unit` (8.6.0) : l’unité d’un chiffre en ligne, petite et discrète, comme celle d’une case : `<span class="stat-value">6<span class="stat-unit">photos</span></span>`.
 * `.tiles.is-shrink` (ou `ds.fitFigures`) rapetisse un chiffre trop long jusqu’à 11px, jamais en dessous, puis le passe à la ligne.
 * Les règles du tableau sont dans `ds.css`, pour les listes de Selecta ; son tri et son choix restent dans `ds-tools.js`.
 
@@ -77,7 +89,7 @@ Une carte se plie avec `details.fold`, ou par son titre avec `ds.foldCard`.
 | `steps.css` | les étapes (`.steps`, `.steps-dot`, `.steps-title`, `.steps-text`) : numérotées par la liste, un picto dans un anneau, un trait d’anneau en anneau, l’une sous l’autre sur téléphone ; ce qu’il faut savoir avant de demander (`.key-facts`, `.key-facts-item`, `.key-facts-title`, `.key-facts-text`), deux côte à côte sur un bandeau doré clair, et le plus important sur toute sa largeur au-dessus (`.key-facts-item.is-wide`) ; un bandeau à part, sans l’or, dans un trait fin (`.key-facts.is-outline`) |
 | `hero.css` | le bandeau photo (`.hero`) : `.is-full`, `.is-band`, `.is-short`, `.is-bottom`, `.is-parallax` ; ses tailles en jetons `--hero-*` ; un film à la place de la photo (`video.hero-img`), sur ordinateur seulement |
 | `topbar.css` | la barre du haut (`.topbar`, `.topbar-in`, `.topbar-brand`, `.topbar-nav`, `.topbar-link`, `.topbar-icon`), `.is-site`, `.has-back` |
-| `backlink.css` | le lien retour (`.back-link`), `.on-photo` sur une photo |
+| `backlink.css` | le lien retour (`.back-link`), `.on-photo` sur une photo ; le lien qui mène plus loin (`.go-link`, « Tout voir, 48 arrivées → » de `ds.seeAll`) et les liens au pied d’un bloc, l’un sous l’autre (`.go-links`, 8.6.0) |
 | `photogrid.css` | la grille de photos (`.photogrid`, `.is-flush`), son zoom (`.photogrid-zoom`, `input.zoom-slider`) |
 | `photokit.css` | le kit photo : `.dropzone`, `.upload-total`, `.upload-row`, `.tile-acts`, `button.box.on-photo`, `.is-picked`, `.tile-caption`, `.thumb-x`, `.viewer-bar.is-tools` |
 | `gallery.css` | le kit galerie, venu de Selecta : sa page, sa connexion, les cœurs, le choix, l’export, les notes, la cloche |
@@ -97,10 +109,86 @@ Notifications, Connexions, Compte. `settings.html` la montre en entier.
 
 * Une ligne `.outrow` finit par son bouton (« Se déconnecter », `.btn.is-danger`), qui reste à droite quand la ligne passe à la ligne sur un téléphone.
 * Les réglages d’une synchro s’ouvrent sous elle, dans la même boîte que son journal ; les réglages techniques sous « Avancé ». `ds.jobs` les dessine (voir [Fonctions](fonctions.md#une-page-de-réglages)).
-* La liste des notifications : le téléphone d’abord, puis une ligne par sorte, son interrupteur contre son nom, son niveau en mot (`.tag.notify-level` : urgent en rouge, normal en or, discret en gris), un seuil sous elle au besoin ; puis les dernières envoyées et le test. Avec une colonne d’interrupteurs par moyen (`.notify.is-cols` : « Téléphone », « Mail »), les colonnes au bout, sous leur nom ; sur un téléphone, la ligne d’une sorte (`.notify-text`) passe sous ses interrupteurs, sur toute la largeur (8.5.1), dessinée par `ds.notifications` comme écrite par le serveur. Elle tient dans la largeur de lecture, pour qu’un interrupteur reste près de son nom.
+* La liste des notifications : le téléphone d’abord, puis une ligne par sorte, son interrupteur avant son nom, son niveau en mot (`.tag.notify-level` : urgent en rouge, normal en or, discret en gris), un seuil sous elle au besoin ; puis les dernières envoyées et le test. Avec une colonne d’interrupteurs par moyen (`.notify.is-cols` : « Téléphone », « Mail »), les interrupteurs en tête de la ligne, avant le nom, sous le nom de leur colonne (8.6.0 : ils étaient au bout) ; sur un téléphone, la ligne d’une sorte (`.notify-text`) et ses chiffres passent sous ses interrupteurs, sur toute la largeur (8.5.1).
 * Hors d’une page `.settings` (le formulaire de Selecta), on pose ces pièces dans un `<div class="settings">`.
-* Un chiffre et son unité, sans script : `<span class="field-with-unit"><input type="number" aria-describedby="u-calme"><span class="field-unit" id="u-calme">min</span></span>`, dans un `.field-group`. L’unité a l’allure de celle de `ds.fields`, et ne va jamais entre parenthèses dans l’étiquette.
+* Un chiffre et son unité dans un formulaire qui n’est pas une page de réglages (une carte `.card.is-form`), sans script : `<span class="field-with-unit"><input type="number" aria-describedby="u-calme"><span class="field-unit" id="u-calme">min</span></span>`, dans un `.field-group`. L’unité a l’allure de celle de `ds.fields`, et ne va jamais entre parenthèses dans l’étiquette. Sur une page de réglages, un chiffre est une ligne `.field` (plus bas).
 * L’interrupteur (`label.switch`) a ses jetons dans chaque thème : en Vitrine, gris éteint, or allumé, son bouton blanc et carré.
+
+#### Une seule présentation (8.6.0)
+
+La même dans Bank, Studio et Selecta ; seul le thème change, ses couleurs et ses polices. `settings.html` la montre dans
+les deux (`settings.html?theme=vitrine`), et `checks/settings.js` compare ce que dessine ds à ce qu’écrit un serveur.
+
+* Chaque carte ou section prend toute sa largeur, la liste des notifications aussi, à une colonne comme à deux.
+* Un interrupteur est toujours avant son nom, à gauche : celui d’une sorte de notification, d’une ligne de synchro, de `ds.switch`.
+* Un réglage est une ligne : son étiquette et son aide à gauche, sa case à droite. Un chiffre a son unité après sa case et sa ligne « Par défaut … » sous son aide ; un texte, un choix ou un curseur prend une colonne de 18em au bout de la ligne. Sur un téléphone, un chiffre reste à côté de son étiquette ; un texte, un choix ou un curseur passe dessous, sur toute la ligne, son aide sous lui, comme un long texte à toutes les largeurs.
+
+#### Écrit par le serveur, sans script
+
+Une page faite sur le serveur (Selecta) écrit les mêmes lignes que `ds.fields`, dans une `.settings`. Les milliers
+s’écrivent avec une espace insécable (`1&nbsp;440`), comme `ds.number`.
+
+Un chiffre, son unité et sa ligne « Par défaut … » (l’aide et l’unité peuvent manquer) :
+
+```html
+<div class="group"><h3>Mails aux clients</h3>
+  <div class="field"><label class="lab" for="remind">Relancer au bout de</label>
+    <div class="help">Une relance par galerie. <span class="def">Par défaut 7 jours, entre 1 et 90 jours.</span></div>
+    <div class="inp"><input id="remind" name="remind" type="number" inputmode="numeric" min="1" max="90" step="1" value="7"><span class="unit">jours</span></div></div>
+</div>
+```
+
+Un texte (une adresse), dans le même groupe :
+
+```html
+<div class="field"><label class="lab" for="to">Adresse des mails</label>
+  <div class="help">Laisser vide pour l’adresse du compte.</div>
+  <div class="inp"><input id="to" name="to" type="email" autocomplete="email" value="studio@exemple.fr"></div></div>
+```
+
+Un choix :
+
+```html
+<div class="field"><label class="lab" for="layout">Affichage par défaut</label>
+  <div class="help">Ce que voit un client à sa première visite.</div>
+  <div class="inp"><select id="layout" name="layout"><option value="grid" selected>Grille</option><option value="masonry">Mosaïque</option></select></div></div>
+```
+
+Un curseur (`<input type="range">`) prend la même colonne qu’un texte. Un long texte (`<textarea>`, un mot d’accueil)
+passe sous son étiquette, sur toute la ligne, son aide dessous, à toutes les largeurs :
+
+```html
+<div class="field"><label class="lab" for="welcome">Mot d’accueil</label>
+  <div class="help">En tête de chaque galerie.</div>
+  <div class="inp"><textarea id="welcome" name="welcome" rows="2"></textarea></div></div>
+```
+
+Un refus, sous l’aide, la case en rouge :
+
+```html
+<div class="field"><label class="lab" for="raw">Extension des RAW</label>
+  <div class="help">Celle de l’export de Lightroom.</div>
+  <div class="inp"><input id="raw" name="raw" type="text" value=".CR3 !" aria-invalid="true" aria-describedby="raw-error"></div>
+  <small class="field-note is-bad" id="raw-error">Une extension de 1 à 8 lettres ou chiffres.</small></div>
+```
+
+Les notifications à deux colonnes : le titre, le nom des colonnes, puis chaque sorte, ses interrupteurs avant son nom
+(une case du formulaire chacun, qui marche sans script), sa ligne après (« — » pour un moyen qu’elle ne prend jamais) :
+
+```html
+<div class="notify is-cols">
+  <div class="notify-head"><h3 class="notify-title">Ce qui me prévient</h3><span class="notify-col">Téléphone</span><span class="notify-col">Mail</span></div>
+  <ul class="notify-kinds">
+    <li class="notify-kind">
+      <span class="notify-cell"><label class="switch"><input name="phone" value="DONE" type="checkbox" role="switch" aria-label="Sélection terminée · Téléphone" checked></label></span>
+      <span class="notify-cell"><label class="switch"><input name="mail" value="DONE" type="checkbox" role="switch" aria-label="Sélection terminée · Mail"></label></span>
+      <span class="notify-name"><span class="notify-kind-name">Sélection terminée</span> <span class="tag notify-level">normal</span></span>
+      <span class="notify-text">Dès qu’un client termine : ses photos choisies et ses notes.</span></li>
+  </ul></div>
+```
+
+Une sorte coupée partout prend `is-off` (son nom en gris). Un oui ou non hors de cette liste est un interrupteur, ses mots
+après lui : `<label class="switch"><input type="checkbox" role="switch" name="welcome" checked> Mail de bienvenue</label>`.
 
 ## Les outils, dans `ds-tools.css`
 
@@ -113,7 +201,7 @@ Notifications, Connexions, Compte. `settings.html` la montre en entier.
 | `live.css` | le témoin « nouvelle version » (`.btn.is-icon.newver`, `.newver-pip`) |
 | `panel.css` | le panneau de filtres, venu de Studio : l’onglet sur le bord, le panneau, le tiroir sur téléphone |
 | `status.css` | l’état des sources, en bas de page |
-| `figures.css` | les classements (`.ranks`), les mini-tuiles (`.minitiles`, `.is-fit`), les verdicts (`.verdict`) |
+| `figures.css` | les classements (`.ranks`), « Tout voir » sous un classement coupé (le `more` de `ds.rank`, 8.6.0), les mini-tuiles (`.minitiles`, `.is-fit`), les verdicts en un mot (`.verdict` : « fort », « moyen », « faible », jamais « ×1,4 », 8.6.0) |
 | `chart.css` | les graphiques ; la couleur d’une série est un jeton de la palette, posé en `--n` |
 | `calendar.css` | le calendrier, venu de l’agenda de Studio : le mois, la semaine, la liste |
 

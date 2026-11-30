@@ -3,7 +3,8 @@
 // as high as each other, the site's bar keeps its name clear of its action, and no button of a sheet or a window is cut.
 // On a 375px phone neither index.html nor site.html scrolls sideways, and no button, field or menu is cut (3.1.0).
 // A card's title stays where it is with tools on its line or without, and a photo's caption above its buttons (7.3.1).
-// The settings page (settings.html) shows the common order, its pieces open, without anything cut at 375px (8.5.0).
+// The settings page (settings.html) shows the common order, its pieces open, without anything cut at 375px (8.5.0), in
+// both themes (8.6.0).
 // The tools the showcase shows work there (3.1.0): the drawer, the sources' state, the syncs and their journal, the
 // address after # and a card found again, the live feed, the steady period head, the formats, the avatars, a pill.
 // usage: node checks/showcase.js (Playwright installed); it serves the repository itself on a free port
@@ -266,11 +267,12 @@ async function tools(b, base) {
     await p.close();
   }
   // the settings page in its common order (8.5.0), every sync's settings and their « Avancé » open: nothing sticks out or
-  // is cut, on a 360 and a 375px phone and on a computer, and each section is there in its order
-  for (const [w, h] of [[360, 740], [375, 812], [1280, 900]]) {
+  // is cut, on a 360 and a 375px phone and on a computer, and each section is there in its order; in both themes (8.6.0)
+  for (const theme of ['atelier', 'vitrine']) for (const [w0, h] of [[360, 740], [375, 812], [1280, 900]]) {
+    const w = w0, at = theme === 'vitrine' ? 'Vitrine, ' : '';
     const q = await b.newPage({ viewport: { width: w, height: h }, isMobile: w < 769, hasTouch: w < 769 });
     const errors = []; q.on('pageerror', e => errors.push(e.message));
-    await q.goto(base + '/settings.html'); await q.waitForLoadState('networkidle'); await q.evaluate(() => document.fonts.ready); await q.waitForTimeout(500);
+    await q.goto(base + '/settings.html' + (theme === 'vitrine' ? '?theme=vitrine' : '')); await q.waitForLoadState('networkidle'); await q.evaluate(() => document.fonts.ready); await q.waitForTimeout(500);
     for (const sel of ['[data-job="settings"]', '.job-settings-more > summary', '[data-job="journal"]']) {
       const n = await q.locator(sel).count();
       for (let i = 0; i < n; i++) { await q.locator(sel).nth(i).click(); await q.waitForTimeout(150); }
@@ -279,7 +281,7 @@ async function tools(b, base) {
     const order = await q.evaluate(() => [...document.querySelectorAll('.wrap > section.card > .ct')].map(t => t.textContent).join(' / ')
       + ' · ' + [...document.querySelectorAll('.wrap > section.card')].pop().querySelector('.btn:last-child').className);
     assert(wd.scroll <= w && !wd.out.length && !wd.cut.length && order === 'Synchros / Réglages de l’appli / Notifications / Connexions / Compte · btn is-danger' && !errors.length,
-      `${w}px, la page de réglages dans l’ordre commun, ses réglages ouverts : rien ne dépasse ni n’est coupé ` + JSON.stringify([wd, order, errors]));
+      `${at}${w}px, la page de réglages dans l’ordre commun, ses réglages ouverts : rien ne dépasse ni n’est coupé ` + JSON.stringify([wd, order, errors]));
     // the fields (8.5.1): the line under a field wraps inside its field, in a card or in a sync's settings (it ran past
     // them on a phone); in a group, every box in one column and every unit after them, a long unit (« vérifications
     // ratées d'affilée », « min sans rien faire ») on one line on a computer, two at most on a phone
@@ -287,7 +289,8 @@ async function tools(b, base) {
       const x = (e, side) => Math.round(e.getBoundingClientRect()[side]), out = { past: [], boxes: [], units: [], lines: [], long: [] };
       for (const d of document.querySelectorAll('.field .def')) { const f = d.closest('.field'); if (x(d, 'right') > x(f, 'right') + 1 || x(d, 'left') < x(f, 'left') - 1) out.past.push(d.textContent.slice(0, 30)); }
       for (const g of document.querySelectorAll('.group')) {
-        const fs = [...g.querySelectorAll(':scope > .field')]; if (fs.length < 2) continue;
+        // the figures' boxes (a text or a choice a server writes stands in a column of its own, 8.6.0)
+        const fs = [...g.querySelectorAll(':scope > .field')].filter(f => f.querySelector('input[type=number]')); if (fs.length < 2) continue;
         if (new Set(fs.map(f => x(f.querySelector('input'), 'left'))).size > 1) out.boxes.push(fs[0].querySelector('.lab').textContent);
         if (new Set(fs.filter(f => f.querySelector('.unit')).map(f => x(f.querySelector('.unit'), 'left'))).size > 1) out.units.push(fs[0].querySelector('.lab').textContent);
       }
@@ -298,8 +301,8 @@ async function tools(b, base) {
       }
       return out;
     });
-    assert(!fl.past.length && !fl.boxes.length && !fl.units.length && !fl.lines.length && fl.long.length === 3,
-      `${w}px, les champs : la ligne sous un champ reste dans le champ, les cases d’un groupe en colonne et leurs unités après elles, une longue unité sur ${w < 769 ? 'deux lignes au plus' : 'une ligne'} ` + JSON.stringify(fl));
+    assert(!fl.past.length && !fl.boxes.length && !fl.units.length && !fl.lines.length && fl.long.length === 4,
+      `${at}${w}px, les champs : la ligne sous un champ reste dans le champ, les cases d’un groupe en colonne et leurs unités après elles, une longue unité sur ${w < 769 ? 'deux lignes au plus' : 'une ligne'} ` + JSON.stringify(fl));
     // the notifications in two columns (8.5.1): on a phone, a kind's line under its switches, the whole width of its
     // row, as ds.notifications draws it and as a server writes it; on a computer under its name, in the name's column
     const nt = await q.evaluate(() => {
@@ -319,7 +322,7 @@ async function tools(b, base) {
     });
     const phone = w < 769;
     assert(nt.every(r => phone ? r[0] && r[1] : !r[0] && r[2]),
-      `${w}px, les notifications en deux colonnes : la ligne d’une sorte ${phone ? 'sous ses interrupteurs, sur toute la largeur' : 'sous son nom, dans sa colonne'}, dessinée par ds.notifications et écrite par un serveur ` + JSON.stringify(nt));
+      `${at}${w}px, les notifications en deux colonnes : la ligne d’une sorte ${phone ? 'sous ses interrupteurs, sur toute la largeur' : 'sous son nom, dans sa colonne'}, dessinée par ds.notifications et écrite par un serveur ` + JSON.stringify(nt));
     await q.close();
   }
   await tools(b, base);

@@ -1,4 +1,4 @@
-/* ds 8.5.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.6.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -2027,14 +2027,19 @@
 })();
 /* Figures read at a glance, taken from Studio's analysis. Each one draws into holder (its content replaced) and returns
    its element; with holder null it only returns it, for a page that builds its own tree (a verdict in a ranking's row).
-   ds.rank(holder, rows, {title, note, empty, plain}): a ranking, one row per name: its place (the first three in gold), the name
+   ds.rank(holder, rows, {title, note, empty, plain, more}): a ranking, one row per name: its place (the first three in gold), the name
      (a link with href) and a grey line under it (sub), and on the right its value (a text, or a node such as a verdict);
-     with share (0 to 1, against the first) a thin bar under the name. plain leaves the places out. Rankings side by side
-     go in <div class="ranks">.
-   ds.minitiles(holder, items): small tiles of reference figures at the top of a card. items: [{label, value, unit, note,
-     tone}]: tone "good", "bad" or "mid" colours the figure.
-   ds.verdict(holder, ratio, {words, high, low}): a judgement of a figure against the usual one: « ×1,4 », green from high (1.2),
-     yellow from low (0.8), red under it; with words, « fort », « moyen » or « faible » under it. null keeps its room.
+     with share (0 to 1, against the first) a thin bar under the name. plain leaves the places out. more: {count, words,
+     text, onOpen} (8.6.0), « Tout voir, 48 arrivées → » under it when the whole list (count) holds more than its rows
+     (ds.seeAll). Rankings side by side go in <div class="ranks">.
+   ds.minitiles(holder, items): small tiles of reference figures at the top of a card. items: [{label, value, unit, delta,
+     note, tone}]: delta, the line that compares under the figure (8.6.0, « +24 par rapport à un post habituel »), in the
+     tone of its sign (« + » green, « − » red) unless tone ("good", "bad" or "mid") says otherwise; the tone colours that
+     line, never the figure, which stays in ink (8.6.0: it coloured the figure).
+   ds.verdict(holder, ratio, {words, high, low}): a judgement of a figure against the usual one, in a word: « fort » in green
+     from high (1.2), « moyen » in yellow from low (0.8), « faible » in red under it, « par rapport à un post habituel »
+     under the pointer; never « ×1,4 » (8.6.0, the study of the tiles: a word, not a ratio). words: the tall one, its word
+     larger (a post's line). null keeps its room.
    ds.periodPick(holder, options, {value, onPick, label, tabs, key}): a period selector: buttons on a computer, the design
      system's menu on a phone (768px and less, « 1 an ▾ », the same .pill as a month's or a sort's). options: [[value,
      label]]; with tabs, a phone keeps the buttons too, the tabs that scroll sideways (.tabs.is-scroll), the lit one
@@ -2046,8 +2051,8 @@
   var _ = window.ds._, el = _.el, find = _.find;
   function put(holder, e) { holder = find(holder); if (holder) holder.replaceChildren(e); return e; }
   var WORDS = _.table({
-    fr: { strong: "fort", average: "moyen", weak: "faible", against: "par rapport à la médiane", period: "Période", empty: "Rien sur cette période." },
-    en: { strong: "strong", average: "average", weak: "weak", against: "against the median", period: "Period", empty: "Nothing over this period." }
+    fr: { strong: "fort", average: "moyen", weak: "faible", against: "par rapport à un post habituel", period: "Période", empty: "Rien sur cette période." },
+    en: { strong: "strong", average: "average", weak: "weak", against: "against a usual post", period: "Period", empty: "Nothing over this period." }
   });
   function words() { return _.words(WORDS); }
   function safe(u) { return typeof u === "string" && /^(https?:\/\/|\/|#)[^\s"'<>]*$/.test(u) ? u : null; }
@@ -2077,6 +2082,9 @@
       list.append(li);
     });
     col.append(list);
+    // the whole list, when it holds more than these rows (8.6.0)
+    var more = o.more ? window.ds.seeAll(null, Object.assign({ shown: rows.length }, o.more)) : null;
+    if (more) col.append(more);
     return put(holder, col);
   }
 
@@ -2084,7 +2092,10 @@
   function minitiles(holder, items) {
     var box = el("dl", "tiles is-compact is-fit minitiles");
     (items || []).filter(Boolean).forEach(function (x) {
-      box.append(el("div", "tile" + (x.tone ? " is-" + x.tone : ""), [el("dt", "", x.label), el("dd", "", [x.value, x.unit != null ? el("span", "tile-unit", x.unit) : null]),
+      // the line that compares judges by its sign, unless the page says how
+      var tone = x.tone || (typeof x.delta === "string" ? (/^\+/.test(x.delta) ? "good" : /^[−-]/.test(x.delta) ? "bad" : null) : null);
+      box.append(el("div", "tile" + (tone ? " is-" + tone : ""), [el("dt", "", x.label), el("dd", "", [x.value, x.unit != null ? el("span", "tile-unit", x.unit) : null,
+          x.delta != null ? el("span", "tile-delta", x.delta) : null]),
         x.note ? el("span", "tile-note", x.note) : null]));
     });
     return put(holder, box);
@@ -2103,10 +2114,10 @@
     }
     if (ratio == null || isNaN(ratio)) return put(holder, el("span", "verdict is-none" + (o.words ? " is-tall" : "")));
     var level = ratio >= high ? "good" : ratio >= low ? "mid" : "bad";
-    var v = el("span", "verdict is-" + level + (o.words ? " is-tall" : ""), "×" + window.ds.number(Math.round(ratio * 10) / 10, Math.round(ratio * 10) % 10 ? 1 : 0));
+    // its word alone, short words as wide as each other, so that every verdict reads the same (8.6.0: « ×1,4 », its word
+    // under it in the tall one)
+    var v = el("span", "verdict is-" + level + (o.words ? " is-tall" : ""), level === "good" ? w.strong : level === "mid" ? w.average : w.weak);
     v.title = w.against;
-    // short words of the same length, so that every verdict reads the same
-    if (o.words) v.append(el("small", "", level === "good" ? w.strong : level === "mid" ? w.average : w.weak));
     return put(holder, v);
   }
 

@@ -205,13 +205,28 @@
     var people = [["Irina", 6, 1.9], ["Léa", 4, 1.5], ["Rebecca", 3, 1.2], ["Maëlle", 5, 1.05], ["Anouk", 2, 0.86], ["Inès", 3, 0.62]];
     var postsTop = [["Série Irina au lac", "12 oct.", 2.4], ["Preview Léa", "28 sept.", 1.7], ["Making-of Lyon", "3 nov.", 1.1], ["Set complet Inès", "19 oct.", 0.7]];
     var types = [["Série", 9, 1.3], ["Preview", 7, 1.0], ["Story", 12, 0.7]];
-    holder.append(ds.minitiles(null, [{ label: "Médiane", value: "1 240", unit: "réactions", note: "48 posts depuis mars 2026" }]));
+    // a usual post (the study of the tiles: never « Médiane »), then one post against it, the line that compares alone in a colour (8.6.0)
+    holder.append(ds.minitiles(null, [{ label: "Likes", value: "1 240", unit: "par post", note: "post habituel, sur 48 posts depuis mars 2026" },
+      { label: "Dernier post", value: "1 480", unit: "likes", delta: "+240 par rapport à un post habituel", tone: "good" }]));
     var ranks = node("div", "ranks");
+    // a ranking cut at its first five, « Tout voir, 6 modèles → » under it opening them all in a list sheet (8.6.0), the
+    // verdicts in a word (« fort », never « ×1,9 »)
+    var row = function (p) { return { name: p[0], href: "#", sub: p[1] + " posts", value: ds.verdict(null, p[2]) }; };
+    var sheet = ds.listSheet({ parent: holder.closest(".theme") });
     ranks.append(
-      ds.rank(null, people.map(function (p) { return { name: p[0], href: "#", sub: p[1] + " posts", value: ds.verdict(null, p[2]) }; }), { title: "Par modèle" }),
+      ds.rank(null, people.slice(0, 5).map(row), { title: "Par modèle", more: { count: people.length, words: ["modèle", "modèles"], onOpen: function (b) {
+        sheet.show({ sub: "Ce qui a marché · Instagram · 90 jours", title: "Par modèle", list: ds.rank(null, people.map(row), { title: ds.count(people.length, "modèle", "modèles") }) }, b);
+      } } }),
       ds.rank(null, postsTop.map(function (p) { return { name: p[0], href: "https://www.instagram.com/", sub: p[1], value: ds.verdict(null, p[2]) }; }), { title: "Par post" }),
       ds.rank(null, types.map(function (p) { return { name: p[0], sub: p[1] + " posts", value: ds.verdict(null, p[2]) }; }), { title: "Par type de contenu", plain: true }));
     holder.append(ranks);
+    // links at the card's foot, one under the other (.go-links, 8.6.0): the whole list, then elsewhere
+    var foot = node("div", "go-links"), all = ds.seeAll(null, { count: 48, shown: 4, words: ["post", "posts"], onOpen: function (b) {
+      sheet.show({ sub: "Ce qui a marché · Instagram · 90 jours", title: "Par post", list: ds.rank(null, postsTop.map(function (p) { return { name: p[0], sub: p[1], value: ds.verdict(null, p[2]) }; }), { title: ds.count(48, "post") }) }, b);
+    } }), detail = node("a", "go-link", "Voir le détail");
+    detail.href = "#"; detail.append(ds.ico("arrow-right"));
+    foot.append(all, detail);
+    holder.append(foot);
   });
   each("earned", function (holder) {
     var people = [["Irina Lozovaya", 14, 1260], ["Rebecca Bagnol", 9, 840], ["Léa", 6, 515], ["Clémence", 4, 290], ["Zoé", 2, 95]];
@@ -234,7 +249,7 @@
       days.push({ key: addDays(today, -i), views: vs });
     }
     var top = Math.max.apply(null, days.map(function (x) { return Math.max.apply(null, x.views); }));
-    holder.append(ds.minitiles(null, [{ label: "Médiane", value: ds.number(med), unit: "vues par story", note: "214 stories depuis janvier 2026" }]));
+    holder.append(ds.minitiles(null, [{ label: "Vues", value: ds.number(med), unit: "par story", note: "story habituelle, sur 214 stories depuis janvier 2026" }]));
     holder.append(ds.rank(null, days.map(function (x) {
       var sum = x.views.reduce(function (s, v) { return s + v; }, 0), figs = node("span");
       figs.style.cssText = "display: inline-flex; align-items: center; gap: var(--s-14)";

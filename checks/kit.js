@@ -34,7 +34,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   r = await p.evaluate(() => [ds.duration(0), ds.duration(1), ds.duration(12), ds.duration(61), ds.duration(365), ds.duration(456),
     ds.every(3600), ds.every(7200), ds.every(1800), ds.every(86400), ds.since(Date.now() - 20e3), ds.since(Date.now() - 300e3), ds.since(Date.now() - 7500e3), ds.since(Date.now() - 8 * 3600e3)]);
-  assert(same(r, ["moins d'un jour", '1 jour', '12 jours', '2 mois', '1 an', '1 an et 3 mois', 'toutes les heures', 'toutes les 2h', 'toutes les 30 min', 'tous les jours', '', '5 min', '2 h 5 min', null]),
+  assert(same(r, ["moins d'un jour", '1 jour', '12 jours', '2 mois', '1 an', '1 an et 3 mois', 'toutes les heures', 'toutes les 2 h', 'toutes les 30 min', 'tous les jours', '', '5 min', '2 h 5 min', null]),
     'ds.duration, ds.every, ds.since', r);
 
   r = await p.evaluate(() => { const t = ds.day.today(); return [ds.date(t, 'relative'), ds.date(ds.day.add(t, 1), 'relative'), ds.date(ds.day.add(t, -1), 'relative'),
@@ -78,8 +78,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     return [parts.map(x => [x.className, x.textContent]), ds.delta.html(-2, { format: 'money' }),
       getComputedStyle(parts[0]).color === getComputedStyle(document.getElementById('up')).color, getComputedStyle(parts[1]).color === getComputedStyle(document.getElementById('down')).color,
       getComputedStyle(parts[0]).fontWeight, getComputedStyle(parts[0]).whiteSpace]; });
-  assert(same(r, [[['delta is-good', '+12'], ['delta is-bad', '−3,5'], ['delta', '±0'], ['delta is-good', '+1 234,50€'], ['delta is-bad', '−12 %'], ['delta is-bad', '+40€']],
-    '<span class="delta is-bad">−2,00€</span>', true, true, '600', 'nowrap']), 'ds.delta: signed, in its tone, ±0 without one, invert, as HTML too', r);
+  assert(same(r, [[['delta is-good', '+12'], ['delta is-bad', '−3,5'], ['delta', '0'], ['delta is-good', '+1 234,50€'], ['delta is-bad', '−12 %'], ['delta is-bad', '+40€']],
+    '<span class="delta is-bad">−2,00€</span>', true, true, '600', 'nowrap']), 'ds.delta: signed, in its tone, 0 without one (8.6.0), invert, as HTML too', r);
 
   r = await p.evaluate(() => { const n = document.querySelectorAll('.note'); const a = [getComputedStyle(n[0]).fontSize, getComputedStyle(n[1]).color !== getComputedStyle(n[0]).color];
     document.documentElement.setAttribute('data-theme', 'vitrine'); return a.concat([getComputedStyle(n[0]).fontSize]); });
@@ -87,17 +87,91 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   r = await p.evaluate(() => { document.documentElement.lang = 'en'; const t = ds.day.today();
     return [ds.plural(0, 'item'), ds.list(['A', 'B', 'C']), ds.duration(456), ds.every(7200), ds.date(ds.day.add(t, 3), 'relative'), ds.date(t, 'heading')]; });
-  assert(same(r, ['items', 'A, B, and C', '1 year and 3 months', 'every 2h', 'in 3 days', 'Today']), 'the words in English', r);
+  assert(same(r, ['items', 'A, B, and C', '1 year and 3 months', 'every 2 h', 'in 3 days', 'Today']), 'the words in English', r);
 
   // ds 4.18.0: the builders
   r = await p.evaluate(() => { document.documentElement.lang = 'fr'; const box = document.getElementById('build');
-    const t = ds.tile({ label: 'Abonnés', color: '--c-bleu', swatch: true, value: '1 234', unit: 'payants', delta: '+12 en 7j', tone: 'good', note: '@lea ↗', href: 'https://x.com/lea' });
+    const t = ds.tile({ label: 'Abonnés', color: '--c-bleu', swatch: true, value: '1 234', unit: 'payants', delta: '+12 en 7 jours', tone: 'good', note: '@lea ↗', href: 'https://x.com/lea' });
     const row = ds.tiles(box, [t, { label: 'Ventes', value: 3 }]);
     return [row.tagName, row.className, t.style.getPropertyValue('--n').trim(), t.querySelector('dt i') !== null, t.querySelector('dd').firstChild.textContent, t.querySelector('.tile-unit').textContent,
       t.querySelector('.tile-delta').className, t.querySelector('a.tile-note').target, row.children.length, box.firstElementChild === row,
       ds.tile.html({ label: 'Solde', value: '12,00€', delta: 'fin novembre' })]; });
   assert(same(r, ['DL', 'tiles', 'var(--c-bleu)', true, '1 234', 'payants', 'tile-delta is-good', '_blank', 2, true,
     '<div class="tile"><dt>Solde</dt><dd>12,00€<span class="tile-delta">fin novembre</span></dd></div>']), 'ds.tile, ds.tiles and ds.tile.html', r);
+
+  // the tiles of 8.6.0: in set columns, the figures of a row in line when a title takes two lines, the bottom lines too; a
+  // tile that opens draws the sprite's arrow after its title; a tile's tone colours its line that compares, never its
+  // figure (ds.minitiles' too); a stat's unit after its figure, small and quiet; a tile alone on a phone's row across it
+  const tilesNow = theme => p.evaluate(theme => { document.documentElement.dataset.theme = theme; const box = document.getElementById('build'); box.textContent = '';
+    const color = name => { const i = document.createElement('i'); i.style.color = 'var(' + name + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
+    box.insertAdjacentHTML('beforeend', '<dl class="tiles is-compact is-cols" id="sub" style="--tile-cols: 3; width: 330px">'
+      + '<div class="tile is-link"><dt><a class="row-link" href="#">Placements</a></dt><dd>4 321€</dd><span class="tile-note">Compte titres</span></div>'
+      + '<div class="tile is-good"><dt>Fin du mois estimée</dt><dd>412€<span class="tile-delta">+142,80€ par rapport à la marge</span></dd><span class="tile-note">marge 300€</span></div>'
+      + '<div class="tile is-wide"><dt>Sorties</dt><dd>1 234€</dd><span class="tile-note">tout octobre</span></div></dl>'
+      + '<div class="stats"><div class="stat"><span class="stat-value">6<span class="stat-unit">photos</span></span><span class="stat-label">Encore possibles</span></div></div>');
+    box.append(ds.minitiles(null, [{ label: 'Vues', value: '2 800', unit: 'par post', delta: '+24 par rapport à un post habituel', tone: 'good' }, { label: 'Likes', value: '84', unit: 'par post' }]));
+    const r = e => e.getBoundingClientRect(), tiles = [...box.querySelectorAll('#sub .tile')], dts = tiles.map(t => t.querySelector('dt'));
+    const after = getComputedStyle(dts[0], '::after'), unit = box.querySelector('.stat-unit'), value = box.querySelector('.stat-value'), mini = box.querySelector('.minitiles .tile');
+    const lines = e => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].map(x => Math.round(x.top))).size; };
+    return { twoLines: lines(dts[1]) > 1 && lines(dts[0]) === 1, figures: new Set(tiles.map(t => Math.round(r(t.querySelector('dd')).top))).size,
+      notes: new Set(tiles.slice(0, 2).map(t => Math.round(r(t.querySelector('.tile-note')).top))).size,
+      arrow: /svg/.test(after.maskImage || after.webkitMaskImage) && after.content === '""',
+      ink: getComputedStyle(tiles[1].querySelector('dd')).color === getComputedStyle(tiles[0].querySelector('dd')).color,
+      line: getComputedStyle(tiles[1].querySelector('.tile-delta')).color === color('--good'),
+      mini: [getComputedStyle(mini.querySelector('dd')).color === getComputedStyle(mini.nextElementSibling.querySelector('dd')).color, getComputedStyle(mini.querySelector('.tile-delta')).color === color('--good')],
+      unit: [getComputedStyle(unit).fontSize === getComputedStyle(document.documentElement).getPropertyValue('--type-caption-size').trim(), getComputedStyle(unit).color === color('--dim'),
+        r(unit).top >= r(value).top - 1 && r(unit).bottom <= r(value).bottom + 1 && r(unit).left >= r(value).left],
+      lines: dts.map(lines),
+      wide: Math.round(r(tiles[2]).width) === Math.round(r(box.querySelector('#sub')).width) };
+  }, theme);
+  for (const theme of ['atelier', 'vitrine']) {
+  r = await tilesNow(theme);
+  assert(r.twoLines && r.figures === 1 && r.notes === 1 && r.arrow && r.ink && r.line && r.mini.every(Boolean) && r.unit.every(Boolean) && !r.wide,
+    theme + ': the tiles: figures and bottom lines in line when a title wraps, the arrow of a tile that opens, a tone on the line that compares and never on the figure (ds.minitiles too), a stat’s unit; on a computer, .is-wide changes nothing', r);
+  await p.setViewportSize({ width: 375, height: 812 });
+  r = await tilesNow(theme);
+  assert(r.wide && r.figures === 2, theme + ': on a phone, a tile .is-wide takes its row, the two above it their figures in line', r);
+  await p.setViewportSize({ width: 1280, height: 900 });
+  }
+  await p.evaluate(() => { document.documentElement.dataset.theme = 'vitrine'; });
+
+  // the foot of a cut list (8.6.0): ds.seeAll only when there is more to see; ds.rank's more; ds.listSheet filled and
+  // opened, the focus back on the link once closed; the notifications' last five, then « Tout voir », the test last; a
+  // search field as wide as its placeholder, never wider than its place; links at a foot one under the other
+  r = await p.evaluate(() => {
+    document.documentElement.lang = 'fr';
+    const box = document.getElementById('build'); box.textContent = ''; box.append(document.createElement('i')); const opened = [];
+    const none = [ds.seeAll(box, { count: 4, shown: 5, words: ['arrivée', 'arrivées'] }), box.children.length];
+    const one = ds.seeAll(null, { count: 48, shown: 5, words: ['arrivée', 'arrivées'], onOpen: b => opened.push(b.textContent) });
+    one.click();
+    const sheet = ds.listSheet({ parent: box });
+    const rows = Array.from({ length: 8 }, (_, i) => ({ name: 'Nom ' + i, sub: 'ligne' }));
+    const col = ds.rank(null, rows.slice(0, 5), { title: 'Derniers membres', more: { count: 8, words: ['arrivée', 'arrivées'],
+      onOpen: b => sheet.show({ sub: 'Abonnés · Patreon · 30 jours', title: 'Derniers membres', list: ds.rank(null, rows, { title: '8 arrivées' }) }, b) } });
+    box.append(col);
+    const foot = col.querySelector(':scope > .go-link'); foot.focus(); foot.click();
+    const shown = [sheet.isOpen, sheet.el.querySelector('.sheet-sub').textContent, sheet.el.querySelector('.sheet-t').textContent, sheet.el.querySelectorAll('.sheet-list li').length,
+      document.activeElement === sheet.panel, sheet.el.matches('.sheet.is-list'), sheet.panel.getAttribute('aria-labelledby') === sheet.el.querySelector('.sheet-t').id];
+    sheet.close();
+    const back = document.activeElement === foot;
+    const few = ds.rank(null, rows.slice(0, 3), { title: 'x', more: { count: 3, words: 'arrivée' } }).querySelector('.go-link') === null;
+    const n = ds.notifications(null, { sent: Array.from({ length: 7 }, (_, i) => ({ t: Date.now() - i * 3600e3, title: 'n' + i, level: 'normal' })) }, { onTest: () => 0 });
+    box.append(n);
+    const last = [n.querySelectorAll('.notify-sent li').length, n.querySelector('.notify > .go-link').textContent, n.lastElementChild.className];
+    n.querySelector('.notify > .go-link').click();
+    const all = [...document.querySelectorAll('.sheet.is-list')].filter(x => !x.hidden).map(x => [x.querySelector('.sheet-t').textContent, x.querySelectorAll('.notify-sent li').length]);
+    document.querySelectorAll('.sheet.is-list').forEach(x => x._dsSheet && x._dsSheet.close());
+    box.insertAdjacentHTML('beforeend', '<div id="sf-row" style="display: flex; width: 600px"><span style="flex: 1 0 500px"></span><span class="search-field"><input type="search" placeholder="Chercher un nom"></span></div>'
+      + '<div style="width: 120px"><span class="search-field" id="sf-narrow"><input type="search" placeholder="Chercher un nom"></span></div>'
+      + '<div class="go-links"><a class="go-link" href="#">Tout voir</a><a class="go-link" href="#">Voir le détail</a></div>');
+    const sf = box.querySelector('#sf-row .search-field'), em = parseFloat(getComputedStyle(sf).fontSize), links = [...box.querySelectorAll('.go-links > a')].map(a => a.getBoundingClientRect());
+    return { none, one: [one.className, one.textContent, !!one.querySelector('svg.ico'), opened], shown, back, few, last, all,
+      search: [sf.getBoundingClientRect().width >= 14 * em - 1, Math.round(box.querySelector('#sf-narrow').getBoundingClientRect().width)],
+      stacked: links[1].top >= links[0].bottom - 1 && Math.abs(links[0].left - links[1].left) < 1 };
+  });
+  assert(same(r.none, [null, 0]) && same(r.one, ['go-link', 'Tout voir, 48\u00a0arrivées', true, ['Tout voir, 48\u00a0arrivées']]) && same(r.shown, [true, 'Abonnés · Patreon · 30 jours', 'Derniers membres', 8, true, true, true])
+    && r.back && r.few && same(r.last, [5, 'Tout voir, 7\u00a0envoyées', 'notify-acts']) && same(r.all, [['Dernières envoyées', 7]]) && r.search[0] && r.search[1] === 120 && r.stacked,
+    'the foot of a cut list: ds.seeAll only when there is more, ds.rank’s more, ds.listSheet filled and opened then the focus back, the last five notifications sent and « Tout voir », the test last; a search field as wide as its placeholder; .go-links one under the other', r);
 
   r = await p.evaluate(async () => { const box = document.getElementById('build'); box.textContent = '';
     const tools = ds.h('button', { type: 'button', text: 'Outil' }); const c = ds.card({ icon: 'rise', title: 'Ce qui rapporte', tools: [tools], fold: 'kit-card', kids: [ds.h('p', { text: 'corps' })] });

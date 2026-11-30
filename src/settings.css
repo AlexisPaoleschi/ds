@@ -57,12 +57,14 @@
   :where(.settings) .field .lab { font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   :where(.settings) .field .help { color: var(--faint); font-size: var(--type-caption-size); grid-column: 1; font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   :where(.settings) .field .inp { align-items: center; display: flex; gap: var(--s-8); grid-column: 2; grid-row: 1 / span 2; }
-  :where(.settings) .field input { background: var(--panel-2); border-radius: var(--r-m); border: 1px solid var(--line-2); color: var(--ink); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--mono); padding: var(--s-8) var(--s-10); text-align: right; width: 84px; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
+  :where(.settings) .field input:where(:not([type=range], [type=checkbox], [type=radio])) { background: var(--panel-2); border-radius: var(--r-m); border: 1px solid var(--line-2); color: var(--ink); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--mono); padding: var(--s-8) var(--s-10); text-align: right; width: 84px; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
+  /* a figure's box keeps a small room on its sides in every theme (8.6.0: Vitrine's field room cut « 1000 » to « 100 ») */
+  :where(.settings) .field .inp > input[type=number] { padding-inline: var(--s-10); }
   :where(.settings) .field input.is-changed { border-color: var(--accent); }
   :where(.settings) .field input[aria-invalid="true"] { background: var(--bad-soft); border-color: var(--bad); }
   /* a figure without a unit keeps the unit's room, so that every box of a list stands in one column (7.7.3: Studio's
      « Vérifications ratées » stood further right than the boxes above it) */
-  :where(.settings) .field .inp:not(:has(> .unit))::after { content: ""; flex: none; width: 5.6em; font-size: var(--type-caption-size); }
+  :where(.settings) .field .inp:has(> input[type=number]):not(:has(> .unit))::after { content: ""; flex: none; width: 5.6em; font-size: var(--type-caption-size); }
   /* a unit takes the room it needs (8.5.1): a short one's at least, a long one (« vérifications ratées d'affilée », « min
      sans rien faire ») on one line on a computer and on two at most on a phone; at 5.6em, it took three */
   :where(.settings) .field .unit { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); max-width: 14em; min-width: 5.6em; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); text-wrap: balance; }
@@ -72,11 +74,25 @@
   :where(.settings) .group:has(> .field) > :not(.field) { grid-column: 1 / -1; }
   :where(.settings) .group > .field { column-gap: inherit; grid-column: 1 / -1; grid-template-columns: subgrid; }
   :where(.settings) .group > .field > .inp { column-gap: inherit; display: grid; grid-column: 2 / -1; grid-template-columns: subgrid; }
-  :where(.settings) .group > .field > .inp > input { margin-left: var(--s-6); }
+  :where(.settings) .group > .field > .inp > input[type=number] { margin-left: var(--s-6); }
   /* the line under a field (« Par défaut 3 vérifications ratées d'affilée, entre 1 et 12 vérifications ratées
      d'affilée. ») starts a line of its own when it does not hold after the help, and wraps when it does not hold on one
      (8.5.1: it never wrapped, and ran past its card on a phone) */
   :where(.settings) .field .def { display: inline-block; text-wrap: pretty; }
+  /* A setting written by the server (8.6.0: Selecta's pages, which have no script) is the same row as ds.fields': a
+     .field in a .group, its label (label.lab), its help and its « Par défaut … » (.help, .def), its control (.inp). A
+     figure is written as ds.fields writes it, <input type="number"> and its .unit after it. A text (an address), a
+     choice (a select) or a slider takes a column of 18em at the end of the row, its right edge with the units'; on a
+     phone, it goes under its label, across the row, its help under it, as a long text (a textarea) always does. A
+     refusal goes under the help (.field-note.is-bad: the box in red). docs/composants.md writes them. */
+  :where(.settings) .field:has(> .inp > :is(input:not([type=number]), select)) { column-gap: var(--s-14); grid-template-columns: minmax(0, 1fr) minmax(0, 18em); }
+  :where(.settings) .field:has(> .inp > :is(input:not([type=number]), select)) > .inp { display: flex; grid-column: 2; }
+  :where(.settings) .field .inp > :is(input:not([type=number]), select) { flex: 1 1 auto; font: var(--type-text-weight) var(--type-text-size)/var(--lh-tight) var(--type-text-font); letter-spacing: var(--type-text-ls); text-align: left; text-transform: var(--type-text-case); width: 100%; }
+  /* a long text (a textarea: a welcome word) under its label, across the row, its help under it, at any width */
+  :where(.settings) .field:has(> .inp > textarea) { grid-template-columns: minmax(0, 1fr); }
+  :where(.settings) .field:has(> .inp > textarea) > .inp { display: flex; grid-column: 1; grid-row: 2; }
+  :where(.settings) .field .inp > textarea { flex: 1 1 auto; width: 100%; }
+  :where(.settings) .field > .field-note { grid-column: 1; margin: 0; }
   :where(.settings) .bar { align-items: center; background: var(--panel); border-radius: 0 0 var(--r-l) var(--r-l); border-top: 1px solid var(--line); bottom: 0; display: flex; gap: var(--s-12); justify-content: flex-end; margin: var(--s-16) calc(-1 * var(--s-16)) calc(-1 * var(--s-16)); padding: var(--s-12) var(--s-16); position: sticky; }
   /* the bar's message is a line of text, not the lasting message's box: empty, it shows nothing; filled, the bar keeps its height */
   :where(.settings) .bar .msg { display: block; margin: 0 auto 0 0; padding: 0; background: none; border: 0; border-radius: 0; color: var(--dim); font-size: var(--type-small-size); line-height: var(--lh-ui); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
@@ -94,14 +110,18 @@
   :where(.settings) .conn > :is(.btn, .conn-acts) { grid-column: 2; grid-row: 1 / span 2; }
   :where(.settings) .conn-acts { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-6) var(--s-14); justify-content: flex-end; }
   /* the notifications' list (8.5.0, ds.notifications): the phone first (a connection's row), then a line per kind of
-     notification, its switch by its name and its level in a word (a tag: urgent in red, normal in gold, discret in grey),
-     a number under it at need (a threshold, a delay); then the last ones sent, and the test. With a column of switches
-     per way (.is-cols: « Téléphone », « Mail »), the columns at the end, under their names on the heading's line; at
-     reading width, so that a switch is never far from its name */
-  :where(.settings) .notify { --notify-col: 6em; max-width: var(--read-l); }
+     notification, its switch before its name and its level in a word (a tag: urgent in red, normal in gold, discret in
+     grey), a number under it at need (a threshold, a delay); then the last ones sent, and the test. Across its card's
+     whole width, as every settings card (8.6.0: it stood at reading width, beside full cards). With a column of switches
+     per way (.is-cols: « Téléphone », « Mail »), the switches at the start of the row, before the kind's name, their
+     columns' names above them (8.6.0: at the end of a wide row, they were far from the name they set) */
+  :where(.settings) .notify { --notify-col: 6em; }
   :where(.settings) .notify > .conn:first-child { padding-top: var(--s-4); }
   :where(.settings) .notify-head { align-items: end; border-top: 1px solid var(--line); display: grid; gap: var(--s-10); grid-template-columns: minmax(0, 1fr); padding-top: var(--s-14); }
-  :where(.settings) .notify.is-cols .notify-head { grid-template-columns: minmax(0, 1fr) repeat(var(--notify-cols, 2), var(--notify-col)); }
+  :where(.settings) .notify.is-cols .notify-head { grid-template-columns: repeat(var(--notify-cols, 2), var(--notify-col)) minmax(0, 1fr); row-gap: var(--s-6); }
+  /* its title on its own line, the columns' names under it, each over its switches (whatever order the server writes them in) */
+  :where(.settings) .notify.is-cols .notify-head > .notify-title { grid-column: 1 / -1; grid-row: 1; }
+  :where(.settings) .notify.is-cols .notify-head > .notify-col { grid-row: 2; }
   :where(.settings) .notify > .notify-head:first-child { border-top: none; padding-top: var(--s-4); }
   :where(.settings) .notify-title { color: var(--accent-text); font: var(--type-title-3-weight) var(--type-title-3-size)/var(--title-lh) var(--type-title-3-font); letter-spacing: var(--type-title-3-ls); margin: 0; text-transform: var(--type-title-3-case); }
   :where(.settings) .notify > .notify-title { margin-top: var(--s-20); }
@@ -109,17 +129,19 @@
   :where(.settings) .notify-kinds, :where(.settings) .notify-sent { list-style: none; margin: var(--s-6) 0 0; padding: 0; }
   :where(.settings) .notify-kind { align-items: center; border-top: 1px solid var(--line); display: grid; gap: var(--s-2) var(--s-10); grid-template-columns: auto minmax(0, 1fr); padding-block: var(--s-10); }
   :where(.settings) .notify-kind:first-child { border-top: none; }
-  :where(.settings) .notify.is-cols .notify-kind { gap: var(--s-2) var(--s-10); grid-template-columns: minmax(0, 1fr) repeat(var(--notify-cols, 2), var(--notify-col)); }
+  :where(.settings) .notify.is-cols .notify-kind { gap: var(--s-2) var(--s-10); grid-template-columns: repeat(var(--notify-cols, 2), var(--notify-col)) minmax(0, 1fr); }
+  /* the name in the last column, on the switches' line, whether the server writes it before or after them */
+  :where(.settings) .notify.is-cols .notify-name { grid-column: -2; grid-row: 1; }
   :where(.settings) .notify-name { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-8); min-width: 0; }
   :where(.settings) .notify-kind-name { color: var(--ink); font-family: var(--type-text-font); font-size: var(--type-text-size); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   :where(.settings) .notify-kind.is-off .notify-kind-name { color: var(--faint); }
   :where(.settings) .notify-cell { display: flex; justify-content: center; }
   :where(.settings) .notify-none { color: var(--faint); }
   :where(.settings) .notify-text { color: var(--dim); font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-small-weight); grid-column: 2; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  :where(.settings) .notify.is-cols .notify-text { grid-column: 1; }
   /* a kind's figures under its name: a field each, without the lines of a list of settings */
   :where(.settings) .notify-fields { grid-column: 2; }
-  :where(.settings) .notify.is-cols .notify-fields { grid-column: 1 / -1; }
+  /* with columns, its line and its figures under its name, in the last column */
+  :where(.settings) .notify.is-cols :is(.notify-text, .notify-fields) { grid-column: -2; }
   :where(.settings) .notify-fields .group, :where(.settings) .notify-fields .group:first-of-type { margin-top: 0; }
   :where(.settings) .notify-fields .field { --row-py: var(--s-4); border-top: none; }
   /* the last ones sent: when, what it said, its level */
@@ -128,6 +150,8 @@
   :where(.settings) .notify-when { color: var(--dim); font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   :where(.settings) .notify-what { color: var(--ink); overflow-wrap: anywhere; }
   :where(.settings) .notify-empty { color: var(--faint); margin: var(--s-6) 0 0; }
+  /* « Tout voir, 20 envoyées → » under the last ones sent (8.6.0) */
+  :where(.settings) .notify > .go-link { margin-top: var(--s-4); }
   :where(.settings) .notify-acts { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: var(--s-8); margin-top: var(--s-10); padding-top: var(--s-14); }
   :where(.settings) .mem { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-text) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   :where(.settings) .err { color: var(--bad); font-size: var(--type-small-size); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
@@ -199,20 +223,27 @@
   /* three buttons (« Réglages », « Journal », « Lancer ») and a switch do not hold on a phone's line: the buttons go under
      the switch, on the right */
   :where(.settings) .job .acts:has(> .btns > .btn:nth-child(3)) { flex-wrap: wrap; }
-  /* a notification's line on a phone: its name and level, then its figures and its words under them, the whole width */
-  :where(.settings) .notify { --notify-col: 4.5em; }
+  /* and Vitrine's wider buttons go two and one when three do not hold (8.6.0: they ran past a 360px phone) */
+  :where(.settings) .job .acts .btns { flex-wrap: wrap; justify-content: flex-end; }
+  /* a notification's line on a phone: its name and level, then its figures and its words under them, the whole width;
+     a column as wide as its name (« Téléphone », 8.6.0: at 4.5em, it ran past the column on the left) */
+  :where(.settings) .notify { --notify-col: 5.5em; }
   :where(.settings) .notify-sent li { grid-template-columns: minmax(0, 1fr) auto; }
-  /* with a column per way, a kind's line goes under its switches, across the whole row (8.5.1): the name's column was too
-     narrow for it */
-  :where(.settings) .notify.is-cols .notify-text { grid-column: 1 / -1; }
+  /* with a column per way, a kind's line and its figures go under its switches, across the whole row (8.5.1): the name's
+     column is too narrow for them */
+  :where(.settings) .notify.is-cols :is(.notify-text, .notify-fields) { grid-column: 1 / -1; }
   :where(.settings) .notify-sent .notify-what { grid-column: 1 / -1; grid-row: 2; }
   :where(.settings) .field { align-items: start; }
   :where(.settings) .field .help { grid-column: 1 / -1; }
   :where(.settings) .field .inp { gap: var(--s-6); grid-row: 1; }
-  :where(.settings) .field input { width: 72px; }
+  :where(.settings) .field input:where([type=number]) { width: 72px; }
+  /* a text or a choice under its label, across the row, its help under it (8.6.0) */
+  :where(.settings) .field:has(> .inp > :is(input:not([type=number]), select)) { grid-template-columns: minmax(0, 1fr); }
+  :where(.settings) .field:has(> .inp > :is(input:not([type=number]), select)) > .inp { grid-column: 1; grid-row: 2; }
+  :where(.settings) .field > .field-note { grid-column: 1 / -1; }
   /* on a phone, the box as far from its label as before, and a long unit on two lines at most (8.5.1) */
   :where(.settings) .group:has(> .field) { column-gap: var(--s-6); }
-  :where(.settings) .group > .field > .inp > input { margin-left: var(--s-8); }
+  :where(.settings) .group > .field > .inp > input[type=number] { margin-left: var(--s-8); }
   :where(.settings) .field .unit { max-width: 7.5em; }
   :where(.settings) .conn .det { grid-column: 1 / -1; }
   :where(.settings) .conn a, :where(.settings) .conn > :is(.btn, .conn-acts) { grid-row: 1; }

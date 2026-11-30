@@ -188,6 +188,8 @@
       <li><b>Boutons.</b> Gris pour aller ailleurs, or pour agir, or plein pour enregistrer, rouge pour supprimer. Un seul bouton plein par écran.</li>
       <li><b>Angles nets.</b> 4, 6 ou 8px dans Atelier, jamais plus ; carrés dans Vitrine, comme alexispaoleschi.com.</li>
       <li><b>Écriture.</b> Une espace avant l’unité : « 5 min », « 12 % », « 5,9 Go », « 7 jours » (jamais « 7j ») ; l’euro collé, « 12,50€ » ; l’heure du jour collée, « 6h05 », une durée espacée, « toutes les 2 h », « il y a 1 h 30 min ».</li>
+      <li><b>Cases.</b> Un titre, le chiffre à l’encre avec son unité, la ligne qui compare dessous, seule en couleur (« +12 en 30 jours »), puis une petite ligne pour la période ou le détail. Zéro s’écrit « 0 ».</li>
+      <li><b>Réglages.</b> Une seule présentation dans les trois applis : chaque carte sur toute sa largeur, un interrupteur avant son nom, l’étiquette et l’aide d’un réglage à gauche, sa case à droite, que <code>ds.fields</code> la dessine ou qu’un serveur l’écrive (<a class="link" href="settings.html">la page de réglages</a>).</li>
       <li><b>Messages.</b> Le retour d’une action passe par la bulle (<code>ds.toast</code>), une question par la fenêtre (<code>ds.confirm</code>), jamais par une boîte du navigateur.</li>
       <li><b>Nouveau composant.</b> Il naît dans une appli et monte ici dès qu’une deuxième en a besoin.</li>
     </ul>
@@ -265,10 +267,13 @@
     </div>
     <div class="card"><h3 class="ct">Étiquettes, cases et onglets</h3>
       <div class="row"><span class="tag">bientôt</span><span class="tag is-good">+12,40 %</span><span class="tag is-mid">à classer</span><span class="tag is-bad">en retard</span><span class="tag" style="--a: var(--c-bleu)">Revolut</span><a class="tag" href="#">2 à faire</a></div>
+      <!-- a tile's anatomy (8.6.0): its title, its figure in ink, the line that compares (alone in a colour), its bottom
+           line; a tile that opens draws its own arrow; the figures of a row in line when a title takes two lines; a tile
+           alone on a phone's row across it (.is-wide) -->
       <dl class="tiles is-compact is-cols is-shrink" style="--tile-cols: 3; margin-top: var(--s-14)" data-demo-tiles>
-        <div class="tile is-link"><dt><a class="row-link" href="#">Placements</a></dt><dd>48 210,55€</dd></div>
-        <div class="tile is-bad"><dt>Sorties</dt><dd>−12 345 678,90€</dd></div>
-        <div class="tile is-good"><dt>Entrées</dt><dd>+3 200,00€</dd></div>
+        <div class="tile is-link"><dt><a class="row-link" href="#">Placements</a></dt><dd>48 210,55€</dd><span class="tile-note">Compte titres · PEA</span></div>
+        <div class="tile"><dt>Fin du mois estimée</dt><dd>412,34€<span class="tile-delta is-good">+142,80€ par rapport à la marge</span></dd><span class="tile-note">marge 300€</span></div>
+        <div class="tile is-wide"><dt>Sorties</dt><dd>−12 345 678,90€</dd><span class="tile-note">tout octobre, prévu ou non</span></div>
       </dl>
       <div class="row" style="margin-top: var(--s-14)">
         <div class="tabs is-icons" role="group" aria-label="Disposition"><button type="button" aria-pressed="true" aria-label="Grille" title="Grille"><svg class="ico" aria-hidden="true"><use href="#i-gallery"/></svg></button><button type="button" aria-pressed="false" aria-label="Mosaïque" title="Mosaïque"><svg class="ico" aria-hidden="true"><use href="#i-layout"/></svg></button></div>
@@ -406,7 +411,7 @@
       <p class="note">ds.card, ds.tile, ds.tiles, ds.tabs, ds.meter, ds.legend : les pièces que chaque appli écrivait à la main, construites par ds.</p>
       <div data-build="tabs"></div>
       <div data-build="tiles"></div>
-      <div class="stats"><div class="stat"><span class="stat-value">36</span><span class="stat-label">Photos</span></div><div class="stat is-accent"><span class="stat-value">9</span><span class="stat-label">Choisies</span></div><div class="stat"><span class="stat-value">40</span><span class="stat-label">Maximum</span></div></div>
+      <div class="stats"><div class="stat"><span class="stat-value">120</span><span class="stat-label">Photos</span></div><div class="stat is-accent"><span class="stat-value">34<span class="stat-unit">sur 40</span></span><span class="stat-label">Sélectionnées</span></div><div class="stat"><span class="stat-value">6<span class="stat-unit">photos</span></span><span class="stat-label">Encore possibles</span></div></div>
       <div data-build="meter"></div>
     </div>
     <div class="card is-raised demo-flow"><h3 class="ct">Pièces génériques · 4.15.0</h3>
@@ -514,7 +519,7 @@
       <p class="note">Une note sous un bloc, à la taille de son thème.</p>
       <p class="note is-faint">Plus discrète encore : un compte, un état, « 9 / 40 photos ».</p>
       <dl class="facts" id="kit-demo"><div><dt>ds.date relative</dt><dd data-kit="relative"></dd></div><div><dt>ds.date heading</dt><dd data-kit="heading"></dd></div>
-        <div><dt>ds.duration</dt><dd>1 an et 3 mois</dd></div><div><dt>ds.every</dt><dd>toutes les 2h</dd></div><div><dt>ds.list</dt><dd>Léa, Irina et Zoé</dd></div></dl>
+        <div><dt>ds.duration</dt><dd>1 an et 3 mois</dd></div><div><dt>ds.every</dt><dd>toutes les 2 h</dd></div><div><dt>ds.list</dt><dd>Léa, Irina et Zoé</dd></div></dl>
       <p class="note">Aussi dans ds.js : ds.text (fold, matches, compare, slug), ds.plural, ds.count, ds.since, ds.day.addMonths, monthEnd, diff, ds.store, ds.poll, ds.onSeen, ds.boot, ds.ext ; ds.periodPick retient son choix avec key.</p>
     </div>
     <div class="card" id="gestures-demo"><h3 class="ct">Gestes · 4.20.0</h3>
@@ -546,9 +551,9 @@
       <p class="row-place" style="margin: 0 0 var(--s-12)">Une ligne jugée (<code>ul.rows.is-scored</code>) : ses photos, son nom et sa date, ses chiffres (<code>.row-figs</code>), son verdict. Sur un ordinateur tout tient sur une ligne ; sur un téléphone, le nom prend la place à côté des photos, sur deux lignes au plus, et les chiffres passent dessous, pour chaque ligne.</p>
       <ul class="rows is-scored" data-photo="posts"></ul>
       <ol class="rank has-thumb" data-photo="rank" style="margin-top: var(--s-16)">
-        <li class="is-top"><span class="rank-n">1</span><div class="rank-name"><span class="rank-t">Le col au matin</span><small>25 nov.</small></div><span class="verdict is-good">×1,5</span></li>
-        <li><span class="rank-n">2</span><div class="rank-name"><span class="rank-t">Making-of à Saly</span><small>21 nov.</small></div><span class="verdict is-mid">×1</span></li>
-        <li><span class="rank-n">3</span><div class="rank-name"><span class="rank-t">Annonce du workshop</span><small>17 nov.</small></div><span class="verdict is-bad">×0,6</span></li>
+        <li class="is-top"><span class="rank-n">1</span><div class="rank-name"><span class="rank-t">Le col au matin</span><small>25 nov.</small></div><span class="verdict is-good" title="par rapport à un post habituel">fort</span></li>
+        <li><span class="rank-n">2</span><div class="rank-name"><span class="rank-t">Making-of à Saly</span><small>21 nov.</small></div><span class="verdict is-mid" title="par rapport à un post habituel">moyen</span></li>
+        <li><span class="rank-n">3</span><div class="rank-name"><span class="rank-t">Annonce du workshop</span><small>17 nov.</small></div><span class="verdict is-bad" title="par rapport à un post habituel">faible</span></li>
       </ol>
     </div>
     <div class="card"><h3 class="ct">Stories d’un jour · ds.viewer.strip</h3>

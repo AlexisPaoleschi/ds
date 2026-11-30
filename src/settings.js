@@ -32,11 +32,11 @@
     fr: { def: "Par défaut ", between: ", entre ", and: " et ", least: ", au moins ", most: ", au plus ", saved: "Enregistré.",
           phone: "Téléphone", linked: "Relié", unlinked: "Pas relié", kinds: "Ce qui part", sent: "Dernières envoyées",
           none: "Rien d’envoyé pour l’instant.", test: "Envoyer une notification de test", tested: "Notification de test envoyée.",
-          levels: { urgent: "urgent", normal: "normal", quiet: "discret" }, never: "jamais par ce moyen" },
+          levels: { urgent: "urgent", normal: "normal", quiet: "discret" }, never: "jamais par ce moyen", notifications: "Notifications", sentWords: ["envoyée", "envoyées"] },
     en: { def: "Default ", between: ", between ", and: " and ", least: ", at least ", most: ", at most ", saved: "Saved.",
           phone: "Phone", linked: "Linked", unlinked: "Not linked", kinds: "What is sent", sent: "Last sent",
           none: "Nothing sent yet.", test: "Send a test notification", tested: "Test notification sent.",
-          levels: { urgent: "urgent", normal: "normal", quiet: "quiet" }, never: "never this way" }
+          levels: { urgent: "urgent", normal: "normal", quiet: "quiet" }, never: "never this way", notifications: "Notifications", sentWords: ["sent", "sent"] }
   });
   function words() { return _.words(WORDS); }
   function fail(e) { window.ds.toast({ type: "bad", text: e && e.message ? e.message : String(e) }); }
@@ -175,9 +175,12 @@
          delay), each saved when left.
        columns: [{key, label, test}]: the variant with a column of switches per way (Selecta: « Téléphone » and « Mail »):
          a kind's on is then {phone: true, mail: false}, a way it never takes null (« — »); each column may have its own
-         test button (test: its words).
+         test button (test: its words). Its switches start the row, before the name, their columns' names above them
+         (8.6.0), and the list takes its card's whole width, as with one switch.
        sent: [{t, title, level, way}]: « Dernières envoyées », the latest first: when in words (ds.ago(t, "long"): « il y a
-         3 min », « le 30 novembre à 6h05 »), what it said, its level; way: the column it went by.
+         3 min », « le 30 novembre à 6h05 »), what it said, its level; way: the column it went by. The last five show (last:
+         another count); « Tout voir, 20 envoyées → » under them opens them all in a list sheet (ds.listSheet), the test
+         staying last (8.6.0).
        title: the kinds' heading (« Ce qui part » by default; Selecta's « Ce qui me prévient »).
      opts: onToggle(kind, on, way) when a switch moves (a promise: the switch goes back with a red bubble when it fails),
      onSave(field, value, kind) when a field is left changed, onTest(way) for « Envoyer une notification de test » (the
@@ -191,6 +194,9 @@
   }
   var LEVEL_TONE = { urgent: " is-bad", normal: "", quiet: " is-faint" };
   function levelTag(l) { var k = levelOf(l); return window.ds.h("span", { class: "tag notify-level" + LEVEL_TONE[k], text: words().levels[k] }); }
+  // the sheet of every notification sent, made the first time it opens, the same for every list
+  var sentSheetMade = null;
+  function sentSheet() { return sentSheetMade || (sentSheetMade = window.ds.listSheet()); }
   function notifications(holder, data, o) {
     var h = window.ds.h, w = words();
     holder = _.find(holder);
@@ -239,23 +245,31 @@
         box = h("div", { class: "notify-fields" });
         fields(box, k.fields, { prefix: "notify-" + k.key + "-", onSave: function (key, value, f) { return o.onSave ? o.onSave(key, value, k.key, f) : null; } });
       }
-      // one column: the switch first, by the name (as a sync's lines); the columns at the end, under their names
-      (cols ? [name].concat(cells) : cells.concat([name])).forEach(function (x) { li.append(x); });
+      // the switches first, before the name (as a sync's lines); with columns too, under their names (8.6.0: the columns
+      // stood at the end of the row, far from the name on a wide card)
+      cells.concat([name]).forEach(function (x) { li.append(x); });
       if (k.text) li.append(h("span", { class: "notify-text", text: k.text }));
       if (box) li.append(box);
       paint();
       return li;
     });
     out.append(head, h("ul", { class: "notify-kinds" }, kinds));
-    // the last ones sent, the latest first
+    // the last ones sent, the latest first: the last five, then all of them in a sheet (8.6.0)
     if (data.sent) {
       out.append(h("h3", { class: "notify-title", text: w.sent }));
-      var byWay = {};
+      var byWay = {}, last = data.last || 5;
       (cols || []).forEach(function (c) { byWay[c.key] = c.label; });
-      out.append(data.sent.length ? h("ul", { class: "notify-sent" }, data.sent.map(function (s) {
-        return h("li", null, [h("span", { class: "notify-when", text: window.ds.ago(s.t, "long") + (s.way && byWay[s.way] ? " · " + byWay[s.way] : "") }),
-          h("span", { class: "notify-what", text: s.title || "" }), levelTag(s.level)]);
-      })) : h("p", { class: "notify-empty", text: w.none }));
+      var sentList = function (list) {
+        return h("ul", { class: "notify-sent" }, list.map(function (s) {
+          return h("li", null, [h("span", { class: "notify-when", text: window.ds.ago(s.t, "long") + (s.way && byWay[s.way] ? " · " + byWay[s.way] : "") }),
+            h("span", { class: "notify-what", text: s.title || "" }), levelTag(s.level)]);
+        }));
+      };
+      out.append(data.sent.length ? sentList(data.sent.slice(0, last)) : h("p", { class: "notify-empty", text: w.none }));
+      var more = window.ds.seeAll(null, { count: data.sent.length, shown: last, words: w.sentWords, onOpen: function (b) {
+        sentSheet().show({ sub: w.notifications, title: w.sent, list: h("div", { class: "settings" }, [sentList(data.sent)]) }, b);
+      } });
+      if (more) out.append(more);
     }
     var tests = cols ? cols.filter(function (c) { return c.test; }).map(function (c) { return testButton(c.key, c.test); }) : [testButton(undefined, data.test || w.test)];
     if (o.onTest && tests.length) out.append(h("div", { class: "notify-acts" }, tests));

@@ -6,7 +6,7 @@
    ds.plural(n, one, many) the word for n (« opération », « opérations »; many is one + « s » when not given);
    ds.count(n, one, many) the figure and its word (« 3 opérations »); ds.list(items, {or}) « Léa, Irina et Zoé »;
    ds.duration(days) « 3 jours », « 2 mois », « 1 an et 3 mois »; ds.every(seconds) « toutes les heures », « toutes les
-   2h », « toutes les 30 min », « toutes les minutes »; ds.since(t) the time gone by, « 3 min », « 1 h », « 2 h 5 min » (rounded
+   2 h » (a span spaced, 8.6.0), « toutes les 30 min », « toutes les minutes »; ds.since(t) the time gone by, « 3 min », « 1 h », « 2 h 5 min » (rounded
    to the minute, then split, as ds.ago, 8.5.1), "" just now, null from six hours;
    ds.date(key, "relative") « aujourd’hui », « demain », « hier », « dans 3 jours », « il y a 3 jours »;
    ds.date(key, "heading") a day over its rows, « Aujourd’hui », « Hier », « Vendredi 6 novembre » (its year when not this one).
@@ -21,7 +21,8 @@
    « Réessayer » button that reloads the page or runs retry), shown().
    ds.ext(url, text, {cls}): a link to another site, in a new tab, only for an https address; plain text otherwise.
    ds.delta(n, {format, decimals, min, max, unit, invert}): a change, signed and in its tone (.delta, is-good when it
-   rose, is-bad when it fell, the other way round with invert), « ±0 » without a tone; format "money", "percent" or a
+   rose, is-bad when it fell, the other way round with invert), « 0 » without a tone (8.6.0: « ±0 », against the study of
+   the tiles); format "money", "percent" or a
    number (the default); ds.delta.html(n, o) the same as HTML for a page that writes strings. */
 (function () {
   "use strict";
@@ -64,7 +65,7 @@
   function every(sec) {
     var m = Math.round(sec / 60), en = english();
     if (m >= 1440 && m % 1440 === 0) return m === 1440 ? (en ? "every day" : "tous les jours") : (en ? "every " + m / 1440 + " days" : "tous les " + m / 1440 + " jours");
-    if (m >= 60 && m % 60 === 0) return m === 60 ? (en ? "every hour" : "toutes les heures") : (en ? "every " + m / 60 + "h" : "toutes les " + m / 60 + "h");
+    if (m >= 60 && m % 60 === 0) return m === 60 ? (en ? "every hour" : "toutes les heures") : (en ? "every " + m / 60 + " h" : "toutes les " + m / 60 + " h");
     // one minute is every minute, never « toutes les 1 min »
     if (m === 1) return en ? "every minute" : "toutes les minutes";
     return (en ? "every " : "toutes les ") + m + " min";
@@ -195,7 +196,7 @@
     if (n == null || isNaN(n)) return "—";
     var f = { decimals: o.decimals, min: o.min, max: o.max == null && o.decimals == null && o.min == null ? (o.format === "money" ? undefined : 3) : o.max, signed: true };
     var text = o.format === "money" ? ds.money(n, f) : o.format === "percent" ? ds.percent(n, f) : ds.number(n, f);
-    return (n === 0 ? "±" : "") + text + (o.unit || "");
+    return text + (o.unit || "");
   }
   function deltaTone(n, o) { return !n || isNaN(n) ? "" : (n > 0) !== !!(o && o.invert) ? " is-good" : " is-bad"; }
   function delta(n, o) { return ds.h("span", { class: "delta" + deltaTone(n, o), text: deltaText(n, o) }); }

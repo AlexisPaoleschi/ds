@@ -29,7 +29,7 @@ seulement son élément, un composant rend `null`.
 ## Les couleurs
 
 * Toutes vivent ici. Une appli ne nomme qu’un jeton (`var(--c-bleu)`, `var(--good)`…), jamais un code couleur.
-* `--good`, `--bad` et `--mid` sont réservés aux entrées, aux sorties et à ce qui demande un coup d’œil.
+* `--good`, `--bad` et `--mid` sont réservés aux entrées, aux sorties et à ce qui demande un coup d’œil. Dans une case, seule la ligne qui compare prend une couleur, jamais le chiffre (voir [Une case](#une-case)).
 * Le rouge, le vert et le jaune de la palette nomment une banque, une catégorie ou un agenda.
 * Deux choses montrées ensemble (les banques, les dépenses d’un mois, un voyage, les réseaux et les agendas de Studio) ne prennent jamais la même couleur.
 * Un mot dans une couleur de la palette s’écrit avec `.tint` (ou `color-mix` avec `--tint-ink`) : en Vitrine, il prend de l’encre pour se lire sur le blanc.
@@ -136,15 +136,33 @@ Les mêmes règles dans Bank, Studio et Selecta (l’étude des réglages du 30 
 
 | Règle | Ce qu’elle dit |
 |:--|:--|
+| une seule présentation | la même dans les trois applis, seul le thème change (8.6.0) : chaque carte ou section sur toute sa largeur, la liste des notifications aussi ; un interrupteur toujours avant son nom ; un réglage sur une ligne, son étiquette et son aide à gauche, sa case et son unité à droite, sa ligne « Par défaut … » sous l’aide, que `ds.fields` la dessine ou qu’un serveur l’écrive (voir [Composants](composants.md#écrit-par-le-serveur-sans-script)) |
 | le même ordre partout | Synchros, les réglages de l’appli, Notifications, Connexions, Compte ; ce qu’on vient vérifier en haut, les comptes et les clés plus bas, la sortie en dernier. Une appli sans synchro commence aux siens. |
 | un réglage près de ce qu’il règle | le rythme d’une synchro dans sa synchro (`settings` de `ds.jobs`), le seuil d’une alerte dans Notifications, le délai d’une relance sous sa case |
 | les mêmes noms | « Réglages » pour la page, puis « Synchros », « Notifications », « Connexions » ; « Journal » ne nomme que le bouton qui ouvre les lignes d’une synchro ; « Se déconnecter » partout |
-| une unité après chaque chiffre | après la case, jamais entre parenthèses (`ds.fields`, ou `.field-with-unit` sans script) ; une espace avant l’unité : « 5 min », « 182 Mo », « 70 % », « 7 jours » ; l’heure du jour collée : « 6h », « 7h30 » ; une durée espacée, comme dans le journal : « il y a 1 h », « il y a 1 h 30 min », jamais « 1h30 » ; les milliers à part : « 100 000 » ; jamais « MB » ni « 8 j » |
+| une unité après chaque chiffre | après la case, jamais entre parenthèses (`ds.fields`, ou `.field-with-unit` sans script) ; une espace avant l’unité : « 5 min », « 182 Mo », « 70 % », « 7 jours » ; l’heure du jour collée : « 6h », « 7h30 » ; une durée espacée, comme dans le journal : « il y a 1 h », « il y a 1 h 30 min », « toutes les 2 h », jamais « 1h30 » ni « toutes les 24h » ; les milliers à part : « 100 000 » ; jamais « MB » ni « 8 j » |
 | les dates en mots | « le 30 novembre à 15h02 » (`ds.when(t, "long")`), « il y a 3 min » (`ds.ago`), « dans 2 min » (`ds.soon`), « expire dans 8 jours » (`ds.date(t, "relative")`) ; jamais « 30/11/2026 » ni « 06h05 » |
 | des liens qui disent où ils mènent | « Site · page ↗ » vers un autre site, « Verbe … → » dans l’appli (`ds.conn`) ; jamais un mot seul comme « Render » ou « Ouvrir » |
 | le rouge pour ce qui ne revient pas | Supprimer et Se déconnecter en rouge (`.btn.is-danger`), en dernier sur leur ligne ou leur page, et une suppression pose la question avant (`ds.confirm`) ; une erreur s’écrit en rouge sous ce qu’elle concerne |
 | aucune clé à l’écran | une connexion dit « relié », ou ce qui manque et où le mettre ; jamais la valeur d’une clé ou d’un jeton |
 | le même ton | Bank et Studio tutoient ; l’admin de Selecta vouvoie tant qu’elle peut servir à d’autres photographes |
+
+## Une case
+
+Les mêmes règles pour toutes les cases des trois applis (l’étude des cases du 30 novembre 2026, 8.6.0). Une case se lit
+toujours dans le même ordre : son titre, son chiffre à l’encre avec son unité, la ligne qui compare, puis une petite
+ligne pour la période ou le détail (`.tile`, voir [Composants](composants.md#les-données)).
+
+| Règle | Ce qu’elle dit |
+|:--|:--|
+| un seul nom par chose | la même quantité porte le même mot dans toutes les cases et toutes les applis : « payants », « Reste à payer », « Stockage utilisé » |
+| une unité après chaque chiffre | « 12 posts », « 45 % », « 5,9 Go » (`.tile-unit`, `.stat-unit`) ; seul un compte dont le titre nomme la chose s’en passe (« Ventes 12 ») ; jamais un nom ou une phrase à la place du chiffre |
+| une seule place pour la couleur | le vert et le rouge sur la ligne qui compare, quand elle juge, et cette ligne le dit aussi par son signe ou en mots ; le chiffre reste à l’encre (l’or des petites cartes en Vitrine) ; l’argent qui entre ou qui sort n’a pas de couleur ; le jaune veut dire « à vérifier » |
+| une seule façon d’écrire un écart | le signe, le nombre, puis le repère en mots : « +12 en 30 jours », « −8 % par rapport à octobre » ; zéro s’écrit « 0 » (`ds.delta`) ; un pourcentage prend une espace, « 12 % » |
+| la période toujours dite | une case suit la période choisie en haut de sa carte, ou dit la sienne sur sa ligne du bas (« en ce moment », « depuis mars 2023 ») ; une durée en entier, « 7 jours », jamais « 7j » |
+| des mots simples à la place des rapports | ni « ×1,2 », ni « médiane », ni « panier moyen » : un vrai nombre (des vues, des likes, des euros) comparé à un post habituel ; un verdict dit « fort », « moyen » ou « faible » (`ds.verdict`) |
+
+Une case qui s’ouvre (`.tile.is-link`) dessine sa flèche elle-même, après son titre : ses mots n’en écrivent pas.
 
 ## Les tests des applis
 

@@ -4,7 +4,12 @@
    Opening it moves the focus into the panel, and Tab stays there; closing gives the focus back to what had it (or to
    from, e.g. the row that opened it). Escape, a click on the veil, its cross (.sheet-close) or a [data-sheet-close] close
    it: the last one opened first, and a window of ds.confirm over it keeps its own Escape. On a phone the page behind
-   does not scroll while it is open (sheet.css). */
+   does not scroll while it is open (sheet.css).
+   ds.listSheet({parent, onClose}) (8.6.0): the sheet of a whole list (.sheet.is-list: Studio's « Tout voir, 48 arrivées »,
+   the notifications sent), made once and put at the end of the page (or in parent): its small line (sub: the card · the
+   account · the period), its title, its list (the same rows as the card's, a ds.rank). Gives back ds.sheet's sheet with
+   show({sub, title, list}, from), which fills it and opens it, and fill({sub, title, list}), which draws it anew while it
+   is open, its list keeping its scroll. */
 (function () {
   "use strict";
   var _ = window.ds._;
@@ -48,6 +53,29 @@
     });
     return s;
   }
+  var lists = 0;
+  function listSheet(o) {
+    o = o || {};
+    var h = window.ds.h, id = "ds-list-t-" + (++lists);
+    var sub = h("p", { class: "sheet-sub" }), title = h("h2", { class: "sheet-t", id: id }), list = h("div", { class: "sheet-list" });
+    var el = h("div", { class: "sheet is-list", hidden: true }, [h("div", { class: "sheet-panel", role: "dialog", "aria-modal": "true", "aria-labelledby": id }, [
+      h("button", { type: "button", class: "sheet-close", "aria-label": _.words().close }, [window.ds.ico("close")]), h("div", { class: "sheet-head" }, [sub, title]), list])]);
+    (_.find(o.parent) || document.body).append(el);
+    var s = sheet(el, { onClose: o.onClose });
+    s.list = list;
+    s.fill = function (c) {
+      c = c || {};
+      var top = list.scrollTop;
+      sub.textContent = c.sub || ""; sub.hidden = !c.sub;
+      title.textContent = c.title || "";
+      list.replaceChildren.apply(list, [].concat(c.list == null ? [] : c.list).filter(Boolean));
+      list.scrollTop = top;
+      return s;
+    };
+    s.show = function (c, from) { s.fill(c); list.scrollTop = 0; return s.open(from); };
+    return s;
+  }
   window.ds = window.ds || {};
   window.ds.sheet = sheet;
+  window.ds.listSheet = listSheet;
 })();

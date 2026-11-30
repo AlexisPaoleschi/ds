@@ -71,8 +71,13 @@
      wide at 12px, as a mask that takes the colour of its ground; a native menu, which has no ::after, takes it as a
      picture in its theme's quiet grey (--chev-faint) */
   --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  /* the arrow after a tile that opens something (.tile.is-link, 8.6.0): the sprite's arrow-right, as a mask in the colour of
+     its words, as the arrow of a .go-link */
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E");
   /* the least a finger can aim at */
   --touch-target: 44px;
+  /* the least room of a search field, its words looked for and its placeholder whole (« Chercher un nom », 8.6.0) */
+  --search-min: 14em;
   /* the room a phone keeps at its edges (its notch, its bar) */
   --safe-top: env(safe-area-inset-top, 0px); --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px); --safe-left: env(safe-area-inset-left, 0px);

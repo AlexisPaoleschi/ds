@@ -498,10 +498,18 @@
   // a figure too long for its tile: the largest of the sizes a pixel apart under its own (down to the smallest text) at
   // which it holds, found in a few steps, halving the choice each time, instead of trying each one and measuring the page
   // after each; still too long at the smallest, it goes on two lines
+  // whether the figure's own line (its figure and its unit; not the line that compares under it, which wraps) runs past
+  // its tile, to a fraction of a pixel (8.6.0: scrollWidth, in whole pixels, let a figure 0,2px too long end in « … »)
+  function over(dd) {
+    var r = document.createRange(), stop = dd.querySelector(":scope > .tile-delta");
+    r.setStart(dd, 0);
+    if (stop) r.setEndBefore(stop); else r.setEnd(dd, dd.childNodes.length);
+    return r.getBoundingClientRect().right - dd.getBoundingClientRect().right > 0.01;
+  }
   function shrinkFigure(dd) {
     var size = parseFloat(getComputedStyle(dd).fontSize), least = floor(), steps = Math.ceil(size - least);
     var at = function (k) { return Math.max(least, size - k); };
-    var fits = function (k) { dd.style.fontSize = at(k) + "px"; return dd.scrollWidth <= dd.clientWidth; };
+    var fits = function (k) { dd.style.fontSize = at(k) + "px"; return !over(dd); };
     if (steps < 1 || !fits(steps)) { dd.style.fontSize = least + "px"; dd.style.whiteSpace = "normal"; dd.style.overflowWrap = "anywhere"; return; }
     var lo = 1, hi = steps;
     while (lo < hi) { var mid = (lo + hi) >> 1; if (fits(mid)) hi = mid; else lo = mid + 1; }
@@ -525,7 +533,7 @@
     var list = holder.querySelectorAll(".tile dd");
     // every figure back to its own size first, then every width read at once: the page is measured once, not once a figure
     list.forEach(function (dd) { dd.style.fontSize = dd.style.whiteSpace = dd.style.overflowWrap = ""; });
-    [].filter.call(list, function (dd) { return dd.clientWidth && dd.scrollWidth > dd.clientWidth; }).forEach(shrinkFigure);
+    [].filter.call(list, function (dd) { return dd.clientWidth && over(dd); }).forEach(shrinkFigure);
   }
   // the tiles a change brings, or draws anew: only those are fitted again (21 November 2026: every tile of every view
   // was, each time Bank drew its three figures over the operations)
