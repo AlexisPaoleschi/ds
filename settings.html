@@ -18,7 +18,7 @@
 <div class="wrap">
   <header>
     <div><p class="eyebrow"><a href="index.html">← Design system</a></p><h1>Réglages</h1></div>
-    <div class="hacts"><button class="btn" id="reload" type="button" aria-label="Recharger"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
+    <div class="hacts"><button class="btn is-icon" id="reload" type="button" aria-label="Recharger"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg></button></div>
   </header>
   <nav class="jump" aria-label="Aller à"><a class="pill" href="#synchros">Synchros</a><a class="pill" href="#reglages">Réglages</a><a class="pill" href="#connexions">Connexions</a></nav>
   <div class="outrow"><p class="lede">Ce que l’appli lit, quand elle le lit, et comment elle se règle. Un passage se lance d’un clic ; son journal s’ouvre en dessous.</p>
@@ -26,7 +26,7 @@
   <section class="card" id="synchros"><h2 class="ct">Synchros</h2><div id="jobs"></div></section>
   <section class="card" id="reglages"><h2 class="ct">Réglages</h2>
     <form id="form"><div id="fields"></div>
-      <div class="outrow"><p class="msg" id="msg" role="status"></p><button class="btn is-save" id="save" type="submit" disabled>Enregistrer</button></div></form></section>
+      <div class="bar"><span class="msg" id="msg" role="status" aria-live="polite"></span><button class="btn is-save" id="save" type="submit" disabled>Enregistrer</button></div></form></section>
   <section class="card" id="connexions"><h2 class="ct">Connexions</h2><div id="conns"></div><p class="err">Le serveur ne répond pas : la dernière lecture date d’hier (une erreur de la page, en rouge).</p><p class="mem" id="mem">Mémoire du serveur en ce moment : 182Mo sur 512.</p></section>
 </div>
 <script>
