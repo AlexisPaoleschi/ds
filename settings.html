@@ -103,7 +103,9 @@ document.addEventListener("DOMContentLoaded", function () {
         return { name: n, every: "toutes les 20 min", when: i === 1 ? "en pause" : "dernière lecture il y a 22 min", state: i === 1 ? null : true, on: i !== 1, toggle: function () { return wait(400); } };
       }), own: ds.switch({ label: "Réseaux", on: true, text: "En marche" }, function () { return wait(400); }) },
     { key: "demo-notion", label: "Notion", state: false, when: "Toutes les 5 min · dernier passage il y a 3 min", summary: "Notion ne répond pas", bad: true,
-      settings: [{ key: "notion-every", label: "Passage toutes les", value: 5, default: 5, min: 1, max: 60, unit: "min" }],
+      // a long unit beside a short one (8.5.1): the unit's column widens for both, their boxes in one column
+      settings: [{ key: "notion-every", label: "Passage toutes les", value: 5, default: 5, min: 1, max: 60, unit: "min" },
+        { key: "notion-pause", label: "Mise en pause après", help: "Jusqu’au prochain « Lancer ».", value: 5, default: 5, min: 1, max: 20, unit: ["passage raté d’affilée", "passages ratés d’affilée"] }],
       advanced: [{ key: "notion-rows", label: "Fiches lues au plus par passage", value: 1000, default: 1000, min: 100, max: 100000, unit: ["fiche", "fiches"] },
         { key: "notion-big", label: "Grosse base à partir de", help: "Une grosse base n’est relue en entier qu’une fois par nuit.", value: 2000, default: 2000, min: 500, max: 50000, unit: ["fiche", "fiches"] }],
       // refused once, to show the server's words in red
@@ -122,6 +124,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var fields = ds.fields(document.getElementById("fields"), [
     { group: "Listes", key: "stale", label: "Jours avant le rouge", help: "Une fiche pas mise à jour depuis plus longtemps est en rouge.", value: 21, default: 21, min: 7, max: 90, unit: ["jour", "jours"] },
     { group: "Listes", key: "rows", label: "Lignes par page", value: 24, default: 24, min: 6, max: 100 },
+    // a long unit (8.5.1): on one line on a computer, two on a phone, the boxes of its group still in one column
+    { group: "Listes", key: "close", label: "Refermer une fiche après", help: "Une fiche ouverte se referme seule.", value: 30, default: 30, min: 5, max: 1440, unit: "min sans rien faire" },
     { group: "Archives", key: "keep", label: "Garder les fiches fermées", help: "Au-delà, elles partent dans l’archive.", value: 1000, default: 1000, min: 100, max: 100000, unit: ["fiche", "fiches"] }
   ], { onChange: function (st) { typed = st; bar(); } });
   document.getElementById("form").addEventListener("submit", function (e) { e.preventDefault(); fields.saved(); typed = { edited: {}, wrong: 0 }; bar("Enregistré.", "good"); });
@@ -132,7 +136,8 @@ document.addEventListener("DOMContentLoaded", function () {
     phone: { linked: true, text: "Relié à Pushover : les notifications arrivent sur ton téléphone.", action: { href: "https://pushover.net", site: "Pushover", text: "appareils" } },
     kinds: [
       { key: "failing", name: "Synchro en panne", level: "urgent", on: true,
-        fields: [{ key: "failing-after", label: "Prévenir après", help: "D’affilée, pour une même synchro.", value: 3, default: 3, min: 1, max: 12, unit: ["échec", "échecs"] }] },
+        // Studio's long unit and its long line under the field (8.5.1: the line wraps on a phone)
+        fields: [{ key: "failing-after", label: "Prévenir après", help: "Pour une même synchro.", value: 3, default: 3, min: 1, max: 12, unit: ["vérification ratée d’affilée", "vérifications ratées d’affilée"] }] },
       { key: "session", name: "Session expirée", level: "urgent", on: true, text: "Une connexion à refaire, dans Connexions." },
       { key: "disk", name: "Espace disque", level: "normal", on: true,
         fields: [{ key: "disk-over", label: "Au-delà de", value: 80, default: 80, min: 50, max: 99, unit: "%" }] },

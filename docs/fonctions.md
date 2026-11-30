@@ -75,19 +75,22 @@ Jamais « 30/11/2026 », « 06h05 » ni « 8 j » sur une page : une date et une
 |:--|:--|
 | `ds.when(t)` | « aujourd’hui à 6h05 », « hier à 21h04 », « le 1er nov. à 9h00 » |
 | `ds.when(t, "long")` (8.5.0) | le mois en entier, l’année quand ce n’est pas celle-ci : « le 30 novembre à 6h05 », « le 3 janvier 2027 à 6h05 » ; pour une page de réglages |
-| `ds.ago(t)`, `ds.ago(t, "long")` | « à l’instant », « il y a 3 min », « il y a 2h05 », puis comme `ds.when` |
-| `ds.soon(t)`, `ds.soon(t, "long")` | « dans un instant », « dans 2 min », puis comme `ds.when` |
+| `ds.ago(t)`, `ds.ago(t, "long")` | « à l’instant », « il y a 3 min », « il y a 1 h », « il y a 2 h 5 min », puis comme `ds.when` à partir de six heures |
+| `ds.soon(t)`, `ds.soon(t, "long")` | « dans un instant », « dans 2 min », puis comme `ds.when` à partir d’une heure |
 | `ds.date(t)` | « 30 novembre 2026 » ; `"weekday"`, `"month"`, `"day"`, `"row"`, `"short"` |
 | `ds.date(t, "relative")` | « aujourd’hui », « demain », « dans 8 jours », « il y a 3 jours » : « l’accès expire » + `ds.date(fin, "relative")` |
 | `ds.date(t, "heading")` | un jour au-dessus de ses lignes : « Vendredi 6 novembre » |
 | `ds.time(t)` | « 6h05 », jamais « 06h05 » (sauf `{pad: true}`, pour une colonne) |
 | `ds.duration(jours)` | « 8 jours », « 2 mois », « 1 an et 3 mois » |
 | `ds.every(secondes)` | « toutes les 5 min », « toutes les heures », « tous les jours » |
-| `ds.since(t)` | le temps passé, « 3 min », « 2h05 » ; `""` à l’instant, `null` après six heures |
+| `ds.since(t)` | le temps passé, « 3 min », « 1 h », « 2 h 5 min » ; `""` à l’instant, `null` à partir de six heures |
 | `ds.count(n, un, plusieurs)` | le chiffre et son mot, les milliers à part : « 1 000 fiches » |
 
 `t` est une `Date`, un texte ISO ou un nombre de millisecondes (ou de secondes, sous 10¹²). Les pièces d’une page de
 réglages s’en servent : les dernières notifications envoyées disent `ds.ago(t, "long")`.
+
+Un temps passé ou à venir est arrondi à la minute, puis coupé en heures et en minutes, et s’écrit comme une durée du
+journal (8.5.1) : « 1 h », « 1 h 30 min », jamais « 1h00 », « 1h60 » ni « 1h30 », qui disent une heure du jour.
 
 ## Une page de réglages
 
@@ -98,8 +101,8 @@ Les pièces de `settings.js` (dans `ds.js`, pour toutes les applis) et les régl
 
 Des champs de chiffres, par groupe : `[{group, key, label, help, value, default, min, max, unit}]`.
 
-* `unit` : un mot (« min », « % », « € ») ou ses deux formes (`["jour", "jours"]`), qui s’accordent au chiffre.
-* La ligne sous le champ écrit les milliers à part et l’unité après le défaut et après les bornes (8.5.0) : « Par défaut 1 000 fiches, entre 100 et 100 000 fiches. », « au moins 5 min » avec `min` seul, « au plus 60 min » avec `max` seul.
+* `unit` : un mot (« min », « % », « € ») ou ses deux formes (`["jour", "jours"]`), qui s’accordent au chiffre. Une longue unité (« vérifications ratées d’affilée ») prend la place qu’il lui faut (8.5.1) : une ligne sur un ordinateur, deux au plus sur un téléphone ; les champs d’un groupe partagent leurs colonnes, leurs cases l’une sous l’autre et leurs unités après elles.
+* La ligne sous le champ écrit les milliers à part et l’unité après le défaut et après les bornes (8.5.0) : « Par défaut 1 000 fiches, entre 100 et 100 000 fiches. », « au moins 5 min » avec `min` seul, « au plus 60 min » avec `max` seul. Elle passe à la ligne quand elle ne tient pas (8.5.1).
 * `onChange({edited, wrong})` après chaque touche : ce qui est changé (`{key: "texte tapé"}`), le nombre de valeurs hors des bornes.
 * `onSave(key, valeur, champ)` (8.5.0) : chaque champ s’enregistre seul quand on le quitte changé et dans ses bornes, comme un interrupteur ; une promesse. Réussi, une bulle dit « Enregistré. » ; refusé, le chiffre revient et une bulle rouge dit pourquoi.
 * `prefix` (8.5.0) : le début des `id` de ses champs (`f-` par défaut), pour deux listes sur une même page.

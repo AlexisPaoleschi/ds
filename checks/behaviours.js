@@ -200,7 +200,22 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   console.log('     ', words.join(' | '));
   assert(JSON.stringify(words) === JSON.stringify(["aujourd'hui à 21h30", "hier à 9h05", "le 1er nov. à 9h00", "aujourd'hui à 6h00", "à l’instant",
-    "il y a 3 min", "il y a 2h05", "dans 12 min", "demain à 9h04", "jamais", "today at 21:30", "3 min ago"]), 'les heures en mots, à l’heure de Paris');
+    "il y a 3 min", "il y a 2 h 5 min", "dans 12 min", "demain à 9h04", "jamais", "today at 21:30", "3 min ago"]), 'les heures en mots, à l’heure de Paris');
+  // a span rounded to the minute first, then split (8.5.1), written as the journal writes a duration: never « il y a
+  // 1h00 » in the half-minute after the hour, nor « 1h60 » in the one before the next, nor « dans 60 min »
+  const spans = await p.evaluate(() => {
+    const now = Date.parse('2026-11-09T21:30:00Z'), real = Date.now; Date.now = () => now;
+    const s = (m, sec) => (m * 60 + (sec || 0)) * 1e3;
+    const ago = [[59, 29], [59, 31], [60], [60, 29], [60, 31], [89, 29], [89, 59], [90, 29], [119, 29], [119, 45], [120, 29], [125], [359, 29], [359, 31]].map(x => ds.ago(now - s(x[0], x[1])));
+    const soon = [[59, 29], [59, 31], [60, 29]].map(x => ds.soon(now + s(x[0], x[1])));
+    const since = [[59, 31], [60, 29], [89, 59], [119, 45], [359, 31]].map(x => ds.since(now - s(x[0], x[1])));
+    document.documentElement.lang = 'en'; const en = [ds.ago(now - s(89, 59)), ds.ago(now - s(60))]; document.documentElement.lang = 'fr';
+    Date.now = real; return { ago, soon, since, en };
+  });
+  assert(JSON.stringify(spans) === JSON.stringify({ ago: ['il y a 59 min', 'il y a 1 h', 'il y a 1 h', 'il y a 1 h', 'il y a 1 h 1 min', 'il y a 1 h 29 min', 'il y a 1 h 30 min',
+      'il y a 1 h 30 min', 'il y a 1 h 59 min', 'il y a 2 h', 'il y a 2 h', 'il y a 2 h 5 min', 'il y a 5 h 59 min', "aujourd'hui à 16h30"],
+    soon: ['dans 59 min', 'aujourd\'hui à 23h29', 'aujourd\'hui à 23h30'], since: ['1 h', '1 h', '1 h 30 min', '2 h', null], en: ['1 h 30 min ago', '1 h ago'] }),
+    'un temps arrondi à la minute avant d’être coupé en heures : « il y a 1 h », « il y a 1 h 30 min », jamais « 1h00 » ni « 1h60 » ' + JSON.stringify(spans));
   // the long style (8.5.0), for a settings page: the month whole, the year of another year; ago and soon fall back on it
   const longWords = await p.evaluate(() => {
     const now = Date.parse('2026-11-09T21:30:00Z'), real = Date.now; Date.now = () => now;

@@ -1,4 +1,4 @@
-/* ds 8.5.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.5.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The core every bundle of ds starts with (ds.js, ds-photo.js, ds-site.js): the small helpers its modules share, written
    once. A page that links several bundles keeps the first core, so that its listeners are wired once.
    Public: ds.h(tag, attrs, kids) builds a node: attrs.class, attrs.text, attrs.style, on… as real listeners (an inline
@@ -393,7 +393,10 @@
   }
 
   /* ds.when(t): « aujourd'hui à 6h00 », « hier à 21h04 », « le 1er nov. à 9h00 » (« today at 6:00 »… in English);
-     ds.ago(t): « à l’instant », « il y a 3 min », « il y a 2h05 », then as when; ds.soon(t): « dans 12 min », then as when.
+     ds.ago(t): « à l’instant », « il y a 3 min », « il y a 1 h », « il y a 2 h 5 min » up to six hours, then as when;
+     ds.soon(t): « dans 12 min » within the hour, then as when. A span is rounded to the minute first, then split into
+     hours and minutes, and written as the journal writes a duration (8.5.1): never « 1h00 », « 1h60 » nor « 1h30 », which
+     say a time of day.
      t: a Date, an ISO text, or a number of milliseconds (or of seconds, below 10^12). The days are Paris's days.
      The style "long" (8.5.0), for a settings page where a date stands alone in a sentence, writes the month whole and the
      year when it is not this one: ds.when(t, "long") « le 30 novembre à 6h05 », « le 3 janvier 2027 à 6h05 »;
@@ -434,22 +437,32 @@
     var d = date(t);
     return day(d, style) + words().at + clock(d);
   }
+  /* a span of seconds in words, rounded to the minute, then split (8.5.1): « 3 min », « 1 h », « 1 h 30 min », as the
+     journal writes a duration; null from six hours, where the moment itself is said. It split first and rounded the
+     minutes after, which wrote « 1h00 » in the half-minute after each hour and « 1h60 » in the one before the next. */
+  function span(sec) {
+    var m = Math.round(sec / 60);
+    if (m < 60) return m + " min";
+    if (m < 360) return Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "");
+    return null;
+  }
+  _.span = span;
   function ago(t, style) {
     if (!t) return words().never;
     if (unreadable(t)) return "—";
     var w = words(), s = (Date.now() - date(t)) / 1000;
     if (s < 60) return w.now;
-    if (s < 3600) return w.ago(Math.round(s / 60) + " min");
-    if (s < 6 * 3600) return w.ago(Math.floor(s / 3600) + "h" + String(Math.round(s % 3600 / 60)).padStart(2, "0"));
-    return when(t, style);
+    var x = span(s);
+    return x ? w.ago(x) : when(t, style);
   }
+  // within the hour once rounded: 59 min 31 s is the moment itself, never « dans 60 min »
   function soon(t, style) {
     if (!t) return words().never;
     if (unreadable(t)) return "—";
     var w = words(), s = (date(t) - Date.now()) / 1000;
     if (s < 60) return w.soon;
-    if (s < 3600) return w.in(Math.round(s / 60) + " min");
-    return when(t, style);
+    var m = Math.round(s / 60);
+    return m < 60 ? w.in(m + " min") : when(t, style);
   }
 
   /* ds.date(t, style): a date in words, Paris's day: "long" « 9 novembre 2026 » (the default), "weekday" « lundi 9 novembre »,
@@ -944,7 +957,8 @@
    ds.plural(n, one, many) the word for n (« opération », « opérations »; many is one + « s » when not given);
    ds.count(n, one, many) the figure and its word (« 3 opérations »); ds.list(items, {or}) « Léa, Irina et Zoé »;
    ds.duration(days) « 3 jours », « 2 mois », « 1 an et 3 mois »; ds.every(seconds) « toutes les heures », « toutes les
-   2h », « toutes les 30 min », « toutes les minutes »; ds.since(t) the time gone by, « 3 min », « 2h05 », "" just now, null past six hours;
+   2h », « toutes les 30 min », « toutes les minutes »; ds.since(t) the time gone by, « 3 min », « 1 h », « 2 h 5 min » (rounded
+   to the minute, then split, as ds.ago, 8.5.1), "" just now, null from six hours;
    ds.date(key, "relative") « aujourd’hui », « demain », « hier », « dans 3 jours », « il y a 3 jours »;
    ds.date(key, "heading") a day over its rows, « Aujourd’hui », « Hier », « Vendredi 6 novembre » (its year when not this one).
    ds.store.get(key, fallback) and ds.store.set(key, value): a choice kept on the device as JSON (null takes it away); a
@@ -1011,9 +1025,7 @@
     var s = (Date.now() - _.date(t)) / 1000;
     if (isNaN(s)) return null;
     if (s < 60) return "";
-    if (s < 3600) return Math.round(s / 60) + " min";
-    if (s < 6 * 3600) return Math.floor(s / 3600) + "h" + String(Math.round(s % 3600 / 60)).padStart(2, "0");
-    return null;
+    return _.span(s);
   }
   ds.plural = plural; ds.count = count; ds.list = list; ds.duration = duration; ds.every = every; ds.since = since;
 

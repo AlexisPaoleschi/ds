@@ -63,8 +63,20 @@
   /* a figure without a unit keeps the unit's room, so that every box of a list stands in one column (7.7.3: Studio's
      « Vérifications ratées » stood further right than the boxes above it) */
   :where(.settings) .field .inp:not(:has(> .unit))::after { content: ""; flex: none; width: 5.6em; font-size: var(--type-caption-size); }
-  :where(.settings) .field .unit { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); width: 5.6em; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  :where(.settings) .field .def { white-space: nowrap; }
+  /* a unit takes the room it needs (8.5.1): a short one's at least, a long one (« vérifications ratées d'affilée », « min
+     sans rien faire ») on one line on a computer and on two at most on a phone; at 5.6em, it took three */
+  :where(.settings) .field .unit { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); max-width: 14em; min-width: 5.6em; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); text-wrap: balance; }
+  /* the fields of a group share their columns (8.5.1): the label, the box, the unit. A long unit widens the unit's column
+     for the whole group, so that its boxes still stand in one column and its short units after them, side by side */
+  :where(.settings) .group:has(> .field) { column-gap: var(--s-8); display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+  :where(.settings) .group:has(> .field) > :not(.field) { grid-column: 1 / -1; }
+  :where(.settings) .group > .field { column-gap: inherit; grid-column: 1 / -1; grid-template-columns: subgrid; }
+  :where(.settings) .group > .field > .inp { column-gap: inherit; display: grid; grid-column: 2 / -1; grid-template-columns: subgrid; }
+  :where(.settings) .group > .field > .inp > input { margin-left: var(--s-6); }
+  /* the line under a field (« Par défaut 3 vérifications ratées d'affilée, entre 1 et 12 vérifications ratées
+     d'affilée. ») starts a line of its own when it does not hold after the help, and wraps when it does not hold on one
+     (8.5.1: it never wrapped, and ran past its card on a phone) */
+  :where(.settings) .field .def { display: inline-block; text-wrap: pretty; }
   :where(.settings) .bar { align-items: center; background: var(--panel); border-radius: 0 0 var(--r-l) var(--r-l); border-top: 1px solid var(--line); bottom: 0; display: flex; gap: var(--s-12); justify-content: flex-end; margin: var(--s-16) calc(-1 * var(--s-16)) calc(-1 * var(--s-16)); padding: var(--s-12) var(--s-16); position: sticky; }
   /* the bar's message is a line of text, not the lasting message's box: empty, it shows nothing; filled, the bar keeps its height */
   :where(.settings) .bar .msg { display: block; margin: 0 auto 0 0; padding: 0; background: none; border: 0; border-radius: 0; color: var(--dim); font-size: var(--type-small-size); line-height: var(--lh-ui); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
@@ -190,11 +202,18 @@
   /* a notification's line on a phone: its name and level, then its figures and its words under them, the whole width */
   :where(.settings) .notify { --notify-col: 4.5em; }
   :where(.settings) .notify-sent li { grid-template-columns: minmax(0, 1fr) auto; }
+  /* with a column per way, a kind's line goes under its switches, across the whole row (8.5.1): the name's column was too
+     narrow for it */
+  :where(.settings) .notify.is-cols .notify-text { grid-column: 1 / -1; }
   :where(.settings) .notify-sent .notify-what { grid-column: 1 / -1; grid-row: 2; }
   :where(.settings) .field { align-items: start; }
   :where(.settings) .field .help { grid-column: 1 / -1; }
   :where(.settings) .field .inp { gap: var(--s-6); grid-row: 1; }
   :where(.settings) .field input { width: 72px; }
+  /* on a phone, the box as far from its label as before, and a long unit on two lines at most (8.5.1) */
+  :where(.settings) .group:has(> .field) { column-gap: var(--s-6); }
+  :where(.settings) .group > .field > .inp > input { margin-left: var(--s-8); }
+  :where(.settings) .field .unit { max-width: 7.5em; }
   :where(.settings) .conn .det { grid-column: 1 / -1; }
   :where(.settings) .conn a, :where(.settings) .conn > :is(.btn, .conn-acts) { grid-row: 1; }
   /* several actions do not hold beside a name on a phone: they go under its details, from the left */

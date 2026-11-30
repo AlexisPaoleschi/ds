@@ -1,5 +1,22 @@
 # Changelog
 
+## 8.5.1 · 30 novembre 2026
+
+Des retouches trouvées en prenant les pièces des réglages de 8.5.0 dans les applis.
+
+- `ds.ago`, `ds.soon` et `ds.since` arrondissent à la minute avant de couper en heures : ils écrivaient « il y a 1h00 » dans la demi-minute après chaque heure, « il y a 1h60 » dans celle d'avant la suivante, et `ds.soon` « dans 60 min ». Un temps d'une heure ou plus s'écrit comme une durée du journal : « il y a 1 h », « il y a 1 h 30 min », « il y a 2 h 5 min » (« 1 h 30 min ago » en anglais), jamais « 1h00 » ni « 1h30 ». À 59 min 31 s, `ds.ago` dit « il y a 1 h » et `ds.soon` l'heure elle-même ; à 119 min 45 s, « il y a 2 h ». Les heures du jour ne changent pas : « à 6h05 », « aujourd'hui à 18h00 ». `docs/regles.md` le dit : l'heure du jour collée, une durée espacée.
+- `ds.fields` : la ligne sous un champ (`.field .def`) passe à la ligne quand elle ne tient pas. Elle restait sur une seule ligne, et les longues lignes de 8.5.0 (« Par défaut 3 vérifications ratées d'affilée, entre 1 et 12 vérifications ratées d'affilée. ») sortaient de leur carte sur un téléphone, et du panneau des réglages d'une synchro à 360px. Quand elle tient après l'aide, elle reste sur sa ligne, sinon elle en commence une.
+- `ds.fields` : une longue unité prend la place qu'il lui faut, sur une ligne sur un ordinateur et sur deux au plus sur un téléphone (« vérifications / ratées d'affilée », « min sans / rien faire ») ; elle avait 5,6 em et en prenait trois. Les champs d'un groupe partagent leurs colonnes (une sous-grille) : leurs cases restent l'une sous l'autre et leurs unités courtes l'une sous l'autre après elles, la colonne des unités élargie pour tout le groupe. Un groupe sans longue unité ne bouge pas.
+- `ds.notifications` à deux colonnes (`.notify.is-cols`) : sur un téléphone, la ligne d'une sorte (`.notify-text`) passe sous ses interrupteurs, sur toute la largeur, au lieu de se serrer dans la colonne du nom ; le balisage écrit par le serveur aussi. Sur un ordinateur, elle reste sous le nom.
+- La vitrine des réglages montre une longue unité à côté d'une courte dans les réglages de l'appli (« Refermer une fiche après [30] min sans rien faire ») et dans ceux d'une synchro (« Mise en pause après [5] passages ratés d'affilée »), et le seuil de Studio sous « Synchro en panne » (« vérifications ratées d'affilée », sa longue ligne d'aide). `checks/behaviours.js` et `kit.js` vérifient les bords des heures (59 min 31 s, 60 min, 60 min 29 s, 89 min 59 s, 119 min 45 s…) ; `checks/showcase.js` vérifie, à 360, 375 et 1280px, que la ligne sous un champ reste dans son champ, que les cases et les unités d'un groupe sont en colonne, qu'une longue unité tient sur une ou deux lignes, et la ligne d'une notification, dessinée et écrite par un serveur.
+
+Ce que chaque appli peut retirer en prenant la version :
+
+- Studio : sa règle `@media (max-width: 768px) { .field .def { white-space: normal; } }` (le `<style>` de `settings.html`, et le test qui l'attend) ; son test qui lit « il y a 1h30 » sous « Dernières envoyées » lit maintenant « il y a 1 h 30 min ». Ses `ago` et `soon`, qui disent l'heure elle-même au-delà d'une heure, peuvent rester : ce n'est plus un détour autour de « 1h00 », seulement son choix.
+- Selecta : sa règle `.notify.is-cols .notify-text { grid-column: 1 / -1; }` sous 768px (`static/css/app.css`), que ds fait maintenant, et la copie de la vitrine (`gallery-settings.html`) la perd à sa prochaine prise.
+- Bank : rien à retirer ; ses dates d'il y a plus d'une heure s'écrivent « il y a 2 h 5 min ».
+- Le site : rien ne change pour lui.
+
 ## 8.5.0 · 30 novembre 2026
 
 Les pièces communes des pages de réglages, d'après l'étude des réglages de Bank, Studio et Selecta.

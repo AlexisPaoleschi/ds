@@ -34,7 +34,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   r = await p.evaluate(() => [ds.duration(0), ds.duration(1), ds.duration(12), ds.duration(61), ds.duration(365), ds.duration(456),
     ds.every(3600), ds.every(7200), ds.every(1800), ds.every(86400), ds.since(Date.now() - 20e3), ds.since(Date.now() - 300e3), ds.since(Date.now() - 7500e3), ds.since(Date.now() - 8 * 3600e3)]);
-  assert(same(r, ["moins d'un jour", '1 jour', '12 jours', '2 mois', '1 an', '1 an et 3 mois', 'toutes les heures', 'toutes les 2h', 'toutes les 30 min', 'tous les jours', '', '5 min', '2h05', null]),
+  assert(same(r, ["moins d'un jour", '1 jour', '12 jours', '2 mois', '1 an', '1 an et 3 mois', 'toutes les heures', 'toutes les 2h', 'toutes les 30 min', 'tous les jours', '', '5 min', '2 h 5 min', null]),
     'ds.duration, ds.every, ds.since', r);
 
   r = await p.evaluate(() => { const t = ds.day.today(); return [ds.date(t, 'relative'), ds.date(ds.day.add(t, 1), 'relative'), ds.date(ds.day.add(t, -1), 'relative'),
