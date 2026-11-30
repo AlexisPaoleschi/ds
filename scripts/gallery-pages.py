@@ -76,6 +76,9 @@ for name, (source, title) in PAGES.items():
         attr = "href" if tag.name == "a" else "action"
         if tag.has_attr(attr) and not tag[attr].startswith("#"):
             tag[attr] = "#"
+    # a button that sends its form elsewhere (the tests at the foot of Selecta's notifications) goes nowhere either
+    for tag in soup.find_all(attrs={"formaction": True}):
+        tag["formaction"] = "#"
     for tag in soup.find_all("input", attrs={"name": "_csrf"}):
         tag.decompose()
     for tag in soup.find_all("meta", attrs={"name": re.compile("csrf|robots")}):
