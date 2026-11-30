@@ -178,7 +178,10 @@
 
   /* ds.when(t): « aujourd'hui à 6h00 », « hier à 21h04 », « le 1er nov. à 9h00 » (« today at 6:00 »… in English);
      ds.ago(t): « à l’instant », « il y a 3 min », « il y a 2h05 », then as when; ds.soon(t): « dans 12 min », then as when.
-     t: a Date, an ISO text, or a number of milliseconds (or of seconds, below 10^12). The days are Paris's days. */
+     t: a Date, an ISO text, or a number of milliseconds (or of seconds, below 10^12). The days are Paris's days.
+     The style "long" (8.5.0), for a settings page where a date stands alone in a sentence, writes the month whole and the
+     year when it is not this one: ds.when(t, "long") « le 30 novembre à 6h05 », « le 3 janvier 2027 à 6h05 »;
+     ds.ago(t, "long") and ds.soon(t, "long") fall back on it. Never « 30/11/2026 » nor « 06h05 ». */
   var TZ = "Europe/Paris";
   function date(t) { return t instanceof Date ? t : new Date(typeof t === "number" && t < 1e12 ? t * 1000 : t); }
   _.date = date;
@@ -198,36 +201,39 @@
     var text = clock(date(t));
     return o && o.pad ? text.replace(/^(\d)(?=\D)/, "0$1") : text;
   }
-  function day(d) {
-    var w = words(), k = dayKey(d), now = Date.now();
+  function day(d, style) {
+    var w = words(), k = dayKey(d), now = Date.now(), long = style === "long";
     if (k === dayKey(new Date(now))) return w.today;
     if (k === dayKey(new Date(now - 864e5))) return w.yesterday;
     if (k === dayKey(new Date(now + 864e5))) return w.tomorrow;
-    var text = _.intl("DateTimeFormat", english() ? "en-GB" : "fr-FR", { timeZone: TZ, day: "numeric", month: "short" }).format(d);
+    var o = { timeZone: TZ, day: "numeric", month: long ? "long" : "short" };
+    // the long style says the year of a day that is not in this one
+    if (long && k.slice(0, 4) !== dayKey(new Date(now)).slice(0, 4)) o.year = "numeric";
+    var text = _.intl("DateTimeFormat", english() ? "en-GB" : "fr-FR", o).format(d);
     return w.on + (english() ? text : text.replace(/^1 /, "1er "));
   }
-  function when(t) {
+  function when(t, style) {
     if (!t) return words().never;
     if (unreadable(t)) return "—";
     var d = date(t);
-    return day(d) + words().at + clock(d);
+    return day(d, style) + words().at + clock(d);
   }
-  function ago(t) {
+  function ago(t, style) {
     if (!t) return words().never;
     if (unreadable(t)) return "—";
     var w = words(), s = (Date.now() - date(t)) / 1000;
     if (s < 60) return w.now;
     if (s < 3600) return w.ago(Math.round(s / 60) + " min");
     if (s < 6 * 3600) return w.ago(Math.floor(s / 3600) + "h" + String(Math.round(s % 3600 / 60)).padStart(2, "0"));
-    return when(t);
+    return when(t, style);
   }
-  function soon(t) {
+  function soon(t, style) {
     if (!t) return words().never;
     if (unreadable(t)) return "—";
     var w = words(), s = (date(t) - Date.now()) / 1000;
     if (s < 60) return w.soon;
     if (s < 3600) return w.in(Math.round(s / 60) + " min");
-    return when(t);
+    return when(t, style);
   }
 
   /* ds.date(t, style): a date in words, Paris's day: "long" « 9 novembre 2026 » (the default), "weekday" « lundi 9 novembre »,

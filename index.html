@@ -277,12 +277,13 @@
       </div>
     </div>
     <div class="card" id="forms-demo"><h3 class="ct">Formulaire</h3>
-      <p class="spec-k"><code>.card.is-form</code> un formulaire : <code>.field-group</code>, <code>.field-row</code>, <code>.field-note</code>, <code>.checks</code>, <code>.choices</code>, <code>.field-pair</code></p>
+      <p class="spec-k"><code>.card.is-form</code> un formulaire : <code>.field-group</code>, <code>.field-row</code>, <code>.field-note</code>, <code>.checks</code>, <code>.choices</code>, <code>.field-pair</code>, <code>.field-with-unit</code></p>
       <form class="card is-ruled is-form" data-forms="form" onsubmit="return false">
         <div class="field-group"><label class="field-label" for="demo-pw">Mot de passe</label>
           <div class="field-row"><input id="demo-pw" type="password" autocomplete="new-password"><button class="btn is-act" type="button" data-forms="show">Afficher</button><button class="btn is-act" type="button" data-forms="gen">Générer</button></div>
           <small class="field-note">Tu le donnes toi-même ; douze lettres au moins.</small></div>
         <div class="field-group"><label class="field-label" for="demo-note">Un mot sur cette galerie</label><textarea id="demo-note" rows="2" placeholder="Enregistré quand tu quittes le champ"></textarea><p class="field-note" data-forms="note">Enregistré automatiquement.</p></div>
+        <div class="field-group"><label class="field-label" for="demo-quiet">Fin d’une séance, après</label><span class="field-with-unit"><input id="demo-quiet" type="number" inputmode="numeric" min="5" max="1440" value="30" aria-describedby="demo-quiet-unit"><span class="field-unit" id="demo-quiet-unit">min sans rien faire</span></span><small class="field-note">L’unité après la case, sans script : une page faite par le serveur.</small></div>
         <fieldset class="checks"><legend class="field-label">Prévenir</legend><label class="check"><input type="checkbox" checked> Quand une sélection est finie</label><p class="check-hint">Un mail, une fois par sélection.</p><label class="check"><input type="checkbox"> Chaque nouvelle note</label></fieldset>
         <div class="field-group"><span class="field-label is-required" id="demo-delivery">Livraison</span><div class="choices" role="radiogroup" aria-labelledby="demo-delivery"><label class="choice"><input type="radio" name="demo-delivery" value="online" checked> <span class="choice-title">En ligne</span> <span class="choice-text">Une galerie à partager</span></label><label class="choice"><input type="radio" name="demo-delivery" value="usb"> <span class="choice-title">Sur clé</span> <span class="choice-text">Envoyée par la poste</span></label><label class="choice"><input type="radio" name="demo-delivery" value="print" disabled> <span class="choice-title">Tirages</span> <span class="choice-text">Bientôt</span></label></div></div>
         <div class="field-pair"><label for="demo-from">du</label><input id="demo-from" type="date" value="2026-11-01"><label for="demo-to">au</label><input id="demo-to" type="date" value="2026-11-30"></div>
@@ -480,6 +481,7 @@
     <div class="row"><button class="btn" type="button" data-demo="busy">Charger</button><button class="btn" type="button" data-demo="busyfail">Chargement en échec</button><button class="btn" type="button" data-demo="trouble">Source en panne</button></div>
     <div class="card"><h3 class="ct">L’état des sources · ds.status</h3><footer data-tools="status"></footer></div>
     <div class="card"><h3 class="ct">Les synchros · ds.jobs</h3><div class="settings" data-tools="jobs"></div></div>
+    <div class="card"><h3 class="ct">Les notifications · ds.notifications</h3><div class="settings" data-tools="notify"></div></div>
     <div class="card"><h3 class="ct">Les connexions · .conn</h3><div class="settings">
       <div class="conn"><span class="name"><i class="sync-dot is-good" aria-hidden="true"></i>BoursoBank</span><span class="det">3 comptes, accès jusqu’au 14 févr. 2027</span><a href="#">Renouveler</a></div>
       <div class="conn"><span class="name"><i class="sync-dot is-bad" aria-hidden="true"></i>Fortuneo</span><span class="det is-bad">Code refusé : la banque en enverra un autre demain</span><a href="#" role="button">Réessayer</a></div>

@@ -164,7 +164,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const field = box.querySelector('input[type=number]'); field.value = '90'; field.dispatchEvent(new Event('input')); field.value = '10'; field.dispatchEvent(new Event('input'));
     return [saved, input.checked, input.disabled, c.querySelectorAll('.det').length, c.querySelector('.det.is-bad') !== null, c.querySelector('a').target, c.querySelector('a').textContent,
       changes.map(x => x.wrong), f.edited(), field.classList.contains('is-changed'), box.querySelector('.def').textContent]; });
-  assert(same(r, [false, true, false, 2, true, '_blank', 'Ouvrir ↗', [0, 1, 0], { every: '10' }, true, 'Par défaut 5 min, entre 1 et 60.']),
+  assert(same(r, [false, true, false, 2, true, '_blank', 'Ouvrir ↗', [0, 1, 0], { every: '10' }, true, 'Par défaut 5 min, entre 1 et 60 min.']),
     'ds.switch goes back when refused, ds.conns, ds.fields (changed, out of bounds)', r);
   // every box of a list of fields in one column, a figure with a unit or without, a long unit or a short one
   r = await p.evaluate(() => { const box = document.createElement('div'); box.className = 'settings'; box.style.width = '343px'; document.body.append(box);
@@ -173,6 +173,70 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       { group: 'G', key: 'c', label: 'Vérifications ratées d’affilée avant « Échec »', value: 3, default: 3, min: 1, max: 12 }]);
     const out = [...box.querySelectorAll('input[type=number]')].map(i => Math.round(i.getBoundingClientRect().right)); box.remove(); return out; });
   assert(new Set(r).size === 1, 'ds.fields: every box in one column, with a unit or without', r);
+  // the line under a field (8.5.0): the thousands apart, the unit after the default and after the bounds, one bound alone;
+  // a field that saves itself when left (onSave): sent within its bounds only, its figure back when refused; ids by prefix;
+  // saved() makes what was typed the fields' own
+  r = await p.evaluate(async () => { const box = document.createElement('div'); document.body.append(box); const tick = () => new Promise(ok => setTimeout(ok, 30)), saved = [];
+    const leave = (id, v) => { const i = box.querySelector('#' + id); i.value = v; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); return i; };
+    ds.fields(box, [{ key: 'rows', label: 'Fiches', value: 1000, default: 1000, min: 100, max: 100000, unit: ['fiche', 'fiches'] },
+      { key: 'least', label: 'Au moins', value: 5, default: 5, min: 5, unit: 'min' }, { key: 'most', label: 'Au plus', value: 1, default: 1, max: 1, unit: ['jour', 'jours'] },
+      { key: 'share', label: 'Part', value: 70, default: 70, min: 1, max: 100, unit: '%' }],
+      { prefix: 'kit-', onSave: (k, v) => { saved.push([k, v]); return v === 13 ? Promise.reject(new Error('non')) : Promise.resolve(); } });
+    const help = [...box.querySelectorAll('.def')].map(d => d.textContent);
+    const a = leave('kit-rows', '2000'); await tick(); const after = [a.classList.contains('is-changed'), a.readOnly];
+    const b = leave('kit-share', '13'); await tick(); const back = [b.value, b.classList.contains('is-changed')];
+    leave('kit-share', '500'); await tick();
+    const g = ds.fields(box, [{ key: 'x', label: 'X', value: 2, default: 2, min: 1, max: 9 }]);
+    const x = box.querySelector('#f-x'); x.value = '4'; x.dispatchEvent(new Event('input')); const before = JSON.stringify(g.edited()); g.saved();
+    const done = [JSON.stringify(g.edited()), x.classList.contains('is-changed')]; x.value = '2'; x.dispatchEvent(new Event('input'));
+    box.remove(); return [help, saved, after, back, before, done, JSON.stringify(g.edited())]; });
+  assert(same(r, [['Par défaut 1\u00a0000 fiches, entre 100 et 100\u00a0000 fiches.', 'Par défaut 5 min, au moins 5 min.', 'Par défaut 1 jour, au plus 1 jour.', 'Par défaut 70 %, entre 1 et 100 %.'],
+    [['rows', 2000], ['share', 13]], [false, false], ['70', false], '{"x":"4"}', ['{}', false], '{"x":"2"}']),
+    'ds.fields: the thousands apart and the unit after each bound; onSave when left, within bounds, its figure back when refused; saved()', r);
+  // a connection's links say where they go (8.5.0): « Site · page ↗ » to another site, « Verbe … → » in the app; a button
+  // that runs, busy meanwhile; several actions; the same written as HTML
+  r = await p.evaluate(async () => { const box = document.createElement('div'); document.body.append(box); let ran = 0;
+    ds.conns(box, [{ name: 'Render', action: { href: 'https://dashboard.render.com', site: 'Render', text: 'variables' } }, { name: 'Google', action: { href: '/renew', text: 'Renouveler l’accès' } },
+      { name: 'Relais', action: [{ text: 'Demander le code', run: () => { ran++; return new Promise(ok => setTimeout(ok, 50)); } }, { href: '#capture', text: 'Voir la capture' }] }]);
+    const links = [...box.querySelectorAll('a')].map(a => [a.textContent, a.target]);
+    const b = box.querySelector('.conn-acts > .btn'); b.click(); const busy = [b.disabled, b.classList.contains('is-busy')]; await new Promise(ok => setTimeout(ok, 150));
+    const html = ds.conn.html({ name: 'Notion', action: { href: 'https://notion.so', site: 'Notion', text: 'page <de> l’appli' } });
+    box.remove(); return [links, busy, [b.disabled, ran], html]; });
+  assert(same(r, [[['Render · variables ↗', '_blank'], ['Renouveler l’accès →', ''], ['Voir la capture →', '']], [true, true], [false, 1],
+    '<div class="conn"><span class="name">Notion</span><a href="https://notion.so" target="_blank" rel="noopener">Notion · page &lt;de&gt; l’appli ↗</a></div>']),
+    'ds.conn: links that say where they go, a button that runs, several actions, as HTML too', r);
+  // the notifications' list (8.5.0): the phone first, a line per kind (its name, its level in a word, its switch heard by
+  // its name, greyed when off), a threshold saved when left, the last sent in words, the test; with two columns, a switch
+  // per way and per kind, « — » for a way never taken, the phone's test waiting while it is not linked
+  r = await p.evaluate(async () => { const box = document.createElement('div'); box.className = 'settings'; document.body.append(box); const calls = [], tick = () => new Promise(ok => setTimeout(ok, 30));
+    const opts = { onToggle: (k, on, way) => { calls.push(['toggle', k, on, way === undefined ? null : way]); return Promise.resolve(); },
+      onSave: (f, v, k) => { calls.push(['save', f, v, k]); return Promise.resolve(); }, onTest: way => { calls.push(['test', way === undefined ? null : way]); return Promise.resolve(); } };
+    ds.notifications(box, { phone: { linked: true, text: 'Relié à Pushover' },
+      kinds: [{ key: 'big', name: 'Grosse dépense', level: 'urgent', on: true, fields: [{ key: 'big-from', label: 'À partir de', value: 300, default: 300, min: 50, max: 5000, unit: '€' }] },
+        { key: 'ver', name: 'Nouvelle version', level: -1, on: false }, { key: 'sum', name: 'Bilan', level: 0, on: true, text: 'Chaque soir' }],
+      sent: [{ t: Date.now() - 180e3, title: 'Grosse dépense : 412 €', level: 'urgent' }] }, opts);
+    const kinds = [...box.querySelectorAll('.notify-kind')].map(li => [li.querySelector('.notify-kind-name').textContent, li.querySelector('.notify-level').textContent, li.querySelector('.notify-level').className,
+      li.querySelector('input[role=switch]').getAttribute('aria-label'), li.querySelector('input[role=switch]').checked, li.classList.contains('is-off')]);
+    const phone = [box.querySelector('.notify > .conn .name').textContent, box.querySelector('.notify > .conn .det').textContent, !!box.querySelector('.notify > .conn .sync-dot.is-good')];
+    box.querySelector('.notify-kind:nth-child(2) input[role=switch]').click(); await tick();
+    const lit = box.querySelector('.notify-kind:nth-child(2)').classList.contains('is-off');
+    const fi = box.querySelector('#notify-big-big-from'); fi.value = '400'; fi.dispatchEvent(new Event('input')); fi.dispatchEvent(new Event('change')); await tick();
+    box.querySelector('[data-notify="test"]').click(); await tick();
+    const sent = [...box.querySelectorAll('.notify-sent li')].map(li => [li.querySelector('.notify-when').textContent, li.querySelector('.notify-what').textContent]);
+    ds.notifications(box, { phone: { linked: false, text: 'Pas relié : la clé manque' }, columns: [{ key: 'phone', label: 'Téléphone', test: 'Notification de test' }, { key: 'mail', label: 'Mail', test: 'Mail de test' }],
+      kinds: [{ key: 'done', name: 'Sélection terminée', level: 'normal', on: { phone: true, mail: false } }, { key: 'visit', name: 'Séance', level: 'discret', on: { phone: false, mail: null } }], sent: [] }, opts);
+    const cols = [[...box.querySelectorAll('.notify-col')].map(c => c.textContent).join(), [...box.querySelectorAll('input[role=switch]')].map(i => i.getAttribute('aria-label') + ':' + i.checked).join('|'),
+      box.querySelectorAll('.notify-none').length, [...box.querySelectorAll('[data-notify="test"]')].map(b => b.textContent + ':' + b.disabled).join('|'), box.querySelector('.notify-empty').textContent,
+      box.querySelector('.notify-kind:nth-child(2)').classList.contains('is-off'), box.querySelectorAll('.notify').length, !!box.querySelector('.notify.is-cols')];
+    box.querySelectorAll('input[role=switch]')[1].click(); await tick();
+    box.querySelector('[data-notify="test"][data-way="mail"]').click(); await tick();
+    const alone = ds.notifications(null, { kinds: [] }).className;
+    box.remove(); return { kinds, phone, lit, sent, cols, calls, alone }; });
+  assert(same(r, { kinds: [['Grosse dépense', 'urgent', 'tag notify-level is-bad', 'Grosse dépense', true, false], ['Nouvelle version', 'discret', 'tag notify-level is-faint', 'Nouvelle version', false, true],
+      ['Bilan', 'normal', 'tag notify-level', 'Bilan', true, false]], phone: ['Téléphone', 'Relié à Pushover', true], lit: false, sent: [['il y a 3 min', 'Grosse dépense : 412 €']],
+    cols: ['Téléphone,Mail', 'Sélection terminée · Téléphone:true|Sélection terminée · Mail:false|Séance · Téléphone:false', 1, 'Notification de test:true|Mail de test:false', 'Rien d’envoyé pour l’instant.', true, 1, true],
+    calls: [['toggle', 'ver', true, null], ['save', 'big-from', 400, 'big'], ['test', null], ['toggle', 'done', true, 'mail'], ['test', 'mail']], alone: 'notify' }),
+    'ds.notifications: the phone, a line per kind with its level and its switch, a threshold, the last sent, the test; two columns', r);
 
   assert(errors.length === 0, 'no error in the page', errors);
   await b.close(); server.close();

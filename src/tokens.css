@@ -185,6 +185,8 @@
   --row-lit: color-mix(in srgb, var(--ink) 3%, transparent);
   /* the height of a control: a field, a menu and a button side by side line up */
   --control-h: 34px;
+  /* a switch (label.switch, ds.switch): its track off and on, its knob and the knob's corner (8.5.0: the Vitrine's own) */
+  --switch-off: var(--line-2); --switch-on: var(--good); --switch-knob: var(--ink); --switch-knob-r: 50%;
   /* buttons: one height for all of them */
   --btn-h: var(--control-h); --btn-px: var(--s-12);
   --btn-bg: var(--panel-2); --btn-shadow: none; --btn-lift: 0px;
@@ -265,6 +267,9 @@
   /* a word in gold keeps the site's gold, and a word on gold its white, a choice made knowing they read less on white (2.2:1) */
   --accent-text: var(--accent); --on-accent: var(--white);
   --good: var(--gold-600); --bad: var(--wine-600); --mid: var(--rust-600); --soft-mix: 8%;
+  /* a switch: grey when off, the site's gold when on, a white knob, square as every corner here (8.5.0: off and on were
+     two golds, the line's and the success's, and could not be told apart) */
+  --switch-off: color-mix(in srgb, var(--coal-900) 45%, transparent); --switch-on: var(--accent); --switch-knob: var(--white); --switch-knob-r: 0;
   /* a word in a palette colour keeps 55% of it and takes 45% of ink, so that every colour reads on white and on the beige */
   --tint-ink: 55%;
   --display: var(--font-gilda); --body: var(--font-urbanist); --mono: var(--font-plex-mono);

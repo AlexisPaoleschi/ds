@@ -3,6 +3,7 @@
 // as high as each other, the site's bar keeps its name clear of its action, and no button of a sheet or a window is cut.
 // On a 375px phone neither index.html nor site.html scrolls sideways, and no button, field or menu is cut (3.1.0).
 // A card's title stays where it is with tools on its line or without, and a photo's caption above its buttons (7.3.1).
+// The settings page (settings.html) shows the common order, its pieces open, without anything cut at 375px (8.5.0).
 // The tools the showcase shows work there (3.1.0): the drawer, the sources' state, the syncs and their journal, the
 // address after # and a card found again, the live feed, the steady period head, the formats, the avatars, a pill.
 // usage: node checks/showcase.js (Playwright installed); it serves the repository itself on a free port
@@ -263,6 +264,23 @@ async function tools(b, base) {
       }
     }
     await p.close();
+  }
+  // the settings page in its common order (8.5.0), every sync's settings and their « Avancé » open: nothing sticks out or
+  // is cut, on a 375px phone and on a computer, and each section is there in its order
+  for (const [w, h] of [[375, 812], [1280, 900]]) {
+    const q = await b.newPage({ viewport: { width: w, height: h }, isMobile: w < 769, hasTouch: w < 769 });
+    const errors = []; q.on('pageerror', e => errors.push(e.message));
+    await q.goto(base + '/settings.html'); await q.waitForLoadState('networkidle'); await q.evaluate(() => document.fonts.ready); await q.waitForTimeout(500);
+    for (const sel of ['[data-job="settings"]', '.job-settings-more > summary', '[data-job="journal"]']) {
+      const n = await q.locator(sel).count();
+      for (let i = 0; i < n; i++) { await q.locator(sel).nth(i).click(); await q.waitForTimeout(150); }
+    }
+    const wd = await q.evaluate(wide);
+    const order = await q.evaluate(() => [...document.querySelectorAll('.wrap > section.card > .ct')].map(t => t.textContent).join(' / ')
+      + ' · ' + [...document.querySelectorAll('.wrap > section.card')].pop().querySelector('.btn:last-child').className);
+    assert(wd.scroll <= w && !wd.out.length && !wd.cut.length && order === 'Synchros / Réglages de l’appli / Notifications / Connexions / Compte · btn is-danger' && !errors.length,
+      `${w}px, la page de réglages dans l’ordre commun, ses réglages ouverts : rien ne dépasse ni n’est coupé ` + JSON.stringify([wd, order, errors]));
+    await q.close();
   }
   await tools(b, base);
   await b.close(); server.close();

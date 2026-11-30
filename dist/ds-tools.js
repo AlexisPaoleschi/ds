@@ -1,4 +1,4 @@
-/* ds 8.4.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.5.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -18,7 +18,9 @@
           runOn: "en cours", tookIn: function (x) { return "en " + x; }, loose: "Hors passage",
           errors: function (n) { return n + (n > 1 ? " erreurs" : " erreur"); }, warnings: function (n) { return n + (n > 1 ? " attentions" : " attention"); },
           retry: "Réessayer", tryingAgain: "nouvel essai…", stillFailing: "toujours impossible.", upToDate: "à jour",
-          jobGood: "dernier passage réussi", jobBad: "dernier passage en erreur", jobRun: "en cours", jobNone: "pas encore passé", jobOff: "en pause" },
+          jobGood: "dernier passage réussi", jobBad: "dernier passage en erreur", jobRun: "en cours", jobNone: "pas encore passé", jobOff: "en pause",
+          settings: "Réglages", settingsOf: function (x) { return "Réglages : " + x; }, advanced: "Avancé", save: "Enregistrer", saved: "Enregistré.",
+          wrong: "Une valeur est hors des limites.", edited: function (n) { return n + (n > 1 ? " réglages modifiés, pas encore enregistrés." : " réglage modifié, pas encore enregistré."); } },
     en: { openFilters: "Open the filters", closeFilters: "Close the filters",
           journal: "Log", run: "Run", runNow: " now", started: "Started", running: "Running", allLogs: "All on Render ↗",
           live: "Live, running now", lastRuns: "Last runs", loading: "Loading…", loaded: "Loading done", failed: "Failed",
@@ -29,7 +31,9 @@
           runOn: "running", tookIn: function (x) { return "in " + x; }, loose: "Outside a run",
           errors: function (n) { return n + (n > 1 ? " errors" : " error"); }, warnings: function (n) { return n + (n > 1 ? " warnings" : " warning"); },
           retry: "Try again", tryingAgain: "trying again…", stillFailing: "still failing.", upToDate: "up to date",
-          jobGood: "last run fine", jobBad: "last run failed", jobRun: "running", jobNone: "not run yet", jobOff: "paused" }
+          jobGood: "last run fine", jobBad: "last run failed", jobRun: "running", jobNone: "not run yet", jobOff: "paused",
+          settings: "Settings", settingsOf: function (x) { return "Settings: " + x; }, advanced: "Advanced", save: "Save", saved: "Saved.",
+          wrong: "A value is out of bounds.", edited: function (n) { return n + (n > 1 ? " settings changed, not saved yet." : " setting changed, not saved yet."); } }
   });
   // read when a word is shown, so that a page that changes its language is followed
   function words() { return _.words(WORDS); }
@@ -153,7 +157,14 @@
      It draws ds buttons (.btn, .is-act for « Lancer » and an open « Journal », found by [data-job="run"] and
      [data-job="journal"]) and returns holder.
      A job's block has the id « job-<key> »; ds.jobs.open(key) opens its journal as its button does, for a page's address
-     that asks for it (/settings#patreon/journal). */
+     that asks for it (/settings#patreon/journal).
+     A job's settings (8.5.0): settings, the fields that set it (as ds.fields': [{key, label, help, value, default, min,
+     max, unit, group}]), advanced, the technical ones (folded under « Avancé »), and save(edited), its own save, which
+     gives back a promise (edited: {key: "typed figure"}). With them, « Réglages » stands before « Journal » and opens the
+     fields under the job, as « Journal » opens its lines, with « Enregistrer » and what is typed told beside it; saved,
+     the figures stay and « Enregistré. » says so, refused, the server's words in red. While something is typed, the
+     fields stay as typed when the jobs are drawn again; otherwise they take the new figures given. A job without them
+     is drawn as before. The focus stays on the button or the field it was on when the jobs are drawn again. */
   var logs = {};
   function logState(key) { return logs[key] || (logs[key] = { open: false, lines: [], last: 0, top: 0, list: null, loaded: false, busy: false, runs: {} }); }
   var SHOW_KEY = "ds-journal-show";
@@ -294,6 +305,70 @@
       el("span", "job-part-name", [p.name || "", p.every ? tag("span", "job-part-every", " · " + p.every) : null]),
       tag("span", "job-part-when", p.when || "")]);
   }
+  /* a job's settings (8.5.0), kept across the jobs' drawings: open or not, the form while it is shown, and what it last
+     said (« Enregistré. »), so that a page that draws its jobs again every 30 s keeps what is being typed */
+  var sets = {};
+  function setState(key) { return sets[key] || (sets[key] = { open: false, form: null, sig: null, said: null, more: false }); }
+  function fieldsSig(j) { return JSON.stringify([j.settings || [], j.advanced || []]); }
+  function settingsForm(j, w) {
+    var ss = setState(j.key), sig = fieldsSig(j);
+    // the form as it was: while something is typed, or while the figures given are the same
+    if (ss.form && (ss.sig === sig || Object.keys(ss.edited()).length)) return ss.form;
+    var form = tag("form", "job-settings"), main = tag("div", "job-settings-fields"), lists = [];
+    form.id = "job-" + j.key + "-settings";
+    form.noValidate = true;
+    form.tabIndex = -1;
+    form.setAttribute("aria-label", w.settingsOf(j.label));
+    var msg = tag("span", "msg"), save = tag("button", "btn is-save", w.save);
+    msg.setAttribute("role", "status");
+    save.type = "submit";
+    function edited() { return lists.reduce(function (all, f) { return Object.assign(all, f.edited()); }, {}); }
+    function wrong() { return lists.reduce(function (n, f) { return n + f.wrong(); }, 0); }
+    function tell(said) {
+      var n = Object.keys(edited()).length, bad = wrong();
+      if (said === undefined && (n || bad)) ss.said = null;
+      var s = said || ss.said;
+      save.disabled = !n || bad > 0;
+      msg.className = "msg" + (s ? " is-" + s.tone : bad ? " is-bad" : "");
+      msg.textContent = s ? s.text : bad ? w.wrong : n ? w.edited(n) : "";
+    }
+    var prefix = "job-" + j.key + "-";
+    lists.push(window.ds.fields(main, j.settings || [], { prefix: prefix, onChange: function () { if (lists.length) tell(); } }));
+    form.append(main);
+    if (j.advanced && j.advanced.length) {
+      var more = tag("details", "fold job-settings-more"), box = tag("div", "job-settings-fields");
+      more.open = ss.more;
+      more.addEventListener("toggle", function () { ss.more = more.open; });
+      more.append(tag("summary", "", w.advanced), box);
+      lists.push(window.ds.fields(box, j.advanced, { prefix: prefix, onChange: function () { if (lists.length > 1) tell(); } }));
+      form.append(more);
+    }
+    form.append(el("div", "job-settings-bar", [msg, save]));
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var sent = edited();
+      if (!Object.keys(sent).length || wrong()) return;
+      // a button that turns disabled loses the focus: the form takes it once saved
+      var was = document.activeElement === save;
+      save.disabled = true; save.classList.add("is-busy");
+      Promise.resolve().then(function () { return j.save(sent); }).then(function () {
+        lists.forEach(function (f) { f.saved(); });
+        // the figures saved are the form's own now: the same figures given again keep it as it is
+        function kept(list) { return (list || []).map(function (f) { return f.key in sent ? Object.assign({}, f, { value: +sent[f.key] }) : f; }); }
+        ss.sig = JSON.stringify([kept(j.settings), kept(j.advanced)]);
+        ss.said = { text: w.saved, tone: "good" };
+        save.classList.remove("is-busy");
+        tell(ss.said);
+        if (was) form.focus({ preventScroll: true });
+      }, function (err) {
+        save.classList.remove("is-busy");
+        tell({ text: err && err.message ? err.message : String(err), tone: "bad" });
+      });
+    });
+    ss.form = form; ss.sig = sig; ss.edited = edited;
+    tell(ss.said || null);
+    return form;
+  }
   var shownJobs = null;
   function jobs(holder, list, opts) {
     holder = _.find(holder);
@@ -303,6 +378,9 @@
     shownJobs = [holder, list, opts];
     var w = words();
     function draw() { jobs(holder, list, opts); }
+    // the focus stays where it was when the jobs are drawn again (a button of a job, a field of its settings)
+    var had = holder.contains(document.activeElement) ? document.activeElement : null, block = had && had.closest(".job");
+    var again = had && (had.id ? "#" + CSS.escape(had.id) : had.getAttribute("data-job") && block && block.id ? "#" + CSS.escape(block.id) + ' [data-job="' + had.getAttribute("data-job") + '"]' : null);
     holder.replaceChildren.apply(holder, list.map(function (j) {
       var st = logState(j.key);
       var go = null;
@@ -320,6 +398,18 @@
             .then(function () { if (opts.reload) setTimeout(opts.reload, 800); });
         });
       }
+      // its settings (8.5.0): « Réglages » before « Journal », opening the fields under the job as « Journal » its lines
+      var setBtn = null, setPanel = null;
+      if (j.save && ((j.settings && j.settings.length) || (j.advanced && j.advanced.length))) {
+        var ss = setState(j.key);
+        setBtn = tag("button", "btn" + (ss.open ? " is-act" : ""), w.settings);
+        setBtn.type = "button";
+        setBtn.setAttribute("data-job", "settings");
+        setBtn.setAttribute("aria-expanded", ss.open ? "true" : "false");
+        setBtn.setAttribute("aria-controls", "job-" + j.key + "-settings");
+        setBtn.addEventListener("click", function () { ss.open = !ss.open; if (!ss.open) { ss.form = null; ss.said = null; } draw(); });
+        if (ss.open) setPanel = settingsForm(j, w);
+      } else if (sets[j.key]) delete sets[j.key];
       var jl = tag("button", "btn" + (st.open ? " is-act" : ""), w.journal);
       jl.type = "button";
       jl.setAttribute("data-job", "journal");
@@ -363,12 +453,17 @@
         tag("div", "when", j.when || ""),
         j.summary ? tag("div", "job-sum" + (j.bad ? " is-bad" : ""), j.summary) : null,
         j.parts && j.parts.length ? el("ul", "job-parts", j.parts.map(function (p) { return jobPart(p, w); })) : null,
-        el("div", "acts", [j.own || null, el("div", "btns", [jl, go])]),
+        el("div", "acts", [j.own || null, el("div", "btns", [setBtn, jl, go])]),
+        setPanel,
         panel
       ]);
       block.id = "job-" + j.key;
       return block;
     }));
+    if (had && document.activeElement !== had) {
+      var to = had.isConnected ? had : again ? holder.querySelector(again) : null;
+      if (to) to.focus({ preventScroll: true });
+    }
     return holder;
   }
 

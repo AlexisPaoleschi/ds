@@ -16,6 +16,8 @@
     <div id="cal"></div>
     <div id="bars"></div><div id="pairs"></div><div id="heat"></div><div id="line"></div><div id="spark"></div><div id="donut"></div>
     <div class="settings" id="jobs"></div>
+    <div class="settings" id="setjobs"></div>
+    <div class="settings" id="notify"></div>
     <p><button class="btn" type="button" id="last">Le dernier bouton</button></p>
   </main>
 </div>
@@ -48,6 +50,16 @@
     ds.chart.spark("#spark", [120, 900, 1400, 600], { tip: v => ds.number(v) + " vues" });
     ds.chart.donut("#donut", [{ key: "a", label: "Logement", value: 850 }, { key: "b", label: "Courses", value: 412.3 }], { format: v => ds.money(v) });
     ds.jobs("#jobs", [{ key: "kb-ok", label: "Banques", state: true }, { key: "kb-bad", label: "Notion", state: false }, { key: "kb-run", label: "Relais", state: "run", running: true }, { key: "kb-none", label: "Réseaux", state: null }]);
+    // a sync with its settings, and the notifications' list (8.5.0), used with the keyboard alone
+    ds.jobs("#setjobs", [{ key: "kb-set", label: "Notion", state: true, run: () => { log.push("run"); return Promise.resolve(); },
+      settings: [{ key: "every", label: "Passage toutes les", value: 5, default: 5, min: 1, max: 60, unit: "min" }],
+      advanced: [{ key: "rows", label: "Fiches lues au plus", value: 1000, default: 1000, min: 100, max: 100000 }],
+      save: e => { log.push("save:" + JSON.stringify(e)); return Promise.resolve(); } }]);
+    ds.notifications("#notify", { phone: { linked: true }, kinds: [
+        { key: "kb-a", name: "Synchro en panne", level: "urgent", on: true, fields: [{ key: "after", label: "Prévenir après", value: 3, default: 3, min: 1, max: 12 }] },
+        { key: "kb-b", name: "Bilan du jour", level: "discret", on: false }] },
+      { onToggle: (k, on) => { log.push("toggle:" + k + ":" + on); return Promise.resolve(); }, onSave: (f, v) => { log.push("save:" + f + ":" + v); return Promise.resolve(); },
+        onTest: () => { log.push("test"); return Promise.resolve(); } });
     window.ready = true;
   });
 </script>

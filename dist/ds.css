@@ -1,4 +1,4 @@
-/* ds 8.4.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.5.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -202,6 +202,8 @@
   --row-lit: color-mix(in srgb, var(--ink) 3%, transparent);
   /* the height of a control: a field, a menu and a button side by side line up */
   --control-h: 34px;
+  /* a switch (label.switch, ds.switch): its track off and on, its knob and the knob's corner (8.5.0: the Vitrine's own) */
+  --switch-off: var(--line-2); --switch-on: var(--good); --switch-knob: var(--ink); --switch-knob-r: 50%;
   /* buttons: one height for all of them */
   --btn-h: var(--control-h); --btn-px: var(--s-12);
   --btn-bg: var(--panel-2); --btn-shadow: none; --btn-lift: 0px;
@@ -282,6 +284,9 @@
   /* a word in gold keeps the site's gold, and a word on gold its white, a choice made knowing they read less on white (2.2:1) */
   --accent-text: var(--accent); --on-accent: var(--white);
   --good: var(--gold-600); --bad: var(--wine-600); --mid: var(--rust-600); --soft-mix: 8%;
+  /* a switch: grey when off, the site's gold when on, a white knob, square as every corner here (8.5.0: off and on were
+     two golds, the line's and the success's, and could not be told apart) */
+  --switch-off: color-mix(in srgb, var(--coal-900) 45%, transparent); --switch-on: var(--accent); --switch-knob: var(--white); --switch-knob-r: 0;
   /* a word in a palette colour keeps 55% of it and takes 45% of ink, so that every colour reads on white and on the beige */
   --tint-ink: 55%;
   --display: var(--font-gilda); --body: var(--font-urbanist); --mono: var(--font-plex-mono);
@@ -551,7 +556,8 @@
   .page-head > .eyebrow { flex: 0 0 100%; margin: 0 0 calc(-1 * var(--s-8)); }
 /* A form's pieces outside a settings page (Selecta's admin, a sign-in): a field with its label above and its line under
    it (.field-group: .field-label, the control, .field-note); a card holding a form at reading width (.card.is-form); a
-   field and its buttons on one line, in a column on a phone (.field-row); a box with its words (.check, a finger's height
+   field and its buttons on one line, in a column on a phone (.field-row); a figure and its unit after it (.field-with-unit,
+   .field-unit); a box with its words (.check, a finger's height
    on a touch screen, its hint under it, .check-hint) and a list of them (.checks, a fieldset whose legend is a .field-label, or a div); a
    choice among a few in one bar cut in boxes (.choices, .choice); the newer and older pages at the two ends of a list
    (.pager). A button that stays pressed is in buttons.css. */
@@ -576,6 +582,12 @@
   @media (max-width: 768px) { .card.is-form.is-wide { grid-template-columns: minmax(0, 1fr); } .card.is-form.is-wide > .btn { justify-self: stretch; } }
   .field-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8); }
   .field-row > :is(input, select, textarea) { flex: 1 1 12em; min-width: 0; }
+  /* a figure and its unit after it, without script (8.5.0: Selecta's pages, which its server writes): « [30] min »,
+     « [7] jours », « [ ] Go », the unit after the box and never in the label, as ds.fields writes it beside its field:
+     <span class="field-with-unit"><input type="number" aria-describedby="u-quiet"><span class="field-unit" id="u-quiet">min</span></span> */
+  .field-with-unit { display: flex; align-items: center; gap: var(--s-8); min-width: 0; }
+  .field-with-unit > input { flex: 0 1 8em; width: 8em; min-width: 0; text-align: right; }
+  .field-unit { flex: none; color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .check { display: flex; align-items: center; gap: var(--s-8); cursor: pointer; font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .check > input { flex: none; margin: 0; }
   /* in Vitrine, what belongs to a form (a label, the line under a field, a box's words, its hint, a button) is medium; only
@@ -747,7 +759,7 @@
   .spinner.on-photo { --spin-ring: var(--overlay-white-light); }
 /* The tag: a short word in a small frame (Bank's « bientôt » and its trips, Studio's labels, a late source), in its
    colour: --a, the gold unless the page gives one (a bank's, a network's: style="--a: var(--c-bleu)"), or a tone,
-   .tag.is-good, .is-bad, .is-mid. Its ground and its edge are that colour, lighter (--soft-mix, --line-mix), its word
+   .tag.is-good, .is-bad, .is-mid, or grey for what matters less, .is-faint (8.5.0: a quiet notification). Its ground and its edge are that colour, lighter (--soft-mix, --line-mix), its word
    too, darkened in vitrine so that it reads on white (--tint-ink, as a tile's label). A link
    (a.tag) shows its edge in full on hover; an icon in it is the small one. */
   .tag { --a: var(--accent); display: inline-flex; align-items: center; gap: var(--s-4); box-sizing: border-box; padding: var(--s-2) var(--s-6);
@@ -757,6 +769,7 @@
   .tag.is-good { --a: var(--good); }
   .tag.is-bad { --a: var(--bad); }
   .tag.is-mid { --a: var(--mid); }
+  .tag.is-faint { --a: var(--faint); }
   .tag .ico { width: var(--ico-s); height: var(--ico-s); }
   @media (hover: hover) { a.tag:hover { border-color: var(--a); } }
 /* buttons: one height, one font, one corner; only the colours tell them apart.
@@ -2521,6 +2534,9 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .hacts { align-items: center; display: flex; gap: var(--s-8); }
   :where(.settings) .outrow { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-10) var(--s-16); justify-content: space-between; }
   :where(.settings) .outrow .lede { margin: 0; }
+  /* the button that ends a row (« Se déconnecter », in red, last on the page) keeps to the right when the row wraps on a
+     phone (Studio and Bank wrote it by hand) */
+  :where(.settings) .outrow > .btn:last-child { margin-left: auto; }
   :where(.settings) .job, :where(.settings) section.card { scroll-margin-top: 14px; }
   :where(.settings) .jump { display: none; gap: var(--s-6); overflow-x: auto; scrollbar-width: none; }
   :where(.settings) .jump::-webkit-scrollbar { display: none; }
@@ -2554,9 +2570,9 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .job .acts { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-10); margin-top: var(--s-2); }
   :where(.settings) .job .acts .btns { display: flex; gap: var(--s-8); margin-left: auto; }
   :where(.settings) label.switch { align-items: center; color: var(--dim); cursor: pointer; display: inline-flex; font-size: var(--type-text-size); gap: var(--s-8); user-select: none; white-space: nowrap; font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  :where(.settings) label.switch input { -webkit-appearance: none; appearance: none; background: var(--line-2); border-radius: var(--r-m); cursor: pointer; flex: none; height: 20px; margin: 0; position: relative; transition: background var(--t-fast); width: 34px; }
-  :where(.settings) label.switch input::after { background: var(--ink); border-radius: 50%; content: ""; height: 14px; left: 3px; position: absolute; top: 3px; transition: left var(--t-fast); width: 14px; }
-  :where(.settings) label.switch input:checked { background: var(--good); }
+  :where(.settings) label.switch input { -webkit-appearance: none; appearance: none; background: var(--switch-off); border-radius: var(--r-m); cursor: pointer; flex: none; height: 20px; margin: 0; position: relative; transition: background var(--t-fast); width: 34px; }
+  :where(.settings) label.switch input::after { background: var(--switch-knob); border-radius: var(--switch-knob-r); content: ""; height: 14px; left: 3px; position: absolute; top: 3px; transition: left var(--t-fast); width: 14px; }
+  :where(.settings) label.switch input:checked { background: var(--switch-on); }
   :where(.settings) label.switch input:checked::after { left: 17px; }
   :where(.settings) .group { margin-top: var(--s-16); }
   :where(.settings) .group:first-of-type { margin-top: var(--s-4); }
@@ -2586,9 +2602,62 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .conn .det.is-bad { color: var(--bad); }
   :where(.settings) .conn a { color: var(--accent-text); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--type-strong-font); grid-column: 2; grid-row: 1 / span 2; text-decoration: none; white-space: nowrap; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   :where(.settings) .conn a:hover { text-decoration: underline; }
+  /* a connection's actions (8.5.0): a button that runs here (« Réessayer », « Demander le code »), or several side by side */
+  :where(.settings) .conn > :is(.btn, .conn-acts) { grid-column: 2; grid-row: 1 / span 2; }
+  :where(.settings) .conn-acts { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-6) var(--s-14); justify-content: flex-end; }
+  /* the notifications' list (8.5.0, ds.notifications): the phone first (a connection's row), then a line per kind of
+     notification, its switch by its name and its level in a word (a tag: urgent in red, normal in gold, discret in grey),
+     a number under it at need (a threshold, a delay); then the last ones sent, and the test. With a column of switches
+     per way (.is-cols: « Téléphone », « Mail »), the columns at the end, under their names on the heading's line; at
+     reading width, so that a switch is never far from its name */
+  :where(.settings) .notify { --notify-col: 6em; max-width: var(--read-l); }
+  :where(.settings) .notify > .conn:first-child { padding-top: var(--s-4); }
+  :where(.settings) .notify-head { align-items: end; border-top: 1px solid var(--line); display: grid; gap: var(--s-10); grid-template-columns: minmax(0, 1fr); padding-top: var(--s-14); }
+  :where(.settings) .notify.is-cols .notify-head { grid-template-columns: minmax(0, 1fr) repeat(var(--notify-cols, 2), var(--notify-col)); }
+  :where(.settings) .notify > .notify-head:first-child { border-top: none; padding-top: var(--s-4); }
+  :where(.settings) .notify-title { color: var(--accent-text); font: var(--type-title-3-weight) var(--type-title-3-size)/var(--title-lh) var(--type-title-3-font); letter-spacing: var(--type-title-3-ls); margin: 0; text-transform: var(--type-title-3-case); }
+  :where(.settings) .notify > .notify-title { margin-top: var(--s-20); }
+  :where(.settings) .notify-col { color: var(--faint); justify-self: center; white-space: nowrap; font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-align: center; text-transform: var(--type-smallcaps-case); }
+  :where(.settings) .notify-kinds, :where(.settings) .notify-sent { list-style: none; margin: var(--s-6) 0 0; padding: 0; }
+  :where(.settings) .notify-kind { align-items: center; border-top: 1px solid var(--line); display: grid; gap: var(--s-2) var(--s-10); grid-template-columns: auto minmax(0, 1fr); padding-block: var(--s-10); }
+  :where(.settings) .notify-kind:first-child { border-top: none; }
+  :where(.settings) .notify.is-cols .notify-kind { gap: var(--s-2) var(--s-10); grid-template-columns: minmax(0, 1fr) repeat(var(--notify-cols, 2), var(--notify-col)); }
+  :where(.settings) .notify-name { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-8); min-width: 0; }
+  :where(.settings) .notify-kind-name { color: var(--ink); font-family: var(--type-text-font); font-size: var(--type-text-size); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
+  :where(.settings) .notify-kind.is-off .notify-kind-name { color: var(--faint); }
+  :where(.settings) .notify-cell { display: flex; justify-content: center; }
+  :where(.settings) .notify-none { color: var(--faint); }
+  :where(.settings) .notify-text { color: var(--dim); font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-small-weight); grid-column: 2; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  :where(.settings) .notify.is-cols .notify-text { grid-column: 1; }
+  /* a kind's figures under its name: a field each, without the lines of a list of settings */
+  :where(.settings) .notify-fields { grid-column: 2; }
+  :where(.settings) .notify.is-cols .notify-fields { grid-column: 1 / -1; }
+  :where(.settings) .notify-fields .group, :where(.settings) .notify-fields .group:first-of-type { margin-top: 0; }
+  :where(.settings) .notify-fields .field { --row-py: var(--s-4); border-top: none; }
+  /* the last ones sent: when, what it said, its level */
+  :where(.settings) .notify-sent li { align-items: baseline; border-top: 1px solid var(--line); display: grid; gap: var(--s-2) var(--s-12); grid-template-columns: 11em minmax(0, 1fr) auto; padding-block: var(--s-8); }
+  :where(.settings) .notify-sent li:first-child { border-top: none; }
+  :where(.settings) .notify-when { color: var(--dim); font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  :where(.settings) .notify-what { color: var(--ink); overflow-wrap: anywhere; }
+  :where(.settings) .notify-empty { color: var(--faint); margin: var(--s-6) 0 0; }
+  :where(.settings) .notify-acts { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: var(--s-8); margin-top: var(--s-10); padding-top: var(--s-14); }
   :where(.settings) .mem { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-text) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   :where(.settings) .err { color: var(--bad); font-size: var(--type-small-size); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  :where(.settings) .logbox { background: var(--bg); border-radius: var(--r-m); border: 1px solid var(--line-2); grid-column: 1 / -1; margin-top: var(--s-6); overflow: hidden; }
+  :where(.settings) :is(.logbox, .job-settings) { background: var(--bg); border-radius: var(--r-m); border: 1px solid var(--line-2); grid-column: 1 / -1; margin-top: var(--s-6); overflow: hidden; }
+  /* a job's settings (8.5.0): « Réglages » opens, under the job, the fields that set it, in the same box as its journal;
+     the technical ones folded under « Avancé »; its own « Enregistrer » at the end, what is typed told beside it */
+  :where(.settings) .job-settings { padding: var(--s-4) var(--s-12) var(--s-12); }
+  :where(.settings) .job-settings:focus { outline: none; }
+  :where(.settings) .job-settings-fields > .group:first-child { margin-top: 0; }
+  :where(.settings) .job-settings-fields > .group > .field:first-child { border-top: none; }
+  :where(.settings) .job-settings-more { border-top: 1px solid var(--line); margin-top: var(--s-4); }
+  :where(.settings) .job-settings-more > summary { color: var(--dim); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); padding-block: var(--s-10); text-transform: var(--type-smallcaps-case); }
+  :where(.settings) .job-settings-more > summary:hover { color: var(--ink); }
+  :where(.settings) .job-settings-more .job-settings-fields > .group:first-child > .field:first-child { padding-top: 0; }
+  :where(.settings) .job-settings-bar { align-items: center; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-12); justify-content: flex-end; padding-top: var(--s-12); }
+  :where(.settings) .job-settings-bar .msg { background: none; border: 0; border-radius: 0; color: var(--dim); display: block; flex: 1 1 12em; font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); line-height: var(--lh-ui); margin: 0; padding: 0; text-transform: var(--type-small-case); }
+  :where(.settings) .job-settings-bar .msg.is-bad { color: var(--bad); }
+  :where(.settings) .job-settings-bar .msg.is-good { color: var(--good); }
   :where(.settings) .loghead { align-items: center; border-bottom: 1px solid var(--line); color: var(--dim); display: flex; flex-wrap: wrap; font-size: var(--type-caption-size); gap: var(--s-6) var(--s-10); padding: var(--s-6) var(--s-12); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   :where(.settings) .loghead .live { align-items: center; display: inline-flex; gap: var(--s-8); }
   /* which lines the journal shows (8.4.0): all but the detail, only the warnings and errors, or everything */
@@ -2639,15 +2708,26 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .job-part-when { grid-column: -2; }
   :where(.settings) .job .acts { flex-wrap: nowrap; }
   :where(.settings) .job .acts .btns { gap: var(--s-6); }
+  /* three buttons (« Réglages », « Journal », « Lancer ») and a switch do not hold on a phone's line: the buttons go under
+     the switch, on the right */
+  :where(.settings) .job .acts:has(> .btns > .btn:nth-child(3)) { flex-wrap: wrap; }
+  /* a notification's line on a phone: its name and level, then its figures and its words under them, the whole width */
+  :where(.settings) .notify { --notify-col: 4.5em; }
+  :where(.settings) .notify-sent li { grid-template-columns: minmax(0, 1fr) auto; }
+  :where(.settings) .notify-sent .notify-what { grid-column: 1 / -1; grid-row: 2; }
   :where(.settings) .field { align-items: start; }
   :where(.settings) .field .help { grid-column: 1 / -1; }
   :where(.settings) .field .inp { gap: var(--s-6); grid-row: 1; }
   :where(.settings) .field input { width: 72px; }
   :where(.settings) .conn .det { grid-column: 1 / -1; }
-  :where(.settings) .conn a { grid-row: 1; }
+  :where(.settings) .conn a, :where(.settings) .conn > :is(.btn, .conn-acts) { grid-row: 1; }
+  /* several actions do not hold beside a name on a phone: they go under its details, from the left */
+  :where(.settings) .conn > .conn-acts { grid-column: 1 / -1; grid-row: auto; justify-content: flex-start; }
 }
 @media (max-width: 480px) {
   :where(.settings) .wide-only { display: none; }
+  /* a long test button takes the whole width, and its words two lines inside a button's height */
+  :where(.settings) .notify-acts > .btn { flex: 1 1 100%; text-align: center; white-space: normal; }
 }
 /* Chosen: the gold every framed choice takes, the same everywhere: a pill in use, a period in the date picker, a gold
    button, the chosen day of the calendar. Its colours are roles (--chosen-ink, --chosen-bg, --chosen-line), which a

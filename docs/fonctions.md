@@ -40,13 +40,14 @@ Sur iPhone et iPad, il ajoute `maximum-scale=1` à la balise viewport : toucher 
 | `images.js` | `ds.images.renew` : redemander l’adresse signée d’une image qui a expiré |
 | `sheet.js` | `ds.sheet(el, {onOpen, onClose})` : ouvrir et fermer la fiche |
 | `pick.js` | `ds.pills(root)`, `ds.picker(holder, items, {value, first, limit, empty, placeholder, label, onPick, opener, check})` |
-| `settings.js` | `ds.switch`, `ds.conn`, `ds.conns`, `ds.fields` : la case qui enregistre, une connexion, les champs de chiffres |
+| `settings.js` | `ds.switch`, `ds.conn`, `ds.conns`, `ds.fields`, `ds.notifications` : la case qui enregistre, une connexion, les champs de chiffres, la liste des notifications (voir [Une page de réglages](#une-page-de-réglages)) |
 
 Les plus utilisées :
 
 * `ds.toast({type, text, action, duration, key})` : la bulle, de type `good`, `info`, `busy` ou `bad`. Une même `key` la change au lieu d’en ajouter une.
 * `ds.confirm({title, text, ok, danger, value, placeholder, inputmode, autocomplete, maxlength, check})` répond par une promesse. Elle remplace `confirm()` et `prompt()`.
 * `ds.number` et `ds.money` prennent `{decimals}`, `{min, max}` et `{signed}` ; `ds.percent(part, {decimals, signed})` écrit « 12 % » ; `ds.time(t, {pad})` « 9h05 ».
+* Les dates en mots, à l’heure de Paris (voir plus bas) : `ds.when`, `ds.ago`, `ds.soon`, `ds.date`, et les durées : `ds.duration`, `ds.every`, `ds.since`.
 * `ds.foldCard(card, key, {open})` fait du titre d’une carte le bouton qui la plie ; l’appareil s’en souvient comme d’un `details.fold`.
 
 Tant que `ds.confirm` est ouverte, Tab tourne à l’intérieur et la page derrière ne répond plus (`inert`).
@@ -66,6 +67,123 @@ ds.api(method, url, body, {retry, headers, keepalive, progress, cache})
 * Une erreur porte `err.status`, `err.code` et `err.body`. `err.code` vaut `restart` ou `offline` quand les essais s’épuisent.
 * Après la connexion, la page rouvre où elle était.
 
+## Les dates et les durées en mots
+
+Jamais « 30/11/2026 », « 06h05 » ni « 8 j » sur une page : une date et une durée s’écrivent en mots.
+
+| Fonction | Écrit |
+|:--|:--|
+| `ds.when(t)` | « aujourd’hui à 6h05 », « hier à 21h04 », « le 1er nov. à 9h00 » |
+| `ds.when(t, "long")` (8.5.0) | le mois en entier, l’année quand ce n’est pas celle-ci : « le 30 novembre à 6h05 », « le 3 janvier 2027 à 6h05 » ; pour une page de réglages |
+| `ds.ago(t)`, `ds.ago(t, "long")` | « à l’instant », « il y a 3 min », « il y a 2h05 », puis comme `ds.when` |
+| `ds.soon(t)`, `ds.soon(t, "long")` | « dans un instant », « dans 2 min », puis comme `ds.when` |
+| `ds.date(t)` | « 30 novembre 2026 » ; `"weekday"`, `"month"`, `"day"`, `"row"`, `"short"` |
+| `ds.date(t, "relative")` | « aujourd’hui », « demain », « dans 8 jours », « il y a 3 jours » : « l’accès expire » + `ds.date(fin, "relative")` |
+| `ds.date(t, "heading")` | un jour au-dessus de ses lignes : « Vendredi 6 novembre » |
+| `ds.time(t)` | « 6h05 », jamais « 06h05 » (sauf `{pad: true}`, pour une colonne) |
+| `ds.duration(jours)` | « 8 jours », « 2 mois », « 1 an et 3 mois » |
+| `ds.every(secondes)` | « toutes les 5 min », « toutes les heures », « tous les jours » |
+| `ds.since(t)` | le temps passé, « 3 min », « 2h05 » ; `""` à l’instant, `null` après six heures |
+| `ds.count(n, un, plusieurs)` | le chiffre et son mot, les milliers à part : « 1 000 fiches » |
+
+`t` est une `Date`, un texte ISO ou un nombre de millisecondes (ou de secondes, sous 10¹²). Les pièces d’une page de
+réglages s’en servent : les dernières notifications envoyées disent `ds.ago(t, "long")`.
+
+## Une page de réglages
+
+Les pièces de `settings.js` (dans `ds.js`, pour toutes les applis) et les réglages d’une synchro (`ds.jobs`, dans
+`ds-tools.js`). Leur allure est dans `settings.css`, sous `.settings` : voir [Composants](composants.md#la-page-de-réglages).
+
+### `ds.fields(holder, champs, {onChange, onSave, prefix})`
+
+Des champs de chiffres, par groupe : `[{group, key, label, help, value, default, min, max, unit}]`.
+
+* `unit` : un mot (« min », « % », « € ») ou ses deux formes (`["jour", "jours"]`), qui s’accordent au chiffre.
+* La ligne sous le champ écrit les milliers à part et l’unité après le défaut et après les bornes (8.5.0) : « Par défaut 1 000 fiches, entre 100 et 100 000 fiches. », « au moins 5 min » avec `min` seul, « au plus 60 min » avec `max` seul.
+* `onChange({edited, wrong})` après chaque touche : ce qui est changé (`{key: "texte tapé"}`), le nombre de valeurs hors des bornes.
+* `onSave(key, valeur, champ)` (8.5.0) : chaque champ s’enregistre seul quand on le quitte changé et dans ses bornes, comme un interrupteur ; une promesse. Réussi, une bulle dit « Enregistré. » ; refusé, le chiffre revient et une bulle rouge dit pourquoi.
+* `prefix` (8.5.0) : le début des `id` de ses champs (`f-` par défaut), pour deux listes sur une même page.
+* Il rend `{edited(), wrong(), saved()}` : `saved()` (8.5.0), une fois enregistré, fait de ce qui est tapé la valeur des champs.
+
+```js
+var f = ds.fields("#fields", [
+  { group: "Listes", key: "rows", label: "Lignes par page", value: 24, default: 24, min: 6, max: 100 },
+  { group: "Archives", key: "keep", label: "Garder les fiches fermées", value: 1000, default: 1000, min: 100, max: 100000, unit: ["fiche", "fiches"] }
+], { onChange: function (st) { save.disabled = !Object.keys(st.edited).length || st.wrong > 0; } });
+form.onsubmit = function (e) { e.preventDefault(); ds.api("POST", "/api/settings", { values: f.edited() }).then(f.saved); };
+```
+
+### Les réglages d’une synchro, dans `ds.jobs` (8.5.0)
+
+Une synchro de `ds.jobs` peut porter `settings` (ses champs, comme ceux de `ds.fields`), `advanced` (les réglages
+techniques, repliés sous « Avancé ») et `save(edited)` (son enregistrement, une promesse ; `edited` : `{key: "texte tapé"}`).
+
+* Avec eux, « Réglages » se place avant « Journal » (`[data-job="settings"]`, `aria-expanded`) et ouvre sous la synchro un formulaire (`form.job-settings#job-<key>-settings`) : ses champs, « Avancé », et « Enregistrer » avec ce qui est tapé dit à côté (« 1 réglage modifié, pas encore enregistré. »).
+* Enregistré, les chiffres restent et « Enregistré. » le dit ; refusé, les mots du serveur en rouge.
+* La page qui redessine ses synchros (toutes les 30 s, à chaque passage) garde ce qui est tapé, et le focus où il était ; sans rien de tapé, les champs prennent les nouveaux chiffres donnés.
+* Une synchro sans eux ne change pas. Les `id` des champs sont `job-<key>-<champ>`.
+
+```js
+ds.jobs("#jobs", [{ key: "notion", label: "Notion", state: true, when: "Toutes les 5 min · dernier passage il y a 3 min",
+  settings: [{ key: "notion_every", label: "Passage toutes les", value: 5, default: 5, min: 1, max: 60, unit: "min" }],
+  advanced: [{ key: "notion_rows", label: "Fiches lues au plus par passage", value: 1000, default: 1000, min: 100, max: 100000, unit: ["fiche", "fiches"] }],
+  save: function (edited) { return ds.api("POST", "/api/settings", { values: edited }).then(load); },
+  run: function () { return ds.api("POST", "/api/jobs/notion/run"); } }], { logsLink: RENDER_LOGS, reload: load });
+```
+
+### `ds.notifications(holder, données, {onToggle, onSave, onTest})` (8.5.0)
+
+La liste d’une carte « Notifications », la même dans les trois applis. Rappelée sur le même holder, elle se redessine ;
+elle rend son élément (`.notify`), sans holder aussi.
+
+| Donnée | Ce que c’est |
+|:--|:--|
+| `phone: {linked, text, action, name}` | la première ligne, comme une connexion : « Téléphone », son point, relié ou ce qui manque et où le mettre (`text`, les mots de l’appli, jamais une clé), un lien (`action`, comme celle de `ds.conn`) ; `null` : pas de ligne |
+| `kinds: [{key, name, level, on, text, fields}]` | une ligne par sorte : son nom, son niveau en mot (`"urgent"`, `"normal"`, `"discret"`, ou la priorité de Pushover : 1 et 2 urgent, 0 normal, −1 et −2 discret), son interrupteur (`on`), une ligne sous son nom (`text`), des chiffres sous elle (`fields`, comme ceux de `ds.fields` : un seuil, un délai), chacun enregistré quand on le quitte |
+| `columns: [{key, label, test}]` | la variante à une colonne d’interrupteurs par moyen (Selecta : « Téléphone », « Mail ») ; `on` est alors `{phone: true, mail: false}`, un moyen jamais pris `null` (« — ») ; chaque colonne peut avoir son bouton de test (`test` : ses mots) |
+| `sent: [{t, title, level, way}]` | « Dernières envoyées », la plus récente d’abord : quand (`ds.ago(t, "long")`), ce qu’elle disait, son niveau ; `way`, la colonne par où elle est partie ; `[]` : « Rien d’envoyé pour l’instant. » |
+| `title`, `test` | le titre des sortes (« Ce qui part » par défaut ; « Ce qui me prévient » pour Selecta), les mots du bouton de test |
+
+| Option | Quand |
+|:--|:--|
+| `onToggle(sorte, on, moyen)` | un interrupteur bouge ; une promesse : refusée, il revient avec une bulle rouge (`moyen` : la clé de la colonne, rien sans colonnes) |
+| `onSave(champ, valeur, sorte)` | un chiffre est quitté changé et dans ses bornes |
+| `onTest(moyen)` | « Envoyer une notification de test » : le bouton attend, une bulle verte dit qu’elle est partie (ses mots si la promesse en rend), une rouge pourquoi pas ; pas de test du téléphone tant qu’il n’est pas relié ; sans `onTest`, pas de bouton |
+
+```js
+ds.notifications("#notify", {
+  phone: { linked: true, text: "Relié à Pushover : les notifications arrivent sur ton téléphone." },
+  kinds: [{ key: "big", name: "Grosse dépense", level: "normal", on: true,
+            fields: [{ key: "big_from", label: "À partir de", value: 300, default: 300, min: 50, max: 5000, unit: "€" }] },
+          { key: "version", name: "Nouvelle version en ligne", level: -1, on: false }],
+  sent: [{ t: "2026-11-30T06:05:00Z", title: "Grosse dépense : 412 €", level: "normal" }]
+}, { onToggle: function (kind, on) { return ds.api("POST", "/api/notify", { kind: kind, on: on }); },
+     onSave: function (key, value) { return ds.api("POST", "/api/settings", { values: { [key]: value } }); },
+     onTest: function () { return ds.api("POST", "/api/notify/test"); } });
+```
+
+### `ds.conn` et `ds.conns(holder, lignes)`
+
+Une ligne `{name, tone, details, action}` : son point (`tone`, `"good"` ou `"bad"`), son nom, ses détails (un texte, ou
+`{text, tone}`), son action. Une action dit où elle mène (8.5.0) :
+
+| Action | Écrit |
+|:--|:--|
+| `{href: "https://dashboard.render.com/…", site: "Render", text: "variables"}` | « Render · variables ↗ », dans un nouvel onglet : un autre site, puis sa page |
+| `{href: "https://…", text: "Ouvrir Notion"}` | « Ouvrir Notion ↗ » |
+| `{href: "/settings#banks", text: "Renouveler l’accès"}` | « Renouveler l’accès → » : une page de l’appli, un verbe |
+| `{text: "Demander le code", run: fn}` | un bouton doré qui lance `fn()` (une promesse), occupé pendant, une bulle rouge s’il échoue |
+| `[action, action]` | plusieurs côte à côte (`.conn-acts`), sous les détails sur un téléphone |
+| un nœud | tel quel |
+
+`ds.conn.html(ligne)` écrit la même ligne en HTML, pour une page qui écrit des textes : son nom et ses détails en HTML,
+son action en HTML ou comme ci-dessus.
+
+### `ds.switch({label, on, help, text}, save)`
+
+L’interrupteur qui enregistre tout de suite : `save(on)` rend une promesse ; il attend, puis revient avec une bulle
+rouge si c’est refusé. `text: false` : sans mots à côté, son nom seulement entendu.
+
 ## Ce qui marche sans code
 
 | Balisage | Ce qu’il fait |
@@ -83,7 +201,7 @@ Il se lie après `ds.js`, dont il prend la bulle, le serveur et le noyau.
 
 | Source | Fonctions |
 |:--|:--|
-| `tools.js` | `ds.drawer(holder, {onChange})`, `ds.status(holder, {summary, late, rows, link})`, `ds.jobs(holder, jobs, {logsLink, reload})`, `ds.busy`, `ds.trouble(key, {name, text, retry, check})` |
+| `tools.js` | `ds.drawer(holder, {onChange})`, `ds.status(holder, {summary, late, rows, link})`, `ds.jobs(holder, jobs, {logsLink, reload})` (avec leurs réglages, 8.5.0 : voir [Une page de réglages](#une-page-de-réglages)), `ds.busy`, `ds.trouble(key, {name, text, retry, check})` |
 | `query.js` | `ds.query`, la langue de recherche ; `ds.filters`, le panneau de filtres ; `ds.filterChips`, les filtres en cours |
 | `table.js` | `ds.sortable(table, {by, up, key, menu, onSort})` |
 | `calendar.js` | `ds.calendar(holder, {view, value, today, items, panel, row, body, years, lines, onChange, ready})` |
@@ -95,7 +213,7 @@ Il se lie après `ds.js`, dont il prend la bulle, le serveur et le noyau.
 
 * `ds.drawer` : sa mise en page `.side-layout[data-drawer]`, `data-drawer-toggle`, `data-drawer-close` ; `mark(true)` pose le point d’or `.filter-pip`.
 * `ds.busy` : `start(text, {key})`, `pct(p)`, `say(word)`, `done()`, `done(false)` (s’arrête sans rien dire, la page est passée ailleurs), `fail(word)` (le chargement a échoué : « Échec » en rouge quatre secondes). Un lecteur d’écran entend les mots de `start`, puis « Chargement terminé » ou le mot de l’échec.
-* `ds.jobs` dessine des boutons de ds, `[data-job="run"]` et `[data-job="journal"]`, et le point `.sync-dot` dans son ton.
+* `ds.jobs` dessine des boutons de ds, `[data-job="settings"]` (8.5.0), `[data-job="journal"]` et `[data-job="run"]`, et le point `.sync-dot` dans son ton. Redessinées, ses synchros gardent le focus où il était.
 * Son journal (8.4.0) lit des lignes en morceaux (`t`, `level`, `text`, `where`, `took`, `run`, `pass`, `by`) et les montre en passages repliables, le plus récent en haut, avec le choix « Tout », « Soucis », « Détail » : voir [Les journaux](journaux.md).
 * Le titre d'une synchro est son nom seul ; son rythme ouvre la ligne dessous (« Toutes les 5 min · dernier passage il y a 3 min · prochain dans 2 min »).
 * Une synchro qui fait plusieurs choses les montre avec `parts` (7.9.0) : une ligne chacune (`ul.job-parts`), son point, son nom et son rythme (`.job-part-name`, `.job-part-every`), puis quand elle est passée et repasse (`.job-part-when`), en rouge quand son `state` est `false`.

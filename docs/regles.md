@@ -130,6 +130,22 @@ Les largeurs d’écran sont les mêmes partout, celles d’alexispaoleschi.com.
 * Le site n’a plus de feuille de style : tout ce qu’il dessine vit dans le kit du site, que les applis ne chargent pas.
 * La vitrine montre tout ce qui existe : `checks/coverage.js` le vérifie.
 
+## Une page de réglages
+
+Les mêmes règles dans Bank, Studio et Selecta (l’étude des réglages du 30 novembre 2026). `settings.html` les montre.
+
+| Règle | Ce qu’elle dit |
+|:--|:--|
+| le même ordre partout | Synchros, les réglages de l’appli, Notifications, Connexions, Compte ; ce qu’on vient vérifier en haut, les comptes et les clés plus bas, la sortie en dernier. Une appli sans synchro commence aux siens. |
+| un réglage près de ce qu’il règle | le rythme d’une synchro dans sa synchro (`settings` de `ds.jobs`), le seuil d’une alerte dans Notifications, le délai d’une relance sous sa case |
+| les mêmes noms | « Réglages » pour la page, puis « Synchros », « Notifications », « Connexions » ; « Journal » ne nomme que le bouton qui ouvre les lignes d’une synchro ; « Se déconnecter » partout |
+| une unité après chaque chiffre | après la case, jamais entre parenthèses (`ds.fields`, ou `.field-with-unit` sans script) ; une espace avant l’unité : « 5 min », « 182 Mo », « 70 % », « 7 jours » ; les heures collées : « 6h », « 7h30 » ; les milliers à part : « 100 000 » ; jamais « MB » ni « 8 j » |
+| les dates en mots | « le 30 novembre à 15h02 » (`ds.when(t, "long")`), « il y a 3 min » (`ds.ago`), « dans 2 min » (`ds.soon`), « expire dans 8 jours » (`ds.date(t, "relative")`) ; jamais « 30/11/2026 » ni « 06h05 » |
+| des liens qui disent où ils mènent | « Site · page ↗ » vers un autre site, « Verbe … → » dans l’appli (`ds.conn`) ; jamais un mot seul comme « Render » ou « Ouvrir » |
+| le rouge pour ce qui ne revient pas | Supprimer et Se déconnecter en rouge (`.btn.is-danger`), en dernier sur leur ligne ou leur page, et une suppression pose la question avant (`ds.confirm`) ; une erreur s’écrit en rouge sous ce qu’elle concerne |
+| aucune clé à l’écran | une connexion dit « relié », ou ce qui manque et où le mettre ; jamais la valeur d’une clé ou d’un jeton |
+| le même ton | Bank et Studio tutoient ; l’admin de Selecta vouvoie tant qu’elle peut servir à d’autres photographes |
+
 ## Les tests des applis
 
 Chaque appli a un test qui échoue si une page écrit une couleur, une taille, un espace, un arrondi, une superposition,

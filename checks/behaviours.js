@@ -201,6 +201,18 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   console.log('     ', words.join(' | '));
   assert(JSON.stringify(words) === JSON.stringify(["aujourd'hui à 21h30", "hier à 9h05", "le 1er nov. à 9h00", "aujourd'hui à 6h00", "à l’instant",
     "il y a 3 min", "il y a 2h05", "dans 12 min", "demain à 9h04", "jamais", "today at 21:30", "3 min ago"]), 'les heures en mots, à l’heure de Paris');
+  // the long style (8.5.0), for a settings page: the month whole, the year of another year; ago and soon fall back on it
+  const longWords = await p.evaluate(() => {
+    const now = Date.parse('2026-11-09T21:30:00Z'), real = Date.now; Date.now = () => now;
+    const out = [ds.when(Date.parse('2026-11-01T05:05:00Z'), 'long'), ds.when(Date.parse('2027-01-03T05:05:00Z'), 'long'), ds.when(now - 3600e3, 'long'),
+      ds.ago(Date.parse('2026-10-30T14:02:00Z'), 'long'), ds.ago(now - 180e3, 'long'), ds.soon(Date.parse('2026-11-20T05:05:00Z'), 'long'), ds.ago(Date.parse('2026-10-30T14:02:00Z')),
+    ];
+    document.documentElement.lang = 'en'; out.push(ds.when(Date.parse('2026-11-01T05:05:00Z'), 'long')); document.documentElement.lang = 'fr';
+    // « expire dans 8 jours »: a day ahead, counted from this one
+    Date.now = real; out.push(ds.date(ds.day.add(ds.day.today(), 8), 'relative')); return out;
+  });
+  assert(JSON.stringify(longWords) === JSON.stringify(['le 1er novembre à 6h05', 'le 3 janvier 2027 à 6h05', "aujourd'hui à 21h30", 'le 30 octobre à 15h02', 'il y a 3 min',
+    'le 20 novembre à 6h05', 'le 30 oct. à 15h02', 'on 1 November at 6:05', 'dans 8 jours']), 'les dates en mots, en entier pour une page de réglages ' + JSON.stringify(longWords));
   // dates and figures
   const figures = await p.evaluate(() => [ds.date('2026-11-09'), ds.date('2026-11-01', 'weekday'), ds.date('2026-11', 'month'), ds.date('2026-11-09', 'short'),
     ds.date(Date.parse('2026-11-09T23:30:00Z')), ds.number(1061499.82, 2), ds.money(-1234.5), ds.money(12, { signed: true, decimals: 0 }),
@@ -261,6 +273,46 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.locator('#job-claude .log-show label').nth(0).click();
   assert(JSON.stringify(issues) === '[1,"Attention,Erreur"]' && detail === 'Info,Détail,Attention,Erreur',
     '« Soucis » ne garde que les passages et les lignes en attention ou en erreur, « Détail » montre tout ' + JSON.stringify([issues, detail]));
+  // a job's settings (8.5.0): « Réglages » before « Journal » with settings and save, nothing without; opened under the job
+  // with « Avancé » folded; what is typed and the focus stay when the jobs are drawn again; « Enregistrer » sends what
+  // changed, « Enregistré. » stays when the figure saved comes back; a refusal in red; closed, the fields go
+  const sj = await p.evaluate(async () => {
+    const box = document.createElement('div'); box.className = 'settings'; document.body.append(box);
+    const sent = [], tick = () => new Promise(ok => setTimeout(ok, 40)), $ = s => box.querySelector(s);
+    let refuse = false, every = 5;
+    const draw = () => ds.jobs(box, [{ key: 'kb-notion', label: 'Notion', state: true, when: 'Toutes les 5 min', run: () => Promise.resolve(),
+        settings: [{ key: 'every', label: 'Passage toutes les', value: every, default: 5, min: 1, max: 60, unit: 'min' }],
+        advanced: [{ key: 'rows', label: 'Fiches lues au plus', value: 1000, default: 1000, min: 100, max: 100000, unit: ['fiche', 'fiches'] }],
+        save: e => { sent.push(e); if (refuse) return Promise.reject(new Error('Refusé par le serveur')); if (e.every) every = +e.every; return Promise.resolve(); } },
+      { key: 'kb-plain', label: 'Relais', state: null, save: () => Promise.resolve() }]);
+    draw();
+    const out = { buttons: [...box.querySelectorAll('#job-kb-notion .btns .btn')].map(b => b.getAttribute('data-job')).join(), plain: box.querySelectorAll('#job-kb-plain [data-job="settings"]').length };
+    const btn = $('#job-kb-notion [data-job="settings"]'); btn.focus(); btn.click(); await tick();
+    const b2 = $('#job-kb-notion [data-job="settings"]');
+    out.open = [b2.getAttribute('aria-expanded'), b2.classList.contains('is-act'), document.activeElement === b2, !!$('#job-kb-notion > form.job-settings#job-kb-notion-settings'),
+      $('#job-kb-notion .job-settings-more').open, $('#job-kb-notion .job-settings-more > summary').textContent];
+    out.help = [...box.querySelectorAll('#job-kb-notion .def')].map(d => d.textContent);
+    const f = $('#job-kb-notion-every'); f.focus(); f.value = '10'; f.dispatchEvent(new Event('input'));
+    out.typed = [$('#job-kb-notion-settings .msg').textContent, $('#job-kb-notion-settings [type=submit]').disabled];
+    draw(); await tick();
+    out.kept = [$('#job-kb-notion-every').value, document.activeElement && document.activeElement.id];
+    const form = $('#job-kb-notion-settings');
+    $('#job-kb-notion-settings [type=submit]').click(); await tick();
+    out.saved = [JSON.stringify(sent), $('#job-kb-notion-settings .msg').textContent, $('#job-kb-notion-settings .msg').className, $('#job-kb-notion-every').classList.contains('is-changed'), $('#job-kb-notion-settings [type=submit]').disabled];
+    draw(); await tick();
+    out.again = [$('#job-kb-notion-settings') === form, $('#job-kb-notion-settings .msg').textContent, $('#job-kb-notion-every').value];
+    refuse = true; const g = $('#job-kb-notion-rows'); g.value = '500'; g.dispatchEvent(new Event('input'));
+    $('#job-kb-notion-settings [type=submit]').click(); await tick();
+    out.refused = [$('#job-kb-notion-settings .msg').textContent, $('#job-kb-notion-settings .msg').className, $('#job-kb-notion-settings [type=submit]').disabled];
+    $('#job-kb-notion [data-job="settings"]').click(); await tick();
+    out.closed = !$('#job-kb-notion-settings');
+    box.remove(); return out;
+  });
+  assert(JSON.stringify(sj) === JSON.stringify({ buttons: 'settings,journal,run', plain: 0, open: ['true', true, true, true, false, 'Avancé'],
+      help: ['Par défaut 5 min, entre 1 et 60 min.', 'Par défaut 1\u00a0000 fiches, entre 100 et 100\u00a0000 fiches.'], typed: ['1 réglage modifié, pas encore enregistré.', false],
+      kept: ['10', 'job-kb-notion-every'], saved: ['[{"every":"10"}]', 'Enregistré.', 'msg is-good', false, true], again: [true, 'Enregistré.', '10'],
+      refused: ['Refusé par le serveur', 'msg is-bad', false], closed: true }),
+    'ds.jobs, les réglages d’une synchro : « Réglages » avant « Journal », ouverts sous elle, gardés et le focus aussi quand on redessine, enregistrés par la synchro ' + JSON.stringify(sj));
   // ds 2.19: the server's calls
   await p.setViewportSize({ width: 375, height: 812 });
   const calls = await p.evaluate(async () => {

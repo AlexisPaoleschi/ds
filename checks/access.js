@@ -139,6 +139,35 @@ async function stays(p, key, n, sel) {
   const own = await p.evaluate(() => ds.chart.bars(null, [{ key: 'a', value: 1 }, { key: 'b', value: 2 }], { summary: t => 'Revenus. ' + t }).getAttribute('aria-label'));
   assert(/^Revenus\. 2\u00a0barres/.test(own), 'summary : la page dit le graphique avec ses mots ' + JSON.stringify(own));
 
+  // a sync's settings with the keyboard alone (8.5.0): Enter on « Réglages » opens them under the sync, the focus staying
+  // on the button; Tab goes on to « Journal », « Lancer », then into the fields; a figure typed and Enter saves it, the
+  // focus staying in its field; Tab reaches « Avancé », Enter unfolds it; Space on « Réglages » closes them
+  await p.evaluate(() => { window.log.length = 0; });
+  await p.focus('#setjobs [data-job="settings"]'); await p.keyboard.press('Enter'); await p.waitForSelector('#job-kb-set-settings');
+  const js1 = await p.evaluate(() => [document.activeElement.getAttribute('data-job'), document.activeElement.getAttribute('aria-expanded')]);
+  const order = [];
+  for (let i = 0; i < 3; i++) { await p.keyboard.press('Tab'); order.push(await p.evaluate(() => document.activeElement.getAttribute('data-job') || document.activeElement.id)); }
+  await p.keyboard.press('Control+A'); await p.keyboard.type('12'); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
+  const js2 = await p.evaluate(() => [document.querySelector('#job-kb-set-settings .msg').textContent, document.activeElement.id]);
+  await p.keyboard.press('Tab'); const js3 = await p.evaluate(() => document.activeElement.tagName); await p.keyboard.press('Enter');
+  const js4 = await p.evaluate(() => document.querySelector('#job-kb-set .job-settings-more').open);
+  await p.focus('#setjobs [data-job="settings"]'); await p.keyboard.press('Space'); await p.waitForTimeout(50);
+  const js5 = await p.evaluate(() => [!!document.querySelector('#job-kb-set-settings'), document.activeElement.getAttribute('data-job'), document.activeElement.getAttribute('aria-expanded')]);
+  assert(JSON.stringify([js1, order, js2, js3, js4, js5, await log()]) === JSON.stringify([['settings', 'true'], ['journal', 'run', 'job-kb-set-every'], ['Enregistré.', 'job-kb-set-every'], 'SUMMARY', true,
+      [false, 'settings', 'false'], ['save:{"every":"12"}']]),
+    'les réglages d’une synchro : Entrée les ouvre et le focus reste sur « Réglages », Tab mène aux champs, Entrée enregistre, Avancé se déplie, Espace les ferme ' + JSON.stringify([js1, order, js2, js3, js4, js5, await log()]));
+  // the notifications' list with the keyboard: Space moves a switch, Tab goes from a kind's switch to its figure, a figure
+  // left saves itself, Enter on the test sends it
+  await p.evaluate(() => { window.log.length = 0; });
+  await p.focus('#notify .notify-kind:nth-child(2) input[role=switch]'); await p.keyboard.press('Space'); await p.waitForTimeout(80);
+  await p.focus('#notify .notify-kind:nth-child(1) input[role=switch]'); await p.keyboard.press('Tab');
+  const n1 = await p.evaluate(() => document.activeElement.id);
+  await p.keyboard.press('Control+A'); await p.keyboard.type('5'); await p.keyboard.press('Tab'); await p.waitForTimeout(80);
+  const n2 = await p.evaluate(() => [document.activeElement.getAttribute('role'), document.activeElement.getAttribute('aria-label')]);
+  await p.focus('#notify [data-notify="test"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
+  assert(n1 === 'notify-kb-a-after' && JSON.stringify(n2) === '["switch","Bilan du jour"]' && JSON.stringify(await log()) === '["toggle:kb-b:true","save:after:5","test"]',
+    'les notifications : Espace bouge un interrupteur, Tab mène à son seuil, un seuil quitté s’enregistre, Entrée envoie le test ' + JSON.stringify([n1, n2, await log()]));
+
   // on a phone: the drawer, opened with Enter or Space on its tab, covers the page; Tab stays in it, Escape closes it
   // and gives the focus back to the tab
   await p.setViewportSize({ width: 375, height: 812 });

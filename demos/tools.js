@@ -39,6 +39,25 @@
       { key: "demo-relay-" + t, label: "Relais de l’ODROID", state: null, when: "Chaque matin à 5h45 · rien reçu pour l’instant" }]);
   });
 
+  /* the notifications' list, with a column of switches per way (Selecta's « Téléphone » and « Mail »): the phone not
+     linked yet says what is missing and where, a kind that never goes by mail has no switch there; nothing sent yet in
+     the Vitrine column */
+  each("notify", function (holder) {
+    var t = theme(holder), now = Date.now(), wait = function () { return new Promise(function (ok) { setTimeout(ok, 400); }); };
+    ds.notifications(holder, {
+      phone: { linked: false, text: "Pas relié : ajoute la clé de Pushover dans les variables du serveur.", action: { href: "https://dashboard.render.com", site: "Render", text: "variables" } },
+      title: "Ce qui me prévient",
+      columns: [{ key: "phone", label: "Téléphone", test: "Envoyer une notification de test" }, { key: "mail", label: "Mail", test: "Envoyer un mail de test" }],
+      kinds: [{ key: t + "-done", name: "Sélection terminée", level: "urgent", on: { phone: true, mail: true } },
+        { key: t + "-notes", name: "Nouvelles notes", level: "normal", on: { phone: true, mail: false } },
+        { key: t + "-visit", name: "Séance de sélection", level: "discret", on: { phone: true, mail: null }, text: "Quand un client a fini de regarder une galerie." },
+        { key: t + "-disk", name: "Stockage", level: "normal", on: { phone: true, mail: true },
+          fields: [{ key: "disk-over", label: "Au-delà de", value: 50, default: 50, min: 1, max: 1000, unit: "Go" }] }],
+      sent: t === "vitrine" ? [] : [{ t: now - 12 * 60000, title: "Galerie « Mariage » : sélection terminée", level: "urgent", way: "mail" },
+        { t: now - 26 * 3600000, title: "3 nouvelles notes", level: "normal", way: "mail" }]
+    }, { onToggle: wait, onSave: wait, onTest: wait });
+  });
+
   /* the address after #: what the page reads of it, a link that writes it without jumping, and a card found again */
   var routes = document.querySelectorAll('[data-tools="route"]');
   function shown(r) {

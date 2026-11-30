@@ -7,11 +7,11 @@ Chaque feuille de style de `src/` et ce qu’elle dessine, rangée comme dans `d
 
 | Fichier | Ce qu’il dessine |
 |:--|:--|
-| `tokens.css` | les couleurs, les polices, les arrondis (`--r-s`, `--r-m`, `--r-l`), la palette, les quinze rôles du texte, les deux thèmes |
+| `tokens.css` | les couleurs, les polices, les arrondis (`--r-s`, `--r-m`, `--r-l`), la palette, les quinze rôles du texte, les deux thèmes ; l’interrupteur de chaque thème (`--switch-off`, `--switch-on`, `--switch-knob`, `--switch-knob-r`, 8.5.0) |
 | `fonts.css` | les polices des deux thèmes, faites par `scripts/fonts.py` |
 | `base.css` | les champs, les cases à cocher et le focus, les mêmes partout ; la ligne sous un champ (`.field-note`, `is-good`, `is-bad`, `is-reserved`) ; l’étoile dorée d’un champ obligatoire (`.field-label.is-required`, ou `<span class="is-required">` dans une `.check`) |
 | `heads.css` | les titres des parties d’une page (`.title-1`, `.title-2`, `.title-3`) ; l’en-tête d’une page (`.page-head`, `.eyebrow`, `.lede`) |
-| `forms.css` | un champ et son étiquette (`.field-group`, `.field-label`), un formulaire en carte (`.card.is-form`), sur toute sa largeur avec ses champs deux par deux (`.is-wide`), `.field-row`, les cases (`.check`, ses mots dans un `<span>` quand ils portent un lien, sans quoi le lien s’écarte d’eux ; `.check-hint`, `.checks`), un choix parmi quelques-uns dans une barre coupée en cases (`.choices`, un `div` `role=radiogroup` nommé par sa `.field-label`, et ses `label.choice` : un bouton radio caché, `.choice-title`, `.choice-text` dessous ; la choisie toute dorée, l’une sous l’autre sur téléphone, sur toute la largeur d’un formulaire `.is-wide`), `.pager` |
+| `forms.css` | un champ et son étiquette (`.field-group`, `.field-label`), un formulaire en carte (`.card.is-form`), sur toute sa largeur avec ses champs deux par deux (`.is-wide`), `.field-row`, un chiffre et son unité après la case, sans script (`.field-with-unit`, `.field-unit`, 8.5.0), les cases (`.check`, ses mots dans un `<span>` quand ils portent un lien, sans quoi le lien s’écarte d’eux ; `.check-hint`, `.checks`), un choix parmi quelques-uns dans une barre coupée en cases (`.choices`, un `div` `role=radiogroup` nommé par sa `.field-label`, et ses `label.choice` : un bouton radio caché, `.choice-title`, `.choice-text` dessous ; la choisie toute dorée, l’une sous l’autre sur téléphone, sur toute la largeur d’un formulaire `.is-wide`), `.pager` |
 | `page.css` | la page de Bank et Studio : son en-tête et son chargement, sa largeur, la place de la barre d’onglets, ses boutons carrés `.btn.is-icon` |
 
 La palette nomme les banques, les catégories, les réseaux et les agendas : `--c-rouge`, `--c-corail`, `--c-orange`, `--c-ambre`,
@@ -32,7 +32,7 @@ et restent gris sans s’allumer quand ils n’ont rien à faire (`disabled`).
 
 * Chaque carré de couleur de ds est `.swatch` : ceux des filtres, du calendrier, des graphiques, des tuiles et du sélecteur.
 * Chaque roue de ds est `.spinner`, à la même vitesse dans les deux thèmes.
-* `.tag` est un mot court dans un petit cadre, dans sa couleur (`--a`, l’or par défaut) ou un ton (`.tag.is-good`, `.is-bad`, `.is-mid`).
+* `.tag` est un mot court dans un petit cadre, dans sa couleur (`--a`, l’or par défaut) ou un ton (`.tag.is-good`, `.is-bad`, `.is-mid`), ou en gris pour ce qui compte moins (`.tag.is-faint`, 8.5.0 : une notification discrète).
 * `is-select` est un `<label>` qui ouvre une liste : le menu natif, posé dessus et invisible, s’ouvre là où on touche.
 * `is-large` est le gros bouton d’un site public, 63px en Vitrine.
 * En Atelier, au survol et à l’appui, un bouton a son icône ou son texte et son bord en or. Sans bord (une croix de bulle), il prend un bord doré tracé à l’intérieur.
@@ -82,13 +82,25 @@ Une carte se plie avec `details.fold`, ou par son titre avec `ds.foldCard`.
 | `photokit.css` | le kit photo : `.dropzone`, `.upload-total`, `.upload-row`, `.tile-acts`, `button.box.on-photo`, `.is-picked`, `.tile-caption`, `.thumb-x`, `.viewer-bar.is-tools` |
 | `gallery.css` | le kit galerie, venu de Selecta : sa page, sa connexion, les cœurs, le choix, l’export, les notes, la cloche |
 | `doc.css` | les petites pages d’une appli (`body.doc`) ; une page légale d’un site (`body.doc.is-legal`) |
-| `settings.css` | la page de réglages, rangée sous `.settings` ; le journal d’une synchro : ses passages (`details.fold.log-run`, `.log-run-head`), ses lignes en colonnes (`.log-line`, `.log-time`, `.log-level`, `.log-where`, `.log-text`, `.log-took`) et le choix des lignes (`.tabs.log-show`) |
+| `settings.css` | la page de réglages, rangée sous `.settings` ; le journal d’une synchro : ses passages (`details.fold.log-run`, `.log-run-head`), ses lignes en colonnes (`.log-line`, `.log-time`, `.log-level`, `.log-where`, `.log-text`, `.log-took`) et le choix des lignes (`.tabs.log-show`) ; les réglages d’une synchro (`form.job-settings`, `.job-settings-fields`, `details.fold.job-settings-more`, `.job-settings-bar`, 8.5.0) ; les actions d’une connexion (`.conn-acts`) ; la liste des notifications (`.notify`, `.is-cols`, `.notify-head`, `.notify-title`, `.notify-col`, `.notify-kinds`, `.notify-kind`, `.notify-name`, `.notify-kind-name`, `.notify-level`, `.notify-cell`, `.notify-none`, `.notify-text`, `.notify-fields`, `.notify-sent`, `.notify-when`, `.notify-what`, `.notify-empty`, `.notify-acts`, 8.5.0) |
 
 * `.hero` seul est le bandeau des pages du site ; `.is-full` celui d’une page d’événement ; `.is-short.is-bottom` la couverture de Selecta.
 * La page donne sa photo au bandeau : `style="--hero-photo: url('/chemin/depuis/la/racine.jpg')"`. Le chemin part de la racine, puisque c’est le fichier du design system qui le lit.
 * La barre s’aligne sur la page : 1500px pour un outil, 1200px pour un site (`.is-site`).
 * Un lien retour dans la barre (`.back-link.topbar-back`) se tient au bord gauche de l’écran s’il y a la place, sinon juste avant le nom.
 * Une page légale a son en-tête (`.doc-head`, `.doc-sub`), ses parties (`.doc-section`), `.doc-notice`, le bloc à signer (`.doc-sign`…) et `.doc-foot`.
+
+### La page de réglages
+
+Ses cartes vont dans l’ordre commun (voir [Règles](regles.md#une-page-de-réglages)) : Synchros, les réglages de l’appli,
+Notifications, Connexions, Compte. `settings.html` la montre en entier.
+
+* Une ligne `.outrow` finit par son bouton (« Se déconnecter », `.btn.is-danger`), qui reste à droite quand la ligne passe à la ligne sur un téléphone.
+* Les réglages d’une synchro s’ouvrent sous elle, dans la même boîte que son journal ; les réglages techniques sous « Avancé ». `ds.jobs` les dessine (voir [Fonctions](fonctions.md#une-page-de-réglages)).
+* La liste des notifications : le téléphone d’abord, puis une ligne par sorte, son interrupteur contre son nom, son niveau en mot (`.tag.notify-level` : urgent en rouge, normal en or, discret en gris), un seuil sous elle au besoin ; puis les dernières envoyées et le test. Avec une colonne d’interrupteurs par moyen (`.notify.is-cols` : « Téléphone », « Mail »), les colonnes au bout, sous leur nom. Elle tient dans la largeur de lecture, pour qu’un interrupteur reste près de son nom.
+* Hors d’une page `.settings` (le formulaire de Selecta), on pose ces pièces dans un `<div class="settings">`.
+* Un chiffre et son unité, sans script : `<span class="field-with-unit"><input type="number" aria-describedby="u-calme"><span class="field-unit" id="u-calme">min</span></span>`, dans un `.field-group`. L’unité a l’allure de celle de `ds.fields`, et ne va jamais entre parenthèses dans l’étiquette.
+* L’interrupteur (`label.switch`) a ses jetons dans chaque thème : en Vitrine, gris éteint, or allumé, son bouton blanc et carré.
 
 ## Les outils, dans `ds-tools.css`
 
