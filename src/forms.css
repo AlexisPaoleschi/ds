@@ -25,7 +25,7 @@
   @media (max-width: 768px) { .card.is-form.is-wide { grid-template-columns: minmax(0, 1fr); } .card.is-form.is-wide > .btn { justify-self: stretch; } }
   .field-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8); }
   .field-row > :is(input, select, textarea) { flex: 1 1 12em; min-width: 0; }
-  .check { display: flex; align-items: center; gap: var(--s-8); cursor: pointer; font-size: var(--type-strong-size); font-family: var(--type-strong-font); font-weight: var(--type-strong-weight); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
+  .check { display: flex; align-items: center; gap: var(--s-8); cursor: pointer; font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .check > input { flex: none; margin: 0; }
   /* in Vitrine, what belongs to a form (a label, the line under a field, a box's words, its hint, a button) is medium; only
      the text around it is light */

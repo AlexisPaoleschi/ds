@@ -1,4 +1,4 @@
-/* ds 8.2.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.3.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -304,7 +304,7 @@
   --type-cover-line-size: 24px; --type-cover-line-weight: 400; --type-cover-line-ls: var(--track-xl); --type-cover-line-case: uppercase;
   --type-text-size: 16px; --type-text-weight: 300; --type-text-ls: var(--track-0); --type-text-case: none;
   --type-strong-size: 16px; --type-strong-weight: 500; --type-strong-ls: var(--track-0); --type-strong-case: none;
-  --type-small-size: 13px; --type-small-weight: 500; --type-small-ls: var(--track-s); --type-small-case: none;
+  --type-small-size: 13px; --type-small-weight: 400; --type-small-ls: var(--track-s); --type-small-case: none;
   --type-caption-size: 12px; --type-caption-weight: 400; --type-caption-ls: var(--track-0); --type-caption-case: none;
   --type-caps-size: 14px; --type-caps-weight: 500; --type-caps-ls: var(--track-l); --type-caps-case: uppercase;
   --type-smallcaps-font: var(--body); --type-smallcaps-size: 12px; --type-smallcaps-weight: 500; --type-smallcaps-ls: var(--track-l); --type-smallcaps-case: uppercase;
@@ -576,7 +576,7 @@
   @media (max-width: 768px) { .card.is-form.is-wide { grid-template-columns: minmax(0, 1fr); } .card.is-form.is-wide > .btn { justify-self: stretch; } }
   .field-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8); }
   .field-row > :is(input, select, textarea) { flex: 1 1 12em; min-width: 0; }
-  .check { display: flex; align-items: center; gap: var(--s-8); cursor: pointer; font-size: var(--type-strong-size); font-family: var(--type-strong-font); font-weight: var(--type-strong-weight); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
+  .check { display: flex; align-items: center; gap: var(--s-8); cursor: pointer; font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .check > input { flex: none; margin: 0; }
   /* in Vitrine, what belongs to a form (a label, the line under a field, a box's words, its hint, a button) is medium; only
      the text around it is light */

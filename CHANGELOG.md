@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.3.0 · 30 novembre 2026
+
+- Vitrine : le petit texte pèse 400 au lieu de 500, comme le texte et non plus comme le texte fort. Les dates sous un choix de séance, l'aide sous une case, l'adresse d'un lieu et les temps de trajet se lisent comme des précisions : ils pesaient autant que les noms qu'ils précisent.
+- La phrase d'une case à cocher (`.check`) prend le texte, et non plus le texte fort : une phrase entière ne ressort pas plus que le nom d'une séance ou l'étiquette d'un champ. Un lien dans la phrase garde son or et son trait.
+- `docs/regles.md` dit ce qui va en texte fort : ce qui nomme une chose, jamais une phrase entière ni une précision.
+
 ## 8.2.0 · 29 novembre 2026
 
 - `ds.chart.lines` : plusieurs courbes sur les mêmes jours (les soldes de Bank, compte par compte ou par usage). L'échelle suit les montants au lieu de partir de 0, ses paliers ronds écrits à gauche, les mois dessous ; la dernière valeur de chaque courbe à droite, à sa couleur, sans qu'elles se chevauchent ; le pointeur ou le doigt montre le jour et chaque valeur. Une légende en dessous allume ou éteint chaque courbe (`keys`, `onToggle`) : éteinte, elle est grise et son chiffre barré. Une courbe peut avoir son fond (`area`). La vitrine la montre avec trois comptes ; `checks/studio.js` la vérifie.

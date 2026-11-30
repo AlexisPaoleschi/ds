@@ -287,7 +287,7 @@
   --type-cover-line-size: 24px; --type-cover-line-weight: 400; --type-cover-line-ls: var(--track-xl); --type-cover-line-case: uppercase;
   --type-text-size: 16px; --type-text-weight: 300; --type-text-ls: var(--track-0); --type-text-case: none;
   --type-strong-size: 16px; --type-strong-weight: 500; --type-strong-ls: var(--track-0); --type-strong-case: none;
-  --type-small-size: 13px; --type-small-weight: 500; --type-small-ls: var(--track-s); --type-small-case: none;
+  --type-small-size: 13px; --type-small-weight: 400; --type-small-ls: var(--track-s); --type-small-case: none;
   --type-caption-size: 12px; --type-caption-weight: 400; --type-caption-ls: var(--track-0); --type-caption-case: none;
   --type-caps-size: 14px; --type-caps-weight: 500; --type-caps-ls: var(--track-l); --type-caps-case: uppercase;
   --type-smallcaps-font: var(--body); --type-smallcaps-size: 12px; --type-smallcaps-weight: 500; --type-smallcaps-ls: var(--track-l); --type-smallcaps-case: uppercase;
