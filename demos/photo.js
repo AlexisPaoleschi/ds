@@ -1,5 +1,7 @@
 // The showcase demos of the photo pieces (index.html): what makes them move.
-// The photos are drawn here, landscapes in gradients (no image host): the same on every visit, each column its own copy.
+// The photos of the grid, the viewer, a post and the stories are drawn here, landscapes in gradients, so that every shape
+// a camera gives can be shown (3:2, 2:3, 9:16…): the same on every visit, each column its own copy. The covers, a card's
+// cover and the photo kit take real photos (demos/photos).
 (function () {
   "use strict";
   // the same made-up landscapes on every visit: a seeded draw
@@ -36,9 +38,6 @@
 
   function column(col, n) {
     var theme = col.getAttribute("data-theme");
-    col.querySelectorAll("img[data-scene]").forEach(function (img) {
-      img.src = scene(+img.getAttribute("data-scene"), +img.getAttribute("width") || 1600, +img.getAttribute("height") || 900);
-    });
     // the grid: links to the large photos, opened in the viewer by data-viewer, laid out by ds.photogrid
     var grid = col.querySelector('[data-photo="grid"]');
     grid.innerHTML = SHAPES.map(function (s, i) {
