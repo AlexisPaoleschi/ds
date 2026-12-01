@@ -45,7 +45,7 @@ jobs:
         run: |
           if [ -z "$PUSHOVER_USER" ] || [ -z "$PUSHOVER_TOKEN" ]; then echo "Pushover n'est pas réglé : rien n'est envoyé"; exit 0; fi
           line=$(awk '/^## /{n++} n==1 && /^- /{sub(/^- /, ""); print; exit}' CHANGELOG.md | cut -c1-300)
-          curl -sS --retry 2 -o /dev/null -w 'Pushover: %{http_code}\n' \
+          curl -sS --retry 2 -o /dev/null -w 'Pushover: %{http_code}\n' https://api.pushover.net/1/messages.json \
             --form-string "token=$PUSHOVER_TOKEN" --form-string "user=$PUSHOVER_USER" \
             --form-string "title=Design system $VERSION publié" --form-string "message=$line" \
             --form-string "priority=-1" --form-string "url=https://alexispaoleschi-ds.onrender.com" \
