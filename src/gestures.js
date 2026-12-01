@@ -13,8 +13,11 @@
    ds.openAll(urls, {ask, title, text, ok}): each address in its own tab, the first one in front; more than ask (10),
    it asks first; tabs the browser blocked are counted and the bubble says how to let the page open them.
    ds.pop(button, panel, {onOpen, onClose}): a panel under a button of the top bar (.pop, .pop-panel): opened and closed
-   by the button, closed by a click elsewhere or Escape (the focus back on the button). ds.pop.count(el, n): its figure,
-   « 99+ » over 99, hidden at 0.
+   by the button, closed by a click elsewhere or Escape (the focus back on the button). It grows down to the bottom of
+   the screen (its top read as it opens, --pop-top); what it lists, when the screen does not hold it, stops halfway
+   through a line and says it goes on below or above (.has-more-below, .has-more-above: a fade at that end), as it
+   fills, scrolls or changes size (8.7.1).
+   ds.pop.count(el, n): its figure, « 99+ » over 99, hidden at 0.
    ds.enter(el, {kind}) and ds.leave(el, {kind, remove}): an element (or several) that arrives or goes smoothly, kind
    "slide" (from a little above, the theme's quick duration) or "fade" (a tile that shrinks a little as it fades, the
    theme's middle duration); leave removes it at the end unless remove is false. Nothing moves when the device asks for
@@ -216,6 +219,47 @@
     o = o || {};
     var layer = null;
     function isOpen() { return !panel.hidden; }
+    // what it lists: the panel's parts between its head and its foot, each scrolling on its own when the screen does not
+    // hold all its lines (8.7.1). It then never ends flush between two lines, which reads as the end of the list: it
+    // stops halfway through the last line whose middle it reaches, and a fade at the end where it goes on says there is
+    // more (.has-more-below, .has-more-above)
+    function lists() { return [].filter.call(panel.children, function (box) { return !box.matches(".pop-head, .pop-foot"); }); }
+    function ends() {
+      if (!isOpen()) return;
+      lists().forEach(function (box) {
+        var more = box.scrollHeight - box.clientHeight;
+        box.classList.toggle("has-more-above", more > 1 && box.scrollTop > 1);
+        box.classList.toggle("has-more-below", more > 1 && box.scrollTop < more - 1);
+      });
+    }
+    function fit() {
+      if (!isOpen()) return;
+      lists().forEach(function (box) {
+        var was = box.scrollTop, cut = 0;
+        box.style.maxHeight = "";
+        var room = box.clientHeight;
+        if (box.scrollHeight - room > 1) {
+          var top = box.getBoundingClientRect().top + box.clientTop - box.scrollTop;
+          [].forEach.call(box.children, function (row) {
+            var r = row.getBoundingClientRect(), middle = r.top - top + r.height / 2;
+            if (r.height && middle <= room) cut = Math.max(cut, middle);
+          });
+        }
+        if (cut) {
+          var cs = getComputedStyle(box), num = parseFloat;
+          box.style.maxHeight = Math.floor(cs.boxSizing === "border-box" ? cut + num(cs.borderTopWidth) + num(cs.borderBottomWidth)
+            : cut - num(cs.paddingTop) - num(cs.paddingBottom)) + "px";
+        }
+        box.scrollTop = was;
+      });
+      ends();
+    }
+    // its top on the screen, down from which it may grow to the bottom of the screen (pop.css)
+    function place() {
+      if (!isOpen()) return;
+      panel.style.setProperty("--pop-top", Math.max(0, Math.round(panel.getBoundingClientRect().top)) + "px");
+      fit();
+    }
     function close(back) {
       if (!isOpen()) return;
       panel.hidden = true;
@@ -228,11 +272,19 @@
       if (isOpen()) return;
       panel.hidden = false;
       button.setAttribute("aria-expanded", "true");
+      place();
       // Escape closes it, the focus back on its button; Tab goes on through the page
       layer = _.layer({ el: panel, close: function () { close(true); }, trap: false });
       if (o.onOpen) o.onOpen();
     }
     button.setAttribute("aria-expanded", isOpen() ? "true" : "false");
+    // a list scrolled (a scroll does not bubble: caught on its way down), filled after it opened (the bell reads its lines
+    // then), or of another size (the fonts, a turned phone)
+    panel.addEventListener("scroll", ends, true);
+    window.addEventListener("resize", place);
+    if (window.MutationObserver) new MutationObserver(fit).observe(panel, { childList: true, subtree: true, characterData: true });
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(panel);
+    place();
     button.addEventListener("click", function () { if (isOpen()) close(); else open(); });
     document.addEventListener("click", function (e) {
       if (isOpen() && !panel.contains(e.target) && !button.contains(e.target)) close();

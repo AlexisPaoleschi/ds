@@ -2,15 +2,31 @@
    head (.pop-head: a title and a quiet action), what it lists, its foot (.pop-foot: a link to everything, « Tout voir,
    37 notifications → » and the sprite's arrow as a .go-link's, only when the panel shows fewer, 8.7.0); .pop-count is
    the figure on the button, « 99+ » at most. On a phone the panel spans the screen under the bar; on a computer it is
-   --pop-w wide under its button. */
+   --pop-w wide under its button. Either way it grows down to the bottom of the screen, less --pop-gap (8.7.1): its top
+   on the screen is --pop-top, which ds.pop reads as it opens (without it, the panel stops at 70% of the screen). */
   .pop-panel { position: absolute; top: 100%; right: var(--space-md); left: var(--space-md); z-index: var(--z-bar); display: flex; flex-direction: column;
-    max-height: var(--pop-h); overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow-pop); }
+    max-height: calc(100vh - var(--pop-top, 30vh) - var(--pop-gap) - var(--safe-bottom)); max-height: calc(100dvh - var(--pop-top, 30dvh) - var(--pop-gap) - var(--safe-bottom));
+    overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow-pop); }
   .pop-panel[hidden] { display: none; }
-  .pop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-12); padding: var(--s-12) var(--space-md); border-bottom: 1px solid var(--line); }
+  /* what it lists, between its head and its foot, takes the room they leave: the lines a cut list shows (ds.cut, five
+     or the app's « Lignes par liste ») are all seen whole when the screen holds them; only when it does not does the
+     list scroll, and then a fade at its end says there is more below (.has-more-below), at its top that some went up
+     (.has-more-above), which ds.pop puts as it opens, fills and scrolls: never a line cut flush against the foot */
+  .pop-panel > :not(.pop-head, .pop-foot) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .pop-panel > :is(.has-more-below, .has-more-above) {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, var(--black) var(--pop-fade-top, 0px), var(--black) calc(100% - var(--pop-fade-end, 0px)), transparent);
+    mask-image: linear-gradient(to bottom, transparent, var(--black) var(--pop-fade-top, 0px), var(--black) calc(100% - var(--pop-fade-end, 0px)), transparent); }
+  .pop-panel > .has-more-above { --pop-fade-top: var(--pop-fade); }
+  .pop-panel > .has-more-below { --pop-fade-end: var(--pop-fade); }
+  /* rows split by a hairline (ul.rows) keep the panel's room on each side, and the first its room above (8.7.1) */
+  .pop-panel > ul.rows { --row-py: var(--s-12); }
+  .pop-panel > ul.rows > li { padding-inline: var(--space-md); }
+  .pop-panel > ul.rows > li:first-child { padding-top: var(--row-py); }
+  .pop-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--s-12); padding: var(--s-12) var(--space-md); border-bottom: 1px solid var(--line); }
   .pop-head > button, .pop-foot { color: var(--accent-strong); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); text-decoration: none; }
   .pop-head > button { padding: var(--s-4) 0; background: none; border: 0; cursor: pointer; }
   .pop-head > button:disabled { color: var(--faint); cursor: default; }
-  .pop-foot { display: flex; align-items: center; justify-content: center; gap: var(--s-6); min-height: var(--touch-target); border-top: 1px solid var(--line); }
+  .pop-foot { display: flex; flex: none; align-items: center; justify-content: center; gap: var(--s-6); min-height: var(--touch-target); border-top: 1px solid var(--line); }
   .pop-foot .ico { width: var(--ico-sm); height: var(--ico-sm); }
   .pop-count { position: absolute; top: var(--s-6); right: var(--s-4); display: grid; place-items: center; min-width: var(--count-h); height: var(--count-h);
     padding: 0 var(--s-4); color: var(--on-accent); background: var(--accent); border-radius: var(--r-l); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); pointer-events: none; text-transform: var(--type-caption-case); }

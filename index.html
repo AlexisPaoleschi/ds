@@ -47,7 +47,12 @@
   ds.dropzone("#pk-drop", { onFiles: files => ds.toast({ type: "info", text: ds.count(files.length, "fichier déposé", "fichiers déposés") }) });
   const undo = ds.undo({ undo: "#g-undo", redo: "#g-redo", key: "showcase", keys: false, run: (step, redo) => new Promise(ok => setTimeout(ok, 400)) });
   document.querySelector('[data-gestures="change"]').addEventListener("click", () => ds.toast({ key: "showcase", type: "good", text: "Catégorie enregistrée · Boulangerie Paul", action: undo.remember({ label: "Catégorie · Boulangerie Paul" }) }));
-  ds.pop("#g-bell", "#g-panel");
+  const bell = ds.pop("#g-bell", "#g-panel"), bellLines = [...document.querySelectorAll("#g-lines > li")];
+  // twenty lines, « Lignes par liste » at its most, which a phone no longer holds: they scroll under their fade
+  document.getElementById("g-twenty").addEventListener("click", e => { const twenty = e.currentTarget.getAttribute("aria-pressed") !== "true";
+    e.currentTarget.setAttribute("aria-pressed", String(twenty)); e.currentTarget.textContent = twenty ? "Cinq lignes" : "Vingt lignes";
+    document.getElementById("g-lines").replaceChildren(...(twenty ? Array.from({ length: 20 }, (_, i) => bellLines[i % 5].cloneNode(true)) : bellLines));
+    document.getElementById("g-foot").textContent = "Tout voir, " + (twenty ? 34 : 14) + "\u00a0notifications"; setTimeout(bell.open); });
   const search = ds.query({ every: ["name", "note"], values: x => [x.name, x.note].filter(Boolean) });
   const items = [...document.querySelectorAll("#g-rows li")].map(li => ({ li, name: li.querySelector(".row-title").textContent, note: (li.querySelector(".row-note") || {}).textContent }));
   const find = () => { const tree = search.parse(document.getElementById("g-q").value); items.forEach(x => { x.li.hidden = !search.match(tree, x); x.li.querySelectorAll("mark").forEach(m => m.replaceWith(m.textContent)); });
@@ -527,10 +532,14 @@
       <p><button class="btn is-icon" id="g-undo" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg></button>
         <button class="btn is-icon" id="g-redo" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-redo"/></svg></button>
         <button class="btn is-act" type="button" data-gestures="change">Changer la catégorie</button>
-        <button class="btn" type="button" data-copy="IMG_0412.jpg OR IMG_0418.jpg" data-copy-said="Filtre Lightroom copié">Copier un filtre</button>
-        <span class="pop" style="display: inline-block"><button class="btn is-icon" type="button" id="g-bell" aria-label="Notifications"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span class="pop-count" id="g-count">3</span></button>
-          <span class="pop-panel" id="g-panel" hidden><span class="pop-head"><span class="title-3">Notifications</span><button type="button">Tout lire</button></span>
-            <ul class="rows"><li class="is-unread"><span class="row-title">Camille a fini sa sélection<small>il y a 2 h</small></span></li><li class="is-unread"><span class="row-title">Léa a écrit 3 notes<small>il y a 5 h</small></span></li><li><span class="row-title">Hugo a choisi 12 photos<small>hier à 21h05</small></span></li><li><span class="row-title">Zoé a ouvert sa galerie<small>hier à 18h40</small></span></li><li><span class="row-title">Mail de bienvenue envoyé à Zoé<small>le 28 novembre à 10h12</small></span></li></ul><a class="pop-foot" href="#">Tout voir, 14&nbsp;notifications<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></span></span></p>
+        <button class="btn" type="button" data-copy="IMG_0412.jpg OR IMG_0418.jpg" data-copy-said="Filtre Lightroom copié">Copier un filtre</button></p>
+      <header class="topbar is-solid is-compact"><div class="topbar-in"><span class="topbar-brand">selecta</span><nav class="topbar-nav">
+        <div class="pop"><button class="topbar-icon" type="button" id="g-bell" aria-label="Notifications"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span class="pop-count" id="g-count">3</span></button>
+          <div class="pop-panel" id="g-panel" hidden><div class="pop-head"><span class="title-3">Notifications</span><button type="button">Tout lire</button></div>
+            <ul class="rows" id="g-lines"><li class="is-unread"><span class="row-title">Camille a fini sa sélection sur la galerie «&nbsp;Mariage Camille et Théo&nbsp;»<small>il y a 2 h</small></span></li><li class="is-unread"><span class="row-title">Léa a écrit 3 notes sur la galerie «&nbsp;Portraits de Léa en lumière du nord&nbsp;»<small>il y a 5 h</small></span></li><li><span class="row-title">Hugo a choisi 12 photos sur la galerie «&nbsp;Séance d’été au bord du lac&nbsp;»<small>hier à 21h05</small></span></li><li><span class="row-title">Zoé a maintenant accès à la galerie «&nbsp;Mariage Zoé et Arthur à Lyon&nbsp;»<small>hier à 18h40</small></span></li><li><span class="row-title">Mail «&nbsp;photos prêtes&nbsp;» envoyé à Zoé pour la galerie «&nbsp;Mariage Zoé et Arthur à Lyon&nbsp;»<small>le 28 novembre à 10h12</small></span></li></ul>
+            <a class="pop-foot" href="#"><span id="g-foot">Tout voir, 14&nbsp;notifications</span><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div></div>
+      </nav></div></header>
+      <p class="note">La cloche de Selecta (ds.pop) : un panneau sous un bouton de la barre, qui descend jusqu’au bas de l’écran. Ses cinq lignes s’y voient entières tant que l’écran les tient ; sinon elles défilent, la dernière coupée au milieu sous un fondu, jamais au ras du pied (8.7.1). <button class="btn" type="button" id="g-twenty" aria-pressed="false">Vingt lignes</button></p>
       <div class="filter-chips" id="g-chips"></div>
       <span class="search-field"><input type="search" id="g-q" value="cafe -amazon" aria-label="Chercher"></span>
       <ul class="rows" id="g-rows"><li><span class="row-title">Café de la Gare</span><span class="row-note">avec Léa</span></li><li><span class="row-title">Amazon Prime</span></li><li><span class="row-title">Boulangerie Paul</span><span class="row-note">un café</span></li></ul>

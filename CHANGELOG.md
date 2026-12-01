@@ -1,5 +1,20 @@
 # Changelog
 
+## 8.7.1 · 1er décembre 2026
+
+La cloche de Selecta sur un iPhone de 375px : avec cinq lignes sur deux lignes chacune, la cinquième finissait à moitié
+cachée sous « Tout voir, 28 notifications → », le panneau s’arrêtant à 70 % de l’écran et à 560px (`--pop-h`).
+
+- Le panneau sous un bouton de la barre (`.pop-panel`) descend jusqu’au bas de l’écran, moins `--pop-gap` (la marge de la page) et la place du bas d’un iPhone, sur un téléphone comme sur un ordinateur : les lignes qu’une liste coupée montre (`ds.cut`, cinq ou le réglage « Lignes par liste » de l’appli, jusqu’à vingt) s’y voient toutes entières tant que l’écran les tient. `ds.pop` lit, en l’ouvrant, où le panneau commence sur l’écran (`--pop-top`) ; sans lui, il s’arrête à 70 % de l’écran, comme avant. `--pop-h` n’existe plus.
+- Ce qu’il liste, entre sa tête et son pied, prend la place qu’ils laissent et défile seul quand l’écran ne le tient pas ; il ne finit alors jamais au ras du pied entre deux lignes, ce qui se lit comme la fin de la liste : `ds.pop` l’arrête au milieu de la dernière ligne dont il atteint le milieu, et un fondu (`--pop-fade`) dit qu’il y en a d’autres dessous (`.has-more-below`), puis au-dessus une fois descendu (`.has-more-above`), à chaque fois qu’il s’ouvre, se remplit, défile ou change de taille. La liste de la cloche de Selecta (`.bell-list`) le prend sans rien changer.
+- Des lignes `ul.rows` dans un panneau gardent sa marge de chaque côté et de la place au-dessus de la première.
+- La vitrine : la cloche des gestes est sous une vraie barre du haut, ses cinq lignes sur deux lignes dans le panneau (elles en sortaient : un `ul` ne tient pas dans un `p`) ; « Vingt lignes » lui en donne vingt, qui défilent sous leur fondu. `checks/gestures.js` vérifie qu’un téléphone de 375 × 812 voit cinq lignes sur deux lignes entières, le panneau dans l’écran ; qu’à 375 × 667 vingt lignes défilent, le panneau jusqu’au bas de l’écran, la dernière coupée en son milieu sous un fondu, qui passe en haut au bout de la liste ; et qu’un ordinateur voit cinq lignes sur trois lignes entières, au-delà des 560px d’avant. `docs/regles.md` : « la fenêtre de la cloche » parmi les règles d’une liste coupée.
+
+Ce que chaque appli change en prenant la version :
+
+- Selecta : rien, sa cloche est celle de ds.
+- Bank, Studio et le site : rien, ils n’ont pas de panneau sous un bouton.
+
 ## 8.7.0 · 1er décembre 2026
 
 Une seule règle pour toutes les listes coupées des quatre applis (l’étude des listes : « Paiements refusés » montrait

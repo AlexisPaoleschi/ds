@@ -1,4 +1,4 @@
-/* ds 8.7.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.7.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -107,9 +107,11 @@
   /* a window (.sheet) on a computer, always of this size, at most 86% of the screen's height; a phone's is its width
      and 88% of its height */
   --sheet-w: var(--read-l); --sheet-h: 640px;
-  /* a panel under a button of the top bar (.pop-panel, Selecta's bell): its width on a computer and its highest; the
-     figure on such a button (.pop-count), a small round of this height */
-  --pop-w: 380px; --pop-h: min(70vh, 560px); --count-h: 16px;
+  /* a panel under a button of the top bar (.pop-panel, Selecta's bell): its width on a computer; the room it leaves
+     at the bottom of the screen, down to which it may grow (8.7.1: it stopped at 70% of the screen and 560px, and cut
+     the fifth of five lines on two lines each); the fade at the end of what it lists while there is more to scroll to;
+     the figure on such a button (.pop-count), a small round of this height */
+  --pop-w: 380px; --pop-gap: var(--space-md); --pop-fade: var(--s-48); --count-h: 16px;
   /* the window that asks (.dialog): its width on a computer, a phone's being its width */
   --dialog-w: 420px;
   /* the photo kit: a file's bar in the list of files sent, a photo framed alone (a cover) and the small dropzone beside it on a computer, a button on a tile's veil at most, the gold ring of a chosen
@@ -1318,15 +1320,31 @@
    head (.pop-head: a title and a quiet action), what it lists, its foot (.pop-foot: a link to everything, « Tout voir,
    37 notifications → » and the sprite's arrow as a .go-link's, only when the panel shows fewer, 8.7.0); .pop-count is
    the figure on the button, « 99+ » at most. On a phone the panel spans the screen under the bar; on a computer it is
-   --pop-w wide under its button. */
+   --pop-w wide under its button. Either way it grows down to the bottom of the screen, less --pop-gap (8.7.1): its top
+   on the screen is --pop-top, which ds.pop reads as it opens (without it, the panel stops at 70% of the screen). */
   .pop-panel { position: absolute; top: 100%; right: var(--space-md); left: var(--space-md); z-index: var(--z-bar); display: flex; flex-direction: column;
-    max-height: var(--pop-h); overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow-pop); }
+    max-height: calc(100vh - var(--pop-top, 30vh) - var(--pop-gap) - var(--safe-bottom)); max-height: calc(100dvh - var(--pop-top, 30dvh) - var(--pop-gap) - var(--safe-bottom));
+    overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow-pop); }
   .pop-panel[hidden] { display: none; }
-  .pop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-12); padding: var(--s-12) var(--space-md); border-bottom: 1px solid var(--line); }
+  /* what it lists, between its head and its foot, takes the room they leave: the lines a cut list shows (ds.cut, five
+     or the app's « Lignes par liste ») are all seen whole when the screen holds them; only when it does not does the
+     list scroll, and then a fade at its end says there is more below (.has-more-below), at its top that some went up
+     (.has-more-above), which ds.pop puts as it opens, fills and scrolls: never a line cut flush against the foot */
+  .pop-panel > :not(.pop-head, .pop-foot) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .pop-panel > :is(.has-more-below, .has-more-above) {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, var(--black) var(--pop-fade-top, 0px), var(--black) calc(100% - var(--pop-fade-end, 0px)), transparent);
+    mask-image: linear-gradient(to bottom, transparent, var(--black) var(--pop-fade-top, 0px), var(--black) calc(100% - var(--pop-fade-end, 0px)), transparent); }
+  .pop-panel > .has-more-above { --pop-fade-top: var(--pop-fade); }
+  .pop-panel > .has-more-below { --pop-fade-end: var(--pop-fade); }
+  /* rows split by a hairline (ul.rows) keep the panel's room on each side, and the first its room above (8.7.1) */
+  .pop-panel > ul.rows { --row-py: var(--s-12); }
+  .pop-panel > ul.rows > li { padding-inline: var(--space-md); }
+  .pop-panel > ul.rows > li:first-child { padding-top: var(--row-py); }
+  .pop-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--s-12); padding: var(--s-12) var(--space-md); border-bottom: 1px solid var(--line); }
   .pop-head > button, .pop-foot { color: var(--accent-strong); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); text-decoration: none; }
   .pop-head > button { padding: var(--s-4) 0; background: none; border: 0; cursor: pointer; }
   .pop-head > button:disabled { color: var(--faint); cursor: default; }
-  .pop-foot { display: flex; align-items: center; justify-content: center; gap: var(--s-6); min-height: var(--touch-target); border-top: 1px solid var(--line); }
+  .pop-foot { display: flex; flex: none; align-items: center; justify-content: center; gap: var(--s-6); min-height: var(--touch-target); border-top: 1px solid var(--line); }
   .pop-foot .ico { width: var(--ico-sm); height: var(--ico-sm); }
   .pop-count { position: absolute; top: var(--s-6); right: var(--s-4); display: grid; place-items: center; min-width: var(--count-h); height: var(--count-h);
     padding: 0 var(--s-4); color: var(--on-accent); background: var(--accent); border-radius: var(--r-l); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); pointer-events: none; text-transform: var(--type-caption-case); }
@@ -2476,12 +2494,13 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
 .notes-none { color: var(--faint); }
 .notes-count { color: var(--ink); }
 /* --- Bell, notifications page, settings screen. The bell is the design system's panel under a button of the top bar
-   (.pop, .pop-panel, .pop-head, .pop-foot, its figure .pop-count); Selecta draws only its lines. */
+   (.pop, .pop-panel, .pop-head, .pop-foot, its figure .pop-count), which also makes its list take the room left and
+   scroll with its fade (8.7.1); Selecta draws only its lines. */
 .topbar-nav .bell-item-body { display: flex; flex: 1; flex-direction: column; gap: var(--s-2); min-width: 0; padding: var(--s-12) var(--space-md); font-size: var(--type-text-size); line-height: var(--lh-text); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); text-align: left; color: inherit; text-decoration: none; font-family: var(--type-text-font); font-weight: var(--type-text-weight); }
 /* a line that opens its gallery is not underlined: its title turns gold under the mouse, as a row of a list does */
 @media (hover: hover) { a.bell-item-body:hover .bell-item-title { color: var(--accent-text); } }
 .topbar-nav .bell-item-read { flex: none; width: var(--touch-target); height: var(--touch-target); }
-.bell-list { flex: 1; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.bell-list { margin: 0; padding: 0; list-style: none; }
 .bell-item { position: relative; display: flex; align-items: flex-start; border-bottom: 1px solid var(--line); }
 .bell-item.is-unread { background: var(--accent-soft); }
 .bell-item-title { overflow-wrap: anywhere; color: var(--ink); }

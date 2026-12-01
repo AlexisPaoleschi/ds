@@ -175,6 +175,7 @@ Les mêmes règles pour toutes les listes des quatre applis (l’étude des list
 | le double | seulement pour une liste seule sur toute la largeur de sa carte, dans un onglet ou une page de détail (les derniers posts d’un réseau, les jours de stories, les envois de la newsletter) : `ds.cut(lignes, "wide")`, dix par défaut ; aucune page n’écrit son nombre |
 | jamais une ligne cachée seule | une ligne de plus que la coupe : toutes montrées, sans lien (`ds.cut`) ; une liste plus courte se montre entière |
 | le même nombre partout | sur téléphone comme sur ordinateur ; les colonnes s’y empilent |
+| la fenêtre de la cloche | ses lignes se voient toutes entières quand l’écran les tient : elle descend jusqu’au bas de l’écran, sur téléphone comme sur ordinateur ; sinon sa liste défile, la dernière ligne coupée en son milieu sous un fondu, jamais au ras du pied (`ds.pop`, 8.7.1) |
 | « Tout voir, 9 paiements refusés → » | sous sa liste, seulement quand elle est coupée ; N compte toute la liste de la période de la carte ; il ouvre la fiche de la liste entière, les mêmes lignes dans le même ordre (`ds.seeAll`, `ds.listSheet`) ; écrit par le serveur, un `a.go-link` vers la page de la liste entière |
 | un lien vers un onglet | « Voir le détail → », sous les « Tout voir », dans le même `.go-links` |
 | ce qui ne se coupe jamais | la liste entière elle-même, une liste qu’on vient d’ouvrir, une liste de travail, un ensemble qu’on tient à jour, un jour ou une période choisie : elle se pagine ou se cherche |

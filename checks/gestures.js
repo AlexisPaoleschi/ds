@@ -104,6 +104,44 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   r = await p.evaluate(() => { ds.pop.count('#bell-n', 0); return [document.getElementById('bell-p').hidden, document.getElementById('bell-n').hidden]; });
   assert(same(r, [true, true]), 'ds.pop: un clic ailleurs le ferme ; à 0 le chiffre se cache', r);
 
+  // its height (8.7.1): it grows down to the bottom of the screen, its lines whole when the screen holds them; when it
+  // does not, its list scrolls, stopped halfway through a line under a fade, never flush against the foot
+  const panelOf = async (w, h, n, words) => {
+    const c = await b.newContext({ viewport: { width: w, height: h } });
+    const q = await c.newPage(); q.on('pageerror', e => errors.push(String(e)));
+    await q.goto(base + '/checks/gestures.html'); await q.waitForFunction(() => window.ready);
+    await q.evaluate(([n, words]) => { document.querySelector('#bell-p ul.rows').innerHTML = Array.from({ length: n }, (_, i) =>
+      '<li><span class="row-title">' + words + '<small>il y a ' + (i + 2) + ' h</small></span></li>').join(''); ds.pop('#bell-b', '#bell-p'); }, [n, words]);
+    await q.evaluate(() => document.fonts.ready);
+    await q.click('#bell-b'); await q.waitForTimeout(100);
+    const seen = () => q.evaluate(() => {
+      const panel = document.getElementById('bell-p'), list = panel.querySelector('ul.rows'), foot = panel.querySelector('.pop-foot');
+      const pr = panel.getBoundingClientRect(), lr = list.getBoundingClientRect(), rows = [...list.children].map(li => li.getBoundingClientRect());
+      const cut = rows.find(r => r.top < lr.bottom - 0.5 && r.bottom > lr.bottom + 0.5), cs = getComputedStyle(list);
+      return { whole: rows.filter(r => r.top >= lr.top - 0.5 && r.bottom <= lr.bottom + 0.5).length, scrolls: list.scrollHeight > list.clientHeight + 1, cls: list.className,
+        inside: pr.bottom <= innerHeight - parseFloat(getComputedStyle(panel).getPropertyValue('--pop-gap')) + 0.5, height: Math.round(pr.height),
+        half: cut ? Math.abs(lr.bottom - (cut.top + cut.height / 2)) <= 1 : null, foot: Math.abs(foot.getBoundingClientRect().top - lr.bottom) <= 1,
+        fade: (cs.maskImage || cs.webkitMaskImage || 'none') !== 'none' };
+    });
+    const first = await seen();
+    await q.evaluate(() => { const l = document.querySelector('#bell-p ul.rows'); l.scrollTop = l.scrollHeight; }); await q.waitForTimeout(150);
+    const end = await seen();
+    await c.close();
+    return [first, end];
+  };
+  const two = 'Camille a fini sa sélection sur la galerie « Mariage Camille et Théo »';
+  const three = 'Camille a fini sa sélection sur la galerie « Mariage Camille et Théo, au château de Lourmarin, le samedi 12 septembre »';
+  let [first, end] = await panelOf(375, 812, 5, two);
+  assert(first.whole === 5 && !first.scrolls && first.cls === 'rows' && !first.fade && first.inside,
+    'ds.pop: sur un téléphone, cinq lignes sur deux lignes se voient entières, le panneau dans l’écran', first);
+  [first, end] = await panelOf(375, 667, 20, two);
+  assert(first.scrolls && first.whole < 20 && first.inside && first.half && first.foot && first.cls === 'rows has-more-below' && first.fade,
+    'ds.pop: vingt lignes défilent, le panneau jusqu’au bas de l’écran, la dernière coupée en son milieu sous un fondu', first);
+  assert(end.cls === 'rows has-more-above' && end.fade, 'ds.pop: au bout de la liste, le fondu passe en haut', end);
+  [first, end] = await panelOf(1280, 900, 5, three);
+  assert(first.whole === 5 && !first.scrolls && first.height > 560 && first.inside,
+    'ds.pop: sur un ordinateur, cinq lignes sur trois lignes se voient entières, au-delà des 560px d’avant', first);
+
   // arriving and going
   r = await p.evaluate(async () => { const one = document.getElementById('one'); const a = ds.enter(one); const anims = one.getAnimations().length; await a; await ds.leave('#two', { kind: 'fade' }); return [anims, !!document.getElementById('two'), !!document.getElementById('one')]; });
   assert(same(r, [1, false, true]), 'ds.enter, ds.leave: une animation, puis retiré', r);

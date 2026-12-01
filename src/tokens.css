@@ -90,9 +90,11 @@
   /* a window (.sheet) on a computer, always of this size, at most 86% of the screen's height; a phone's is its width
      and 88% of its height */
   --sheet-w: var(--read-l); --sheet-h: 640px;
-  /* a panel under a button of the top bar (.pop-panel, Selecta's bell): its width on a computer and its highest; the
-     figure on such a button (.pop-count), a small round of this height */
-  --pop-w: 380px; --pop-h: min(70vh, 560px); --count-h: 16px;
+  /* a panel under a button of the top bar (.pop-panel, Selecta's bell): its width on a computer; the room it leaves
+     at the bottom of the screen, down to which it may grow (8.7.1: it stopped at 70% of the screen and 560px, and cut
+     the fifth of five lines on two lines each); the fade at the end of what it lists while there is more to scroll to;
+     the figure on such a button (.pop-count), a small round of this height */
+  --pop-w: 380px; --pop-gap: var(--space-md); --pop-fade: var(--s-48); --count-h: 16px;
   /* the window that asks (.dialog): its width on a computer, a phone's being its width */
   --dialog-w: 420px;
   /* the photo kit: a file's bar in the list of files sent, a photo framed alone (a cover) and the small dropzone beside it on a computer, a button on a tile's veil at most, the gold ring of a chosen
