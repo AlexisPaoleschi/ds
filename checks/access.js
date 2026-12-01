@@ -231,5 +231,13 @@ async function stays(p, key, n, sel) {
   assert(JSON.stringify(zoom) === JSON.stringify({ iphone: [true, true], ipad: [true, true], android: [false, false], computer: [false, false] }),
     'iPhone et iPad : aucun zoom en touchant un champ (maximum-scale=1), Android et ordinateur inchangés ' + JSON.stringify(zoom));
 
+  // a field taken keeps its gold ring within its own box (8.7.3): a box that scrolls around it (a table's .tbl-wrap, its
+  // first column flush with the edge) cuts nothing of it
+  await p.focus('#tblq');
+  const ring = await p.evaluate(() => { const i = document.activeElement, c = getComputedStyle(i);
+    return { fv: i.matches(':focus-visible'), width: parseFloat(c.outlineWidth), offset: parseFloat(c.outlineOffset), style: c.outlineStyle }; });
+  assert(ring.fv && ring.style === 'solid' && ring.width >= 2 && ring.offset + ring.width <= 0,
+    'un champ pris : son contour doré sur son propre bord, que rien qui défile ne coupe ' + JSON.stringify(ring));
+
   await b.close(); server.close();
 })();

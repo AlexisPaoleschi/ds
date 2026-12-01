@@ -1,5 +1,9 @@
 /* Base of every page: the boxes to tick, the fields and the focus, drawn the same in every app. */
   a:focus-visible:where(:not([data-theme="vitrine"] *)), button:focus-visible:where(:not([data-theme="vitrine"] *)), select:focus-visible:where(:not([data-theme="vitrine"] *)), input:focus-visible:where(:not([data-theme="vitrine"] *)), textarea:focus-visible:where(:not([data-theme="vitrine"] *)) { outline: var(--focus); outline-offset: var(--focus-offset); border-radius: var(--r-s); }
+  /* a field taken: its own edge turns gold, the ring drawn on its line rather than around it (8.7.3). Nothing passes its
+     box, so a box that scrolls (a table's .tbl-wrap, a sheet, a list) never cuts it: Studio's « Chercher un nom », over a
+     first column flush with the table's edge, lost its left side */
+  :is(input:not([type=checkbox]):not([type=radio]), select, textarea):focus-visible:where(:not([data-theme="vitrine"] *)) { outline-offset: calc(-1 * var(--focus-offset)); }
   input:not([type=checkbox]):not([type=radio]), select, textarea { font: var(--type-text-weight) var(--type-text-size)/var(--field-lh) var(--type-text-font); letter-spacing: var(--type-text-ls); color: var(--ink); background: var(--field-bg); border: 1px solid var(--field-line); border-radius: var(--r-m); padding: 0 var(--field-px); min-width: 0; text-transform: var(--type-text-case); }
   /* a field's text is centred in its height; only a textarea, which grows, takes room above and under its lines */
   textarea { padding-block: var(--field-py); }

@@ -1,5 +1,18 @@
 # Changelog
 
+## 8.7.3 · 1er décembre 2026
+
+Un champ pris garde son contour doré entier, même dans une boîte qui défile.
+
+- Dans Atelier, le contour doré d’un champ pris (un texte, une recherche, une liste, une zone de texte) se pose sur son propre bord, qui devient doré, au lieu d’être un cadre 2px autour de lui. Rien ne dépasse plus de sa boîte : une boîte qui défile autour de lui (`.tbl-wrap`, une fiche, une liste) ne le coupe plus. Le « Chercher un nom » de Studio, posé sur la première colonne d’un tableau, au ras de son bord, perdait son côté gauche.
+- Les boutons, les liens et les cases à cocher gardent leur cadre autour d’eux ; Vitrine garde le sien (le bord doré et son halo).
+- `checks/access.js` vérifie qu’un champ pris, au-dessus d’une première colonne au ras d’un `.tbl-wrap`, garde son contour dans sa boîte.
+
+Ce que chaque appli change en prenant la version :
+
+- Bank et Studio : un champ pris a son bord doré, son cadre n’est plus coupé dans un tableau ; « Chercher un nom » de Studio le montre entier.
+- Selecta et le site : rien ne change pour eux (Vitrine).
+
 ## 8.7.2 · 1er décembre 2026
 
 Des retouches trouvées en revoyant la vitrine, sa colonne Vitrine enfin vivante et les pages de Selecta copiées du jour.
