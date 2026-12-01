@@ -45,7 +45,7 @@
   each("notify", function (holder) {
     var t = theme(holder), now = Date.now(), wait = function () { return new Promise(function (ok) { setTimeout(ok, 400); }); };
     ds.notifications(holder, {
-      phone: { linked: false, text: "Pas relié : ajoute la clé de Pushover dans les variables du serveur.", action: { href: "https://dashboard.render.com", site: "Render", text: "variables" } },
+      phone: { linked: false, text: "Pas relié\u00a0: ajoute la clé de Pushover dans les variables du serveur.", action: { href: "https://dashboard.render.com", site: "Render", text: "variables" } },
       title: "Ce qui me prévient",
       columns: [{ key: "phone", label: "Téléphone", test: "Envoyer une notification de test" }, { key: "mail", label: "Mail", test: "Envoyer un mail de test" }],
       kinds: [{ key: t + "-done", name: "Sélection terminée", level: "urgent", on: { phone: true, mail: true } },
@@ -53,7 +53,7 @@
         { key: t + "-visit", name: "Séance de sélection", level: "discret", on: { phone: true, mail: null }, text: "Quand un client a fini de regarder une galerie." },
         { key: t + "-disk", name: "Stockage", level: "normal", on: { phone: true, mail: true },
           fields: [{ key: "disk-over", label: "Au-delà de", value: 50, default: 50, min: 1, max: 1000, unit: "Go" }] }],
-      sent: t === "vitrine" ? [] : [{ t: now - 12 * 60000, title: "Galerie « Mariage » : sélection terminée", level: "urgent", way: "mail" },
+      sent: t === "vitrine" ? [] : [{ t: now - 12 * 60000, title: "Galerie «\u00a0Mariage\u00a0»\u00a0: sélection terminée", level: "urgent", way: "mail" },
         { t: now - 26 * 3600000, title: "3 nouvelles notes", level: "normal", way: "mail" }]
     }, { onToggle: wait, onSave: wait, onTest: wait });
   });
@@ -94,7 +94,7 @@
     b.addEventListener("click", function () {
       if (streams[t]) { streams[t].close(); streams[t] = null; b.textContent = "Suivre le serveur"; say("Arrêté."); return; }
       say("En attente du serveur…");
-      streams[t] = ds.stream("demos/stream", { tick: function (d) { say("Reçu : " + (d && d.text ? d.text : JSON.stringify(d))); } },
+      streams[t] = ds.stream("demos/stream", { tick: function (d) { say("Reçu\u00a0: " + (d && d.text ? d.text : JSON.stringify(d))); } },
         { open: function () { say("Relié au serveur."); } });
       b.textContent = "Arrêter";
     });

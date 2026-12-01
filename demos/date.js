@@ -61,7 +61,7 @@
     // a trip's dates, in the page: two taps, the first day then the last
     var tripRead = col.querySelector('[data-date="trip-read"]');
     var trip = ds.datePick(col.querySelector('[data-date="trip"]'), { modes: ["range"], value: { from: "2026-08-01", to: "2026-08-16" }, min: "2017-01-01", label: "Dates du voyage",
-      onPick: function (v) { tripRead.textContent = v.label; ds.toast({ type: "good", text: "Vendée 2026 : " + v.label }); } });
+      onPick: function (v) { tripRead.textContent = v.label; ds.toast({ type: "good", text: "Vendée 2026\u00a0: " + v.label }); } });
     tripRead.textContent = trip.label();
 
     // the spending of a month: a slice opens its operations below

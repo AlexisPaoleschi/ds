@@ -129,7 +129,7 @@
     btn.addEventListener("click", function (e) { s.open(e.currentTarget); });
   });
   each("period", function (holder) {
-    holder.replaceWith(ds.periodPick(null, SPANS, { value: 90, onPick: function (v) { ds.toast({ type: "info", text: "Période : " + SPANS.filter(function (s) { return s[0] === v; })[0][1] }); } }));
+    holder.replaceWith(ds.periodPick(null, SPANS, { value: 90, onPick: function (v) { ds.toast({ type: "info", text: "Période\u00a0: " + SPANS.filter(function (s) { return s[0] === v; })[0][1] }); } }));
   });
 
   /* revenue: a year of months, net in euros, split between subscriptions and single purchases; the month in progress hatched */
@@ -194,7 +194,7 @@
     Object.keys(posts).forEach(function (k) { total += posts[k]; });
     holder.append(ds.minitiles(null, [{ label: "Posts", value: ds.number(total / 53, 1), unit: "par semaine" }, { label: "Abonnés gagnés", value: "+86", unit: "par semaine" }]));
     var box = node("div");
-    ds.chart.heat(box, posts, { color: "--c-rouge", legend: ["rien", "1 post", "2 et plus"], note: "sous chaque semaine : les abonnés gagnés",
+    ds.chart.heat(box, posts, { color: "--c-rouge", legend: ["rien", "1 post", "2 et plus"], note: "sous chaque semaine\u00a0: les abonnés gagnés",
       tip: function (k, n) { return ds.date(k, "day") + " · " + (n ? n + (n > 1 ? " posts" : " post") : "rien"); },
       below: function (ws) { return ws > today ? null : "+" + Math.round(40 + rnd(num(ws)) * 110); } });
     holder.append(box);
@@ -206,8 +206,6 @@
     // the posts of the period, 48 of them, the best first
     var postsTop = [["Série Irina au lac", "12 oct.", 2.4], ["Preview Léa", "28 sept.", 1.7], ["Making-of Lyon", "3 nov.", 1.1], ["Set complet Inès", "19 oct.", 0.7]];
     for (var k = postsTop.length; k < 48; k++) postsTop.push(["Post " + (k + 1), (k % 28 + 1) + " sept.", Math.round((0.68 - k * 0.01) * 100) / 100]);
-    // the lines a cut list shows (ds.cut, 8.7.0): five, or the app's own (ds.lists.rows), six when there are six
-    var postsShown = ds.cut(postsTop);
     var types = [["Série", 9, 1.3], ["Preview", 7, 1.0], ["Story", 12, 0.7]];
     // a usual post (the study of the tiles: never « Médiane »), then one post against it, the line that compares alone in a colour (8.6.0)
     holder.append(ds.minitiles(null, [{ label: "Likes", value: "1 240", unit: "par post", note: "post habituel, sur 48 posts depuis mars 2026" },
@@ -221,15 +219,18 @@
       ds.rank(null, people.map(row), { title: "Par modèle", more: { words: ["modèle", "modèles"], onOpen: function (b) {
         sheet.show({ sub: "Ce qui a marché · Instagram · 90 jours", title: "Par modèle", list: ds.rank(null, people.map(row), { title: ds.count(people.length, "modèle", "modèles") }) }, b);
       } } }),
-      ds.rank(null, postsShown.map(function (p) { return { name: p[0], href: "https://www.instagram.com/", sub: p[1], value: ds.verdict(null, p[2]) }; }), { title: "Par post" }),
+      // the whole list of posts: ds.rank cuts it itself (ds.cut: five, or the app's own ds.lists.rows, six when there are
+      // six), « Tout voir, 48 posts → » under its own column, not at the card's foot where it read as the first one's
+      ds.rank(null, postsTop.map(function (p) { return { name: p[0], href: "https://www.instagram.com/", sub: p[1], value: ds.verdict(null, p[2]) }; }), { title: "Par post",
+        more: { words: ["post", "posts"], onOpen: function (b) {
+          sheet.show({ sub: "Ce qui a marché · Instagram · 90 jours", title: "Par post", list: ds.rank(null, postsTop.map(function (p) { return { name: p[0], sub: p[1], value: ds.verdict(null, p[2]) }; }), { title: ds.count(postsTop.length, "post") }) }, b);
+        } } }),
       ds.rank(null, types.map(function (p) { return { name: p[0], sub: p[1] + " posts", value: ds.verdict(null, p[2]) }; }), { title: "Par type de contenu", plain: true }));
     holder.append(ranks);
-    // links at the card's foot, one under the other (.go-links, 8.6.0): the whole list, then elsewhere
-    var foot = node("div", "go-links"), all = ds.seeAll(null, { count: postsTop.length, shown: postsShown.length, words: ["post", "posts"], onOpen: function (b) {
-      sheet.show({ sub: "Ce qui a marché · Instagram · 90 jours", title: "Par post", list: ds.rank(null, postsTop.map(function (p) { return { name: p[0], sub: p[1], value: ds.verdict(null, p[2]) }; }), { title: ds.count(postsTop.length, "post") }) }, b);
-    } }), detail = node("a", "go-link", "Voir le détail");
+    // a link elsewhere at the card's foot (.go-links, 8.6.0), under a line that sets it apart from the columns
+    var foot = node("div", "go-links"), detail = node("a", "go-link", "Voir le détail");
     detail.href = "#"; detail.append(ds.ico("arrow-right"));
-    foot.append(all, detail);
+    foot.append(detail);
     holder.append(foot);
   });
   each("earned", function (holder) {
@@ -283,12 +284,12 @@
       return new Promise(function (ok) { setTimeout(function () { ok({ events: 42 }); }, 1500); });
     }, function (value, how) {
       if (how.copy) { fromCopy = true; say("copie", "Ouverte tout de suite sur la copie de l’appareil, gardée " + ds.ago(how.at) + " : " + value.events + " rendez-vous."); }
-      else say("serveur", "À jour " + ds.number((Date.now() - asked) / 1000, 1) + " s plus tard ; la nouvelle copie est gardée pour la prochaine visite.");
+      else say("serveur", "À jour " + ds.number((Date.now() - asked) / 1000, 1) + " s plus tard\u00a0; la nouvelle copie est gardée pour la prochaine visite.");
     }).then(function () {
       return ds.keep.ok();
     }).then(function (ok) {
-      if (!ok) say("appareil", "Cet appareil ne garde pas de copie : la page attend le serveur, comme à une première visite.");
-      else if (!fromCopy) say("copie", "Première visite : rien sur l’appareil. Rechargez la page pour l’ouvrir sur la copie.");
+      if (!ok) say("appareil", "Cet appareil ne garde pas de copie\u00a0: la page attend le serveur, comme à une première visite.");
+      else if (!fromCopy) say("copie", "Première visite\u00a0: rien sur l’appareil. Rechargez la page pour l’ouvrir sur la copie.");
     });
   }
 })();

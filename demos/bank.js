@@ -35,7 +35,7 @@
     });
     ops.querySelector('[data-b="bulkname"]').addEventListener("click", function () {
       var n = sel.keys().length;
-      ds.confirm({ title: "Nom à donner " + ds.plural(n, "à l’opération", "aux " + n + " opérations"), text: "Vide : nom automatique.", value: "", ok: "Renommer" });
+      ds.confirm({ title: "Nom à donner " + ds.plural(n, "à l’opération", "aux " + n + " opérations"), text: "Vide\u00a0: nom automatique.", value: "", ok: "Renommer" });
     });
     // a row opens its sheet
     var sheetEl = ops.querySelector('[data-b="sheet"]'), sheet = ds.sheet(sheetEl), title = "b-sheet-t-" + n;
@@ -46,7 +46,7 @@
       sheetEl.querySelector('[data-b="sheetbody"]').innerHTML =
         // its name, and beside it a square pencil that names it, the window holding the box
         '<p class="sheet-sub">' + esc(day) + '</p><div class="demo-sheet-head"><h2 class="sheet-t" id="' + title + '">' + esc(name) + '</h2>' +
-        '<button class="btn is-icon" type="button" data-b="rename" aria-label="Renommer « ' + esc(name) + ' »"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg></button></div>' +
+        '<button class="btn is-icon" type="button" data-b="rename" aria-label="Renommer «\u00a0' + esc(name) + '\u00a0»"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg></button></div>' +
         '<p class="sheet-fig' + (good ? " is-good" : "") + '">' + esc(amount) + '</p><dl class="facts">' +
         '<div><dt>Catégorie</dt><dd>' + esc(cells[4].textContent) + '</dd></div>' +
         '<div><dt>Compte</dt><dd>' + cells[3].innerHTML + '</dd></div>' +
@@ -56,7 +56,7 @@
         '<button class="btn" type="button" data-sheet-close>Historique</button></div>';
       sheet.open(from);
       sheetEl.querySelector('[data-b="rename"]').onclick = function () {
-        ds.confirm({ title: "Nom", text: "Vide : nom automatique.", value: name, ok: "Enregistrer", check: { label: "Seulement cette opération" } }).then(function (a) {
+        ds.confirm({ title: "Nom", text: "Vide\u00a0: nom automatique.", value: name, ok: "Enregistrer", check: { label: "Seulement cette opération" } }).then(function (a) {
           if (a) ds.toast({ type: "good", text: "Nom enregistré · " + (a.checked ? "cette opération" : "tout le marchand") });
         });
       };

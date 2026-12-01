@@ -120,10 +120,20 @@ document.addEventListener("DOMContentLoaded", () => {
   .spec > dd { margin: 0; min-width: 0; }
   .spec > dd, .spec-k { color: var(--dim); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .spec code, .spec-k code { color: var(--accent-text); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  .spec > dd > code:first-child { display: block; margin-bottom: var(--s-2); }
+  /* the words first, then the technical name under them, small (« le nom technique après, en petit ») */
+  .spec > dd > code:last-child { display: block; margin-top: var(--s-2); }
   .spec.is-stack { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-8); }
   .spec.is-stack > dd:not(:last-child) { margin-bottom: var(--s-16); padding-bottom: var(--s-16); border-bottom: 1px solid var(--line); }
   .spec-k { margin: var(--s-32) 0 var(--s-10); }
+  .spec-k code + code { margin-left: var(--s-6); }
+  /* a line over a piece shown alone in a column (a message, the bubbles, a window): close to it */
+  .theme > .spec-k { margin: var(--s-16) 0 calc(-1 * var(--s-6)); }
+  /* a technical name after the words of a note, small and quiet */
+  code.k { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
+  /* the whole pages, under the page's words: links that show they are links */
+  .page > .page-links a { color: var(--accent-text); }
+  /* a link elsewhere at the foot of « Ce qui a marché », set apart from the columns above it */
+  [data-studio="worked"] > .go-links { margin-top: var(--s-14); padding-top: var(--s-6); border-top: 1px solid var(--line); }
   .spec-k:first-child, .ct + .spec-k { margin-top: 0; }
   /* a card that piles several pieces, one under the other: room between them, as an app's own layout gives them */
   .card.demo-flow > * + :not(.note) { margin-top: var(--s-16); }
@@ -195,6 +205,7 @@ document.addEventListener("DOMContentLoaded", () => {
   .theme > .cat.is-part { margin-top: var(--s-48); padding: var(--s-20) 0 var(--s-8); border-top-width: var(--s-4);
     font: var(--type-title-1-weight) var(--type-title-1-size)/var(--lh-tight) var(--type-title-1-font); letter-spacing: var(--type-title-1-ls); text-transform: var(--type-title-1-case); }
   .theme > .cat.is-part[data-cat="composants"] { margin-top: var(--s-8); }
+  .page > .rules { margin: 0 0 var(--s-24); }
   .rules ul { margin: 0; padding-left: var(--s-20); }
   .rules li { margin: var(--s-4) 0; color: var(--dim); }
   .rules b { color: var(--ink); }
@@ -203,25 +214,28 @@ document.addEventListener("DOMContentLoaded", () => {
 <body>
 <div class="page">
   <h1>Design system</h1>
-  <p>Tout ce que Bank, Studio, Selecta et alexispaoleschi.com partagent : couleurs, tailles, espaces, et chaque composant, dans les deux thèmes. Chaque appli en garde une copie figée et ne garde dans ses pages que ce qui lui est propre. Les pièces que seules les pages du site partagent ont leur page : <a href="site.html">le kit du site</a>.</p>
+  <p>Ce que Bank, Studio, Selecta et le site alexispaoleschi.com ont en commun&nbsp;: les couleurs, les tailles, les espaces et chaque pièce, dans les deux thèmes, Atelier pour les outils et Vitrine pour les sites publics. Chaque appli en garde une copie et ne garde dans ses pages que ce qui tient à son métier.</p>
   <div class="theme-pick"><span class="theme-pick-k">Thème montré</span><div class="tabs" role="group" aria-label="Thème montré"><button type="button" data-theme-pick="atelier" aria-pressed="false">Atelier</button><button type="button" data-theme-pick="vitrine" aria-pressed="false">Vitrine</button><button type="button" data-theme-pick="both" aria-pressed="false">Les deux</button></div></div>
-  <nav class="cat-nav" aria-label="Catégories"><b>Thèmes</b><a class="btn is-pill" href="#theme-atelier">Atelier</a><a class="btn is-pill" href="#theme-vitrine">Vitrine</a><b>Composants</b><a class="btn is-pill" href="#cat-fondations" data-cat="fondations">Fondations</a><a class="btn is-pill" href="#cat-boutons" data-cat="boutons">Boutons et liens</a><a class="btn is-pill" href="#cat-champs" data-cat="champs">Champs et formulaires</a><a class="btn is-pill" href="#cat-navigation" data-cat="navigation">Navigation</a><a class="btn is-pill" href="#cat-cartes" data-cat="cartes">Cartes, listes et tableaux</a><a class="btn is-pill" href="#cat-chiffres" data-cat="chiffres">Chiffres, dates et périodes</a><a class="btn is-pill" href="#cat-graphiques" data-cat="graphiques">Graphiques</a><a class="btn is-pill" href="#cat-messages" data-cat="messages">Messages et états</a><a class="btn is-pill" href="#cat-photos" data-cat="photos">Photos et couvertures</a><a class="btn is-pill" href="#cat-site" data-cat="site">Pour un site</a><a class="btn is-pill" href="#cat-reste" data-cat="reste">Tout le reste</a><b>Mises en situation</b><a class="btn is-pill" href="#cat-bank" data-cat="bank">Bank</a><a class="btn is-pill" href="#cat-studio" data-cat="studio">Studio</a><a class="btn is-pill" href="#cat-selecta" data-cat="selecta">Selecta</a><b>Pages entières</b><a class="btn is-pill" href="settings.html">Réglages</a><a class="btn is-pill" href="site.html">Site</a><a class="btn is-pill" href="gallery.html">Galeries Selecta</a></nav>
-  <div class="themes" id="themes"></div>
-  <div class="card rules" style="margin-top: var(--s-24)">
+  <p class="page-links">Les pages entières&nbsp;: <a href="settings.html">les réglages</a>&nbsp;; <a href="site.html">le kit du site</a> et les pages du site, <a href="site-home.html">l’accueil</a>, <a href="site-event.html">Lyon 2026</a>, <a href="site-senegal.html">Sénégal 2027</a>, <a href="site-events.html">la liste des ateliers</a>, <a href="site-newsletter.html">la newsletter</a>, <a href="site-doc.html">un document légal</a>&nbsp;; <a href="gallery.html">le kit galerie</a> et les pages de Selecta, <a href="gallery-login.html">la connexion</a>, <a href="gallery-dashboard.html">le tableau de bord</a>, <a href="gallery-list.html">les galeries</a>, <a href="gallery-detail.html">une galerie</a>, <a href="gallery-notices.html">les notifications</a>, <a href="gallery-settings.html">les réglages</a>, <a href="gallery-client.html">la galerie d’une cliente</a>.</p>
+  <div class="card rules" id="regles">
     <h2 class="ct">Règles</h2>
     <ul>
-      <li><b>Couleurs.</b> Toutes ici. Une appli ne nomme qu’un jeton (<code>var(--c-bleu)</code>, <code>var(--good)</code>…), jamais un code couleur. <code>--good</code>, <code>--bad</code> et <code>--mid</code> sont réservés aux entrées, aux sorties et aux alertes ; le rouge, le vert et le jaune de la palette nomment une banque, une catégorie ou un agenda.</li>
-      <li><b>Texte.</b> Quinze rôles et aucune autre taille, graisse ou espacement de lettres : grand titre, titre et ligne de couverture (la page d’un événement), titres 1 à 3, chiffre, sous-titre, texte, texte fort, petit texte, légende, capitales, petites capitales et bouton. Un composant choisit un rôle, jamais une taille ; un mot peut passer en mono (un chiffre) ou prendre la graisse du texte fort. L’italique a un sens, jamais un rôle de décor : une citation (un témoignage), une note (celle d’une opération) et le titre d’une œuvre (<cite>Marley Magazine</cite>). Sur un téléphone, debout ou couché, le texte garde ses tailles de téléphone. Cinq écarts entre les lettres, et chaque rôle en prend un : aucun, petit (0,04 em), moyen (0,10 em), large (0,15 em) et très large (0,18 em).</li>
-      <li><b>Jetons.</b> Interlignes, marges, arrondis, superpositions, durées et ombres sont des jetons. Les largeurs d’écran sont les trois mêmes partout : 480, 768 et 1024px.</li>
-      <li><b>Boutons.</b> Gris pour aller ailleurs, or pour agir, or plein pour enregistrer, rouge pour supprimer. Un seul bouton plein par écran.</li>
-      <li><b>Angles nets.</b> 4, 6 ou 8px dans Atelier, jamais plus ; carrés dans Vitrine, comme alexispaoleschi.com.</li>
-      <li><b>Écriture.</b> Une espace avant l’unité : « 5 min », « 12 % », « 5,9 Go », « 7 jours » (jamais « 7j ») ; l’euro collé, « 12,50€ » ; l’heure du jour collée, « 6h05 », une durée espacée, « toutes les 2 h », « il y a 1 h 30 min ».</li>
-      <li><b>Cases.</b> Un titre, le chiffre à l’encre avec son unité, la ligne qui compare dessous, seule en couleur (« +12 en 30 jours »), puis une petite ligne pour la période ou le détail. Zéro s’écrit « 0 ».</li>
-      <li><b>Réglages.</b> Une seule présentation dans les trois applis : chaque carte sur toute sa largeur, un interrupteur avant son nom, l’étiquette et l’aide d’un réglage à gauche, sa case à droite, que <code>ds.fields</code> la dessine ou qu’un serveur l’écrive (<a class="link" href="settings.html">la page de réglages</a>).</li>
-      <li><b>Messages.</b> Le retour d’une action passe par la bulle (<code>ds.toast</code>), une question par la fenêtre (<code>ds.confirm</code>), jamais par une boîte du navigateur.</li>
-      <li><b>Nouveau composant.</b> Il naît dans une appli et monte ici dès qu’une deuxième en a besoin.</li>
+      <li><b>Une pièce de plus.</b> Ce qui ne tient pas au métier d’une appli (une barre, un champ, un chiffre mis en avant) vient ici, même si une seule appli s’en sert aujourd’hui, pour que les outils suivants la reprennent. Elle se montre sur cette page.</li>
+      <li><b>La copie.</b> Une appli ne retouche jamais sa copie&nbsp;: on change ce dépôt, on publie une version, puis on la copie dans les quatre applis, même quand elle ne change rien pour l’une d’elles.</li>
+      <li><b>Couleurs.</b> Toutes ici. Une appli ne nomme qu’un jeton, jamais un code couleur. Le vert, le rouge et le jaune de «&nbsp;bon&nbsp;», «&nbsp;mauvais&nbsp;» et «&nbsp;à vérifier&nbsp;» sont gardés pour l’argent qui entre ou sort et ce qui demande un coup d’œil&nbsp;; ceux de la palette nomment une banque, une catégorie ou un agenda.</li>
+      <li><b>Texte.</b> Quinze rôles et aucune autre taille, graisse ou espacement de lettres&nbsp;: grand titre, titre et ligne de couverture, titres 1 à 3, chiffre, sous-titre, texte, texte fort, petit texte, légende, capitales, petites capitales et bouton. Un mot peut passer en mono (un chiffre) ou prendre la graisse du texte fort. L’italique n’est que celui de ds&nbsp;: une citation, une note, le titre d’une œuvre (<cite>Marley Magazine</cite>)&nbsp;; une page n’en écrit pas.</li>
+      <li><b>Aucune valeur en dur.</b> Couleurs, interlignes, marges, arrondis, superpositions, durées et ombres passent par les jetons. Seules les largeurs d’écran s’écrivent&nbsp;: 480, 768 et 1024px, 769 pour «&nbsp;plus large qu’un téléphone&nbsp;», 1025 pour «&nbsp;plus large qu’une tablette&nbsp;» et 1280 pour un très grand écran.</li>
+      <li><b>Boutons.</b> Gris pour aller ailleurs, or pour agir, or plein pour enregistrer, rouge pour supprimer et se déconnecter. Un seul bouton plein par écran.</li>
+      <li><b>Angles.</b> 4, 6 ou 8px dans Atelier, jamais plus&nbsp;; carrés dans Vitrine, comme alexispaoleschi.com.</li>
+      <li><b>Écriture.</b> Une espace avant l’unité&nbsp;: «&nbsp;5 min&nbsp;», «&nbsp;12 %&nbsp;», «&nbsp;5,9 Go&nbsp;», «&nbsp;7 jours&nbsp;»&nbsp;; l’euro collé, «&nbsp;12,50€&nbsp;»&nbsp;; l’heure du jour collée, «&nbsp;6h05&nbsp;», une durée espacée, «&nbsp;toutes les 2 h&nbsp;»&nbsp;; une espace insécable dans les guillemets «&nbsp;» et avant les signes doubles (?&nbsp;!&nbsp;;&nbsp;:).</li>
+      <li><b>Cases.</b> Un titre, le chiffre avec son unité (à l’encre dans Atelier, en or dans Vitrine, comme les petites cartes du site), la ligne qui compare dessous, seule en vert ou en rouge («&nbsp;+12 en 30 jours&nbsp;»), puis une petite ligne pour la période ou le détail. Zéro s’écrit «&nbsp;0&nbsp;».</li>
+      <li><b>Listes coupées.</b> Cinq lignes, ou le réglage «&nbsp;Lignes par liste&nbsp;» de l’appli, puis «&nbsp;Tout voir, 14 notifications →&nbsp;»&nbsp;; jamais une seule ligne cachée.</li>
+      <li><b>Réglages.</b> Une seule présentation dans les trois applis&nbsp;: chaque carte sur toute sa largeur, un interrupteur avant son nom, l’étiquette et l’aide d’un réglage à gauche, sa case à droite (<a href="settings.html">la page de réglages</a>).</li>
+      <li><b>Messages.</b> Le retour d’une action passe par la bulle, une question par la fenêtre, jamais par une boîte du navigateur.</li>
     </ul>
   </div>
+  <nav class="cat-nav" aria-label="Catégories"><b>D’abord</b><a class="btn is-pill" href="#regles">Règles</a><b>Thèmes</b><a class="btn is-pill" href="#theme-atelier">Atelier</a><a class="btn is-pill" href="#theme-vitrine">Vitrine</a><b>Composants</b><a class="btn is-pill" href="#cat-fondations" data-cat="fondations">Fondations</a><a class="btn is-pill" href="#cat-boutons" data-cat="boutons">Boutons et liens</a><a class="btn is-pill" href="#cat-champs" data-cat="champs">Champs et formulaires</a><a class="btn is-pill" href="#cat-navigation" data-cat="navigation">Navigation</a><a class="btn is-pill" href="#cat-cartes" data-cat="cartes">Cartes, listes et tableaux</a><a class="btn is-pill" href="#cat-chiffres" data-cat="chiffres">Chiffres, dates et périodes</a><a class="btn is-pill" href="#cat-graphiques" data-cat="graphiques">Graphiques</a><a class="btn is-pill" href="#cat-messages" data-cat="messages">Messages et états</a><a class="btn is-pill" href="#cat-photos" data-cat="photos">Photos et couvertures</a><a class="btn is-pill" href="#cat-site" data-cat="site">Pour un site</a><a class="btn is-pill" href="#cat-reste" data-cat="reste">Tout le reste</a><b>Mises en situation</b><a class="btn is-pill" href="#cat-bank" data-cat="bank">Bank</a><a class="btn is-pill" href="#cat-studio" data-cat="studio">Studio</a><a class="btn is-pill" href="#cat-selecta" data-cat="selecta">Selecta</a><b>Pages entières</b><a class="btn is-pill" href="settings.html">Réglages</a><a class="btn is-pill" href="site.html">Site</a><a class="btn is-pill" href="gallery.html">Galeries Selecta</a></nav>
+  <div class="themes" id="themes"></div>
 </div>
 <template id="theme">
   <section class="theme demo">
@@ -242,17 +256,17 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="card"><h3 class="ct">Titres</h3>
       <dl class="spec is-stack">
         <dt><div class="page-head"><p class="eyebrow">Bonjour Camille</p><h2 class="title-1">Mes galeries</h2><button class="btn is-act" type="button">Nouvelle galerie</button></div></dt>
-        <dd><code>.page-head</code>La tête d’une page : <code>.eyebrow</code> le petit mot doré au-dessus, <code>.title-1</code> le titre de la page, son action à droite.</dd>
-        <dt><p class="lede">Une phrase sous le titre, à la largeur de lecture : prends ton temps, rien ne part tant que tu n’as pas fini.</p></dt>
-        <dd><code>.lede</code>La phrase qui présente la page, sous son titre.</dd>
+        <dd>La tête d’une page&nbsp;: <code>.eyebrow</code> le petit mot doré au-dessus, <code>.title-1</code> le titre de la page, son action à droite.<code>.page-head</code></dd>
+        <dt><p class="lede">Une phrase sous le titre, à la largeur de lecture&nbsp;: prends ton temps, rien ne part tant que tu n’as pas fini.</p></dt>
+        <dd>La phrase qui présente la page, sous son titre.<code>.lede</code></dd>
         <dt><h3 class="title-2">Une section</h3></dt>
-        <dd><code>.title-2</code>Le titre d’une partie de la page, au-dessus de ses cartes.</dd>
+        <dd>Le titre d’une partie de la page, au-dessus de ses cartes.<code>.title-2</code></dd>
         <dt><h4 class="title-3">Un bloc</h4></dt>
-        <dd><code>.title-3</code>Le titre d’un bloc dans une partie : une colonne, un panneau.</dd>
+        <dd>Le titre d’un bloc dans une partie&nbsp;: une colonne, un panneau.<code>.title-3</code></dd>
         <dt><h4 class="sect" style="margin: 0">Derniers posts</h4></dt>
-        <dd><code>h4.sect</code>Une partie dans une carte. Le titre d’une carte elle-même est <code>.ct</code>, comme « Titres » en haut de celle-ci.</dd>
+        <dd>Une partie dans une carte. Le titre d’une carte elle-même est <code>.ct</code>, comme «&nbsp;Titres&nbsp;» en haut de celle-ci.<code>h4.sect</code></dd>
       </dl>
-      <p class="note">Les titres n’ont pas de marge : c’est la page qui donne la place autour.</p>
+      <p class="note">Les titres n’ont pas de marge&nbsp;: c’est la page qui donne la place autour.</p>
     </div>
     <div class="card"><h3 class="ct">Icônes</h3>
       <div data-icons></div>
@@ -260,18 +274,18 @@ document.addEventListener("DOMContentLoaded", () => {
     <h2 class="cat" data-cat="boutons">Boutons et liens</h2>
     <div class="card"><h3 class="ct">Boutons <button class="btn is-act ct-tools" type="button">Nouveau voyage</button></h3>
       <dl class="spec">
-        <dt><a class="btn" href="#">Voir les opérations</a></dt><dd><code>.btn</code>Aller ailleurs : une autre page, une liste.</dd>
-        <dt><button class="btn is-act" type="button">Modifier</button></dt><dd><code>.btn.is-act</code>Agir sur ce qu’on voit, sans quitter la page.</dd>
-        <dt><button class="btn is-save" type="button">Enregistrer</button></dt><dd><code>.btn.is-save</code>L’action principale : une seule par écran.</dd>
-        <dt><button class="btn is-danger" type="button">Supprimer</button></dt><dd><code>.btn.is-danger</code>Supprimer, retirer, se déconnecter ; on demande d’abord (ds.confirm).</dd>
-        <dt><button class="btn" type="button" disabled>Indisponible</button><button class="btn is-save" type="button" disabled>Enregistré</button></dt><dd><code>disabled</code>Rien à faire pour l’instant, ou c’est déjà fait.</dd>
-        <dt><button class="btn is-icon" type="button" aria-label="Modifier"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg></button><button class="btn is-icon" type="button" aria-label="Recharger"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg></button></dt><dd><code>.btn.is-icon</code>Une icône seule, carrée, avec son nom dans aria-label.</dd>
-        <dt><a class="btn is-pill" href="#"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Opérations</a><button class="btn is-pill" type="button"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg>Modifier</button><button class="btn is-pill is-danger" type="button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Supprimer</button></dt><dd><code>.btn.is-pill</code>Plusieurs actions du même rang, chacune avec son icône : la barre de sélection, un voyage ouvert. En rouge avec <code>.is-danger</code>.</dd>
-        <dt><a class="btn is-save is-large" href="#">Réserver</a></dt><dd><code>.btn.is-large</code>Le gros bouton d’un site public ; dans un outil, il garde la taille de tous.</dd>
-        <dt><span class="note" style="margin: 0">sur la ligne du titre</span></dt><dd><code>.ct-tools</code>Ce qui agit sur une carte se met dans son titre, à droite (« Nouveau voyage » ci-dessus) : le titre reste à la même place.</dd>
+        <dt><a class="btn" href="#">Voir les opérations</a></dt><dd>Aller ailleurs&nbsp;: une autre page, une liste.<code>.btn</code></dd>
+        <dt><button class="btn is-act" type="button">Modifier</button></dt><dd>Agir sur ce qu’on voit, sans quitter la page.<code>.btn.is-act</code></dd>
+        <dt><button class="btn is-save" type="button">Enregistrer</button></dt><dd>L’action principale&nbsp;: une seule par écran.<code>.btn.is-save</code></dd>
+        <dt><button class="btn is-danger" type="button">Supprimer</button></dt><dd>Supprimer, retirer, se déconnecter&nbsp;; on demande d’abord (ds.confirm).<code>.btn.is-danger</code></dd>
+        <dt><button class="btn" type="button" disabled>Indisponible</button><button class="btn is-save" type="button" disabled>Enregistré</button></dt><dd>Rien à faire pour l’instant, ou c’est déjà fait.<code>disabled</code></dd>
+        <dt><button class="btn is-icon" type="button" aria-label="Modifier"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg></button><button class="btn is-icon" type="button" aria-label="Recharger"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg></button></dt><dd>Une icône seule, carrée, avec son nom dans aria-label.<code>.btn.is-icon</code></dd>
+        <dt><a class="btn is-pill" href="#"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Opérations</a><button class="btn is-pill" type="button"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg>Modifier</button><button class="btn is-pill is-danger" type="button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Supprimer</button></dt><dd>Plusieurs actions du même rang, chacune avec son icône&nbsp;: la barre de sélection, un voyage ouvert. En rouge avec <code>.is-danger</code>.<code>.btn.is-pill</code></dd>
+        <dt><a class="btn is-save is-large" href="#">Réserver</a></dt><dd>Le gros bouton d’un site public&nbsp;; dans un outil, il garde la taille de tous.<code>.btn.is-large</code></dd>
+        <dt><span class="note" style="margin: 0">sur la ligne du titre</span></dt><dd>Ce qui agit sur une carte se met dans son titre, à droite («&nbsp;Nouveau voyage&nbsp;» ci-dessus)&nbsp;: le titre reste à la même place.<code>.ct-tools</code></dd>
       </dl>
     </div>
-    <div class="card"><h3 class="ct">Lignes, liens et cases · 4.14.0</h3>
+    <div class="card"><h3 class="ct">Lignes, liens et cases</h3>
       <h4 class="sect is-ruled">Derniers posts</h4>
       <ul class="rows">
         <li><span class="row-title"><a href="#">Irina au studio</a><small>9 nov. · avec <a class="link" href="#">Léa</a></small></span>
@@ -279,7 +293,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <li class="is-unread"><span class="row-title">Camille a fini sa sélection<small>il y a 2 h</small></span></li>
         <li class="is-unread is-live"><span class="row-title">Léa sélectionne en ce moment<small>dernière action il y a 4 min</small></span></li>
       </ul>
-      <ul class="rows is-cards"><li class="is-link is-unread"><span class="row-title"><a href="#">Léa a travaillé sur « Mariage »</a><small>9 photos ajoutées · 2 notes</small><small>il y a 2 h</small></span></li></ul>
+      <ul class="rows is-cards"><li class="is-link is-unread"><span class="row-title"><a href="#">Léa a travaillé sur «&nbsp;Mariage&nbsp;»</a><small>9 photos ajoutées · 2 notes</small><small>il y a 2 h</small></span></li></ul>
       <a class="go-link" href="#">Tout Patreon Alexis<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
       <p class="note"><button class="box" type="button" aria-pressed="false" aria-label="Cocher"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></button>
         <button class="box" type="button" aria-pressed="true" aria-label="Décocher"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></button> une case qu’un clic enregistre, et le <a class="link" href="#">lien dans le texte</a></p>
@@ -310,25 +324,25 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     </div>
     <div class="card" id="forms-demo"><h3 class="ct">Formulaire</h3>
-      <p class="spec-k"><code>.card.is-form</code> un formulaire : <code>.field-group</code>, <code>.field-row</code>, <code>.field-note</code>, <code>.checks</code>, <code>.choices</code>, <code>.field-pair</code>, <code>.field-with-unit</code></p>
+      <p class="spec-k">Un formulaire&nbsp;: ses groupes, une ligne de boutons, la ligne sous un champ, des cases, des choix, deux dates, une unité <code>.card.is-form</code> <code>.field-group</code> <code>.field-row</code> <code>.field-note</code> <code>.checks</code> <code>.choices</code> <code>.field-pair</code> <code>.field-with-unit</code></p>
       <form class="card is-ruled is-form" data-forms="form" onsubmit="return false">
         <div class="field-group"><label class="field-label" for="demo-pw">Mot de passe</label>
           <div class="field-row"><input id="demo-pw" type="password" autocomplete="new-password"><button class="btn is-act" type="button" data-forms="show">Afficher</button><button class="btn is-act" type="button" data-forms="gen">Générer</button></div>
-          <small class="field-note">Tu le donnes toi-même ; douze lettres au moins.</small></div>
+          <small class="field-note">Tu le donnes toi-même&nbsp;; douze lettres au moins.</small></div>
         <div class="field-group"><label class="field-label" for="demo-note">Un mot sur cette galerie</label><textarea id="demo-note" rows="2" placeholder="Enregistré quand tu quittes le champ"></textarea><p class="field-note" data-forms="note">Enregistré automatiquement.</p></div>
-        <div class="field-group"><label class="field-label" for="demo-quiet">Fin d’une séance, après</label><span class="field-with-unit"><input id="demo-quiet" type="number" inputmode="numeric" min="5" max="1440" value="30" aria-describedby="demo-quiet-unit"><span class="field-unit" id="demo-quiet-unit">min sans rien faire</span></span><small class="field-note">L’unité après la case, sans script : une page faite par le serveur.</small></div>
+        <div class="field-group"><label class="field-label" for="demo-quiet">Fin d’une séance, après</label><span class="field-with-unit"><input id="demo-quiet" type="number" inputmode="numeric" min="5" max="1440" value="30" aria-describedby="demo-quiet-unit"><span class="field-unit" id="demo-quiet-unit">min sans rien faire</span></span><small class="field-note">L’unité après la case, sans script&nbsp;: une page faite par le serveur.</small></div>
         <fieldset class="checks"><legend class="field-label">Prévenir</legend><label class="check"><input type="checkbox" checked> Quand une sélection est finie</label><p class="check-hint">Un mail, une fois par sélection.</p><label class="check"><input type="checkbox"> Chaque nouvelle note</label></fieldset>
         <div class="field-group"><span class="field-label is-required" id="demo-delivery">Livraison</span><div class="choices" role="radiogroup" aria-labelledby="demo-delivery"><label class="choice"><input type="radio" name="demo-delivery" value="online" checked> <span class="choice-title">En ligne</span> <span class="choice-text">Une galerie à partager</span></label><label class="choice"><input type="radio" name="demo-delivery" value="usb"> <span class="choice-title">Sur clé</span> <span class="choice-text">Envoyée par la poste</span></label><label class="choice"><input type="radio" name="demo-delivery" value="print" disabled> <span class="choice-title">Tirages</span> <span class="choice-text">Bientôt</span></label></div></div>
         <div class="field-pair"><label for="demo-from">du</label><input id="demo-from" type="date" value="2026-11-01"><label for="demo-to">au</label><input id="demo-to" type="date" value="2026-11-30"></div>
         <p><button class="btn is-act" type="button" aria-pressed="true">Choisies</button> <button class="btn is-act" type="button" aria-pressed="false">Avec une note</button></p>
       </form>
-      <p class="note">Aussi dans ds.js : ds.rows (des lignes qu’on ouvre d’un clic, d’Entrée ou d’Espace), ds.password (Afficher, Générer), ds.autosave (un champ enregistré quand on le quitte). Une carte en barre (.card.is-bar), un pli en tête (details.fold.is-lead), une vignette de ligne (.row-thumb), un champ dans la barre de la visionneuse.</p>
+      <p class="note">Aussi&nbsp;: des lignes qu’on ouvre d’un clic, d’Entrée ou d’Espace <code class="k">ds.rows</code>&nbsp;; un mot de passe qu’on montre ou que l’appli fait <code class="k">ds.password</code>&nbsp;; un champ enregistré quand on le quitte <code class="k">ds.autosave</code>&nbsp;; une carte en barre <code class="k">.card.is-bar</code>, un pli en tête <code class="k">details.fold.is-lead</code>, une vignette de ligne <code class="k">.row-thumb</code>.</p>
     </div>
     <div class="card"><h3 class="ct">Choisir <span data-studio="period"></span></h3>
       <div class="pills"><label class="pill"><span class="pill-value"></span><select aria-label="Mois"><option>novembre 2026</option><option>octobre 2026</option><option>septembre 2026</option></select></label><label class="pill is-filter"><span class="pill-value"></span><select aria-label="Sens"><option value="">Entrées et sorties</option><option value="out" selected>Sorties</option><option value="in">Entrées</option></select></label></div>
       <h4 class="sect" style="margin-top: var(--s-16)">Catégorie de Tik Tak</h4>
       <div data-b="cats"></div>
-      <h4 class="sect" style="margin-top: var(--s-16)">Listes : un menu, une recherche</h4>
+      <h4 class="sect" style="margin-top: var(--s-16)">Listes&nbsp;: un menu, une recherche</h4>
       <div class="pills"><select aria-label="Compte"><option>Compte courant</option><option>Compte joint</option><option>Livret A</option></select><button type="button" class="combo" data-b="combo" aria-haspopup="listbox"><span class="combo-value">Ajouter à un voyage</span></button><button type="button" class="combo is-empty" data-b="combo-empty" aria-haspopup="listbox"><span class="combo-value">À classer</span></button></div>
       <div data-b="combopick" hidden></div>
       <div data-b="combopick-empty" hidden></div>
@@ -340,39 +354,37 @@ document.addEventListener("DOMContentLoaded", () => {
     <header class="top"><span class="brand">Bank</span>
       <span class="busy" role="status" aria-live="polite"><i class="spin"></i><i class="busy-ok" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.6"/></svg></i><span class="busy-share"></span><span class="busy-text"></span></span>
       <div class="tabs is-bar" role="tablist"><button type="button" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg><span class="tab-label">Comptes</span></button><button type="button" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg><span class="tab-label">Opérations</span><i class="tabn"></i></button><button type="button" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-plane"/></svg><span class="tab-label">Voyages</span></button></div><button class="btn is-icon" type="button" disabled aria-label="Rien à annuler" title="Rien à annuler"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg></button><button class="btn is-icon newver" type="button" aria-label="Recharger la page" title="Recharger la page"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg><i class="newver-pip" aria-hidden="true"></i></button><a class="btn is-icon" href="#" aria-label="Réglages" title="Réglages"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></a></header>
-    <p class="note">La barre des vues (.tabs.is-bar) passe en bas sur un téléphone ; un tap sur la vue déjà ouverte remonte en haut de la page, comme dans les applis d’un téléphone.</p>
-    <div class="bar-demo"><header class="topbar is-site"><div class="topbar-in"><a class="topbar-brand" href="#">Lyon 2026</a><nav class="topbar-nav is-center is-wide"><a class="topbar-link" href="#">Modèles</a><a class="topbar-link" href="#">Lieu</a><a class="topbar-link" href="#">Tarifs</a></nav><a class="btn is-save" href="#">Réserver</a></div></header></div>
-    <div class="card"><h3 class="ct">Le tiroir des filtres · ds.drawer</h3>
-      <p class="note">Les filtres ci-dessus sont un vrai tiroir : l’onglet « Filtres » et leur croix les ouvrent et les ferment, et l’appareil s’en souvient. Sur un téléphone, le tiroir couvre la page : Échap le ferme, Tab reste dedans, puis revient à l’onglet.</p>
-    </div>
-    <div class="card"><h3 class="ct">L’adresse · ds.route et ds.seek</h3>
-      <p class="note">Ce que la page lit après le # (un lien), puis ce que ds.route.go y écrit sans faire sauter la page : <code data-tools="route">—</code></p>
+    <p class="note">La barre des vues passe en bas sur un téléphone&nbsp;; un tap sur la vue déjà ouverte remonte en haut de la page, comme dans les applis d’un téléphone. <code class="k">.tabs.is-bar</code></p>
+    <div class="bar-demo"><header class="topbar is-site"><div class="topbar-in"><a class="topbar-brand" href="#">Lyon 2026</a><nav class="topbar-nav is-center is-wide"><a class="topbar-link" href="#">Modèles</a><a class="topbar-link" href="#">Lieu</a><a class="topbar-link" href="#">Programme</a><a class="topbar-link" href="#">FAQ</a></nav><a class="btn is-save" href="#">Réserver</a></div></header></div>
+    <div class="card"><h3 class="ct">L’adresse de la page</h3>
+      <p class="spec-k"><code>ds.route</code> et <code>ds.seek</code></p>
+      <p class="note">Ce que la page lit après le # (un lien), puis ce que ds.route.go y écrit sans faire sauter la page&nbsp;: <code data-tools="route">—</code></p>
       <div class="row"><a class="btn" href="#analyse/patreon-alexis?compte=hb">Aller à l’analyse</a><button class="btn" type="button" data-tools-go="">Revenir</button><button class="btn is-act" type="button" data-tools-seek>Retrouver l’agenda</button></div>
     </div>
     <div class="card"><a class="back-link" href="#"><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>Galeries</a>
       <h3 class="card-title" style="margin-top: var(--s-12)">Claire &amp; Hugo</h3>
-      <p class="row-place" style="margin: 0">Le lien retour, en haut d’une page ou d’une carte : la flèche de la planche, puis le nom de la page d’avant. Sur une photo, il devient le bouton du site (<code>.on-photo</code>).</p>
+      <p class="row-place" style="margin: 0">Le lien retour, en haut d’une page ou d’une carte&nbsp;: la flèche de la planche, puis le nom de la page d’avant. Sur une photo, il devient le bouton du site. <code class="k">.back-link</code> <code class="k">.on-photo</code></p>
     </div>
     <h2 class="cat" data-cat="cartes">Cartes, listes et tableaux</h2>
     <div class="card"><h3 class="ct">Résumés, parties et arbres</h3>
-      <p class="spec-k"><code>.sum-head</code>, <code>.sum-line</code>, <code>.sum-note</code> une banque de plusieurs comptes : la fin de mois estimée sous la ligne du compte, puisque sa droite porte déjà son solde ; en rouge (<code>is-bad</code>) quand elle passe sous la marge</p>
+      <p class="spec-k">Une banque de plusieurs comptes&nbsp;: la fin de mois estimée sous la ligne du compte, puisque sa droite porte déjà son solde <code>.sum-head</code> <code>.sum-line</code> <code>.sum-note</code></p>
       <div class="card is-ruled"><a class="sum-head" href="#"><span class="sum-name">BoursoBank</span><span class="sum-fig">4 210,00€</span></a>
         <a class="sum-line" href="#"><span class="sum-name">Compte courant</span><span class="sum-fig">3 120,00€</span></a><a class="sum-line" href="#"><span class="sum-name">Compte facture</span><span class="sum-fig">1 090,00€</span></a>
         <a class="sum-note" href="#">fin du mois estimée 940,00€<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
-      <p class="spec-k"><code>.sum-row</code> et <code>.sum-link</code> une banque d’un seul compte : la même fin de mois, à droite de la ligne, où il y a la place ; rouge aussi sous la marge</p>
+      <p class="spec-k">Une banque d’un seul compte&nbsp;: la même fin de mois, à droite de la ligne, où il y a la place&nbsp;; ici en rouge, sous la marge <code>.sum-row</code> <code>.sum-link</code></p>
       <div class="card is-ruled"><a class="sum-head" href="#"><span class="sum-name">Qonto</span><span class="sum-fig">1 090,00€</span></a>
-        <div class="sum-row"><a class="sum-line" href="#"><span class="sum-name">Compte facture</span></a><a class="sum-link" href="#"><span><b>940,00€</b><small>fin du mois estimée</small></span><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div></div>
-      <p class="spec-k"><code>h4.sect.is-ruled</code> et <code>.sect-sum</code> une partie et son total, puis <code>.tbl.is-dense</code> son tableau, groupé par jour</p>
+        <div class="sum-row"><a class="sum-line" href="#"><span class="sum-name">Compte facture</span></a><a class="sum-link is-bad" href="#"><span><b>−120,00€</b><small>fin du mois estimée</small></span><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div></div>
+      <p class="spec-k">Une partie et son total, puis son tableau, groupé par jour <code>h4.sect.is-ruled</code> <code>.sect-sum</code> <code>.tbl.is-dense</code></p>
       <h4 class="sect is-ruled">Factures<span class="sect-sum">ce mois <b>1 090,00€</b></span></h4>
       <div class="tbl-wrap"><table class="tbl is-dense"><tbody>
         <tr class="tbl-group"><td colspan="2"><span class="tbl-group-head"><span>Vendredi 6 novembre</span><span class="tbl-group-sum tone is-good">+1 200,00€</span></span></td></tr>
         <tr><td class="tbl-name">Loyer studio<span class="row-label">PRLV SEPA STUDIO 1106</span><span class="row-note">Novembre, charges comprises</span></td><td class="is-num">−800,00€</td></tr>
         <tr><td class="tbl-name">Patreon</td><td class="is-num">+2 000,00€</td></tr></tbody></table></div>
-      <p class="spec-k"><code>ul.rows.is-tree</code> des lignes et leurs sous-lignes, puis <code>.pager</code> les pages d’avant et d’après</p>
+      <p class="spec-k">Des lignes et leurs sous-lignes, puis les pages d’avant et d’après <code>ul.rows.is-tree</code> <code>.pager</code></p>
       <ul class="rows is-tree"><li><span class="row-title">Shopping<small>3 sous-catégories</small></span><ul class="rows"><li><span class="row-title">Vêtements</span></li><li><span class="row-title">Cadeaux</span></li></ul></li></ul>
       <nav class="pager"><a class="go-link" href="#">← Plus récentes</a><a class="go-link" href="#">Plus anciennes →</a></nav>
     </div>
-    <section class="card" data-demo-foldcard><h3 class="ct">Une carte qui se plie</h3><p class="note">Un clic sur son titre la plie, Entrée ou Espace aussi ; l’appareil s’en souvient (ds.foldCard).</p></section>
+    <section class="card" data-demo-foldcard><h3 class="ct">Une carte qui se plie</h3><p class="note">Un clic sur son titre la plie, Entrée ou Espace aussi&nbsp;; l’appareil s’en souvient. <code class="k">ds.foldCard</code></p></section>
     <div class="card is-ruled"><h3 class="card-title">Lyon 2026</h3>
       <p class="card-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>8–12 juin 2026</p>
       <p>Trois jours de prise de vue dans un hôtel particulier, avec trois modèles.</p>
@@ -381,6 +393,10 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="card-body"><h3 class="card-title">Sénégal 2027</h3><p class="card-meta">16–24 mars 2027</p><p>Neuf photographes, trois modèles, une maison au bord de la lagune.</p></div></a>
     <dl class="tiles is-compact" style="align-self: start"><div class="tile"><dt>Opérations</dt><dd>128</dd></div><div class="tile"><dt>Entrées</dt><dd>+3 225,00€</dd></div><div class="tile"><dt>Sorties</dt><dd>−1 263,08€</dd></div></dl>
     <dl class="tiles"><div class="tile" style="--n:var(--c-bleu)"><dt><i></i>Patreon</dt><dd>1 240<span class="tile-unit">membres</span></dd><span class="tile-delta is-good">+3,2 % en 30 jours</span></div><div class="tile" style="--n:var(--c-rose)"><dt><i></i>Katline</dt><dd>860<span class="tile-unit">membres</span></dd><span class="tile-delta is-bad">−1,1 % en 30 jours</span></div></dl>
+    <div class="card"><h3 class="ct">Le tiroir des filtres</h3>
+      <p class="spec-k"><code>ds.drawer</code></p>
+      <p class="note">Les filtres juste dessous sont un vrai tiroir&nbsp;: l’onglet «&nbsp;Filtres&nbsp;» et leur croix les ouvrent et les ferment, et l’appareil s’en souvient. Sur un téléphone, le tiroir couvre la page&nbsp;: Échap le ferme, Tab reste dedans, puis revient à l’onglet.</p>
+    </div>
     <div class="side-layout is-open" data-drawer="demo-side">
       <aside class="side"><div class="sidehead">Filtres<button type="button" aria-label="Fermer" data-drawer-close="demo-side"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
         <div class="filters">
@@ -398,7 +414,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </aside>
       <div class="card"><h3 class="ct">Listes</h3>
-        <p class="spec-k"><code>button.edgetab</code> l’onglet du tiroir des filtres : dans une appli, collé au bord gauche de l’écran ; ici dans la carte</p>
+        <p class="spec-k">L’onglet du tiroir des filtres&nbsp;: dans une appli, collé au bord gauche de l’écran&nbsp;; ici dans la carte <code>button.edgetab</code></p>
         <button class="edgetab" aria-expanded="true" type="button" data-drawer-toggle="demo-side"><span class="edgetab-label">Filtres</span><i class="filter-pip"></i></button>
         <h4 class="sect"><svg class="ico"><use href="#i-cal"/></svg>15 août 2026</h4>
         <ul class="rows"><li><span class="row-date">15/08</span><span class="row-title">Magasins U</span><span class="who" style="--n:var(--c-ciel)">REVOLUT</span><span class="row-value">−119,89€</span></li><li><span class="row-date">16/08</span><span class="row-title">Remboursement</span><span class="row-value" style="color:var(--good)">+25,00€</span></li></ul>
@@ -410,17 +426,21 @@ document.addEventListener("DOMContentLoaded", () => {
           <ul class="rows is-sub" style="flex: 0 0 calc(100% - var(--s-32)); margin-left: var(--s-32)"><li><span class="row-date">lun. 18h</span><span class="row-title">Pilates débutant</span></li><li><span class="row-date">jeu. 19h</span><span class="row-title">Pilates intermédiaire</span></li></ul></li>
           <li class="is-busy"><span class="row-date">22/08</span><span class="row-title">Bouygues Fibre</span><span class="row-value">−23,99€</span></li></ul>
         <h4 class="sect">Des lignes en cartes</h4>
-        <ul class="rows is-cards"><li class="rows-head"><span>2026</span><span>2 voyages · 5 jours</span></li><li class="is-link"><span class="row-title">Lille novembre</span> <span class="row-value">−412,80€</span></li><li class="is-link"><span class="row-title">Paris et Lille</span> <span class="row-value">−1 208,15€</span></li></ul>
+        <ul class="rows is-cards"><li class="rows-head"><span>2026</span><span>2 voyages · 5 jours</span></li><li class="is-link"><span class="row-title">Lille novembre<small>2 jours · −412,80€</small></span></li><li class="is-link"><span class="row-title">Paris et Lille<small>3 jours · −1 208,15€</small></span></li></ul>
         <h4 class="sect">Une liste vide</h4>
         <p class="empty-note">Rien de prévu ce mois-là.</p>
         <ul class="rows"><li class="empty-note">Aucune opération ces jours-là.</li></ul>
         <p class="empty-note is-box">Aucune galerie pour l’instant.</p>
         <h4 class="sect">Les petites marques</h4>
-        <div class="row"><i class="swatch" style="--n:var(--c-ciel)"></i><i class="swatch is-open" style="--n:var(--c-rose)"></i><i class="pip"></i><i class="spinner"></i></div>
+        <dl class="spec"><dt><i class="swatch" style="--n:var(--c-ciel)"></i></dt><dd>La couleur d’une banque, d’une catégorie<code>.swatch</code></dd>
+          <dt><i class="swatch is-open" style="--n:var(--c-rose)"></i></dt><dd>La même, pour ce qui est à venir<code>.swatch.is-open</code></dd>
+          <dt><i class="pip"></i></dt><dd>Quelque chose attend<code>.pip</code></dd>
+          <dt><i class="spinner"></i></dt><dd>En cours<code>.spinner</code></dd></dl>
       </div>
       <div class="scrim"></div>
     </div>
-    <div><h3 class="ct">Un tableau dans sa carte · .tbl-wrap.is-card</h3>
+    <div><h3 class="ct">Un tableau dans sa carte</h3>
+      <p class="spec-k"><code>.tbl-wrap.is-card</code><code>.tbl.is-cards</code></p>
       <div class="tbl-wrap is-card"><table class="tbl is-cards">
         <thead><tr><th>Galerie</th><th class="tbl-wide">Date</th><th>Clients</th><th class="is-num">Photos</th></tr></thead>
         <tbody>
@@ -429,31 +449,35 @@ document.addEventListener("DOMContentLoaded", () => {
           <tr class="is-link"><td class="tbl-main"><a class="row-link" href="#">Baptême Jules</a><span class="tbl-phone">18/10/2026</span></td><td class="tbl-wide">18/10/2026</td><td data-label="Clients">3</td><td class="tbl-end is-num">186</td></tr>
         </tbody>
       </table></div>
-      <p class="note">Une ligne s’ouvre d’un clic n’importe où (son lien, .row-link, garde le texte de la ligne) ; la deuxième s’enregistre (.is-busy). Sur un téléphone, les lignes deviennent des cartes, sans le cadre.</p>
+      <p class="note">Une ligne s’ouvre d’un clic n’importe où, son lien gardant le texte de la ligne&nbsp;; la deuxième s’enregistre. Sur un téléphone, les lignes deviennent des cartes, sans le cadre. <code class="k">.row-link</code> <code class="k">.is-busy</code></p>
     </div>
-    <div class="card"><h3 class="ct">Une liste dans sa fenêtre · .sheet.is-list <button class="btn is-act ct-tools" type="button" data-studio="listopen">Voir ses posts</button></h3>
-      <p class="note">La fenêtre garde sa hauteur d’un réseau à l’autre, 24 posts ou un seul : son haut reste en place, seule la liste défile.</p>
+    <div class="card"><h3 class="ct">Une liste dans sa fenêtre <button class="btn is-act ct-tools" type="button" data-studio="listopen">Voir ses posts</button></h3>
+      <p class="spec-k"><code>.sheet.is-list</code></p>
+      <p class="note">La fenêtre garde sa hauteur d’un réseau à l’autre, 24 posts ou un seul&nbsp;: son haut reste en place, seule la liste défile.</p>
       <div class="sheet is-list" data-studio="listsheet" hidden><div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Les posts d’Irina"><button class="sheet-close" type="button" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><div class="sheet-head"><p class="sheet-sub">Tous les posts</p><h2 class="sheet-t">Irina</h2><span data-studio="listnets"></span><h4 class="sect is-ruled">Du plus récent au plus ancien</h4></div><div class="sheet-list"><ul class="rows" data-studio="listrows"></ul></div></div></div>
     </div>
-    <div class="card demo-flow" id="build-demo"><h3 class="ct">Constructeurs · 4.18.0</h3>
-      <p class="note">ds.card, ds.tile, ds.tiles, ds.tabs, ds.meter, ds.legend : les pièces que chaque appli écrivait à la main, construites par ds.</p>
+    <div class="card demo-flow" id="build-demo"><h3 class="ct">Des pièces que ds construit</h3>
+      <p class="note">Les onglets, les cases, les chiffres en ligne, la barre et sa légende, que chaque appli écrivait à la main. <code class="k">ds.card</code><code class="k">ds.tile</code><code class="k">ds.tiles</code><code class="k">ds.tabs</code><code class="k">ds.meter</code><code class="k">ds.legend</code></p>
       <div data-build="tabs"></div>
       <div data-build="tiles"></div>
       <div class="stats"><div class="stat"><span class="stat-value">120</span><span class="stat-label">Photos</span></div><div class="stat is-accent"><span class="stat-value">34<span class="stat-unit">sur 40</span></span><span class="stat-label">Sélectionnées</span></div><div class="stat"><span class="stat-value">6<span class="stat-unit">photos</span></span><span class="stat-label">Encore possibles</span></div></div>
       <div data-build="meter"></div>
     </div>
-    <div class="card is-raised demo-flow"><h3 class="ct">Pièces génériques · 4.15.0</h3>
+    <div class="card is-raised demo-flow"><h3 class="ct">Un grand chiffre, un champ, une recherche</h3>
       <a class="big-fig" href="#"><span class="big-fig-label">Tous les comptes</span><span class="big-fig-value">12 345,67€</span><span class="big-fig-note">sur 6 comptes</span></a>
+      <a class="big-fig-link" href="#">En novembre&nbsp;: 2 345€ reçus · 1 234€ dépensés</a>
       <div class="field-group"><label class="field-label" for="demo-mail">Adresse e-mail</label><input id="demo-mail" type="email" placeholder="nom@exemple.fr"></div>
-      <span class="search-field has-help"><input type="search" placeholder="Chercher : nom, montant…" aria-label="Rechercher" aria-describedby="demo-q-help"><button type="button" class="search-clear" aria-label="Effacer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><button type="button" class="search-info" aria-expanded="false" aria-label="Ce que la recherche comprend"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg></button>
+      <span class="search-field has-help"><input type="search" placeholder="Chercher&nbsp;: nom, montant…" aria-label="Rechercher" aria-describedby="demo-q-help"><button type="button" class="search-clear" aria-label="Effacer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><button type="button" class="search-info" aria-expanded="false" aria-label="Ce que la recherche comprend"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg></button>
         <span class="search-help" id="demo-q-help" role="tooltip"><dl><dt>loyer</dt><dd>le mot, où qu’il soit</dd><dt>-amazon</dt><dd>sans ce mot</dd><dt>&gt;100</dt><dd>plus de 100€</dd></dl></span></span>
-      <p class="note">Une carte parmi d’autres (.card.is-raised), un grand chiffre (.big-fig) et ce qu’il compte dessous (.big-fig-note), l’aide d’une recherche (.search-info) ; la barre pleine d’une appli est .topbar.is-solid.</p>
+      <p class="note">Une carte parmi d’autres, un grand chiffre, ce qu’il compte dessous et la ligne du mois qui mène aux opérations, un champ, l’aide d’une recherche&nbsp;; la barre pleine d’une appli est celle de la cloche, plus bas. <code class="k">.card.is-raised</code> <code class="k">.big-fig</code> <code class="k">.big-fig-note</code> <code class="k">.big-fig-link</code> <code class="k">.search-info</code> <code class="k">.topbar.is-solid</code></p>
     </div>
     <h2 class="cat" data-cat="chiffres">Chiffres, dates et périodes</h2>
-    <div class="card"><h3 class="ct">Dire une date, un chiffre · ds.date, ds.when, ds.money…</h3><ul class="rows" data-tools="formats"></ul></div>
-    <div class="card"><h3 class="ct">Avatar · ds.avatar</h3><div class="row" data-tools="avatars"></div></div>
-    <div class="card" data-tools="step"><h3 class="ct"><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg>Dépenses par catégorie<span class="periodnav is-step ct-tools"><button class="btn is-icon" type="button" aria-label="Mois précédent"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><label class="pill"><span class="pill-value"></span><select aria-label="Mois"><option>novembre 2026</option><option>octobre 2026</option><option>septembre 2026</option></select></label><button class="btn is-icon" type="button" aria-label="Mois suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></span></h3>
-      <p class="note">Un mois entre ses flèches, au bout du titre d’une carte · .periodnav.is-step. Sur un téléphone, il passe sous le titre, les flèches aux deux bords et le mois entre elles.</p>
+    <div class="card"><h3 class="ct">Dire une date, un chiffre</h3>
+      <p class="spec-k"><code>ds.date</code><code>ds.when</code><code>ds.money</code>…</p><ul class="rows" data-tools="formats"></ul></div>
+    <div class="card"><h3 class="ct">La marque d’une banque</h3>
+      <p class="spec-k">Son initiale sur sa couleur, quand elle n’a pas de logo <code>ds.avatar</code></p><div class="row" data-tools="avatars"></div></div>
+    <div class="card" data-tools="step"><h3 class="ct"><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg>Un mois entre ses flèches<span class="periodnav is-step ct-tools"><button class="btn is-icon" type="button" aria-label="Mois précédent"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><label class="pill"><span class="pill-value"></span><select aria-label="Mois"><option>novembre 2026</option><option>octobre 2026</option><option>septembre 2026</option></select></label><button class="btn is-icon" type="button" aria-label="Mois suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></span></h3>
+      <p class="note">Au bout du titre d’une carte&nbsp;; sur un téléphone, il passe sous le titre, les flèches aux deux bords et le mois entre elles. <code class="k">.periodnav.is-step</code></p>
     </div>
     <div class="periodhead">
       <div class="periodleft"><button class="periodtitle" type="button"><h3>Novembre <span class="periodtitle-year">2026</span></h3><svg class="ico caret" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div>
@@ -464,7 +488,8 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="tabs pp-tabs" style="margin-top: var(--s-8)"><button type="button">Jour</button><button type="button" aria-selected="true">Mois</button><button type="button">Année</button><button type="button">Dates</button></div>
       <div class="grid4"><button type="button">janv.</button><button type="button">févr.</button><button type="button">mars</button><button type="button" aria-pressed="true">nov.</button></div>
     </div>
-    <div class="card"><h3 class="ct">Une tête de période stable · .periodhead.is-steady</h3>
+    <div class="card"><h3 class="ct">Une tête de période qui ne bouge pas</h3>
+      <p class="spec-k"><code>.periodhead.is-steady</code></p>
       <div class="periodhead is-steady" data-tools="steady">
         <div class="periodleft"><button class="periodtitle" type="button"><h3>Mai <span class="periodtitle-year">2026</span></h3><svg class="ico caret" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div>
         <div class="periodnav"><button class="btn is-icon" type="button" aria-label="Précédent"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button class="btn is-icon" type="button" aria-label="Suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
@@ -473,9 +498,10 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="periodleft"><button class="periodtitle" type="button"><h3>2026</h3><svg class="ico caret" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div>
         <div class="periodnav"><button class="btn is-icon is-off" type="button" aria-label="Précédent"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button class="btn is-icon is-off" type="button" aria-label="Suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
       </div>
-      <p class="note">Les flèches gardent leur place quand elles ne mènent nulle part : choisir une période ne fait rien bouger sous le titre (les opérations de Bank).</p>
+      <p class="note">Les flèches gardent leur place quand elles ne mènent nulle part&nbsp;: choisir une période ne fait rien bouger sous le titre (les opérations de Bank).</p>
     </div>
-    <div class="card"><h3 class="ct">Période des opérations · ds.datePick</h3>
+    <div class="card"><h3 class="ct">La période des opérations</h3>
+      <p class="spec-k"><code>ds.datePick</code></p>
       <div class="periodhead">
         <div class="periodleft">
           <button class="periodtitle" type="button" data-date="title"><span data-date="label"></span><svg class="ico caret" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
@@ -483,43 +509,58 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="periodnav"><button class="btn" type="button" data-date="prev" aria-label="Période précédente">‹</button><button class="btn" type="button" data-date="next" aria-label="Période suivante">›</button></div>
       </div>
-      <p class="row-place" style="margin: 0">Le titre ouvre le choix : une période rapide, ou un jour, un mois, une année, deux dates ; les flèches avancent d’autant. <span data-date="read"></span></p>
+      <p class="row-place" style="margin: 0">Le titre ouvre le choix&nbsp;: une période rapide, ou un jour, un mois, une année, deux dates&nbsp;; les flèches avancent d’autant. <span data-date="read"></span></p>
     </div>
-    <div class="card"><h3 class="ct">Dates du voyage · ds.datePick en place</h3>
-      <p class="row-place" style="margin: 0 0 var(--s-10)">Vendée 2026 : <b data-date="trip-read"></b></p>
+    <div class="card"><h3 class="ct">Les dates d’un voyage</h3>
+      <p class="spec-k"><code>ds.datePick</code>, ouvert dans la page</p>
+      <p class="row-place" style="margin: 0 0 var(--s-10)">Vendée 2026&nbsp;: <b data-date="trip-read"></b></p>
       <div data-date="trip"></div>
     </div>
     <h2 class="cat" data-cat="graphiques">Graphiques</h2>
-    <div class="card"><h3 class="ct">Dépenses par catégorie · ds.chart.donut</h3>
+    <div class="card"><h3 class="ct">Dépenses par catégorie</h3>
+      <p class="spec-k"><code>ds.chart.donut</code></p>
       <div class="pills" style="margin-bottom: var(--s-14)"><label class="pill"><span class="pill-value"></span><select data-date="pie-month" aria-label="Mois"></select></label></div>
       <div data-date="pie"></div>
       <ul class="rows" data-date="pie-ops" style="margin-top: var(--s-14)"></ul>
     </div>
-    <div class="card"><h3 class="ct">Entrées et sorties · ds.chart.bars en paires</h3>
+    <div class="card"><h3 class="ct">Entrées et sorties</h3>
+      <p class="spec-k"><code>ds.chart.bars</code>, en paires</p>
       <div data-date="flows"></div>
       <p class="row-place" data-date="flows-read" style="margin: var(--s-12) 0 0"></p>
     </div>
-    <div class="card"><h3 class="ct">Cours d’une ligne · ds.chart.line haute</h3><div data-studio="price"></div></div>
-    <div class="card"><h3 class="ct">Le solde au fil du mois · ds.chart.line avec now</h3><div data-studio="ahead"></div></div>
-    <div class="card"><h3 class="ct">Agenda · ds.calendar</h3><div data-studio="calendar"></div></div>
+    <div class="card"><h3 class="ct">Le cours d’une action</h3>
+      <p class="spec-k"><code>ds.chart.line</code>, haute</p><div data-studio="price"></div></div>
+    <div class="card"><h3 class="ct">Le solde au fil du mois</h3>
+      <p class="spec-k"><code>ds.chart.line</code> avec aujourd’hui (<code>now</code>)</p><div data-studio="ahead"></div></div>
+    <div class="card"><h3 class="ct">Agenda</h3>
+      <p class="spec-k"><code>ds.calendar</code></p><div data-studio="calendar"></div></div>
     <h2 class="cat" data-cat="messages">Messages et états<small>Bulles, fenêtres, messages durables, synchros, premier chargement.</small></h2>
+    <p class="spec-k">Un message qui reste&nbsp;: réussi, puis en échec <code>.msg</code></p>
     <div class="msg is-good"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span class="txt"><b>Synchronisé.</b> 3 comptes lus.</span></div>
     <div class="msg is-bad"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><span class="txt"><b>BoursoBank n’a pas répondu.</b> <small>Nouvel essai dans 10 minutes.</small></span></div>
+    <p class="spec-k">Les bulles qui passent&nbsp;: en cours, réussie avec «&nbsp;Annuler&nbsp;», en échec avec «&nbsp;Réessayer&nbsp;» <code>ds.toast</code></p>
     <div class="toasts">
       <div class="toast is-busy" role="status"><span class="mark" aria-hidden="true"></span><span class="txt">Lecture des banques… 4/7</span><button type="button" class="toast-close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
       <div class="toast is-good" role="status"><span class="mark" aria-hidden="true"></span><span class="txt">Loisirs › Restaurant pour Tik Tak</span><button type="button" class="act">Annuler</button><button type="button" class="toast-close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
       <div class="toast is-bad" role="alert"><span class="mark" aria-hidden="true"></span><span class="txt">BoursoBank n’a pas répondu</span><button type="button" class="act">Réessayer</button><button type="button" class="toast-close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     </div>
-    <div class="dialog" role="dialog" aria-label="Exemple de fenêtre"><h2 class="dialog-t">Supprimer le voyage « Vendée 2026 » ?</h2><p class="dialog-text">Ses opérations restent, sans voyage.</p><div class="dialog-b"><button type="button" class="btn dialog-no">Annuler</button><button type="button" class="btn dialog-ok is-danger">Supprimer</button></div></div>
+    <p class="spec-k">La fenêtre qui demande avant de supprimer <code>ds.confirm</code></p>
+    <div class="dialog" role="dialog" aria-label="Exemple de fenêtre"><h2 class="dialog-t">Supprimer le voyage «&nbsp;Vendée 2026&nbsp;»&nbsp;?</h2><p class="dialog-text">Ses opérations restent, sans voyage.</p><div class="dialog-b"><button type="button" class="btn dialog-no">Annuler</button><button type="button" class="btn dialog-ok is-danger">Supprimer</button></div></div>
+    <p class="spec-k">À essayer&nbsp;: la roue de la barre Bank, plus haut, qui charge, un chargement en échec, une source en panne <code>ds.busy</code> <code>ds.trouble</code></p>
     <div class="row"><button class="btn" type="button" data-demo="busy">Charger</button><button class="btn" type="button" data-demo="busyfail">Chargement en échec</button><button class="btn" type="button" data-demo="trouble">Source en panne</button></div>
-    <div class="card"><h3 class="ct">L’état des sources · ds.status</h3><footer data-tools="status"></footer></div>
-    <div class="card"><h3 class="ct">Les synchros · ds.jobs</h3><div class="settings" data-tools="jobs"></div></div>
-    <div class="card"><h3 class="ct">Les notifications · ds.notifications</h3><div class="settings" data-tools="notify"></div></div>
-    <div class="card"><h3 class="ct">Les connexions · .conn</h3><div class="settings">
+    <div class="card"><h3 class="ct">L’état des sources</h3>
+      <p class="spec-k"><code>ds.status</code></p><footer data-tools="status"></footer></div>
+    <div class="card"><h3 class="ct">Les synchros</h3>
+      <p class="spec-k"><code>ds.jobs</code></p><div class="settings" data-tools="jobs"></div></div>
+    <div class="card"><h3 class="ct">Les notifications</h3>
+      <p class="spec-k"><code>ds.notifications</code></p><div class="settings" data-tools="notify"></div></div>
+    <div class="card"><h3 class="ct">Les connexions</h3>
+      <p class="spec-k"><code>.conn</code></p><div class="settings">
       <div class="conn"><span class="name"><i class="sync-dot is-good" aria-hidden="true"></i>BoursoBank</span><span class="det">3 comptes, accès jusqu’au 14 févr. 2027</span><a href="#">Renouveler</a></div>
-      <div class="conn"><span class="name"><i class="sync-dot is-bad" aria-hidden="true"></i>Fortuneo</span><span class="det is-bad">Code refusé : la banque en enverra un autre demain</span><a href="#" role="button">Réessayer</a></div>
+      <div class="conn"><span class="name"><i class="sync-dot is-bad" aria-hidden="true"></i>Fortuneo</span><span class="det is-bad">Code refusé&nbsp;: la banque en enverra un autre demain</span><a href="#" role="button">Réessayer</a></div>
     </div></div>
-    <div class="card"><h3 class="ct">Le flux en direct · ds.stream</h3>
+    <div class="card"><h3 class="ct">Le flux en direct</h3>
+      <p class="spec-k">Ce que le serveur envoie, à mesure <code>ds.stream</code></p>
       <div class="row"><button class="btn is-act" type="button" data-tools="stream">Suivre le serveur</button></div>
       <ul class="rows" data-tools="streamed"></ul>
     </div>
@@ -538,20 +579,20 @@ document.addEventListener("DOMContentLoaded", () => {
       </details>
       </div>
       <div class="row" style="margin-top: var(--s-12)">
-        <form data-confirm="Supprimer ce client ? Cette action est irréversible." data-confirm-ok="Supprimer" data-demo-form><button class="btn is-danger" type="submit">Supprimer un client</button></form>
+        <form data-confirm="Supprimer ce client&nbsp;? Cette action est irréversible." data-confirm-ok="Supprimer" data-demo-form><button class="btn is-danger" type="submit">Supprimer un client</button></form>
         <button class="btn is-busy" type="button" disabled>Envoi…</button>
       </div>
+      <p class="spec-k">Des plis qu’on ouvre, dont l’appareil se souvient <code>details.fold</code>&nbsp;; un formulaire qui demande avant de supprimer <code>data-confirm</code>&nbsp;; un bouton qui travaille <code>.btn.is-busy</code></p>
+      <h4 class="sect is-ruled" style="margin-top: var(--s-24)">Dire un écart, une date</h4>
+      <p>Fin du mois estimée&nbsp;: 412,34€, <span class="tone is-good">+112,34€</span> par rapport à la marge, <span class="tone is-bad">−111,00€</span> le mois prochain&nbsp;; abonnés <span class="delta is-good">+12</span> en 7 jours, <span class="delta is-bad">−3</span> en 30 jours, <span class="delta">0</span> hier.</p>
+      <p class="note">Une note sous un bloc, à la taille de son thème. <code class="k">.note</code></p>
+      <p class="note is-faint">Plus discrète encore&nbsp;: un compte, un état, «&nbsp;9 / 40 photos&nbsp;». <code class="k">.note.is-faint</code></p>
+      <dl class="facts" id="kit-demo"><div><dt>Une échéance <code class="k">ds.date</code></dt><dd data-kit="relative"></dd></div><div><dt>Un jour en titre <code class="k">ds.date</code></dt><dd data-kit="heading"></dd></div>
+        <div><dt>Une durée <code class="k">ds.duration</code></dt><dd>1 an et 3 mois</dd></div><div><dt>Un rythme <code class="k">ds.every</code></dt><dd>toutes les 2 h</dd></div><div><dt>Une liste <code class="k">ds.list</code></dt><dd>Léa, Irina et Zoé</dd></div></dl>
+      <p class="note">Aussi&nbsp;: chercher sans accents ni capitales <code class="k">ds.text</code>, accorder un mot <code class="k">ds.plural</code> <code class="k">ds.count</code>, compter depuis une date <code class="k">ds.since</code>, avancer d’un mois <code class="k">ds.day</code>, garder un choix sur l’appareil <code class="k">ds.store</code>, relire à intervalles <code class="k">ds.poll</code>, relire quand la page revient <code class="k">ds.onSeen</code>, le premier chargement <code class="k">ds.boot</code>, un lien vers un autre site <code class="k">ds.ext</code>&nbsp;; une période qui retient son choix <code class="k">ds.periodPick</code>.</p>
     </div>
-    <div class="card"><h3 class="ct">Petits outils · 4.17.0</h3>
-      <p>Fin du mois estimée : 412,34€, <span class="tone is-good">+112,34€</span> par rapport à la marge, <span class="tone is-bad">−111,00€</span> le mois prochain ; abonnés <span class="delta is-good">+12</span> en 7 jours, <span class="delta is-bad">−3</span> en 30 jours, <span class="delta">0</span> hier.</p>
-      <p class="note">Une note sous un bloc, à la taille de son thème.</p>
-      <p class="note is-faint">Plus discrète encore : un compte, un état, « 9 / 40 photos ».</p>
-      <dl class="facts" id="kit-demo"><div><dt>ds.date relative</dt><dd data-kit="relative"></dd></div><div><dt>ds.date heading</dt><dd data-kit="heading"></dd></div>
-        <div><dt>ds.duration</dt><dd>1 an et 3 mois</dd></div><div><dt>ds.every</dt><dd>toutes les 2 h</dd></div><div><dt>ds.list</dt><dd>Léa, Irina et Zoé</dd></div></dl>
-      <p class="note">Aussi dans ds.js : ds.text (fold, matches, compare, slug), ds.plural, ds.count, ds.since, ds.day.addMonths, monthEnd, diff, ds.store, ds.poll, ds.onSeen, ds.boot, ds.ext ; ds.periodPick retient son choix avec key.</p>
-    </div>
-    <div class="card" id="gestures-demo"><h3 class="ct">Gestes · 4.20.0</h3>
-      <p class="note">Ce que chaque appli écrivait pour elle : annuler, cocher tout de suite, copier, ouvrir plusieurs liens, une fenêtre sous un bouton, arriver et partir, redessiner sans perdre sa place, chercher et filtrer.</p>
+    <div class="card" id="gestures-demo"><h3 class="ct">Gestes</h3>
+      <p class="note">Ce que chaque appli écrivait pour elle&nbsp;: annuler et refaire, copier, la cloche et son panneau sous la barre, chercher et filtrer. <code class="k">ds.undo</code> <code class="k">data-copy</code> <code class="k">ds.pop</code> <code class="k">ds.query</code></p>
       <p><button class="btn is-icon" id="g-undo" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg></button>
         <button class="btn is-icon" id="g-redo" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-redo"/></svg></button>
         <button class="btn is-act" type="button" data-gestures="change">Changer la catégorie</button>
@@ -562,25 +603,26 @@ document.addEventListener("DOMContentLoaded", () => {
             <ul class="rows" id="g-lines"><li class="is-unread"><span class="row-title">Camille a fini sa sélection sur la galerie «&nbsp;Mariage Camille et Théo&nbsp;»<small>il y a 2 h</small></span></li><li class="is-unread"><span class="row-title">Léa a écrit 3 notes sur la galerie «&nbsp;Portraits de Léa en lumière du nord&nbsp;»<small>il y a 5 h</small></span></li><li><span class="row-title">Hugo a choisi 12 photos sur la galerie «&nbsp;Séance d’été au bord du lac&nbsp;»<small>hier à 21h05</small></span></li><li><span class="row-title">Zoé a maintenant accès à la galerie «&nbsp;Mariage Zoé et Arthur à Lyon&nbsp;»<small>hier à 18h40</small></span></li><li><span class="row-title">Mail «&nbsp;photos prêtes&nbsp;» envoyé à Zoé pour la galerie «&nbsp;Mariage Zoé et Arthur à Lyon&nbsp;»<small>le 28 novembre à 10h12</small></span></li></ul>
             <a class="pop-foot" href="#"><span id="g-foot">Tout voir, 14&nbsp;notifications</span><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div></div>
       </nav></div></header>
-      <p class="note">La cloche de Selecta (ds.pop) : un panneau sous un bouton de la barre, qui descend jusqu’au bas de l’écran. Ses cinq lignes s’y voient entières tant que l’écran les tient ; sinon elles défilent, la dernière coupée au milieu sous un fondu, jamais au ras du pied (8.7.1). <button class="btn" type="button" id="g-twenty" aria-pressed="false">Vingt lignes</button></p>
+      <p class="note">La cloche de Selecta&nbsp;: un panneau sous un bouton de la barre, qui descend jusqu’au bas de l’écran. Ses cinq lignes s’y voient entières tant que l’écran les tient&nbsp;; sinon elles défilent, la dernière coupée au milieu sous un fondu, jamais au ras du pied. <button class="btn" type="button" id="g-twenty" aria-pressed="false">Vingt lignes</button></p>
       <div class="filter-chips" id="g-chips"></div>
       <span class="search-field"><input type="search" id="g-q" value="cafe -amazon" aria-label="Chercher"></span>
       <ul class="rows" id="g-rows"><li><span class="row-title">Café de la Gare</span><span class="row-note">avec Léa</span></li><li><span class="row-title">Amazon Prime</span></li><li><span class="row-title">Boulangerie Paul</span><span class="row-note">un café</span></li></ul>
       <p class="note" id="g-said"></p>
-      <p class="note">Aussi : ds.toast({key}) (une bulle par sujet), ds.optimistic, ds.openAll, ds.enter et ds.leave, ds.redraw, ds.suggest, ds.query (le langage de recherche de Bank), ds.filters (le panneau de filtres de Bank et Studio).</p>
+      <p class="note">Aussi&nbsp;: une bulle par sujet <code class="k">ds.toast({key})</code>, une action montrée faite avant la réponse du serveur <code class="k">ds.optimistic</code>, ouvrir plusieurs liens <code class="k">ds.openAll</code>, arriver et partir <code class="k">ds.enter</code> <code class="k">ds.leave</code>, redessiner sans perdre sa place <code class="k">ds.redraw</code>, proposer en tapant <code class="k">ds.suggest</code>, le panneau de filtres de Bank et Studio <code class="k">ds.filters</code>.</p>
     </div>
-    <div class="card" data-keep><h3 class="ct">Garder sa place · ds.keepPlace <button class="btn is-act ct-tools" type="button">Ajouter au-dessus</button></h3>
-      <p class="note">Une page redessinée quand des données arrivent : les lignes venues au-dessus ne poussent pas celle qu’on lit. Descends dans la liste, puis ajoute.</p>
+    <div class="card" data-keep><h3 class="ct">Garder sa place <button class="btn is-act ct-tools" type="button">Ajouter au-dessus</button></h3>
+      <p class="note">Une page redessinée quand des données arrivent&nbsp;: les lignes venues au-dessus ne poussent pas celle qu’on lit. Descends dans la liste, puis ajoute. <code class="k">ds.keepPlace</code></p>
       <ul class="rows"><li><span class="row-date">09h00</span><span class="row-title">Shooting avec Léa</span></li><li><span class="row-date">11h30</span><span class="row-title">Retouches de la série</span></li><li><span class="row-date">14h00</span><span class="row-title">Rendez-vous comptable</span></li><li><span class="row-date is-none">—</span><span class="row-title">Poster la série Ksenia</span></li><li><span class="row-date">18h00</span><span class="row-title">Pilates</span></li></ul>
     </div>
     <h2 class="cat" data-cat="photos">Photos et couvertures</h2>
-    <div class="card"><h3 class="ct">Visionneuse · ds.viewer <button class="btn is-act ct-tools" type="button" data-photo="open">Ouvrir</button></h3>
-      <p class="row-place" style="margin: 0">La croix, le voile ou Échap la ferment ; les flèches, ← → ou le doigt tournent les photos, tirée vers le bas elle se ferme. Les deux voisines se chargent d’avance ; la quatrième se fait attendre, pour voir la roue.</p>
+    <div class="card"><h3 class="ct">Visionneuse <button class="btn is-act ct-tools" type="button" data-photo="open">Ouvrir</button></h3>
+      <p class="row-place" style="margin: 0">La croix, le voile ou Échap la ferment&nbsp;; les flèches, ← → ou le doigt tournent les photos, tirée vers le bas elle se ferme. Les deux voisines se chargent d’avance&nbsp;; la quatrième se fait attendre, pour voir la roue. <code class="k">ds.viewer</code></p>
       <p class="row-place" style="margin: var(--s-8) 0 0; color: var(--accent-text)" data-photo="seen">Aucune photo montrée.</p>
     </div>
-    <div class="card"><h3 class="ct">Photos d’un post · ds.viewer.thumb</h3>
-      <p class="row-place" style="margin: 0 0 var(--s-12)">Au début de la ligne d’un post : sa première photo, combien il en a, la marque d’une vidéo ; un clic les ouvre toutes dans la visionneuse. Un post sans photo garde un carré vide, pour que les lignes restent alignées. Plus petite dans un classement (<code>.rank.has-thumb</code>).</p>
-      <p class="row-place" style="margin: 0 0 var(--s-12)">Une ligne jugée (<code>ul.rows.is-scored</code>) : ses photos, son nom et sa date, ses chiffres (<code>.row-figs</code>), son verdict. Sur un ordinateur tout tient sur une ligne ; sur un téléphone, le nom prend la place à côté des photos, sur deux lignes au plus, et les chiffres passent dessous, pour chaque ligne.</p>
+    <div class="card"><h3 class="ct">Photos d’un post</h3>
+      <p class="spec-k"><code>ds.viewer.thumb</code></p>
+      <p class="row-place" style="margin: 0 0 var(--s-12)">Au début de la ligne d’un post&nbsp;: sa première photo, combien il en a, la marque d’une vidéo&nbsp;; un clic les ouvre toutes dans la visionneuse. Un post sans photo garde un carré vide, pour que les lignes restent alignées. Plus petite dans un classement. <code class="k">.rank.has-thumb</code></p>
+      <p class="row-place" style="margin: 0 0 var(--s-12)">Une ligne jugée&nbsp;: ses photos, son nom et sa date, ses chiffres, son verdict <code class="k">ul.rows.is-scored</code> <code class="k">.row-figs</code>. Sur un ordinateur tout tient sur une ligne&nbsp;; sur un téléphone, le nom prend la place à côté des photos, sur deux lignes au plus, et les chiffres passent dessous, pour chaque ligne.</p>
       <ul class="rows is-scored" data-photo="posts"></ul>
       <ol class="rank has-thumb" data-photo="rank" style="margin-top: var(--s-16)">
         <li class="is-top"><span class="rank-n">1</span><div class="rank-name"><span class="rank-t">Le col au matin</span><small>25 nov.</small></div><span class="verdict is-good" title="par rapport à un post habituel">fort</span></li>
@@ -588,20 +630,23 @@ document.addEventListener("DOMContentLoaded", () => {
         <li><span class="rank-n">3</span><div class="rank-name"><span class="rank-t">Annonce du workshop</span><small>17 nov.</small></div><span class="verdict is-bad" title="par rapport à un post habituel">faible</span></li>
       </ol>
     </div>
-    <div class="card"><h3 class="ct">Stories d’un jour · ds.viewer.strip</h3>
-      <p class="row-place" style="margin: 0 0 var(--s-12)">Une vignette au format d’une story pour chacune, ses vues dessous, une barre à son pied de la couleur de son verdict (<code>.thumb-strip</code>) ; la meilleure cerclée d’or ; un clic les ouvre dans la visionneuse, à celle-là. Une story sans photo garde une vignette vide.</p>
+    <div class="card"><h3 class="ct">Stories d’un jour</h3>
+      <p class="spec-k"><code>ds.viewer.strip</code></p>
+      <p class="row-place" style="margin: 0 0 var(--s-12)">Une vignette au format d’une story pour chacune, ses vues dessous, une barre à son pied de la couleur de son verdict&nbsp;; la meilleure cerclée d’or&nbsp;; un clic les ouvre dans la visionneuse, à celle-là. Une story sans photo garde une vignette vide. <code class="k">.thumb-strip</code></p>
       <div data-photo="strip"></div>
     </div>
-    <div class="card"><h3 class="ct">Grille de photos · ds.photogrid</h3>
-      <div class="row" style="justify-content: space-between; margin-bottom: var(--s-12)"><span class="row-place">En colonnes de même hauteur ; un clic ouvre la visionneuse (<code>data-viewer</code>).</span>
+    <div class="card"><h3 class="ct">Grille de photos</h3>
+      <p class="spec-k"><code>ds.photogrid</code></p>
+      <div class="row" style="justify-content: space-between; margin-bottom: var(--s-12)"><span class="row-place">En colonnes de même hauteur&nbsp;; un clic ouvre la visionneuse. <code class="k">data-viewer</code></span>
         <label class="photogrid-zoom"><svg class="ico" aria-hidden="true"><use href="#i-zoom-out"/></svg><input type="range" class="zoom-slider" data-photo="zoom" aria-label="Taille des photos"><svg class="ico" aria-hidden="true"><use href="#i-zoom-in"/></svg></label></div>
       <div class="photogrid" data-photo="grid" data-viewer data-viewer-label="Photos de démonstration"></div>
     </div>
-    <div class="card" id="photokit-demo"><h3 class="ct">Kit photo · 4.21.0</h3>
+    <div class="card" id="photokit-demo"><h3 class="ct">Recevoir des photos</h3>
+      <p class="spec-k">Le dépôt, la liste des envois, la grille d’où l’on choisit <code>.dropzone</code> <code>.upload-list</code> <code>ds.selection</code></p>
       <div class="dropzone" id="pk-drop"><p>Glisse tes photos ici</p><button class="btn is-save" type="button">Choisir des fichiers</button></div>
       <ul class="rows is-cards upload-list"><li class="upload-row"><span class="upload-row-name">IMG_0412.jpg</span><span class="meter" role="progressbar" aria-valuenow="64" aria-label="IMG_0412.jpg"><i style="width: 64%"></i></span><span class="upload-row-status"></span></li><li class="upload-row"><span class="upload-row-name">IMG_0413.jpg</span><span class="meter" role="progressbar" aria-valuenow="100" aria-label="IMG_0413.jpg"><i style="width: 100%"></i></span><span class="upload-row-status">✓</span></li><li class="upload-row"><span class="upload-row-name">IMG_0414.jpg</span><span class="meter" role="progressbar" aria-valuenow="100" aria-label="IMG_0414.jpg"><i style="width: 100%"></i></span><span class="upload-row-status is-bad">Échec</span><button class="btn is-act" type="button">Réessayer</button></li></ul>
       <div class="photogrid is-flush" id="pk-grid"></div>
-      <p class="note">Une case sur chaque photo (Maj pour toute une plage), l’anneau doré des choisies, les boutons sur le voile, la roue pendant le travail, une légende au pied. Aussi : ds.upload (la file d’envoi, un gros fichier en morceaux avec part), ds.photogrid({layoutKey, layouts}), ds.images.renew, .thumb-x, .photo-frame, .viewer-bar.is-tools.</p>
+      <p class="note">Une case sur chaque photo (Maj pour toute une plage), l’anneau doré des choisies, les boutons sur le voile, la roue pendant le travail, une légende au pied. Aussi&nbsp;: la file d’envoi, un gros fichier en morceaux <code class="k">ds.upload</code>, une grille qui retient sa disposition <code class="k">ds.photogrid({layoutKey, layouts})</code>, des liens de photos refaits avant qu’ils expirent <code class="k">ds.images.renew</code>.</p>
     </div>
     <section class="hero is-parallax"><img class="hero-img" alt="" data-scene="1" width="1600" height="1000">
       <a class="back-link on-photo" href="#"><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>Événements</a>
@@ -615,61 +660,72 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="card is-ruled"><h3 class="ct">Pour un site</h3>
       <div class="row"><span class="badge">Réservations ouvertes</span><span class="badge is-bad">Complet</span><span class="badge is-soft">Bientôt</span><span class="badge is-done">Terminé</span></div>
       <div class="row" style="margin-top: var(--s-10)"><a class="btn" href="#">← Événements</a><button class="btn is-act" type="button">Instagram</button><button class="btn is-danger" type="button">Retirer</button></div>
-      <header class="section-head" style="margin-top: var(--s-24)"><h2>Tarifs</h2><p class="section-sub">Une expérience tout compris</p></header>
+      <header class="section-head" style="margin-top: var(--s-24)"><h2>The venue</h2><p class="section-sub">Every room made to inspire</p></header>
       <footer class="site-footer"><p>© 2026 Alexis Paoleschi</p><nav><a href="#">alexispaoleschi.com</a></nav></footer>
     </div>
     <h2 class="cat" data-cat="reste">Tout le reste<small>Chaque autre classe du design system, pour qu’aucune ne manque.</small></h2>
-    <div class="card" id="rest-demo"><h3 class="ct">Le reste · tout ce que ds dessine</h3>
-      <h4 class="sect">Petits ajustements · 4.26.1</h4>
+    <div class="card" id="rest-demo"><h3 class="ct">Le reste, pièce par pièce</h3>
+      <h4 class="sect">Petits ajustements</h4>
+      <p class="spec-k">Un drapeau devant un nom, une colonne plus discrète, une note sous une case ou après elle <code>.flag</code> <code>.is-quiet</code> <code>.cell-note</code></p>
       <div class="tbl-wrap"><table class="tbl"><tbody><tr><td><span class="flag">🇫🇷</span>Léa</td><td class="is-quiet">Courses</td><td>2 jours<small class="cell-note">prévu 28 nov.</small></td><td>12 jours<small class="cell-note is-inline">· à publier</small></td></tr></tbody></table></div>
+      <p class="spec-k">Une ligne dont le lieu passe dessous <code>.row-break</code></p>
       <ul class="rows"><li><span class="row-title">Séance photo<small>14h – 16h</small></span><span class="tag">Katline</span><i class="row-break" aria-hidden="true"></i><span class="row-place">Studio de Lyon</span></li></ul>
-      <h4 class="sect">Des règles, des groupes · 4.26.0</h4>
+      <h4 class="sect">Des règles, des groupes</h4>
+      <p class="spec-k">Des groupes côte à côte <code>.groups</code></p>
       <div class="groups"><div><h4 class="sect">BoursoBank</h4><p class="note">Compte joint, Livret A</p></div><div><h4 class="sect">Revolut</h4><p class="note">Compte courant</p></div></div>
+      <p class="spec-k">Une phrase mise à part <code>.apart</code></p>
       <div class="apart"><p class="lede">Supprimés, ils ne reviennent pas aux prochaines lectures.</p></div>
+      <p class="spec-k">Des règles dans un pli : un nom, où il va, combien ; une règle ignorée, barrée <code>.fold-t</code> <code>.fold-d</code> <code>.pair</code></p>
       <div class="folds"><details class="fold" open><summary><span class="fold-t">Apprises</span><span class="fold-n">3</span></summary>
-        <p class="fold-d">Apprises de tes choix : la prochaine opération du marchand ira au même endroit.</p>
+        <p class="fold-d">Apprises de tes choix&nbsp;: la prochaine opération du marchand ira au même endroit.</p>
         <div class="pair"><span class="pair-k">Super U <small>SUPER U 0412</small></span><span class="pair-v">Courses</span><span class="pair-n">Dépense · 12 opérations</span></div>
         <div class="pair"><span class="pair-k">Rapprochement</span><a class="pair-v" href="#">48 opérations</a><span class="pair-n is-wide">Deux opérations de même montant entre tes comptes se répondent.</span></div>
-        <div class="pair is-off"><span class="pair-k">Dakar</span><span class="pair-v">Voyages</span><span class="pair-n">ignorée : un lieu seul ne dit pas le commerçant</span></div>
+        <div class="pair is-off"><span class="pair-k">Dakar</span><span class="pair-v">Voyages</span><span class="pair-n">ignorée&nbsp;: un lieu seul ne dit pas le commerçant</span></div>
       </details></div>
+      <p class="spec-k">La seconde ligne d’une opération, sous elle <code>tr.is-cont</code></p>
       <div class="tbl-wrap"><table class="tbl"><tbody><tr><td>12 nov.</td><td>Carrefour</td><td class="tone is-bad">−42,10€</td></tr><tr class="is-cont"><td></td><td colspan="2"><span class="tone is-gold">à classer</span></td></tr></tbody></table></div>
-      <h4 class="sect">Petites pièces · 4.25.0</h4>
-      <a class="big-fig" href="#"><span class="big-fig-label">Tous les comptes</span><span class="big-fig-value">12 345€</span></a>
-      <a class="big-fig-link" href="#">En novembre : 2 345€ reçus · 1 234€ dépensés</a>
-      <div class="card is-ruled"><a class="sum-head" href="#"><span class="sum-name">BoursoBank</span><span class="sum-fig">4 210,00€</span></a>
-        <a class="sum-line" href="#"><span class="sum-name">Compte facture</span><span class="sum-fig">412,00€</span></a>
-        <a class="sum-note is-bad" href="#">fin du mois estimée −120,00€<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+      <h4 class="sect">Petites pièces</h4>
+      <p class="spec-k">Une partie et une note à son bout <code>.sect-note</code></p>
       <h4 class="sect">Actions Air Liquide <span class="sect-note tone is-good">+1,2 % à 17h</span></h4>
+      <p class="spec-k">Deux heures et leur durée sur une ligne&nbsp;: le matin, le soir <code>.figline</code></p>
       <p class="figline"><span>☀ <b>7h52 → 8h40</b><i>48 min</i></span><span><b>16h10 → 17h02</b><i>52 min</i> ☾</span></p>
-      <p>Les tons d’un mot : <span class="tone is-gold">en attente</span>, <span class="tone is-ink">ce chiffre</span>, <span class="tone is-strong">ce total</span>, <span class="tone is-mid">pas vu</span>.
-        Un lien et sa seconde ligne : <a class="link" href="#">Retour de Lisbonne<small>remboursement</small></a>
-        Les profils d’une personne : <a class="icon-link" href="#" aria-label="Instagram"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg></a><a class="icon-link" href="#" aria-label="Site"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg></a></p>
+      <p>Les tons d’un mot&nbsp;: <span class="tone is-gold">en attente</span>, <span class="tone is-ink">ce chiffre</span>, <span class="tone is-strong">ce total</span>, <span class="tone is-mid">pas vu</span>.
+        Un lien et sa seconde ligne&nbsp;: <a class="link" href="#">Retour de Lisbonne<small>remboursement</small></a>
+        Les profils d’une personne&nbsp;: <a class="icon-link" href="#" aria-label="Instagram"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg></a><a class="icon-link" href="#" aria-label="Site"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg></a></p>
+      <p class="spec-k">Un voyage en carte&nbsp;: son total, ce qui est remboursé, ses parts <code>.row-line</code> <code>.parts</code> <code>.phone-break</code></p>
       <ul class="rows is-cards"><li><span class="row-title">Lisbonne<small>3 → 7 mai · 5 jours<span class="phone-break"><span class="sep"> · </span>248,00€ par jour · 12 opérations</span></small></span><span class="row-value">−1 240,00€</span>
         <span class="row-line tone is-good">Remboursé 120,00€</span>
         <div class="parts is-ruled"><div class="is-head"><span><i class="swatch" style="--n: var(--c-ciel)" aria-hidden="true"></i>Transport</span><span>−412,00€</span></div>
           <div class="is-sub"><span>Avion</span><span>−312,00€</span></div><div class="is-sub"><span>Métro</span><span>−100,00€</span></div>
           <div class="is-head"><span><i class="swatch" style="--n: var(--c-rose)" aria-hidden="true"></i>Logement</span><span>−828,00€</span></div>
           <div class="is-head is-good"><span>Remboursé</span><span>+120,00€</span></div></div></li></ul>
-      <p class="note">Les pages de la vitrine : <a class="link" href="settings.html">les réglages</a>, <a class="link" href="site.html">le kit du site</a> et les pages du site telles qu’il les dessine, <a class="link" href="site-home.html">l’accueil</a>, <a class="link" href="site-event.html">un événement</a> (et <a class="link" href="site-senegal.html">un autre</a>), <a class="link" href="site-events.html">la liste des événements</a>, <a class="link" href="site-newsletter.html">la newsletter</a> et <a class="link" href="site-doc.html">un document légal</a>.</p>
+      <p class="spec-k">Une barre d’appli serrée&nbsp;: la période, un filtre posé, les réglages, la cloche <code>header.top</code> <code>.filter-pip</code></p>
       <header class="top"><span class="busy"></span><div class="periodtitle"><span>Novembre 2026</span><span class="chev">▾</span></div>
         <span style="position: relative; display: inline-flex"><button class="btn is-icon" type="button" aria-label="Filtres"><svg class="ico" aria-hidden="true"><use href="#i-filter"/></svg></button><span class="pip filter-pip" aria-hidden="true"></span></span>
         <button class="btn is-icon" type="button" aria-label="Réglages"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg></button>
         <a class="topbar-icon" href="#" aria-label="Notifications"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></a></header>
+      <p class="spec-k">Une ligne avec sa vignette, une seconde ligne sous son montant, en retard <code>.row-thumb</code> <code>.row-sub</code> <code>.late-tag</code></p>
       <ul class="rows"><li><img class="row-thumb" alt="" data-rest="thumb"><span class="row-title">Loyer du studio<small>le 1er du mois</small></span><span class="row-value">800€<span class="row-sub">prélevé</span></span><span class="late-tag">en retard</span></li></ul>
-      <div class="grid-cards"><div class="card is-raised"><p class="note">Une carte parmi d’autres, côte à côte (.grid-cards)</p></div><div class="card is-raised"><p class="note">et une deuxième</p></div></div>
+      <p class="spec-k">Des cartes côte à côte <code>.grid-cards</code></p>
+      <div class="grid-cards"><div class="card is-raised"><p class="note">Une carte</p></div><div class="card is-raised"><p class="note">et une deuxième</p></div></div>
+      <p class="spec-k">Une couverture à déposer, puis la même sans photo pendant l’envoi <code>.dropzone.is-compact</code> <code>.photo-frame</code></p>
       <div class="dropzone is-compact"><p>Une couverture, à glisser ici</p><div class="dropzone-acts"><button class="btn is-save" type="button">Choisir</button></div></div>
       <div class="photo-frame" style="margin-top: var(--s-12)"><div class="photo-frame-empty"></div><div class="spinner is-medium on-photo"></div></div>
+      <p class="spec-k">Où en est un envoi <code>.upload-total</code></p>
       <div class="note is-faint upload-total"><span class="meter" role="progressbar" aria-valuenow="40" aria-label="Envoi"><i style="width: 40%"></i></span><span>2 sur 5</span></div>
+      <p class="spec-k">Une photo prête à partir, qu’on retire d’une croix <code>.thumb-x</code></p>
       <ul class="rows is-cards"><li style="position: relative"><img class="row-thumb" alt="" data-rest="thumb"><span class="row-title">IMG_0412.jpg</span><button class="thumb-x" type="button" aria-label="Retirer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></li></ul>
+      <p class="spec-k">La barre de la visionneuse, avec ses outils <code>.viewer-bar.is-tools</code></p>
       <div class="viewer-bar is-tools" style="position: relative; margin-top: var(--s-12); background: var(--overlay-black-strong)"><div class="viewer-tools"><span class="viewer-name">IMG_0412.jpg</span><span class="viewer-count">14 / 248</span><button class="btn is-icon" type="button" aria-label="Choisir"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button></div><p class="viewer-hint">Flèches pour passer d’une photo à l’autre, espace pour choisir.</p></div>
+      <p class="spec-k">Une moyenne, un écart d’un mois à l’autre <code>ds.median</code> <code>ds.mean</code> <code>ds.delta</code></p>
       <p data-rest="figures"></p>
-      <p class="note"><button class="btn" type="button" data-rest="boot">Voir l’écran de chargement</button> L’écran du premier chargement (ds.boot), son fondu, son échec et son « Réessayer ».</p>
-      <p class="note"><button class="btn" type="button" data-rest="confirm">Renommer (ds.confirm)</button> une fenêtre qui demande un nom et propose une case ; <button class="btn" type="button" data-rest="pick" aria-expanded="false">Choisir un voyage</button> un sélecteur dont une option propose une action.</p>
+      <p class="note"><button class="btn" type="button" data-rest="boot">Voir l’écran de chargement</button> L’écran du premier chargement, son fondu, son échec et son «&nbsp;Réessayer&nbsp;». Il laisse en haut la place de la barre d’une appli&nbsp;; la vitrine n’en a pas, le haut de la page reste donc visible. <code class="k">ds.boot</code></p>
+      <p class="note"><button class="btn" type="button" data-rest="confirm">Renommer</button> une fenêtre qui demande un nom et propose une case <code class="k">ds.confirm</code>&nbsp;; <button class="btn" type="button" data-rest="pick" aria-expanded="false">Choisir un voyage</button> un sélecteur dont une option propose une action <code class="k">ds.picker</code>.</p>
       <div data-rest="picker" hidden></div>
     </div>
     <h2 class="cat is-part" data-cat="situations">Mises en situation<small>Les pièces assemblées comme dans les applis.</small></h2>
     <h2 class="cat" data-cat="bank">Bank</h2>
-    <div class="card" data-b="ops"><h3 class="ct">Opérations : trier, choisir, ouvrir <span class="ct-tools"><label class="pill is-filter"><span class="pill-value"></span><select aria-label="Compte"><option value="">Tous les comptes</option><option value="revolut">Revolut</option><option value="bourso">BoursoBank</option><option value="fortuneo">Fortuneo</option></select></label></span></h3>
+    <div class="card" data-b="ops"><h3 class="ct">Opérations&nbsp;: trier, choisir, ouvrir <span class="ct-tools"><label class="pill is-filter"><span class="pill-value"></span><select aria-label="Compte"><option value="">Tous les comptes</option><option value="revolut">Revolut</option><option value="bourso">BoursoBank</option><option value="fortuneo">Fortuneo</option></select></label></span></h3>
       <div class="pills" style="margin-bottom: var(--s-10)"><label class="pill tbl-sortmenu"><span class="pill-value"></span><select data-b="sortmenu" aria-label="Trier par"><option value="date|0">Récentes d’abord</option><option value="date|1">Anciennes d’abord</option><option value="montant|1">Grosses dépenses d’abord</option><option value="montant|0">Grosses entrées d’abord</option><option value="nom|1">Par nom</option><option value="categorie|1">Par catégorie</option><option value="compte|1">Par compte</option></select></label></div>
       <div class="selbar" hidden><span class="selbar-n"></span><span class="selbar-sum"></span><button class="btn is-icon selbar-x" type="button" data-sel-clear aria-label="Annuler le choix" title="Annuler le choix"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><div class="selbar-acts"><label class="btn is-select"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg><span>Catégorie</span><select data-b="bulkcat" aria-label="Catégorie des opérations choisies"><option value="">Catégorie…</option><optgroup label="Courses"><option>Courses › Supermarché</option><option>Courses › Marché</option></optgroup><optgroup label="Loisirs"><option>Loisirs › Restaurant</option><option>Loisirs › Cinéma</option></optgroup></select></label><button class="btn" type="button" data-b="bulkname"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg>Renommer</button><label class="btn is-select"><svg class="ico" aria-hidden="true"><use href="#i-plane"/></svg><span>Voyage</span><select data-b="bulktrip" aria-label="Voyage des opérations choisies"><option value="">Voyage…</option><option>Naples</option><option>Nouveau voyage…</option></select></label></div></div>
       <div class="tbl-wrap"><table class="tbl is-cards">
@@ -701,7 +757,7 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     </div>
     <div class="card"><h3 class="ct">Ordre des comptes</h3>
-      <p class="row-place" style="margin: 0 0 var(--s-10)">L’ordre de la page d’accueil : attrape une banque ou un compte par sa poignée.</p>
+      <p class="row-place" style="margin: 0 0 var(--s-10)">L’ordre de la page d’accueil&nbsp;: attrape une banque ou un compte par sa poignée.</p>
       <div data-b="order">
         <div data-key="bourso" style="--n: var(--c-rose); padding: var(--s-4) 0; border-top: 1px solid var(--line)"><h4 class="sect" style="margin: var(--s-6) 0"><button class="grip" type="button" aria-label="Déplacer la banque"><svg class="ico" aria-hidden="true"><use href="#i-grip"/></svg></button>BoursoBank</h4>
           <ul class="rows" data-b="accs" style="padding-left: var(--s-20)"><li data-key="b-joint"><button class="grip" type="button" aria-label="Déplacer le compte"><svg class="ico" aria-hidden="true"><use href="#i-grip"/></svg></button><span class="row-title">Compte joint</span><span class="row-place">•••• 4821</span></li><li data-key="b-livret"><button class="grip" type="button" aria-label="Déplacer le compte"><svg class="ico" aria-hidden="true"><use href="#i-grip"/></svg></button><span class="row-title">Livret A</span><span class="row-place">•••• 0937</span></li></ul></div>
@@ -737,18 +793,23 @@ document.addEventListener("DOMContentLoaded", () => {
       </dl>
     </div>
     <div class="card"><h3 class="ct">Revenus · Patreon Alexis</h3><div data-studio="bars"></div></div>
-    <div class="card"><h3 class="ct">Soldes · ds.chart.lines</h3><p class="note">Plusieurs courbes sur une échelle qui les suit, la dernière valeur de chacune à droite, le jour et chaque valeur sous le doigt ; la légende en dessous allume ou éteint chaque courbe.</p><div data-studio="lines"></div></div>
+    <div class="card"><h3 class="ct">Soldes</h3>
+      <p class="spec-k"><code>ds.chart.lines</code></p><p class="note">Plusieurs courbes sur une échelle qui les suit, la dernière valeur de chacune à droite, le jour et chaque valeur sous le doigt&nbsp;; la légende en dessous allume ou éteint chaque courbe.</p><div data-studio="lines"></div></div>
     <div class="card"><h3 class="ct">Rythme de publication · Instagram</h3><div data-studio="heat"></div></div>
     <div class="card"><h3 class="ct">Ce qui a marché</h3><div data-studio="worked"></div></div>
     <div class="card"><h3 class="ct">Ce qui rapporte · Patreon Alexis</h3><div data-studio="earned"></div></div>
     <div class="card"><h3 class="ct">Stories · Instagram</h3><div data-studio="stories"></div></div>
     <h2 class="cat" data-cat="selecta">Selecta</h2>
-    <div class="card"><h3 class="ct">Kit galerie · Selecta</h3><p class="note">Ce qu’une appli de galeries dessine, dans le thème Vitrine : <a class="link" href="gallery.html">le kit galerie</a> et une copie de chaque page de Selecta.</p></div>
+    <section class="hero is-short is-bottom"><img class="hero-img" alt="" src="demos/photos/wide-129.jpg" width="1920" height="1080">
+      <div class="hero-in"><h3 class="hero-t">Mariage Léa et Hugo</h3><p class="hero-meta">12 septembre 2026 · 36 photos</p></div>
+    </section>
+    <div class="card"><div class="stats"><div class="stat"><span class="stat-value">36</span><span class="stat-label">Photos</span></div><div class="stat is-accent"><span class="stat-value">9<span class="stat-unit">sur 40</span></span><span class="stat-label">Sélectionnées</span></div><div class="stat"><span class="stat-value">31<span class="stat-unit">photos</span></span><span class="stat-label">Encore possibles</span></div></div>
+      <p class="note">La galerie d’une cliente, telle que Selecta l’ouvre&nbsp;: sa couverture, ses chiffres, puis ses photos. Le reste de Selecta, dans le thème Vitrine&nbsp;: <a href="gallery.html">le kit galerie</a>, ses états légendés, et <a href="gallery-client.html">une copie de chaque page</a>.</p></div>
   </section>
 </template>
 <script>
   // one column per theme, from the same template; the swatches and scales read the tokens themselves
-  const themes = [["atelier", "Atelier", "Les outils : Bank, Studio. Sombre, à l’or du site."], ["vitrine", "Vitrine", "Les sites publics : alexispaoleschi.com, Selecta. Clair, à l’or du site, aux angles carrés."]];
+  const themes = [["atelier", "Atelier", "Les outils\u00a0: Bank, Studio. Sombre, à l’or du site."], ["vitrine", "Vitrine", "Les sites publics\u00a0: alexispaoleschi.com, Selecta. Clair, à l’or du site, aux angles carrés."]];
   for (const [id, name, what] of themes) {
     const node = document.getElementById("theme").content.cloneNode(true), sec = node.querySelector(".theme");
     sec.dataset.theme = id;

@@ -202,10 +202,10 @@ async function tools(b, base) {
   }
   // the live feed: linked, an event received, then stopped
   await p.click(col + '[data-tools="stream"]');
-  await p.waitForFunction(c => /Reçu : Bonjour/.test(document.querySelector(c + '[data-tools="streamed"]').textContent), col, { timeout: 5000 }).catch(() => {});
+  await p.waitForFunction(c => /Reçu\u00a0: Bonjour/.test(document.querySelector(c + '[data-tools="streamed"]').textContent), col, { timeout: 5000 }).catch(() => {});
   await p.click(col + '[data-tools="stream"]');
   const sm = await p.evaluate(c => [...document.querySelectorAll(c + '[data-tools="streamed"] .row-place')].map(x => x.textContent).reverse(), col);
-  assert(sm[0] === 'En attente du serveur…' && sm.includes('Relié au serveur.') && sm.includes('Reçu : Bonjour') && sm[sm.length - 1] === 'Arrêté.', 'page vitrine, ds.stream : relié, un événement reçu, puis arrêté ' + JSON.stringify(sm));
+  assert(sm[0] === 'En attente du serveur…' && sm.includes('Relié au serveur.') && sm.includes('Reçu\u00a0: Bonjour') && sm[sm.length - 1] === 'Arrêté.', 'page vitrine, ds.stream : relié, un événement reçu, puis arrêté ' + JSON.stringify(sm));
   // the steady period head: its arrows keep their room when they lead nowhere, the titles stay at the same height
   const steady = async () => p.evaluate(c => [...document.querySelectorAll(c + '[data-tools="steady"]')].map(h => { const t = h.querySelector('.periodtitle').getBoundingClientRect(), r = h.getBoundingClientRect(); return [Math.round(r.height), Math.round(t.top - r.top)]; }), col);
   const sd1 = await steady();
