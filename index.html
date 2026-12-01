@@ -11,60 +11,71 @@
 <script src="dist/ds-tools.js" defer></script>
 <script src="dist/ds-photo.js" defer></script>
 <script src="demos/bank.js" defer></script>
-<script>document.addEventListener("DOMContentLoaded", () => { const t = ds.day.today(); document.querySelector('[data-kit="relative"]').textContent = ds.date(ds.day.add(t, 3), "relative"); document.querySelector('[data-kit="heading"]').textContent = ds.date(ds.day.add(t, -1), "heading") + " · " + ds.date("2026-11-06", "heading");
-  let tab = "x"; const tabs = () => ds.tabs('[data-build="tabs"]', [["x", "X"], ["bsky", "Bluesky"], ["ig", "Instagram"]], { value: tab, onPick: v => { tab = v; tabs(); } }); tabs();
-  ds.tiles('[data-build="tiles"]', [{ label: "Abonnés", color: "--c-bleu", swatch: true, value: "1 234", unit: "payants", delta: "+12 en 7 jours", tone: "good", note: "@lea ↗", href: "https://x.com" },
-    { label: "Ventes", value: "57", delta: "−8 par rapport à octobre", tone: "bad", note: "en novembre" }, { label: "Paliers", value: "3", kids: [ds.h("ul", { class: "tile-list" }, [ds.h("li", {}, [ds.h("span", { text: "Soutien" }), ds.h("b", { text: "12" })]), ds.h("li", {}, [ds.h("span", { text: "Collection" }), ds.h("b", { text: "4" })])])] }]);
-  const m = document.querySelector('[data-build="meter"]'); m.append(ds.meter(640, 1000, { label: "64 %" }), ds.legend([{ label: "Payé", value: "640€" }, { label: "À venir", value: "360€", open: true }]));
-  ds.password("#demo-pw", { toggle: '[data-forms="show"]', generate: '[data-forms="gen"]' });
-  ds.autosave("#demo-note", { note: '[data-forms="note"]', save: v => new Promise(ok => setTimeout(() => ok(v.trim()), 300)) });
-  document.querySelectorAll('[data-rest="thumb"]').forEach(im => { im.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#c9a96e"/></svg>'); });
-  const scores = [1.4, 0.8, 1.1, 2.3];
-  document.querySelector('[data-rest="figures"]').innerHTML = "Visibilité médiane " + ds.number(ds.median(scores), 2) + ", moyenne " + ds.number(ds.mean(scores), 2) + ", d’un mois à l’autre " + ds.delta.html(12) + " et " + ds.delta.html(-3) + ".";
-  document.querySelector('[data-rest="boot"]').addEventListener("click", () => {
-    const was = document.querySelector(".boot");
-    if (was) { was.hidden = false; was.classList.remove("is-gone", "is-failed"); was.querySelector(".boot-retry")?.remove(); }
-    else document.body.append(ds.h("div", { class: "boot", role: "status", "aria-live": "polite" }, [ds.h("div", {}, [ds.h("p", { class: "boot-progress" }, [ds.h("span", { class: "spin" }), "3 sur 7"]), ds.h("p", { class: "boot-title", text: "Chargement…" }), ds.h("p", { class: "boot-text" })])]));
-    ds.boot.say("Chargement…", "Lecture des comptes");
-    setTimeout(() => ds.boot.fail("Chargement impossible", "Le serveur ne répond pas.", () => { ds.boot.say("Chargement…", "Nouvel essai"); setTimeout(() => ds.boot.done(), 900); }), 1200);
-  });
-  document.querySelector('[data-rest="confirm"]').addEventListener("click", () => ds.confirm({ title: "Renommer le marchand", text: "Le nouveau nom vaut pour ses autres opérations.", value: "Boulangerie Paul", ok: "Renommer", check: { label: "Seulement cette opération" } }));
-  ds.picker('[data-rest="picker"]', [{ value: "lyon", label: "Lyon 2026", sub: "juin" }, { value: "dakar", label: "Sénégal 2027", sub: "février" }, { value: "new", label: "Nouveau voyage", cta: "Créer" }],
-    { placeholder: "Chercher un voyage…", opener: '[data-rest="pick"]', onPick: x => ds.toast({ type: "info", text: x.label }) });
+<script>
+// the demos that ds draws or wires, once in each theme's column: every id of a column ends in its theme (-atelier,
+// -vitrine), so that both columns work, the Vitrine one as the Atelier one
+document.addEventListener("DOMContentLoaded", () => {
+  const today = ds.day.today();
+  for (const col of document.querySelectorAll("#themes > .theme")) {
+    const theme = col.dataset.theme, $ = sel => col.querySelector(sel), id = name => col.querySelector("#" + name + "-" + theme);
+    $('[data-kit="relative"]').textContent = ds.date(ds.day.add(today, 3), "relative");
+    $('[data-kit="heading"]').textContent = ds.date(ds.day.add(today, -1), "heading") + " · " + ds.date("2026-11-06", "heading");
+    let tab = "x"; const tabs = () => ds.tabs($('[data-build="tabs"]'), [["x", "X"], ["bsky", "Bluesky"], ["ig", "Instagram"]], { value: tab, onPick: v => { tab = v; tabs(); } }); tabs();
+    ds.tiles($('[data-build="tiles"]'), [{ label: "Abonnés", color: "--c-bleu", swatch: true, value: "1 234", unit: "payants", delta: "+12 en 7 jours", tone: "good", note: "@lea ↗", href: "https://x.com" },
+      { label: "Ventes", value: "57", delta: "−8 par rapport à octobre", tone: "bad", note: "en novembre" }, { label: "Paliers", value: "3", kids: [ds.h("ul", { class: "tile-list" }, [ds.h("li", {}, [ds.h("span", { text: "Soutien" }), ds.h("b", { text: "12" })]), ds.h("li", {}, [ds.h("span", { text: "Collection" }), ds.h("b", { text: "4" })])])] }]);
+    $('[data-build="meter"]').append(ds.meter(640, 1000, { label: "64 %" }), ds.legend([{ label: "Payé", value: "640€" }, { label: "À venir", value: "360€", open: true }]));
+    ds.password(id("demo-pw"), { toggle: $('[data-forms="show"]'), generate: $('[data-forms="gen"]') });
+    ds.autosave(id("demo-note"), { note: $('[data-forms="note"]'), save: v => new Promise(ok => setTimeout(() => ok(v.trim()), 300)) });
+    col.querySelectorAll('[data-rest="thumb"]').forEach(im => { im.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#c9a96e"/></svg>'); });
+    const scores = [1.4, 0.8, 1.1, 2.3];
+    $('[data-rest="figures"]').innerHTML = "Visibilité médiane " + ds.number(ds.median(scores), 2) + ", moyenne " + ds.number(ds.mean(scores), 2) + ", d’un mois à l’autre " + ds.delta.html(12) + " et " + ds.delta.html(-3) + ".";
+    $('[data-rest="boot"]').addEventListener("click", () => {
+      const was = document.querySelector(".boot");
+      if (was) { was.hidden = false; was.classList.remove("is-gone", "is-failed"); was.querySelector(".boot-retry")?.remove(); }
+      else document.body.append(ds.h("div", { class: "boot", role: "status", "aria-live": "polite" }, [ds.h("div", {}, [ds.h("p", { class: "boot-progress" }, [ds.h("span", { class: "spin" }), "3 sur 7"]), ds.h("p", { class: "boot-title", text: "Chargement…" }), ds.h("p", { class: "boot-text" })])]));
+      ds.boot.say("Chargement…", "Lecture des comptes");
+      setTimeout(() => ds.boot.fail("Chargement impossible", "Le serveur ne répond pas.", () => { ds.boot.say("Chargement…", "Nouvel essai"); setTimeout(() => ds.boot.done(), 900); }), 1200);
+    });
+    $('[data-rest="confirm"]').addEventListener("click", () => ds.confirm({ title: "Renommer le marchand", text: "Le nouveau nom vaut pour ses autres opérations.", value: "Boulangerie Paul", ok: "Renommer", check: { label: "Seulement cette opération" } }));
+    ds.picker($('[data-rest="picker"]'), [{ value: "lyon", label: "Lyon 2026", sub: "juin" }, { value: "dakar", label: "Sénégal 2027", sub: "février" }, { value: "new", label: "Nouveau voyage", cta: "Créer" }],
+      { placeholder: "Chercher un voyage…", opener: $('[data-rest="pick"]'), onPick: x => ds.toast({ type: "info", text: x.label }) });
+    const pkGrid = id("pk-grid"), pkColors = ["#c9a96e", "#8a9bb0", "#b07a6a", "#7a9a7e", "#a08cb8"];
+    pkColors.forEach((c, i) => {
+      const img = ds.h("img", { alt: "Photo " + (i + 1), width: "300", height: i % 2 ? "400" : "220", src: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220"><rect width="300" height="220" fill="' + c + '"/></svg>') });
+      pkGrid.append(ds.h("div", { class: "has-tools is-pickable" + (i === 1 ? " is-busy" : ""), "data-key": String(i) }, [img,
+        ds.h("button", { type: "button", class: "box on-photo sel-box", "aria-pressed": "false", "aria-label": "Choisir" }, [ds.ico("check")]),
+        i === 3 ? ds.h("p", { class: "tile-caption", text: "Recadrer plus serré" }) : null,
+        ds.h("div", { class: "tile-acts" }, [ds.h("button", { type: "button", class: "btn is-danger", text: "Supprimer" })]),
+        ds.h("div", { class: "spinner is-medium on-photo" })]));
+    });
+    ds.photogrid(pkGrid, { sizes: [140, 190], size: 140, masonry: false });
+    ds.selection(pkGrid, { cls: "is-picked" }).set("0", true);
+    ds.dropzone(id("pk-drop"), { onFiles: files => ds.toast({ type: "info", text: ds.count(files.length, "fichier déposé", "fichiers déposés") }) });
+    const undo = ds.undo({ undo: id("g-undo"), redo: id("g-redo"), key: "showcase-" + theme, keys: false, run: (step, redo) => new Promise(ok => setTimeout(ok, 400)) });
+    $('[data-gestures="change"]').addEventListener("click", () => ds.toast({ key: "showcase-" + theme, type: "good", text: "Catégorie enregistrée · Boulangerie Paul", action: undo.remember({ label: "Catégorie · Boulangerie Paul" }) }));
+    const bell = ds.pop(id("g-bell"), id("g-panel")), lines = id("g-lines"), bellLines = [...lines.children];
+    // twenty lines, « Lignes par liste » at its most, which a phone no longer holds: they scroll under their fade
+    id("g-twenty").addEventListener("click", e => { const twenty = e.currentTarget.getAttribute("aria-pressed") !== "true";
+      e.currentTarget.setAttribute("aria-pressed", String(twenty)); e.currentTarget.textContent = twenty ? "Cinq lignes" : "Vingt lignes";
+      lines.replaceChildren(...(twenty ? Array.from({ length: 20 }, (_, i) => bellLines[i % 5].cloneNode(true)) : bellLines));
+      id("g-foot").textContent = "Tout voir, " + (twenty ? 34 : 14) + "\u00a0notifications"; setTimeout(bell.open); });
+    const search = ds.query({ every: ["name", "note"], values: x => [x.name, x.note].filter(Boolean) });
+    const items = [...id("g-rows").children].map(li => ({ li, name: li.querySelector(".row-title").textContent, note: (li.querySelector(".row-note") || {}).textContent }));
+    const find = () => { const tree = search.parse(id("g-q").value); items.forEach(x => { x.li.hidden = !search.match(tree, x); x.li.querySelectorAll("mark").forEach(m => m.replaceWith(m.textContent)); });
+      ds.highlight(id("g-rows"), ".row-title, .row-note", search.terms(tree));
+      const chips = search.terms(tree).map((t, i) => ({ key: String(i), label: "«\u00a0" + t.v + "\u00a0»" })); ds.filterChips(id("g-chips"), chips, { onClear: () => { id("g-q").value = ""; find(); } }); };
+    id("g-q").addEventListener("input", find); find();
+    id("forms-demo").querySelectorAll("[aria-pressed]").forEach(b => b.addEventListener("click", () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true")));
+  }
   // a card's title and a tile's figure made to fit (ds does it on its own; called here as an app may after drawing)
   ds.fitFigures(document.body);
-  const pkGrid = document.getElementById("pk-grid"), pkColors = ["#c9a96e", "#8a9bb0", "#b07a6a", "#7a9a7e", "#a08cb8"];
-  pkColors.forEach((c, i) => {
-    const img = ds.h("img", { alt: "Photo " + (i + 1), width: "300", height: i % 2 ? "400" : "220", src: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220"><rect width="300" height="220" fill="' + c + '"/></svg>') });
-    pkGrid.append(ds.h("div", { class: "has-tools is-pickable" + (i === 1 ? " is-busy" : ""), "data-key": String(i) }, [img,
-      ds.h("button", { type: "button", class: "box on-photo sel-box", "aria-pressed": "false", "aria-label": "Choisir" }, [ds.ico("check")]),
-      i === 3 ? ds.h("p", { class: "tile-caption", text: "Recadrer plus serré" }) : null,
-      ds.h("div", { class: "tile-acts" }, [ds.h("button", { type: "button", class: "btn is-danger", text: "Supprimer" })]),
-      ds.h("div", { class: "spinner is-medium on-photo" })]));
-  });
-  ds.photogrid(pkGrid, { sizes: [140, 190], size: 140, masonry: false });
-  ds.selection(pkGrid, { cls: "is-picked" }).set("0", true);
-  ds.dropzone("#pk-drop", { onFiles: files => ds.toast({ type: "info", text: ds.count(files.length, "fichier déposé", "fichiers déposés") }) });
-  const undo = ds.undo({ undo: "#g-undo", redo: "#g-redo", key: "showcase", keys: false, run: (step, redo) => new Promise(ok => setTimeout(ok, 400)) });
-  document.querySelector('[data-gestures="change"]').addEventListener("click", () => ds.toast({ key: "showcase", type: "good", text: "Catégorie enregistrée · Boulangerie Paul", action: undo.remember({ label: "Catégorie · Boulangerie Paul" }) }));
-  const bell = ds.pop("#g-bell", "#g-panel"), bellLines = [...document.querySelectorAll("#g-lines > li")];
-  // twenty lines, « Lignes par liste » at its most, which a phone no longer holds: they scroll under their fade
-  document.getElementById("g-twenty").addEventListener("click", e => { const twenty = e.currentTarget.getAttribute("aria-pressed") !== "true";
-    e.currentTarget.setAttribute("aria-pressed", String(twenty)); e.currentTarget.textContent = twenty ? "Cinq lignes" : "Vingt lignes";
-    document.getElementById("g-lines").replaceChildren(...(twenty ? Array.from({ length: 20 }, (_, i) => bellLines[i % 5].cloneNode(true)) : bellLines));
-    document.getElementById("g-foot").textContent = "Tout voir, " + (twenty ? 34 : 14) + "\u00a0notifications"; setTimeout(bell.open); });
-  const search = ds.query({ every: ["name", "note"], values: x => [x.name, x.note].filter(Boolean) });
-  const items = [...document.querySelectorAll("#g-rows li")].map(li => ({ li, name: li.querySelector(".row-title").textContent, note: (li.querySelector(".row-note") || {}).textContent }));
-  const find = () => { const tree = search.parse(document.getElementById("g-q").value); items.forEach(x => { x.li.hidden = !search.match(tree, x); x.li.querySelectorAll("mark").forEach(m => m.replaceWith(m.textContent)); });
-    ds.highlight("#g-rows", ".row-title, .row-note", search.terms(tree));
-    const chips = search.terms(tree).map((t, i) => ({ key: String(i), label: "« " + t.v + " »" })); ds.filterChips("#g-chips", chips, { onClear: () => { document.getElementById("g-q").value = ""; find(); } }); };
-  document.getElementById("g-q").addEventListener("input", find); find();
   // ds.keepPlace: rows that come in above the one being read do not push it
   document.querySelectorAll('[data-keep]').forEach(card => { const list = card.querySelector('ul.rows'); let n = 0;
     card.querySelector('.ct-tools').addEventListener("click", () => ds.keepPlace(() => { n++;
       list.prepend(...[1, 2].map(i => ds.h("li", {}, [ds.h("span", { class: "row-date", text: "0" + (6 + i) + "h00" }), ds.h("span", { class: "row-title", text: "Arrivée " + n + "." + i })])));
     }, { root: list })); });
-  document.querySelectorAll('#forms-demo [aria-pressed]').forEach(b => b.addEventListener("click", () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"))); });</script>
+});
+</script>
 <script src="demos/studio.js" defer></script>
 <script src="demos/photo.js" defer></script>
 <script src="demos/date.js" defer></script>
@@ -77,7 +88,14 @@
   @media (min-width: 1280px) { .page { padding-inline: var(--s-32); } }
   .page > h1 { margin: 0 0 var(--s-6); font: var(--type-title-1-weight) var(--type-title-1-size)/var(--lh-tight) var(--type-title-1-font); letter-spacing: var(--type-title-1-ls); text-transform: var(--type-title-1-case); }
   .page > p { margin: 0 0 var(--s-24); color: var(--dim); max-width: 780px; }
-  .themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(560px, 100%), 1fr)); gap: var(--s-20); }
+  /* both themes side by side from 1400px (the menu on the left, a scroll bar on the right: 1137px at 1440, 2 × 558px);
+     one at a time when the page shows one */
+  .themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr)); gap: var(--s-20); }
+  .themes[data-show="atelier"], .themes[data-show="vitrine"] { grid-template-columns: minmax(0, 1fr); }
+  .themes[data-show="atelier"] > .theme[data-theme="vitrine"], .themes[data-show="vitrine"] > .theme[data-theme="atelier"] { display: none; }
+  /* the choice of the theme shown, under the page's words: Atelier, Vitrine or both */
+  .theme-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8) var(--s-12); margin: 0 0 var(--s-16); }
+  .theme-pick-k { color: var(--dim); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   @media (max-width: 768px) { .themes { grid-template-columns: 1fr; } }
   .theme { background: var(--bg); color: var(--ink); font: var(--type-text-weight) var(--type-text-size)/var(--lh-text) var(--type-text-font); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); border: 1px solid var(--line); border-radius: var(--r-l); padding: var(--s-20); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s-16); min-width: 0;
     /* each part of one theme in line with the same part of the other: both columns share the page's rows (subgrid), the
@@ -147,6 +165,10 @@
      passing messages the column's width: a real page puts both at the foot of the screen */
   @media (max-width: 480px) { .demo header.top { flex-wrap: wrap; } .demo header.top .tabs.is-bar { order: 1; width: 100%; } }
   .demo .toasts { width: auto; }
+  /* the site's bar in a column narrower than a phone's screen is drawn as a phone draws it: its links go to its menu
+     (.is-wide), as they do under 768px; both themes side by side leave each column 558px */
+  .bar-demo { container-type: inline-size; min-width: 0; }
+  @container (max-width: 768px) { .bar-demo .topbar .is-wide { display: none; } }
   .demo .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-6); margin-top: var(--s-8); }
   /* the index of the categories, kept at the top of the screen: one pill per category, its part's name before them */
   .cat-nav { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--s-8); margin: 0 0 var(--s-24);
@@ -156,7 +178,7 @@
   @media (min-width: 1280px) {
     .page { display: grid; grid-template-columns: calc(var(--s-80) * 2.5) minmax(0, 1fr); column-gap: var(--s-24); align-items: start; }
     .page > :not(.cat-nav) { grid-column: 2; }
-    .cat-nav { grid-column: 1; grid-row: 1 / span 5; position: sticky; top: var(--s-16); flex-direction: column; align-items: stretch; gap: var(--s-6);
+    .cat-nav { grid-column: 1; grid-row: 1 / span 8; position: sticky; top: var(--s-16); flex-direction: column; align-items: stretch; gap: var(--s-6);
       margin: 0; padding: 0; overflow: visible; border: 0; }
     .cat-nav > .btn { justify-content: flex-start; }
     .cat-nav b { margin: var(--s-12) 0 var(--s-2); }
@@ -182,7 +204,8 @@
 <div class="page">
   <h1>Design system</h1>
   <p>Tout ce que Bank, Studio, Selecta et alexispaoleschi.com partagent : couleurs, tailles, espaces, et chaque composant, dans les deux thèmes. Chaque appli en garde une copie figée et ne garde dans ses pages que ce qui lui est propre. Les pièces que seules les pages du site partagent ont leur page : <a href="site.html">le kit du site</a>.</p>
-  <nav class="cat-nav" aria-label="Catégories"><b>Composants</b><a class="btn is-pill" href="#cat-fondations">Fondations</a><a class="btn is-pill" href="#cat-boutons">Boutons et liens</a><a class="btn is-pill" href="#cat-champs">Champs et formulaires</a><a class="btn is-pill" href="#cat-navigation">Navigation</a><a class="btn is-pill" href="#cat-cartes">Cartes, listes et tableaux</a><a class="btn is-pill" href="#cat-chiffres">Chiffres, dates et périodes</a><a class="btn is-pill" href="#cat-graphiques">Graphiques</a><a class="btn is-pill" href="#cat-messages">Messages et états</a><a class="btn is-pill" href="#cat-photos">Photos et couvertures</a><a class="btn is-pill" href="#cat-site">Pour un site</a><a class="btn is-pill" href="#cat-reste">Tout le reste</a><b>Mises en situation</b><a class="btn is-pill" href="#cat-bank">Bank</a><a class="btn is-pill" href="#cat-studio">Studio</a><a class="btn is-pill" href="#cat-selecta">Selecta</a><b>Pages entières</b><a class="btn is-pill" href="settings.html">Réglages</a><a class="btn is-pill" href="site.html">Site</a><a class="btn is-pill" href="gallery.html">Galeries Selecta</a></nav>
+  <div class="theme-pick"><span class="theme-pick-k">Thème montré</span><div class="tabs" role="group" aria-label="Thème montré"><button type="button" data-theme-pick="atelier" aria-pressed="false">Atelier</button><button type="button" data-theme-pick="vitrine" aria-pressed="false">Vitrine</button><button type="button" data-theme-pick="both" aria-pressed="false">Les deux</button></div></div>
+  <nav class="cat-nav" aria-label="Catégories"><b>Thèmes</b><a class="btn is-pill" href="#theme-atelier">Atelier</a><a class="btn is-pill" href="#theme-vitrine">Vitrine</a><b>Composants</b><a class="btn is-pill" href="#cat-fondations" data-cat="fondations">Fondations</a><a class="btn is-pill" href="#cat-boutons" data-cat="boutons">Boutons et liens</a><a class="btn is-pill" href="#cat-champs" data-cat="champs">Champs et formulaires</a><a class="btn is-pill" href="#cat-navigation" data-cat="navigation">Navigation</a><a class="btn is-pill" href="#cat-cartes" data-cat="cartes">Cartes, listes et tableaux</a><a class="btn is-pill" href="#cat-chiffres" data-cat="chiffres">Chiffres, dates et périodes</a><a class="btn is-pill" href="#cat-graphiques" data-cat="graphiques">Graphiques</a><a class="btn is-pill" href="#cat-messages" data-cat="messages">Messages et états</a><a class="btn is-pill" href="#cat-photos" data-cat="photos">Photos et couvertures</a><a class="btn is-pill" href="#cat-site" data-cat="site">Pour un site</a><a class="btn is-pill" href="#cat-reste" data-cat="reste">Tout le reste</a><b>Mises en situation</b><a class="btn is-pill" href="#cat-bank" data-cat="bank">Bank</a><a class="btn is-pill" href="#cat-studio" data-cat="studio">Studio</a><a class="btn is-pill" href="#cat-selecta" data-cat="selecta">Selecta</a><b>Pages entières</b><a class="btn is-pill" href="settings.html">Réglages</a><a class="btn is-pill" href="site.html">Site</a><a class="btn is-pill" href="gallery.html">Galeries Selecta</a></nav>
   <div class="themes" id="themes"></div>
   <div class="card rules" style="margin-top: var(--s-24)">
     <h2 class="ct">Règles</h2>
@@ -318,7 +341,7 @@
       <span class="busy" role="status" aria-live="polite"><i class="spin"></i><i class="busy-ok" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.6"/></svg></i><span class="busy-share"></span><span class="busy-text"></span></span>
       <div class="tabs is-bar" role="tablist"><button type="button" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg><span class="tab-label">Comptes</span></button><button type="button" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg><span class="tab-label">Opérations</span><i class="tabn"></i></button><button type="button" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-plane"/></svg><span class="tab-label">Voyages</span></button></div><button class="btn is-icon" type="button" disabled aria-label="Rien à annuler" title="Rien à annuler"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg></button><button class="btn is-icon newver" type="button" aria-label="Recharger la page" title="Recharger la page"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg><i class="newver-pip" aria-hidden="true"></i></button><a class="btn is-icon" href="#" aria-label="Réglages" title="Réglages"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></a></header>
     <p class="note">La barre des vues (.tabs.is-bar) passe en bas sur un téléphone ; un tap sur la vue déjà ouverte remonte en haut de la page, comme dans les applis d’un téléphone.</p>
-    <header class="topbar is-site"><div class="topbar-in"><a class="topbar-brand" href="#">Lyon 2026</a><nav class="topbar-nav is-center is-wide"><a class="topbar-link" href="#">Modèles</a><a class="topbar-link" href="#">Lieu</a><a class="topbar-link" href="#">Tarifs</a></nav><a class="btn is-save" href="#">Réserver</a></div></header>
+    <div class="bar-demo"><header class="topbar is-site"><div class="topbar-in"><a class="topbar-brand" href="#">Lyon 2026</a><nav class="topbar-nav is-center is-wide"><a class="topbar-link" href="#">Modèles</a><a class="topbar-link" href="#">Lieu</a><a class="topbar-link" href="#">Tarifs</a></nav><a class="btn is-save" href="#">Réserver</a></div></header></div>
     <div class="card"><h3 class="ct">Le tiroir des filtres · ds.drawer</h3>
       <p class="note">Les filtres ci-dessus sont un vrai tiroir : l’onglet « Filtres » et leur croix les ouvrent et les ferment, et l’appareil s’en souvient. Sur un téléphone, le tiroir couvre la page : Échap le ferme, Tab reste dedans, puis revient à l’onglet.</p>
     </div>
@@ -733,6 +756,11 @@
     node.querySelectorAll('input[name="demo-lay"]').forEach(i => { i.name = "demo-lay-" + id; });
     // each column's drawer is a drawer of its own
     for (const a of ["data-drawer", "data-drawer-toggle", "data-drawer-close"]) node.querySelectorAll("[" + a + "]").forEach(e => e.setAttribute(a, e.getAttribute(a) + "-" + id));
+    // each column's ids its own (« g-bell-vitrine »), and what names them: a label, a description, what a button opens
+    node.querySelectorAll("[id]").forEach(e => { e.id += "-" + id; });
+    for (const a of ["for", "aria-labelledby", "aria-describedby", "aria-controls"])
+      node.querySelectorAll("[" + a + "]").forEach(e => e.setAttribute(a, e.getAttribute(a).split(" ").map(x => x + "-" + id).join(" ")));
+    sec.id = "theme-" + id;
     node.querySelector(".t-name span").textContent = name;
     node.querySelector(".t-name small").textContent = what;
     for (const t of node.querySelector("[data-swatches]").dataset.swatches.split(" "))
@@ -745,9 +773,30 @@
     sec.style.setProperty("--rows", sec.children.length);
     document.getElementById("themes").append(node);
   }
-  // the categories of the first column are those the index leads to; an address with one opens there
-  document.querySelectorAll("#themes > .theme:first-child > .cat").forEach(h => { h.id = "cat-" + h.dataset.cat; });
-  if (location.hash.startsWith("#cat-")) addEventListener("load", () => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+  // each category has its place in both columns: « #cat-site » in Atelier, « #cat-vitrine-site » in Vitrine
+  document.querySelectorAll("#themes > .theme > .cat").forEach(h => { h.id = "cat-" + (h.closest(".theme").dataset.theme === "vitrine" ? "vitrine-" : "") + h.dataset.cat; });
+  // the theme shown: Atelier, Vitrine, or both side by side where the screen holds them (from 1400px); chosen at the top,
+  // by ?theme= in the address or by an anchor into one column, and kept on this device
+  const box = document.getElementById("themes"), picks = document.querySelectorAll("[data-theme-pick]");
+  function show(which) {
+    box.dataset.show = which;
+    picks.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themePick === which)));
+    // the index leads to the categories of the column shown, Atelier's when both are
+    document.querySelectorAll('.cat-nav a[data-cat]').forEach(a => { a.href = "#cat-" + (which === "vitrine" ? "vitrine-" : "") + a.dataset.cat; });
+    window.dispatchEvent(new Event("resize"));
+  }
+  let first = (location.search.match(/[?&]theme=(atelier|vitrine|both)\b/) || [])[1];
+  if (!first) try { first = localStorage.getItem("ds-showcase-theme"); } catch (e) {}
+  show(first || (matchMedia("(min-width: 1400px)").matches ? "both" : "atelier"));
+  picks.forEach(b => b.addEventListener("click", () => { show(b.dataset.themePick); try { localStorage.setItem("ds-showcase-theme", b.dataset.themePick); } catch (e) {} }));
+  // an anchor into the column not shown shows it first (« #cat-vitrine-site », « #theme-vitrine »)
+  function reach() {
+    const to = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))), col = to && to.closest(".theme");
+    if (col && box.dataset.show !== "both" && box.dataset.show !== col.dataset.theme) show(col.dataset.theme);
+    if (to) to.scrollIntoView();
+  }
+  addEventListener("hashchange", reach);
+  if (/^#(cat|theme)-/.test(location.hash)) addEventListener("load", reach);
   // the demo form that deletes: once confirmed, it says so instead of leaving the page
   document.addEventListener("submit", e => {
     if (!e.target.matches("[data-demo-form]") || !e.target.dataset.confirmed) return;

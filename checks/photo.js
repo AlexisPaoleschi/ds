@@ -340,7 +340,7 @@ function stylesheets() {
   // verdict's colour at its foot, the best one in gold; a click opens them in the viewer at that one, the empty one left out
   const show = await ctx2();
   async function ctx2() { const c = await b.newContext({ viewport: { width: 1280, height: 900 } }); const pg = await c.newPage(); watch(pg);
-    await pg.goto(base + '/index.html'); await pg.waitForFunction(() => document.querySelector('.thumb-strip')); return pg; }
+    await pg.goto(base + '/index.html?theme=both'); await pg.waitForFunction(() => document.querySelector('.thumb-strip')); return pg; }
   const st = await show.evaluate(() => { const s = document.querySelector('.thumb-strip'), li = [...s.children], r = e => e.getBoundingClientRect();
     const ph = li[1].querySelector('.thumb-strip-photo'), tone = el => getComputedStyle(el.querySelector('.thumb-strip-photo'), '::after').backgroundColor;
     return { n: li.length, ratio: Math.round(r(ph).height / r(ph).width * 100) / 100, fig: li[1].querySelector('.thumb-strip-fig').textContent,

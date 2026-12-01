@@ -106,7 +106,7 @@ function wide() {
 async function tools(b, base) {
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = []; p.on('pageerror', e => errors.push(e.message));
-  await p.goto(base + '/index.html'); await p.waitForLoadState('networkidle'); await p.waitForTimeout(600);
+  await p.goto(base + '/index.html?theme=both'); await p.waitForLoadState('networkidle'); await p.waitForTimeout(600);
   const col = '.theme[data-theme="atelier"] ';
   // the drawer: open the first time on a computer; its cross and its tab close and open it, the device remembers
   const dr = [await p.evaluate(() => document.querySelector('[data-drawer="demo-side-atelier"]').classList.contains('is-open'))];
@@ -150,7 +150,7 @@ async function tools(b, base) {
   // (« les titres, qu'il y ait un truc ou pas, toujours avec le même écart vers le haut », 27 November 2026); and on a
   // touch screen a photo's caption stands above the bar of its buttons, not under it
   for (const opts of [{ viewport: { width: 1440, height: 900 } }, { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true }]) {
-    const q = await b.newPage(opts); await q.goto(base + '/index.html'); await q.waitForLoadState('networkidle'); await q.waitForTimeout(600);
+    const q = await b.newPage(opts); await q.goto(base + '/index.html?theme=both'); await q.waitForLoadState('networkidle'); await q.waitForTimeout(600);
     const moved = await q.evaluate(() => [...document.querySelectorAll('.card > .ct')].filter(t => t.querySelector(':scope > :is(.ct-tools, .periodpick)') && t.getBoundingClientRect().height).map(t => {
       const words = () => { const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT, { acceptNode: n => n.textContent.trim() && !n.parentElement.closest('.ct-tools, .periodpick') ? 1 : 3 }), r = document.createRange();
         r.selectNodeContents(w.nextNode()); return r.getBoundingClientRect().top; };
@@ -166,7 +166,7 @@ async function tools(b, base) {
   }
   for (const [w, h] of [[1440, 900], [375, 812]]) {
     const q = w === 1440 ? p : await b.newPage({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
-    if (q !== p) { await q.goto(base + '/index.html'); await q.waitForLoadState('networkidle'); await q.waitForTimeout(600); }
+    if (q !== p) { await q.goto(base + '/index.html?theme=both'); await q.waitForLoadState('networkidle'); await q.waitForTimeout(600); }
     await q.click(col + '[data-studio="listopen"]');
     const sel = col + '[data-studio="listsheet"]';
     await q.waitForFunction(s => !document.querySelector(s).hidden, sel);
@@ -244,7 +244,7 @@ async function tools(b, base) {
   const b = await chromium.launch();
   for (const [name, opts] of [['ordinateur', { viewport: { width: 1440, height: 900 } }], ['téléphone', { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true }]]) {
     const p = await b.newPage(opts);
-    await p.goto(base + '/index.html'); await p.waitForLoadState('networkidle'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
+    await p.goto(base + '/index.html?theme=both'); await p.waitForLoadState('networkidle'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
     const all = await p.evaluate(look);
     for (const [theme, R] of Object.entries(all)) {
       const heights = [...new Set(R.controls)];
@@ -258,8 +258,8 @@ async function tools(b, base) {
       assert(!R.cut.length, `${name}, ${theme} : aucun bouton de fiche ou de fenêtre coupé ` + JSON.stringify(R.cut));
     }
     if (name === 'téléphone') {
-      for (const page of ['/index.html', '/site.html']) {
-        if (page !== '/index.html') { await p.goto(base + page); await p.waitForLoadState('networkidle'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800); }
+      for (const page of ['/index.html?theme=both', '/site.html']) {
+        if (page !== '/index.html?theme=both') { await p.goto(base + page); await p.waitForLoadState('networkidle'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800); }
         const w = await p.evaluate(wide);
         assert(w.scroll <= 375 && !w.out.length && !w.cut.length, `téléphone de 375px, ${page} : rien ne dépasse, aucun bouton, champ ou menu coupé ` + JSON.stringify(w));
       }
