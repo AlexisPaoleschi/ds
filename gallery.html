@@ -7,25 +7,102 @@
 <title>Kit galerie · Design system</title>
 <link rel="stylesheet" href="dist/ds.css">
 <script src="dist/ds.js" defer></script>
+<style>
+  /* the page itself: one example per state, each under a line that says what it is */
+  body { margin: 0; background: var(--bg); }
+  .kit { max-width: var(--page-max); margin: 0 auto; padding: var(--space-md) var(--space-md) var(--space-xl); }
+  .kit > .lede { margin-top: var(--s-8); }
+  /* what a state is, in a line, the class it shows small after it */
+  .state { margin: var(--space-lg) 0 var(--s-10); color: var(--ink); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-ui) var(--type-strong-font); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
+  .state code, .kit-pages code { margin-left: var(--s-8); color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
+  .kit > h2 { margin-top: var(--space-xl); }
+  /* the bell's panel shown open under its bar, as Selecta opens it: the page leaves it its room (the script below) */
+  .bell-demo { position: relative; }
+  /* Selecta lays a gallery's lines out itself: here each on its own line */
+  .kit .pending-gallery-row > .note { display: block; }
+  .kit-pages { margin: 0; padding-left: var(--s-20); }
+  .kit-pages li { margin: var(--s-4) 0; }
+</style>
 </head>
-<!-- The gallery kit (src/gallery.css) in the Vitrine theme, which Selecta wears: the states its demo data does not have,
-     and the way to a copy of each of its pages, drawn by ds (scripts/gallery-pages.py). -->
+<!-- The gallery kit (src/gallery.css) in the Vitrine theme, which Selecta wears: each state its Selecta pages have, one
+     example each under a line that says what it is, in Selecta's own words (its messages.properties), then the way to a
+     copy of each of its pages (scripts/gallery-pages.py). -->
 <body>
-<main class="page">
-  <p><a class="back-link" href="index.html">Design system</a></p>
-    <div class="card" id="gallery-demo"><h3 class="ct">Kit galerie · ce qu’une appli de galeries dessine (Selecta)</h3>
-      <p class="note">Les pages de Selecta dessinées par ds : <a class="link" href="gallery-login.html">la connexion</a>, <a class="link" href="gallery-dashboard.html">le tableau de bord</a>,
-        <a class="link" href="gallery-list.html">les galeries</a>, <a class="link" href="gallery-detail.html">une galerie</a>, <a class="link" href="gallery-notices.html">les notifications</a>,
-        <a class="link" href="gallery-settings.html">les réglages</a>, <a class="link" href="gallery-client.html">la galerie d’une cliente</a>.</p>
-      <section class="hero is-short is-bottom gallery-cover gallery-cover--placeholder"><div class="hero-in"><h2 class="hero-t">Mariage à Lyon</h2></div></section>
-      <ul class="rows is-cards"><li class="pending-gallery-row"><a class="pending-gallery-name" href="#">Portraits d’hiver</a>
-        <div class="pending-gallery-clients pending-gallery-clients--empty">Aucune cliente pour l’instant</div></li></ul>
-      <p class="row-error">L’envoi vers le stockage a échoué : nouvel essai dans une minute.</p>
-      <p><a class="notification-filter" href="#">Seulement les non lues</a></p>
-      <ul class="bell-list"><li class="bell-item is-unread"><a class="bell-item-body" href="#"><span class="bell-item-title">Léa a fini sa sélection</span>
-        <span class="bell-item-detail">Mariage à Lyon · 42 photos</span><span class="bell-item-time">il y a 2 h</span></a><button class="bell-item-read" type="button" aria-label="Marquer comme lue"></button></li></ul>
-      <p class="bell-empty">Aucune notification.</p>
-    </div>
+<main class="kit">
+  <a class="back-link" href="index.html"><svg class="ico" aria-hidden="true"><use href="dist/icons.svg#i-arrow-left"/></svg>Design system</a>
+  <h1 class="title-1">Le kit galerie</h1>
+  <p class="lede">Ce qu’une appli qui montre ses galeries à des clients dessine, venu de Selecta, dans le thème Vitrine. Chaque état est montré une fois, sous une ligne qui dit ce que c’est, avec les mots de Selecta.</p>
+
+  <h2 class="title-2">Les pages de Selecta</h2>
+  <ul class="kit-pages">
+    <li><a href="gallery-login.html">La connexion</a></li>
+    <li><a href="gallery-dashboard.html">Le tableau de bord</a> : les sélections en cours et terminées</li>
+    <li><a href="gallery-list.html">Les galeries</a> : la liste, et une nouvelle galerie</li>
+    <li><a href="gallery-detail.html">Une galerie</a> : sa couverture, ses photos, ses notes, son export</li>
+    <li><a href="gallery-notices.html">Les notifications</a> : la page, et la cloche de la barre</li>
+    <li><a href="gallery-settings.html">Les réglages</a></li>
+    <li><a href="gallery-client.html">La galerie d’une cliente</a> : ses photos, ses cœurs, sa sélection</li>
+  </ul>
+
+  <h2 class="title-2">La couverture d’une galerie</h2>
+  <p class="state">Galerie avec sa couverture <code>.gallery-cover</code></p>
+  <section class="hero is-short is-bottom gallery-cover"><img class="hero-img" alt="" src="demos/photos/wide-129.jpg" width="1920" height="1080">
+    <div class="hero-in"><h3 class="hero-t">Mariage Léa et Hugo</h3><p class="hero-meta">12 septembre 2026</p></div></section>
+  <p class="state">Galerie sans couverture : un fond beige, en attendant une photo <code>.gallery-cover--placeholder</code></p>
+  <section class="hero is-short is-bottom gallery-cover gallery-cover--placeholder"><div class="hero-in"><h3 class="hero-t">Portraits Zoé</h3><p class="hero-meta">3 octobre 2026</p></div></section>
+
+  <h2 class="title-2">Une sélection en cours</h2>
+  <p class="state">Galerie avec son client, où en est sa sélection <code>.pending-gallery-row</code></p>
+  <ul class="rows is-cards"><li class="is-link pending-gallery-row"><a class="pending-gallery-name" href="#">Mariage Léa et Hugo</a>
+    <div class="pending-gallery-clients"><details class="fold"><summary>1 client</summary><ul class="pending-gallery-client-list"><li>lea@exemple.fr</li></ul></details></div>
+    <span class="meter"><i style="width: 22%"></i></span><span class="note is-faint pending-gallery-progress">9 sur 40 sélectionnées</span>
+    <span class="note is-faint pending-gallery-activity">Dernière activité&nbsp;: il y a 5 h</span></li></ul>
+  <p class="state">Galerie sans client <code>.pending-gallery-clients--empty</code></p>
+  <ul class="rows is-cards"><li class="is-link pending-gallery-row"><a class="pending-gallery-name" href="#">Portraits d’hiver</a>
+    <span class="pending-gallery-clients pending-gallery-clients--empty">Aucun client associé</span>
+    <span class="meter"><i style="width: 0%"></i></span><span class="note is-faint pending-gallery-progress">0 sur 40 sélectionnée</span>
+    <span class="note is-faint pending-gallery-activity">Aucune activité du client</span></li></ul>
+  <p class="state">Erreur d’une ligne, sous elle, en rouge <code>.row-error</code></p>
+  <p class="row-error">La suppression a de nouveau échoué.</p>
+
+  <h2 class="title-2">La cloche</h2>
+  <p class="state">Une ligne non lue de la cloche, puis une lue <code>.bell-item.is-unread</code></p>
+  <div class="bell-demo">
+    <header class="topbar is-solid is-compact"><div class="topbar-in"><span class="topbar-brand">selecta</span><nav class="topbar-nav">
+      <div class="bell pop"><button class="topbar-icon" type="button" aria-label="Notifications" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="dist/icons.svg#i-bell"/></svg><span class="pop-count">1</span></button>
+        <div class="pop-panel"><div class="pop-head"><span class="title-3">Notifications</span><button type="button">Tout marquer comme lu</button></div>
+          <ul class="bell-list">
+            <li class="bell-item is-unread"><a class="bell-item-body" href="#"><span class="bell-item-title">Zoé a terminé sa sélection sur la galerie «&nbsp;Portraits Zoé&nbsp;»</span><span class="bell-item-detail">4 sélectionnées</span><time class="bell-item-time">il y a 2 h</time></a><button class="bell-item-read" type="button" aria-label="Marquer comme lue" title="Marquer comme lue"></button></li>
+            <li class="bell-item"><a class="bell-item-body" href="#"><span class="bell-item-title">Léa a maintenant accès à la galerie «&nbsp;Mariage Léa et Hugo&nbsp;»</span><time class="bell-item-time">hier, 08:32</time></a></li>
+          </ul></div></div>
+    </nav></div></header>
+  </div>
+  <p class="state">La cloche vide <code>.bell-empty</code></p>
+  <div class="bell-demo">
+    <header class="topbar is-solid is-compact"><div class="topbar-in"><span class="topbar-brand">selecta</span><nav class="topbar-nav">
+      <div class="bell pop"><button class="topbar-icon" type="button" aria-label="Notifications" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="dist/icons.svg#i-bell"/></svg><span class="pop-count" hidden>0</span></button>
+        <div class="pop-panel"><div class="pop-head"><span class="title-3">Notifications</span><button type="button" disabled>Tout marquer comme lu</button></div>
+          <ul class="bell-list"><li class="bell-empty">Aucune notification pour l’instant.</li></ul></div></div>
+    </nav></div></header>
+  </div>
+
+  <h2 class="title-2">La page des notifications</h2>
+  <p class="state">Les notifications d’une galerie, et le lien qui revient à toutes <code>.notification-filter</code></p>
+  <p><a class="notification-filter" href="#">Toutes les notifications</a></p>
+  <p class="state">Des lignes en cartes, par jour, une non lue avec son point doré <code>ul.rows.is-cards</code></p>
+  <h3 class="eyebrow">Aujourd’hui</h3>
+  <ul class="rows is-cards">
+    <li class="is-link is-unread"><span class="row-title"><a href="#">Zoé a terminé sa sélection sur la galerie «&nbsp;Portraits Zoé&nbsp;»</a><small>4 sélectionnées</small><small><time>il y a 2 h</time></small></span></li>
+    <li class="is-link"><span class="row-title"><a href="#">Léa a travaillé sur la galerie «&nbsp;Mariage Léa et Hugo&nbsp;»</a><small>6 photos ajoutées · 1 retirée · 3 notes · 9 sélectionnées</small><small><time>il y a 4 h</time></small></span></li>
+  </ul>
+  <p class="state">La page des notifications, vide <code>.empty-note.is-box</code></p>
+  <p class="empty-note is-box">Aucune notification pour l’instant.</p>
 </main>
+<script>
+  // each open bell keeps room under its bar for its panel, which hangs over what follows as it does in Selecta
+  function room() { document.querySelectorAll(".bell-demo").forEach(d => { const p = d.querySelector(".pop-panel"), bar = d.querySelector(".topbar");
+    d.style.paddingBottom = Math.ceil(p.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom) + "px"; }); }
+  addEventListener("load", room); addEventListener("resize", room);
+</script>
 </body>
 </html>
