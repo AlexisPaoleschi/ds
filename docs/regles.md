@@ -138,7 +138,7 @@ Les mêmes règles dans Bank, Studio et Selecta (l’étude des réglages du 30 
 |:--|:--|
 | une seule présentation | la même dans les trois applis, seul le thème change (8.6.0) : chaque carte ou section sur toute sa largeur, la liste des notifications aussi ; un interrupteur toujours avant son nom ; un réglage sur une ligne, son étiquette et son aide à gauche, sa case et son unité à droite, sa ligne « Par défaut … » sous l’aide, que `ds.fields` la dessine ou qu’un serveur l’écrive (voir [Composants](composants.md#écrit-par-le-serveur-sans-script)) |
 | le même ordre partout | Synchros, les réglages de l’appli, Notifications, Connexions, Compte ; ce qu’on vient vérifier en haut, les comptes et les clés plus bas, la sortie en dernier. Une appli sans synchro commence aux siens. |
-| un réglage près de ce qu’il règle | le rythme d’une synchro dans sa synchro (`settings` de `ds.jobs`), le seuil d’une alerte dans Notifications, le délai d’une relance sous sa case |
+| un réglage près de ce qu’il règle | le rythme d’une synchro dans sa synchro (`settings` de `ds.jobs`), le seuil d’une alerte dans Notifications, le délai d’une relance sous sa case ; ce que montrent les listes (« Lignes par liste », 8.7.0) dans « Affichage », parmi les réglages de l’appli, avant Notifications |
 | les mêmes noms | « Réglages » pour la page, puis « Synchros », « Notifications », « Connexions » ; « Journal » ne nomme que le bouton qui ouvre les lignes d’une synchro ; « Se déconnecter » partout |
 | une unité après chaque chiffre | après la case, jamais entre parenthèses (`ds.fields`, ou `.field-with-unit` sans script) ; une espace avant l’unité : « 5 min », « 182 Mo », « 70 % », « 7 jours » ; l’heure du jour collée : « 6h », « 7h30 » ; une durée espacée, comme dans le journal : « il y a 1 h », « il y a 1 h 30 min », « toutes les 2 h », jamais « 1h30 » ni « toutes les 24h » ; les milliers à part : « 100 000 » ; jamais « MB » ni « 8 j » |
 | les dates en mots | « le 30 novembre à 15h02 » (`ds.when(t, "long")`), « il y a 3 min » (`ds.ago`), « dans 2 min » (`ds.soon`), « expire dans 8 jours » (`ds.date(t, "relative")`) ; jamais « 30/11/2026 » ni « 06h05 » |
@@ -163,6 +163,21 @@ ligne pour la période ou le détail (`.tile`, voir [Composants](composants.md#l
 | des mots simples à la place des rapports | ni « ×1,2 », ni « médiane », ni « panier moyen » : un vrai nombre (des vues, des likes, des euros) comparé à un post habituel ; un verdict dit « fort », « moyen » ou « faible » (`ds.verdict`) |
 
 Une case qui s’ouvre (`.tile.is-link`) dessine sa flèche elle-même, après son titre : ses mots n’en écrivent pas.
+
+## Une liste coupée
+
+Les mêmes règles pour toutes les listes des quatre applis (l’étude des listes du 1er décembre 2026, 8.7.0).
+
+| Règle | Ce qu’elle dit |
+|:--|:--|
+| ce qui se coupe | une partie d’un ensemble qui grandit : un flux, le plus récent d’abord (posts, arrivées, ventes, envois, notifications, paiements refusés en cours), ou un classement d’une période (meilleures ventes, par modèle, par post) |
+| cinq lignes par défaut, réglable dans chaque appli | partout : vue d’ensemble, colonnes, listes empilées dans une carte, fenêtre de la cloche, notifications des réglages (`ds.cut`, `ds.rank`, `ds.notifications`) ; chaque appli a son réglage « Lignes par liste » (entre 3 et 20), gardé sur son serveur avec ses autres réglages, que la page donne à ds en s’ouvrant (`ds.lists.rows`) et qu’un serveur prend lui-même où il coupe |
+| le double | seulement pour une liste seule sur toute la largeur de sa carte, dans un onglet ou une page de détail (les derniers posts d’un réseau, les jours de stories, les envois de la newsletter) : `ds.cut(lignes, "wide")`, dix par défaut ; aucune page n’écrit son nombre |
+| jamais une ligne cachée seule | une ligne de plus que la coupe : toutes montrées, sans lien (`ds.cut`) ; une liste plus courte se montre entière |
+| le même nombre partout | sur téléphone comme sur ordinateur ; les colonnes s’y empilent |
+| « Tout voir, 9 paiements refusés → » | sous sa liste, seulement quand elle est coupée ; N compte toute la liste de la période de la carte ; il ouvre la fiche de la liste entière, les mêmes lignes dans le même ordre (`ds.seeAll`, `ds.listSheet`) ; écrit par le serveur, un `a.go-link` vers la page de la liste entière |
+| un lien vers un onglet | « Voir le détail → », sous les « Tout voir », dans le même `.go-links` |
+| ce qui ne se coupe jamais | la liste entière elle-même, une liste qu’on vient d’ouvrir, une liste de travail, un ensemble qu’on tient à jour, un jour ou une période choisie : elle se pagine ou se cherche |
 
 ## Les tests des applis
 

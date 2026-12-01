@@ -1,5 +1,26 @@
 # Changelog
 
+## 8.7.0 · 1er décembre 2026
+
+Une seule règle pour toutes les listes coupées des quatre applis (l’étude des listes : « Paiements refusés » montrait
+9 lignes sans « Tout voir », « Par modèle » 6 ou 12, « Par post » 10, les « Derniers… » 3, 5 ou 10 selon la carte), et
+son nombre, un réglage de chaque appli.
+
+- `ds.cut(lignes, n)` : les lignes qu’une liste coupée montre. Toutes quand elles sont au plus `n + 1` : jamais une seule ligne cachée derrière « Tout voir » (onze arrivées en montraient dix et « Tout voir, 11 arrivées ») ; sinon les `n` premières. `n` vaut 5 par défaut ; `"wide"`, le double, pour une liste seule sur toute la largeur de sa carte dans un onglet (les derniers posts d’un réseau, les jours de stories, les envois de la newsletter) ; une page n’écrit plus son nombre. `ds.cut.rows(n)` dit ce nombre.
+- `ds.lists.rows` : ce nombre est le réglage « Lignes par liste » de chaque appli (5 par défaut, entre 3 et 20), gardé sur son serveur avec ses autres réglages pour que le téléphone et l’ordinateur montrent les mêmes listes ; la page le donne à ds une fois en s’ouvrant, et `ds.cut`, `ds.rank` et `ds.notifications` le lisent à chaque appel.
+- `ds.rank` coupe lui-même : avec `more` sans `count`, il reçoit toute la liste, en montre `ds.cut(rows, n)` (son option `n` : un nombre ou `"wide"`) et compte « Tout voir » sur toutes ses lignes ; une page n’a plus à tenir d’accord un `slice` et un `count`. Avec `count`, rien ne change : les pages de 8.6.0 marchent encore.
+- `ds.notifications` passe par `ds.cut` : six envoyées se montrent toutes, sans lien (elle en montrait cinq et « Tout voir, 6 envoyées ») ; « Dernières envoyées » suit le réglage de l’appli.
+- Le pied d’un panneau sous un bouton (`.pop-foot`, la cloche de Selecta) prend la flèche de la planche, comme un `.go-link` : « Tout voir, 37 notifications → », seulement quand le panneau n’en montre qu’une partie.
+- `docs/regles.md` : « Une liste coupée », la règle des quatre applis (ce qui se coupe, cinq lignes par défaut et réglables, le double pour une liste seule sur sa carte, jamais une ligne cachée seule, le même nombre sur téléphone et ordinateur, « Tout voir, 9 paiements refusés → » seulement sous une liste coupée, « Voir le détail → » pour un onglet, ce qui ne se coupe jamais), et « Affichage » parmi les réglages de l’appli. `docs/composants.md` : le réglage écrit par un serveur, et le lien d’une liste coupée écrit par un serveur (`a.go-link` vers la page de la liste entière, le serveur coupant comme `ds.cut`). `docs/fonctions.md` : `ds.cut`, `ds.lists.rows` et l’option `n` de `ds.rank`.
+- La vitrine coupe avec `ds.cut` : « Par modèle » donne ses huit modèles à `ds.rank`, qui en montre cinq et « Tout voir, 8 modèles », « Par post » cinq de ses 48 posts ; la page de réglages a une carte « Affichage » et son « Lignes par liste », que « Dernières envoyées » suit ; la cloche des gestes montre cinq lignes et « Tout voir, 14 notifications → ». `checks/showcase.js` attend la carte « Affichage » dans l’ordre des réglages ; `checks/kit.js` vérifie `ds.cut` (6 lignes en montrent 6, 7 en montrent 5, 11 en `"wide"` en montrent 11), `ds.lists.rows`, la coupe de `ds.rank` et six notifications envoyées.
+
+Ce que chaque appli change en prenant la version :
+
+- Studio : chaque liste coupée montre `ds.cut` (cinq, partout : les colonnes de l’ensemble, les quatre de « Derniers membres », « Paiements refusés » compris, « Ventes », « Ce qui rapporte », « Ce qui a marché », les stories), le double seulement pour les derniers posts d’un onglet, les jours de stories et les envois de la newsletter, qui gagnent « Tout voir, 24 envois » ; les liens vers un onglet disent « Voir le détail → ». Le réglage « Lignes par liste » dans une carte « Affichage » de ses réglages, donné à ds par l’accueil et les réglages.
+- Bank : ses listes sont entières par nature ; « Dernières envoyées » suit `ds.cut`, et son réglage « Lignes par liste » dans une carte « Affichage ».
+- Selecta : le serveur coupe comme `ds.cut`, avec son réglage « Lignes par liste » : les sélections terminées du tableau de bord, l’activité d’une galerie et la cloche montrent cinq lignes, puis « Tout voir, 14 notifications → » (un `a.go-link`) seulement quand il y en a plus.
+- Le site : rien ne change pour lui.
+
 ## 8.6.0 · 30 novembre 2026
 
 Une seule présentation pour les pages de réglages des trois applis (« Il faut une cohérence sur toutes les présentations

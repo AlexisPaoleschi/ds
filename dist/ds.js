@@ -1,4 +1,4 @@
-/* ds 8.6.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.7.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The core every bundle of ds starts with (ds.js, ds-photo.js, ds-site.js): the small helpers its modules share, written
    once. A page that links several bundles keeps the first core, so that its listeners are wired once.
    Public: ds.h(tag, attrs, kids) builds a node: attrs.class, attrs.text, attrs.style, on… as real listeners (an inline
@@ -1183,7 +1183,12 @@
    « Tout voir, 48 arrivées → » (a button.go-link and the sprite's arrow), only when the list holds more than it shows
    (count over shown); words: the lines' noun, [one, many] or one word (its plural by ds.plural); text: other words in
    place of « Tout voir, 48 arrivées »; onOpen(button): what it opens, the whole list in a sheet (ds.listSheet). Gives
-   back the button, or null when there is nothing more to see (the holder then emptied). */
+   back the button, or null when there is nothing more to see (the holder then emptied).
+   ds.lists.rows (8.7.0): how many lines a cut list shows, the app's own setting (« Lignes par liste »), set once by the page
+   when it loads (ds.lists.rows = 8); 5 when it sets none. ds.cut(rows, n) (8.7.0): the lines of a cut list to show:
+   every one when they are no more than n + 1 (never a single line hidden behind « Tout voir »), else the first n; n is
+   ds.lists.rows when left out, twice it with "wide" (a list alone on its card's whole width, in a tab: the latest posts
+   of a network), or a figure. ds.cut.rows(n): that number of lines, 5 or 10 by default. */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._, h = ds.h;
@@ -1309,6 +1314,23 @@
   }
   function mean(xs) { var a = figures(xs); return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
 
+  /* ---------- how many lines a cut list shows (8.7.0, the study of the cut lists) ---------- */
+  // the app's setting, read at each call: a page may set it, or replace ds.lists, at any time before it draws
+  ds.lists = ds.lists || {};
+  function rowsOf(n) {
+    var base = Math.round(+(ds.lists || {}).rows);
+    if (!(base >= 1)) base = 5;
+    if (n === "wide") return base * 2;
+    n = Math.round(+n);
+    return n >= 1 ? n : base;
+  }
+  function cut(rows, n) {
+    rows = rows ? Array.prototype.slice.call(rows) : [];
+    var k = rowsOf(n);
+    return rows.length <= k + 1 ? rows : rows.slice(0, k);
+  }
+  cut.rows = rowsOf;
+
   /* ---------- the foot of a cut list ---------- */
   var WORDS = _.table({ fr: { all: "Tout voir, " }, en: { all: "See all, " } });
   function seeAll(holder, o) {
@@ -1322,7 +1344,7 @@
     return b;
   }
 
-  ds.tile = tile; ds.tiles = tiles; ds.card = card; ds.tabs = tabs; ds.meter = meter; ds.legend = legend; ds.median = median; ds.mean = mean; ds.seeAll = seeAll;
+  ds.tile = tile; ds.tiles = tiles; ds.card = card; ds.tabs = tabs; ds.meter = meter; ds.legend = legend; ds.median = median; ds.mean = mean; ds.seeAll = seeAll; ds.cut = cut;
 })();
 /* Behaviours of forms and lists the apps wrote each for itself (the audit of 23 November 2026).
    ds.rows(holder, {open, row}): rows that open something (a sheet), by a click anywhere but on a control of theirs, and by
@@ -2572,7 +2594,8 @@
          test button (test: its words). Its switches start the row, before the name, their columns' names above them
          (8.6.0), and the list takes its card's whole width, as with one switch.
        sent: [{t, title, level, way}]: « Dernières envoyées », the latest first: when in words (ds.ago(t, "long"): « il y a
-         3 min », « le 30 novembre à 6h05 »), what it said, its level; way: the column it went by. The last five show (last:
+         3 min », « le 30 novembre à 6h05 »), what it said, its level; way: the column it went by. The last five show, or
+         the app's lines (ds.lists.rows, 8.7.0), six when there are six (ds.cut: never one alone behind the link; last:
          another count); « Tout voir, 20 envoyées → » under them opens them all in a list sheet (ds.listSheet), the test
          staying last (8.6.0).
        title: the kinds' heading (« Ce qui part » by default; Selecta's « Ce qui me prévient »).
@@ -2648,10 +2671,11 @@
       return li;
     });
     out.append(head, h("ul", { class: "notify-kinds" }, kinds));
-    // the last ones sent, the latest first: the last five, then all of them in a sheet (8.6.0)
+    // the last ones sent, the latest first: the last five (the app's lines, 8.7.0), six when there are six, then all of
+    // them in a sheet (8.6.0)
     if (data.sent) {
       out.append(h("h3", { class: "notify-title", text: w.sent }));
-      var byWay = {}, last = data.last || 5;
+      var byWay = {}, last = window.ds.cut(data.sent, data.last);
       (cols || []).forEach(function (c) { byWay[c.key] = c.label; });
       var sentList = function (list) {
         return h("ul", { class: "notify-sent" }, list.map(function (s) {
@@ -2659,8 +2683,8 @@
             h("span", { class: "notify-what", text: s.title || "" }), levelTag(s.level)]);
         }));
       };
-      out.append(data.sent.length ? sentList(data.sent.slice(0, last)) : h("p", { class: "notify-empty", text: w.none }));
-      var more = window.ds.seeAll(null, { count: data.sent.length, shown: last, words: w.sentWords, onOpen: function (b) {
+      out.append(data.sent.length ? sentList(last) : h("p", { class: "notify-empty", text: w.none }));
+      var more = window.ds.seeAll(null, { count: data.sent.length, shown: last.length, words: w.sentWords, onOpen: function (b) {
         sentSheet().show({ sub: w.notifications, title: w.sent, list: h("div", { class: "settings" }, [sentList(data.sent)]) }, b);
       } });
       if (more) out.append(more);

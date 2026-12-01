@@ -178,7 +178,8 @@
          test button (test: its words). Its switches start the row, before the name, their columns' names above them
          (8.6.0), and the list takes its card's whole width, as with one switch.
        sent: [{t, title, level, way}]: « Dernières envoyées », the latest first: when in words (ds.ago(t, "long"): « il y a
-         3 min », « le 30 novembre à 6h05 »), what it said, its level; way: the column it went by. The last five show (last:
+         3 min », « le 30 novembre à 6h05 »), what it said, its level; way: the column it went by. The last five show, or
+         the app's lines (ds.lists.rows, 8.7.0), six when there are six (ds.cut: never one alone behind the link; last:
          another count); « Tout voir, 20 envoyées → » under them opens them all in a list sheet (ds.listSheet), the test
          staying last (8.6.0).
        title: the kinds' heading (« Ce qui part » by default; Selecta's « Ce qui me prévient »).
@@ -254,10 +255,11 @@
       return li;
     });
     out.append(head, h("ul", { class: "notify-kinds" }, kinds));
-    // the last ones sent, the latest first: the last five, then all of them in a sheet (8.6.0)
+    // the last ones sent, the latest first: the last five (the app's lines, 8.7.0), six when there are six, then all of
+    // them in a sheet (8.6.0)
     if (data.sent) {
       out.append(h("h3", { class: "notify-title", text: w.sent }));
-      var byWay = {}, last = data.last || 5;
+      var byWay = {}, last = window.ds.cut(data.sent, data.last);
       (cols || []).forEach(function (c) { byWay[c.key] = c.label; });
       var sentList = function (list) {
         return h("ul", { class: "notify-sent" }, list.map(function (s) {
@@ -265,8 +267,8 @@
             h("span", { class: "notify-what", text: s.title || "" }), levelTag(s.level)]);
         }));
       };
-      out.append(data.sent.length ? sentList(data.sent.slice(0, last)) : h("p", { class: "notify-empty", text: w.none }));
-      var more = window.ds.seeAll(null, { count: data.sent.length, shown: last, words: w.sentWords, onOpen: function (b) {
+      out.append(data.sent.length ? sentList(last) : h("p", { class: "notify-empty", text: w.none }));
+      var more = window.ds.seeAll(null, { count: data.sent.length, shown: last.length, words: w.sentWords, onOpen: function (b) {
         sentSheet().show({ sub: w.notifications, title: w.sent, list: h("div", { class: "settings" }, [sentList(data.sent)]) }, b);
       } });
       if (more) out.append(more);

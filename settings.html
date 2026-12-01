@@ -29,7 +29,7 @@
   </header>
   <!-- the showcase's own choice: the page in Atelier (Bank, Studio) or in Vitrine (Selecta) -->
   <nav class="tabs" id="theme" aria-label="Thème"><a href="settings.html" data-theme-link="atelier">Atelier</a><a href="settings.html?theme=vitrine" data-theme-link="vitrine">Vitrine</a></nav>
-  <nav class="jump" aria-label="Aller à"><a class="btn is-pill" href="#synchros"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg>Synchros</a><a class="btn is-pill" href="#reglages"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>Réglages</a><a class="btn is-pill" href="#notifications"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>Notifications</a><a class="btn is-pill" href="#connexions"><svg class="ico" aria-hidden="true"><use href="#i-plug"/></svg>Connexions</a><a class="btn is-pill" href="#compte"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>Compte</a></nav>
+  <nav class="jump" aria-label="Aller à"><a class="btn is-pill" href="#synchros"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg>Synchros</a><a class="btn is-pill" href="#reglages"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>Réglages</a><a class="btn is-pill" href="#affichage"><svg class="ico" aria-hidden="true"><use href="#i-rows"/></svg>Affichage</a><a class="btn is-pill" href="#notifications"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>Notifications</a><a class="btn is-pill" href="#connexions"><svg class="ico" aria-hidden="true"><use href="#i-plug"/></svg>Connexions</a><a class="btn is-pill" href="#compte"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>Compte</a></nav>
   <div class="outrow"><p class="lede">Ce que l’appli fait seule, comment elle se règle, ce qui te prévient et les comptes qu’elle utilise. Un passage se lance d’un clic ; ses réglages et son journal s’ouvrent en dessous.</p>
     <span id="switches"></span></div>
 
@@ -63,6 +63,12 @@
           <div class="inp"><input id="raw" name="raw" type="text" value=".CR3 !" aria-invalid="true" aria-describedby="raw-error" spellcheck="false"></div>
           <small class="field-note is-bad" id="raw-error">Une extension de 1 à 8 lettres ou chiffres, comme « .CR3 ».</small></div></div>
       <div class="bar"><span class="msg" id="msg" role="status" aria-live="polite"></span><button class="btn is-save" id="save" type="submit" disabled>Enregistrer</button></div></form></section>
+
+  <!-- how many lines a cut list shows, the app's own setting (8.7.0): saved when left, on the server with the app's other
+       settings, and handed to ds when a page loads (ds.lists.rows); « Dernières envoyées » below follows it -->
+  <section class="card" id="affichage" aria-labelledby="t-display"><h2 class="ct" id="t-display">Affichage</h2>
+    <p class="lede">Ce que montrent les listes de l’appli, sur le téléphone comme sur l’ordinateur.</p>
+    <div id="display"></div></section>
 
   <section class="card" id="notifications" aria-labelledby="t-notify"><h2 class="ct" id="t-notify">Notifications</h2>
     <p class="lede">Ce qui arrive sur ton téléphone, et quand. Une sorte coupée ne part plus ; un seuil se règle sous sa ligne et s’enregistre quand tu quittes la case.</p>
@@ -179,9 +185,16 @@ document.addEventListener("DOMContentLoaded", function () {
   ], { onChange: function (st) { typed = st; bar(); } });
   document.getElementById("form").addEventListener("submit", function (e) { e.preventDefault(); fields.saved(); typed = { edited: {}, wrong: 0 }; bar("Enregistré.", "good"); });
 
-  /* ---------- 3. the notifications: the phone first, a line per kind with its level and its switch, a threshold under
+  /* ---------- 3. the display: the lines of a cut list, each app's own setting (8.7.0), saved when left; the page hands
+     it to ds (ds.lists.rows), which cuts every list with it, « Dernières envoyées » below too ---------- */
+  ds.fields(document.getElementById("display"), [
+    { group: "Listes", key: "list-rows", label: "Lignes par liste", help: "Avant « Tout voir ». Une liste seule sur sa carte en montre le double.",
+      value: ds.lists.rows || 5, default: 5, min: 3, max: 20, unit: ["ligne", "lignes"] }
+  ], { prefix: "d-", onSave: function (key, value) { return wait(300).then(function () { ds.lists.rows = value; notify(); }); } });
+
+  /* ---------- 4. the notifications: the phone first, a line per kind with its level and its switch, a threshold under
      a line, the last ones sent, and the test ---------- */
-  ds.notifications("#notify", {
+  var notify = function () { ds.notifications("#notify", {
     phone: { linked: true, text: "Relié à Pushover : les notifications arrivent sur ton téléphone.", action: { href: "https://pushover.net", site: "Pushover", text: "appareils" } },
     kinds: [
       { key: "failing", name: "Synchro en panne", level: "urgent", on: true,
@@ -202,9 +215,10 @@ document.addEventListener("DOMContentLoaded", function () {
       { t: now - 9 * day, title: "Session expirée : Google", level: "urgent" },
       { t: now - 12 * day, title: "Nouvelle version en ligne", level: "discret" },
       { t: now - 15 * day, title: "Notion ne répond pas : 3 échecs d’affilée", level: "urgent" }]
-  }, { onToggle: function () { return wait(400); }, onSave: function () { return wait(400); }, onTest: function () { return wait(800); } });
+  }, { onToggle: function () { return wait(400); }, onSave: function () { return wait(400); }, onTest: function () { return wait(800); } }); };
+  notify();
 
-  /* ---------- 4. the connections: each link says where it goes ---------- */
+  /* ---------- 5. the connections: each link says where it goes ---------- */
   ds.conns("#conns", [
     { name: "Google", tone: "good", details: ["Agenda et tâches lus il y a 4 min · l’accès expire " + ds.date(new Date(now + 8 * day), "relative")],
       action: { href: "#", text: "Renouveler l’accès" } },
@@ -218,7 +232,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // one more, built alone (ds.conn), as a page that adds a row
   document.getElementById("conns").append(ds.conn({ name: "Bluesky", details: ["Pas encore relié"], action: { href: "#", text: "Relier le compte" } }));
 
-  /* ---------- 5. the account: « Se déconnecter », in red, last ---------- */
+  /* ---------- 6. the account: « Se déconnecter », in red, last ---------- */
   document.getElementById("session").textContent = "Session ouverte " + ds.when(now - 6 * day - 5 * hour, "long") + " sur cet appareil. Ferme-la sur un ordinateur qui n’est pas le tien.";
 });
 </script>

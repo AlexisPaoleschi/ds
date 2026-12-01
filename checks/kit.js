@@ -173,6 +173,30 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     && r.back && r.few && same(r.last, [5, 'Tout voir, 7\u00a0envoyées', 'notify-acts']) && same(r.all, [['Dernières envoyées', 7]]) && r.search[0] && r.search[1] === 120 && r.stacked,
     'the foot of a cut list: ds.seeAll only when there is more, ds.rank’s more, ds.listSheet filled and opened then the focus back, the last five notifications sent and « Tout voir », the test last; a search field as wide as its placeholder; .go-links one under the other', r);
 
+  // how many lines a cut list shows (8.7.0): ds.cut, five by default and never one line hidden alone, twice it for a list
+  // alone on its card ("wide"), the app's own number (ds.lists.rows); ds.rank cutting its whole list itself when more has
+  // no count; ds.notifications through ds.cut, six sent shown whole and no link
+  r = await p.evaluate(() => {
+    const rows = n => Array.from({ length: n }, (_, i) => ({ name: 'Nom ' + i, t: Date.now() - i * 3600e3, title: 'n' + i, level: 'normal' }));
+    const len = (n, k) => ds.cut(rows(n), k).length, was = ds.lists.rows;
+    const cut = [len(3), len(5), len(6), len(7), len(48), len(11, 10), len(12, 10), len(11, 'wide'), len(12, 'wide'), len(0), ds.cut(null).length, ds.cut.rows(), ds.cut.rows('wide'), ds.cut(rows(7))[4].name];
+    const ranked = (n, o) => { const c = ds.rank(null, rows(n), Object.assign({ title: 'x', more: { words: ['arrivée', 'arrivées'] } }, o)); const b = c.querySelector(':scope > .go-link');
+      return [c.querySelectorAll('ol.rank > li').length, b ? b.textContent : null]; };
+    const rank = [ranked(6), ranked(8), ranked(8, { n: 3 }), ranked(14, { n: 'wide' }), ranked(11, { n: 'wide' }),
+      // with its count, it shows the rows it is given (8.6.0)
+      (c => [c.querySelectorAll('ol.rank > li').length, c.querySelector('.go-link').textContent])(ds.rank(null, rows(3), { title: 'x', more: { count: 9, words: 'arrivée' } }))];
+    const sent = n => { const x = ds.notifications(null, { sent: rows(n) }); const b = x.querySelector('.notify > .go-link'); return [x.querySelectorAll('.notify-sent li').length, b ? b.textContent : null]; };
+    const notes = [sent(5), sent(6), sent(7), sent(20)];
+    ds.lists.rows = 8;
+    const own = [len(9), len(10), len(30, 'wide'), ds.cut.rows(), ranked(12), sent(12), sent(9)];
+    ds.lists.rows = was;
+    return { cut, rank, notes, own, back: ds.cut.rows() };
+  });
+  assert(same(r.cut, [3, 5, 6, 5, 5, 11, 10, 11, 10, 0, 0, 5, 10, 'Nom 4']) && same(r.rank, [[6, null], [5, 'Tout voir, 8\u00a0arrivées'], [3, 'Tout voir, 8\u00a0arrivées'], [10, 'Tout voir, 14\u00a0arrivées'], [11, null], [3, 'Tout voir, 9\u00a0arrivées']])
+    && same(r.notes, [[5, null], [6, null], [5, 'Tout voir, 7\u00a0envoyées'], [5, 'Tout voir, 20\u00a0envoyées']])
+    && same(r.own, [9, 8, 16, 8, [8, 'Tout voir, 12\u00a0arrivées'], [8, 'Tout voir, 12\u00a0envoyées'], [9, null]]) && r.back === 5,
+    'a cut list: ds.cut shows five, six when there are six, ten for "wide" (eleven when eleven), the app’s own number (ds.lists.rows); ds.rank cuts its whole list itself and counts more on every row; ds.notifications through ds.cut', r);
+
   r = await p.evaluate(async () => { const box = document.getElementById('build'); box.textContent = '';
     const tools = ds.h('button', { type: 'button', text: 'Outil' }); const c = ds.card({ icon: 'rise', title: 'Ce qui rapporte', tools: [tools], fold: 'kit-card', kids: [ds.h('p', { text: 'corps' })] });
     box.append(c); const head = c.querySelector('.ct');

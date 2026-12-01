@@ -49,7 +49,7 @@ et restent gris sans s’allumer quand ils n’ont rien à faire (`disabled`).
 | `toast.css` | la bulle, en bas à droite ; au-dessus de la barre d’onglets sur téléphone, de sa largeur (`--tabbar-w`) |
 | `dialog.css` | la fenêtre qui demande avant une action sans retour, ou un court texte (`ds.confirm`) |
 | `sheet.css` | la fiche (`.sheet`, `.sheet-panel`, `.sheet-close`, `.sheet-sub`, `.sheet-t`, `.sheet-fig`, `.sheet-acts`) : au milieu sur ordinateur, du bas sur téléphone ; la fiche d’une liste entière (`.sheet.is-list`, `.sheet-head`, `.sheet-list`), que `ds.listSheet` fait et remplit (8.6.0) |
-| `pop.css` | le panneau sous un bouton de la barre du haut (`.pop`, `.pop-panel`, `.pop-head`, `.pop-foot`, `.pop-count`) |
+| `pop.css` | le panneau sous un bouton de la barre du haut (`.pop`, `.pop-panel`, `.pop-head`, `.pop-foot`, `.pop-count`) ; son pied, « Tout voir, 37 notifications → » et la flèche de la planche, seulement quand le panneau n’en montre qu’une partie (8.7.0) |
 | `viewer.css` | la visionneuse de photos (`.viewer`, `.viewer-count`), et ce que `ds.viewer` y ajoute |
 
 Une carte se plie avec `details.fold`, ou par son titre avec `ds.foldCard`.
@@ -189,6 +189,28 @@ Les notifications à deux colonnes : le titre, le nom des colonnes, puis chaque 
 
 Une sorte coupée partout prend `is-off` (son nom en gris). Un oui ou non hors de cette liste est un interrupteur, ses mots
 après lui : `<label class="switch"><input type="checkbox" role="switch" name="welcome" checked> Mail de bienvenue</label>`.
+
+Le réglage « Lignes par liste » (8.7.0, voir [Règles](regles.md#une-liste-coupée)) est un chiffre comme les autres, dans
+un groupe « Affichage » parmi les réglages de l’appli :
+
+```html
+<div class="group"><h3>Affichage</h3>
+  <div class="field"><label class="lab" for="listRows">Lignes par liste</label>
+    <div class="help">Avant « Tout voir ». Une liste seule sur sa carte en montre le double. <span class="def">Par défaut 5 lignes, entre 3 et 20 lignes.</span></div>
+    <div class="inp"><input id="listRows" name="listRows" type="number" inputmode="numeric" min="3" max="20" step="1" value="5"><span class="unit">lignes</span></div></div>
+</div>
+```
+
+Le pied d’une liste coupée (8.7.0) : une page sans fiche (`ds.listSheet`) lie la page de la liste entière, avec les mêmes
+mots et la même flèche que `ds.seeAll`, seulement quand la liste est coupée. Le serveur coupe comme `ds.cut` : il lit
+`n + 1` lignes et le total, les montre toutes quand le total est au plus `n + 1`, sinon les `n` premières (`n` : le
+réglage de l’appli, 5 par défaut). Plusieurs liens vont dans un `.go-links`, « Voir le détail » sous « Tout voir ». Le pied d’un panneau (`.pop-foot`, la
+cloche) prend les mêmes mots et la même flèche :
+
+```html
+<ul class="rows">…cinq lignes…</ul>
+<a class="go-link" href="/admin/notifications">Tout voir, 14&nbsp;notifications<svg class="ico" aria-hidden="true"><use href="/ds/icons-8.7.0.svg#i-arrow-right"/></svg></a>
+```
 
 ## Les outils, dans `ds-tools.css`
 

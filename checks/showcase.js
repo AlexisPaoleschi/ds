@@ -280,7 +280,7 @@ async function tools(b, base) {
     const wd = await q.evaluate(wide);
     const order = await q.evaluate(() => [...document.querySelectorAll('.wrap > section.card > .ct')].map(t => t.textContent).join(' / ')
       + ' · ' + [...document.querySelectorAll('.wrap > section.card')].pop().querySelector('.btn:last-child').className);
-    assert(wd.scroll <= w && !wd.out.length && !wd.cut.length && order === 'Synchros / Réglages de l’appli / Notifications / Connexions / Compte · btn is-danger' && !errors.length,
+    assert(wd.scroll <= w && !wd.out.length && !wd.cut.length && order === 'Synchros / Réglages de l’appli / Affichage / Notifications / Connexions / Compte · btn is-danger' && !errors.length,
       `${at}${w}px, la page de réglages dans l’ordre commun, ses réglages ouverts : rien ne dépasse ni n’est coupé ` + JSON.stringify([wd, order, errors]));
     // the fields (8.5.1): the line under a field wraps inside its field, in a card or in a sync's settings (it ran past
     // them on a phone); in a group, every box in one column and every unit after them, a long unit (« vérifications

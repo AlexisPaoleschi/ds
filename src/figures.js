@@ -1,10 +1,13 @@
 /* Figures read at a glance, taken from Studio's analysis. Each one draws into holder (its content replaced) and returns
    its element; with holder null it only returns it, for a page that builds its own tree (a verdict in a ranking's row).
-   ds.rank(holder, rows, {title, note, empty, plain, more}): a ranking, one row per name: its place (the first three in gold), the name
+   ds.rank(holder, rows, {title, note, empty, plain, more, n}): a ranking, one row per name: its place (the first three in gold), the name
      (a link with href) and a grey line under it (sub), and on the right its value (a text, or a node such as a verdict);
      with share (0 to 1, against the first) a thin bar under the name. plain leaves the places out. more: {count, words,
      text, onOpen} (8.6.0), « Tout voir, 48 arrivées → » under it when the whole list (count) holds more than its rows
-     (ds.seeAll). Rankings side by side go in <div class="ranks">.
+     (ds.seeAll). Without its count (8.7.0), rows is the whole list: the ranking cuts it itself (ds.cut(rows, n): the
+     app's lines, ds.lists.rows, 5 by default, or n, "wide" for twice them) and counts more on every row, so that a page
+     passes the whole list instead of a slice and a count to keep in step; with a count, it shows the rows it is given.
+     Rankings side by side go in <div class="ranks">.
    ds.minitiles(holder, items): small tiles of reference figures at the top of a card. items: [{label, value, unit, delta,
      note, tone}]: delta, the line that compares under the figure (8.6.0, « +24 par rapport à un post habituel »), in the
      tone of its sign (« + » green, « − » red) unless tone ("good", "bad" or "mid") says otherwise; the tone colours that
@@ -36,6 +39,9 @@
     if (o.note) head.append(el("span", "rank-note", o.note));
     col.append(head);
     if (!rows || !rows.length) { col.append(el("p", "empty-note", o.empty || words().empty)); return put(holder, col); }
+    // the whole list and no count: cut here, more counting every row (8.7.0)
+    var whole = o.more && o.more.count == null ? rows.length : null;
+    if (whole != null) rows = window.ds.cut(rows, o.n);
     var list = el("ol", "rank" + (o.plain ? " is-plain" : ""));
     rows.forEach(function (r, i) {
       var li = el("li", i < 3 ? "is-top" : ""), name = el("div", "rank-name"), href = safe(r.href);
@@ -56,7 +62,7 @@
     });
     col.append(list);
     // the whole list, when it holds more than these rows (8.6.0)
-    var more = o.more ? window.ds.seeAll(null, Object.assign({ shown: rows.length }, o.more)) : null;
+    var more = o.more ? window.ds.seeAll(null, Object.assign({ shown: rows.length }, o.more, whole != null ? { count: whole } : null)) : null;
     if (more) col.append(more);
     return put(holder, col);
   }

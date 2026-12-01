@@ -18,7 +18,12 @@
    « Tout voir, 48 arrivées → » (a button.go-link and the sprite's arrow), only when the list holds more than it shows
    (count over shown); words: the lines' noun, [one, many] or one word (its plural by ds.plural); text: other words in
    place of « Tout voir, 48 arrivées »; onOpen(button): what it opens, the whole list in a sheet (ds.listSheet). Gives
-   back the button, or null when there is nothing more to see (the holder then emptied). */
+   back the button, or null when there is nothing more to see (the holder then emptied).
+   ds.lists.rows (8.7.0): how many lines a cut list shows, the app's own setting (« Lignes par liste »), set once by the page
+   when it loads (ds.lists.rows = 8); 5 when it sets none. ds.cut(rows, n) (8.7.0): the lines of a cut list to show:
+   every one when they are no more than n + 1 (never a single line hidden behind « Tout voir »), else the first n; n is
+   ds.lists.rows when left out, twice it with "wide" (a list alone on its card's whole width, in a tab: the latest posts
+   of a network), or a figure. ds.cut.rows(n): that number of lines, 5 or 10 by default. */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._, h = ds.h;
@@ -144,6 +149,23 @@
   }
   function mean(xs) { var a = figures(xs); return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
 
+  /* ---------- how many lines a cut list shows (8.7.0, the study of the cut lists) ---------- */
+  // the app's setting, read at each call: a page may set it, or replace ds.lists, at any time before it draws
+  ds.lists = ds.lists || {};
+  function rowsOf(n) {
+    var base = Math.round(+(ds.lists || {}).rows);
+    if (!(base >= 1)) base = 5;
+    if (n === "wide") return base * 2;
+    n = Math.round(+n);
+    return n >= 1 ? n : base;
+  }
+  function cut(rows, n) {
+    rows = rows ? Array.prototype.slice.call(rows) : [];
+    var k = rowsOf(n);
+    return rows.length <= k + 1 ? rows : rows.slice(0, k);
+  }
+  cut.rows = rowsOf;
+
   /* ---------- the foot of a cut list ---------- */
   var WORDS = _.table({ fr: { all: "Tout voir, " }, en: { all: "See all, " } });
   function seeAll(holder, o) {
@@ -157,5 +179,5 @@
     return b;
   }
 
-  ds.tile = tile; ds.tiles = tiles; ds.card = card; ds.tabs = tabs; ds.meter = meter; ds.legend = legend; ds.median = median; ds.mean = mean; ds.seeAll = seeAll;
+  ds.tile = tile; ds.tiles = tiles; ds.card = card; ds.tabs = tabs; ds.meter = meter; ds.legend = legend; ds.median = median; ds.mean = mean; ds.seeAll = seeAll; ds.cut = cut;
 })();

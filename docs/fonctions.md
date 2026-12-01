@@ -32,7 +32,7 @@ Sur iPhone et iPad, il ajoute `maximum-scale=1` à la balise viewport : toucher 
 |:--|:--|
 | `ds.js` | `ds.toast`, `ds.confirm`, `ds.when`, `ds.ago`, `ds.soon`, `ds.date`, `ds.time`, `ds.number`, `ds.money`, `ds.percent`, `ds.compact`, `ds.api`, `ds.avatar`, `ds.fold`, `ds.foldCard`, `ds.fitFigures`, `ds.route`, `ds.seek` |
 | `kit.js` | `ds.text`, `ds.plural`, `ds.count`, `ds.list`, `ds.duration`, `ds.every`, `ds.since`, `ds.store`, `ds.poll`, `ds.onSeen`, `ds.boot` (`done({images, wait})` attend les photos du premier écran avant de s’en aller), `ds.ext`, `ds.delta` |
-| `build.js` | `ds.tile`, `ds.tiles`, `ds.card`, `ds.tabs`, `ds.meter`, `ds.legend`, `ds.median`, `ds.mean`, `ds.seeAll` (8.6.0) |
+| `build.js` | `ds.tile`, `ds.tiles`, `ds.card`, `ds.tabs`, `ds.meter`, `ds.legend`, `ds.median`, `ds.mean`, `ds.seeAll` (8.6.0), `ds.cut` et `ds.lists` (8.7.0) |
 | `forms.js` | `ds.rows`, `ds.password`, `ds.autosave` |
 | `validate.js` | `ds.validate(form, {words})` : les contrôles d’un formulaire, dans les mots de la page plutôt que les bulles du navigateur (aussi dans `ds-site.js`) |
 | `gestures.js` | `ds.undo`, `ds.optimistic`, `ds.copy`, `ds.openAll`, `ds.pop`, `ds.enter`, `ds.leave`, `ds.redraw`, `ds.keepPlace`, `ds.highlight`, `ds.suggest` |
@@ -57,19 +57,28 @@ Avec `check: {label, checked}`, une case paraît sous le champ et la réponse es
 ## Une liste coupée et sa liste entière (8.6.0)
 
 Une carte montre les premières lignes d’une liste ; « Tout voir, 48 arrivées → » ouvre toutes ses lignes dans une
-fiche, les mêmes lignes dans le même ordre.
+fiche, les mêmes lignes dans le même ordre. Combien de lignes : cinq par défaut, le réglage « Lignes par liste » de
+chaque appli, le double pour une liste seule sur sa carte, jamais une seule ligne cachée (8.7.0, voir
+[Règles](regles.md#une-liste-coupée)).
 
 | Fonction | Ce qu’elle fait |
 |:--|:--|
+| `ds.lists.rows` (8.7.0) | combien de lignes montre une liste coupée : le réglage « Lignes par liste » de l’appli, que la page donne une fois en s’ouvrant (`ds.lists.rows = 8`) ; 5 quand elle n’en donne pas. `ds.cut`, `ds.rank` et `ds.notifications` le lisent à chaque appel |
+| `ds.cut(lignes, n)` (8.7.0) | les lignes à montrer : toutes quand elles sont au plus `n + 1` (jamais une seule cachée derrière « Tout voir »), sinon les `n` premières ; `n` vaut `ds.lists.rows` quand il manque, le double avec `"wide"` (une liste seule sur toute la largeur de sa carte, dans un onglet : les derniers posts d’un réseau), ou un nombre. `ds.cut.rows(n)` : ce nombre de lignes |
 | `ds.seeAll(holder, {count, shown, words, text, onOpen})` | le lien au pied d’une liste coupée, « Tout voir, 48 arrivées → » (`button.go-link` et la flèche de la planche), seulement quand la liste a plus de lignes qu’elle n’en montre (`count` plus grand que `shown`) ; `words` : le nom des lignes, `["arrivée", "arrivées"]` ou un mot ; `text` : d’autres mots ; `onOpen(bouton)` : ce qu’il ouvre ; rend `null` quand il n’y a rien de plus |
 | `ds.listSheet({parent, onClose})` | la fiche d’une liste entière (`.sheet.is-list`), faite une fois et posée en fin de page (ou dans `parent`) ; elle rend la fiche de `ds.sheet`, avec `show({sub, title, list}, depuis)` qui la remplit et l’ouvre, et `fill({sub, title, list})` qui la redessine ouverte, sa liste gardant son défilement. `sub` dit la carte, le compte et la période : « Abonnés · Patreon Alexis · 30 jours » |
-| le `more` de `ds.rank` | `ds.seeAll` sous un classement, `shown` étant ses lignes |
+| le `more` de `ds.rank` | `ds.seeAll` sous un classement, `shown` étant ses lignes. Sans `count` (8.7.0), le classement reçoit toute la liste : il la coupe lui-même (`ds.cut(lignes, n)`, son option `n` : un nombre ou `"wide"`) et compte `more` sur toutes ses lignes ; avec `count`, il montre les lignes qu’on lui donne |
 
 ```js
 var sheet = ds.listSheet();
-ds.rank("#arrivals", rows.slice(0, 5), { title: "Derniers membres", more: { count: rows.length, words: ["arrivée", "arrivées"],
+ds.lists.rows = settings.list_rows;   // une fois, en s’ouvrant : le réglage « Lignes par liste » de l’appli
+ds.rank("#arrivals", rows, { title: "Derniers membres", more: { words: ["arrivée", "arrivées"],
   onOpen: function (b) { sheet.show({ sub: "Abonnés · Patreon Alexis · 30 jours", title: "Derniers membres",
     list: ds.rank(null, rows, { title: ds.count(rows.length, "arrivée", "arrivées") }) }, b); } } });
+// une liste qui n’est pas un classement : ses lignes coupées, puis le lien
+var shown = ds.cut(posts, "wide");
+list.replaceChildren.apply(list, shown.map(row));
+ds.seeAll(foot, { count: posts.length, shown: shown.length, words: "post", onOpen: openAll });
 ```
 
 Plusieurs liens au pied d’un bloc vont l’un sous l’autre dans un `<div class="go-links">`.
@@ -166,7 +175,7 @@ le nom de sa sorte. Un serveur écrit la même liste sans script : voir [Composa
 | `phone: {linked, text, action, name}` | la première ligne, comme une connexion : « Téléphone », son point, relié ou ce qui manque et où le mettre (`text`, les mots de l’appli, jamais une clé), un lien (`action`, comme celle de `ds.conn`) ; `null` : pas de ligne |
 | `kinds: [{key, name, level, on, text, fields}]` | une ligne par sorte : son nom, son niveau en mot (`"urgent"`, `"normal"`, `"discret"`, ou la priorité de Pushover : 1 et 2 urgent, 0 normal, −1 et −2 discret), son interrupteur (`on`), une ligne sous son nom (`text`), des chiffres sous elle (`fields`, comme ceux de `ds.fields` : un seuil, un délai), chacun enregistré quand on le quitte |
 | `columns: [{key, label, test}]` | la variante à une colonne d’interrupteurs par moyen (Selecta : « Téléphone », « Mail ») ; `on` est alors `{phone: true, mail: false}`, un moyen jamais pris `null` (« — ») ; chaque colonne peut avoir son bouton de test (`test` : ses mots). Ses interrupteurs ouvrent la ligne, avant le nom, sous le nom de leur colonne (8.6.0 : ils étaient au bout) |
-| `sent: [{t, title, level, way}]` | « Dernières envoyées », la plus récente d’abord : quand (`ds.ago(t, "long")`), ce qu’elle disait, son niveau ; `way`, la colonne par où elle est partie ; `[]` : « Rien d’envoyé pour l’instant. ». Les cinq dernières (`last` : un autre nombre), puis « Tout voir, 20 envoyées → », qui les ouvre toutes dans une fiche (`ds.listSheet`) ; le test reste en dernier (8.6.0) |
+| `sent: [{t, title, level, way}]` | « Dernières envoyées », la plus récente d’abord : quand (`ds.ago(t, "long")`), ce qu’elle disait, son niveau ; `way`, la colonne par où elle est partie ; `[]` : « Rien d’envoyé pour l’instant. ». Les cinq dernières, six quand il y en a six (`ds.cut` et le réglage de l’appli, `ds.lists.rows`, 8.7.0 ; `last` : un autre nombre), puis « Tout voir, 20 envoyées → », qui les ouvre toutes dans une fiche (`ds.listSheet`) ; le test reste en dernier (8.6.0) |
 | `title`, `test` | le titre des sortes (« Ce qui part » par défaut ; « Ce qui me prévient » pour Selecta), les mots du bouton de test |
 
 | Option | Quand |
@@ -238,7 +247,7 @@ Il se lie après `ds.js`, dont il prend la bulle, le serveur et le noyau.
 
 * `ds.minitiles(holder, [{label, value, unit, delta, note, tone}])` : `delta`, la ligne qui compare sous le chiffre (8.6.0), du ton de son signe (« + » en vert, « − » en rouge) sauf si `tone` (`good`, `bad`, `mid`) en dit un autre ; le ton colore cette ligne, jamais le chiffre, qui reste à l’encre (8.6.0 : il colorait le chiffre). Un titre long passe à la ligne dans une case étroite (8.6.0).
 * `ds.verdict(holder, ratio, {words, high, low})` : un mot, « fort » en vert à partir de 1,2 fois l’habituel, « moyen » en jaune à partir de 0,8, « faible » en rouge dessous, « par rapport à un post habituel » sous le pointeur ; jamais « ×1,4 » (8.6.0). `words` : la grande forme, son mot plus grand. Un classement (`ds.rank`) qui montre des verdicts montre donc leurs mots.
-* `ds.rank(holder, rows, {title, note, empty, plain, more})` : `more: {count, words, text, onOpen}` (8.6.0) écrit « Tout voir, 48 arrivées → » sous le classement quand la liste entière (`count`) a plus de lignes que lui (`ds.seeAll`).
+* `ds.rank(holder, rows, {title, note, empty, plain, more, n})` : `more: {count, words, text, onOpen}` (8.6.0) écrit « Tout voir, 48 arrivées → » sous le classement quand la liste entière (`count`) a plus de lignes que lui (`ds.seeAll`). Sans `count` (8.7.0), `rows` est la liste entière : il la coupe lui-même (`ds.cut(rows, n)`, cinq lignes ou le réglage de l’appli, `"wide"` le double) et compte sur toutes ses lignes.
 * `ds.drawer` : sa mise en page `.side-layout[data-drawer]`, `data-drawer-toggle`, `data-drawer-close` ; `mark(true)` pose le point d’or `.filter-pip`.
 * `ds.busy` : `start(text, {key})`, `pct(p)`, `say(word)`, `done()`, `done(false)` (s’arrête sans rien dire, la page est passée ailleurs), `fail(word)` (le chargement a échoué : « Échec » en rouge quatre secondes). Un lecteur d’écran entend les mots de `start`, puis « Chargement terminé » ou le mot de l’échec.
 * `ds.jobs` dessine des boutons de ds, `[data-job="settings"]` (8.5.0), `[data-job="journal"]` et `[data-job="run"]`, et le point `.sync-dot` dans son ton. Redessinées, ses synchros gardent le focus où il était.
