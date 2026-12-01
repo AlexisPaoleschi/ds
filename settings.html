@@ -30,22 +30,22 @@
   <!-- the showcase's own choice: the page in Atelier (Bank, Studio) or in Vitrine (Selecta) -->
   <nav class="tabs" id="theme" aria-label="Thème"><a href="settings.html" data-theme-link="atelier">Atelier</a><a href="settings.html?theme=vitrine" data-theme-link="vitrine">Vitrine</a></nav>
   <nav class="jump" aria-label="Aller à"><a class="btn is-pill" href="#synchros"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg>Synchros</a><a class="btn is-pill" href="#reglages"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>Réglages</a><a class="btn is-pill" href="#affichage"><svg class="ico" aria-hidden="true"><use href="#i-rows"/></svg>Affichage</a><a class="btn is-pill" href="#notifications"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>Notifications</a><a class="btn is-pill" href="#connexions"><svg class="ico" aria-hidden="true"><use href="#i-plug"/></svg>Connexions</a><a class="btn is-pill" href="#compte"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>Compte</a></nav>
-  <div class="outrow"><p class="lede">Ce que l’appli fait seule, comment elle se règle, ce qui te prévient et les comptes qu’elle utilise. Un passage se lance d’un clic ; ses réglages et son journal s’ouvrent en dessous.</p>
+  <div class="outrow"><p class="lede">Ce que l’appli fait seule, comment elle se règle, ce qui te prévient et les comptes qu’elle utilise. Un passage se lance d’un clic&nbsp;; ses réglages et son journal s’ouvrent en dessous.</p>
     <span id="switches"></span></div>
 
   <section class="card" id="synchros" aria-labelledby="t-jobs"><h2 class="ct" id="t-jobs">Synchros</h2>
     <p class="lede">Ce que l’appli fait seule, quand elle l’a fait pour la dernière fois et quand elle recommence.</p>
     <div id="jobs"></div>
-    <p class="mem" id="mem">Mémoire du serveur en ce moment : 182 Mo sur 512 Mo.</p></section>
+    <p class="mem" id="mem">Mémoire du serveur en ce moment&nbsp;: 182 Mo sur 512 Mo.</p></section>
 
   <section class="card" id="reglages" aria-labelledby="t-set"><h2 class="ct" id="t-set">Réglages de l’appli</h2>
-    <p class="lede">Ce qui tient au métier de l’appli : ici, ses listes, et ses galeries telles qu’un serveur les écrit, sans script. Pris en compte dès le passage suivant.</p>
+    <p class="lede">Ce qui tient au métier de l’appli&nbsp;: ici, ses listes et ses galeries. Les galeries viennent toutes faites du serveur, comme dans Selecta, et se présentent comme les listes. Pris en compte dès le passage suivant.</p>
     <form id="form" novalidate><div id="fields"></div>
       <!-- written by the server (8.6.0), the same rows as ds.fields': a figure and its unit, a text, a choice, a refusal -->
       <div class="group" id="written"><h3>Galeries</h3>
         <div class="field"><label class="lab" for="welcome">Mot d’accueil</label>
           <div class="help">En tête de chaque galerie. Laisser vide pour ne rien dire.</div>
-          <div class="inp"><textarea id="welcome" name="welcome" rows="2" maxlength="600">Bienvenue ! Prenez votre temps : rien ne part tant que vous n’avez pas terminé.</textarea></div></div>
+          <div class="inp"><textarea id="welcome" name="welcome" rows="2" maxlength="600">Bienvenue&nbsp;! Prenez votre temps&nbsp;: rien ne part tant que vous n’avez pas terminé.</textarea></div></div>
         <div class="field"><label class="lab" for="cap">Photos incluses à la création</label>
           <div class="help">Laisser vide pour ne rien proposer. <span class="def">Par défaut 40 photos, entre 1 et 2&nbsp;000 photos.</span></div>
           <div class="inp"><input id="cap" name="cap" type="number" inputmode="numeric" min="1" max="2000" step="1" value="40"><span class="unit">photos</span></div></div>
@@ -53,15 +53,15 @@
           <div class="help">En bas des pages des clients.</div>
           <div class="inp"><input id="contact" name="contact" type="email" autocomplete="email" value="studio@exemple.fr"></div></div>
         <div class="field"><label class="lab" for="layout">Affichage par défaut</label>
-          <div class="help">Ce que voit un client à sa première visite ; il peut en changer.</div>
+          <div class="help">Ce que voit un client à sa première visite&nbsp;; il peut en changer.</div>
           <div class="inp"><select id="layout" name="layout"><option value="grid" selected>Grille</option><option value="masonry">Mosaïque</option></select></div></div>
         <div class="field"><label class="lab" for="zoom">Taille des photos par défaut</label>
-          <div class="help">La loupe du client : petites à gauche, grandes à droite.</div>
+          <div class="help">La loupe du client&nbsp;: petites à gauche, grandes à droite.</div>
           <div class="inp"><input class="zoom-slider" id="zoom" name="zoom" type="range" min="1" max="4" step="1" value="2"></div></div>
         <div class="field"><label class="lab" for="raw">Extension des RAW</label>
-          <div class="help">Celle de l’export de Lightroom.</div>
-          <div class="inp"><input id="raw" name="raw" type="text" value=".CR3 !" aria-invalid="true" aria-describedby="raw-error" spellcheck="false"></div>
-          <small class="field-note is-bad" id="raw-error">Une extension de 1 à 8 lettres ou chiffres, comme « .CR3 ».</small></div></div>
+          <div class="help">Celle de l’export de Lightroom. Ici, l’exemple d’une valeur refusée.</div>
+          <div class="inp"><input id="raw" name="raw" type="text" value=".CR3&nbsp;!" aria-invalid="true" aria-describedby="raw-error" spellcheck="false"></div>
+          <small class="field-note is-bad" id="raw-error">Une extension de 1 à 8 lettres ou chiffres, comme «&nbsp;.CR3&nbsp;».</small></div></div>
       <div class="bar"><span class="msg" id="msg" role="status" aria-live="polite"></span><button class="btn is-save" id="save" type="submit" disabled>Enregistrer</button></div></form></section>
 
   <!-- how many lines a cut list shows, the app's own setting (8.7.0): saved when left, on the server with the app's other
@@ -71,15 +71,15 @@
     <div id="display"></div></section>
 
   <section class="card" id="notifications" aria-labelledby="t-notify"><h2 class="ct" id="t-notify">Notifications</h2>
-    <p class="lede">Ce qui arrive sur ton téléphone, et quand. Une sorte coupée ne part plus ; un seuil se règle sous sa ligne et s’enregistre quand tu quittes la case.</p>
+    <p class="lede">Ce qui arrive sur ton téléphone, et quand. Une sorte coupée ne part plus&nbsp;; un seuil se règle sous sa ligne et s’enregistre quand tu quittes la case.</p>
     <div id="notify"></div>
     <!-- a column of switches per way, as Selecta's server writes it (8.6.0): the switches first, before the name, under
          their columns' names; then its own settings, the same rows as ds.fields' -->
-    <p class="lede" style="margin-top: var(--s-24)">Avec une colonne par moyen, comme l’écrit le serveur de Selecta : les interrupteurs avant le nom, sous le nom de leur colonne.</p>
+    <p class="lede" style="margin-top: var(--s-24)">La même liste avec une colonne pour le téléphone et une pour le mail, comme dans Selecta&nbsp;: chaque interrupteur avant le nom, sous le nom de sa colonne.</p>
     <div class="notify is-cols" id="notify-written">
       <div class="notify-head"><h3 class="notify-title">Ce qui me prévient</h3><span class="notify-col">Téléphone</span><span class="notify-col">Mail</span></div>
       <ul class="notify-kinds">
-        <li class="notify-kind"><span class="notify-cell"><label class="switch"><input name="phone" value="DONE" type="checkbox" role="switch" aria-label="Sélection terminée · Téléphone" checked></label></span><span class="notify-cell"><label class="switch"><input name="mail" value="DONE" type="checkbox" role="switch" aria-label="Sélection terminée · Mail" checked></label></span><span class="notify-name"><span class="notify-kind-name">Sélection terminée</span> <span class="tag notify-level">normal</span></span><span class="notify-text">Dès qu’un client termine : ses photos choisies et ses notes.</span></li>
+        <li class="notify-kind"><span class="notify-cell"><label class="switch"><input name="phone" value="DONE" type="checkbox" role="switch" aria-label="Sélection terminée · Téléphone" checked></label></span><span class="notify-cell"><label class="switch"><input name="mail" value="DONE" type="checkbox" role="switch" aria-label="Sélection terminée · Mail" checked></label></span><span class="notify-name"><span class="notify-kind-name">Sélection terminée</span> <span class="tag notify-level">normal</span></span><span class="notify-text">Dès qu’un client termine&nbsp;: ses photos choisies et ses notes.</span></li>
         <li class="notify-kind"><span class="notify-cell"><label class="switch"><input name="phone" value="VISIT" type="checkbox" role="switch" aria-label="Séance de sélection · Téléphone" checked></label></span><span class="notify-cell"><span class="notify-none" title="jamais par ce moyen">—</span></span><span class="notify-name"><span class="notify-kind-name">Séance de sélection</span> <span class="tag notify-level is-faint">discret</span></span><span class="notify-text">Les cœurs d’un client, une fois qu’il s’arrête, quand il n’a rien écrit.</span></li>
         <li class="notify-kind is-off"><span class="notify-cell"><label class="switch"><input name="phone" value="MAIL_FAILED" type="checkbox" role="switch" aria-label="Mail client non parti · Téléphone"></label></span><span class="notify-cell"><label class="switch"><input name="mail" value="MAIL_FAILED" type="checkbox" role="switch" aria-label="Mail client non parti · Mail"></label></span><span class="notify-name"><span class="notify-kind-name">Mail client non parti</span> <span class="tag notify-level is-bad">urgent</span></span></li>
       </ul></div>
@@ -96,8 +96,8 @@
     </section>
 
   <section class="card" id="connexions" aria-labelledby="t-conn"><h2 class="ct" id="t-conn">Connexions</h2>
-    <p class="lede">Les comptes et les clés que l’appli utilise, et où les réparer. Un lien dit où il mène : « Site · page ↗ » vers un autre site, « Verbe … → » dans l’appli.</p>
-    <div id="conns"></div><p class="err">Le serveur ne répond pas : la dernière lecture date d’hier (une erreur de la page, en rouge).</p></section>
+    <p class="lede">Les comptes et les clés que l’appli utilise, et où les réparer. Chaque lien dit où il mène&nbsp;: vers un autre site, son nom et la page, avec ↗&nbsp;; dans l’appli, ce qu’on y fera, avec →.</p>
+    <div id="conns"></div><p class="lede" style="margin: var(--s-16) 0 0">Exemple d’une erreur de la page, écrite en rouge sous ce qu’elle concerne&nbsp;:</p><p class="err">Le serveur ne répond pas&nbsp;: la dernière lecture date d’hier.</p></section>
 
   <section class="card" id="compte" aria-labelledby="t-out"><h2 class="ct" id="t-out">Compte</h2>
     <div class="outrow"><p class="lede" id="session">Ta session sur cet appareil. Ferme-la sur un ordinateur qui n’est pas le tien.</p>
@@ -114,16 +114,16 @@ window.fetch = function (url, o) {
     var a = ["Compte principal"], k = ["Second compte"];
     return Promise.resolve(new Response(JSON.stringify({ lines: [
       { t: t - 900, level: "info", run: 1, pass: "start", by: "clock" },
-      { t: t - 896, level: "info", run: 1, where: a.concat("Posts"), text: "1 018 posts sur Patreon, 1 020 dans Notion : aucun nouveau ni modifié", took: 3.8 },
-      { t: t - 880, level: "info", run: 1, where: k.concat("Posts"), text: "602 posts sur Patreon : aucun nouveau ni modifié", took: 2.1 },
+      { t: t - 896, level: "info", run: 1, where: a.concat("Posts"), text: "1 018 posts sur Patreon, 1 020 dans Notion\u00a0: aucun nouveau ni modifié", took: 3.8 },
+      { t: t - 880, level: "info", run: 1, where: k.concat("Posts"), text: "602 posts sur Patreon\u00a0: aucun nouveau ni modifié", took: 2.1 },
       { t: t - 875, level: "info", run: 1, pass: "end", text: "rien de changé", took: 25 },
       { t: t - 120, level: "info", run: 2, pass: "start", by: "hand", text: "toutes les lignes en marche" },
-      { t: t - 118, level: "info", run: 2, where: a, text: "Campagne lue : 2 745 membres, payants et gratuits, sur 5 paliers" },
-      { t: t - 104, level: "info", run: 2, where: a.concat("Posts"), text: "1 018 posts sur Patreon, 1 020 dans Notion : aucun nouveau ni modifié", took: 13.9 },
+      { t: t - 118, level: "info", run: 2, where: a, text: "Campagne lue\u00a0: 2 745 membres, payants et gratuits, sur 5 paliers" },
+      { t: t - 104, level: "info", run: 2, where: a.concat("Posts"), text: "1 018 posts sur Patreon, 1 020 dans Notion\u00a0: aucun nouveau ni modifié", took: 13.9 },
       { t: t - 103, level: "debug", run: 2, where: a.concat("Posts"), text: "Page 3 sur 21 relue au 2e essai (Patreon a mis 30 s à répondre)" },
-      { t: t - 80, level: "info", run: 2, where: a.concat("Revenus, ventes et boutique"), text: "Ventes : 370 lues, aucune nouvelle ni changée", took: 23 },
-      { t: t - 70, level: "warning", run: 2, where: k.concat("Chiffres des posts"), text: "Notion a refusé 2 écritures sur 40 : reprises au prochain passage", took: 8 },
-      { t: t - 62, level: "error", run: 2, where: k.concat("Membres"), text: "Membres non lus (Patreon ne répond pas) : nouvel essai à 15h05, rien n’est perdu", took: 30 },
+      { t: t - 80, level: "info", run: 2, where: a.concat("Revenus, ventes et boutique"), text: "Ventes\u00a0: 370 lues, aucune nouvelle ni changée", took: 23 },
+      { t: t - 70, level: "warning", run: 2, where: k.concat("Chiffres des posts"), text: "Notion a refusé 2 écritures sur 40\u00a0: reprises au prochain passage", took: 8 },
+      { t: t - 62, level: "error", run: 2, where: k.concat("Membres"), text: "Membres non lus (Patreon ne répond pas)\u00a0: nouvel essai à 15h05, rien n’est perdu", took: 30 },
       { t: t - 48, level: "info", run: 2, pass: "end", text: "1 post ajouté", took: 72 }], last: 4 }),
       { headers: { "Content-Type": "application/json" } }));
   }
@@ -144,7 +144,7 @@ document.addEventListener("DOMContentLoaded", function () {
       summary: "Compte principal ✖, second compte ✓ · 0 écriture Notion", bad: true,
       parts: [{ name: "Posts", every: "toutes les 5 min", when: "dernière lecture il y a 3 min · prochaine dans 2 min", state: true, on: true, toggle: function () { return wait(400); } },
         { name: "Membres", every: "toutes les heures", when: "dernière lecture il y a 12 min · prochaine dans 48 min", state: true, on: true, toggle: function () { return wait(400); } },
-        { name: "Revenus, ventes et boutique", every: "toutes les 24 h", when: "compte principal : non lus à 6h05, revenus (session expirée) · nouvel essai dans 52 min", state: false, on: true, toggle: function () { return wait(400); } },
+        { name: "Revenus, ventes et boutique", every: "toutes les 24 h", when: "compte principal\u00a0: non lus à 6h05, revenus (session expirée) · nouvel essai dans 52 min", state: false, on: true, toggle: function () { return wait(400); } },
         { name: "Chiffres des posts", every: "toutes les 24 h", when: "en pause", state: null, on: false, toggle: function () { return wait(400); } }],
       settings: [{ key: "posts-every", label: "Posts relus toutes les", value: 5, default: 5, min: 5, max: 240, unit: "min" },
         { key: "members-every", label: "Membres relus toutes les", value: 60, default: 60, min: 15, max: 1440, unit: "min" },
@@ -160,11 +160,11 @@ document.addEventListener("DOMContentLoaded", function () {
     { key: "demo-notion", label: "Notion", state: false, when: "Toutes les 5 min · dernier passage il y a 3 min", summary: "Notion ne répond pas", bad: true,
       // a long unit beside a short one (8.5.1): the unit's column widens for both, their boxes in one column
       settings: [{ key: "notion-every", label: "Passage toutes les", value: 5, default: 5, min: 1, max: 60, unit: "min" },
-        { key: "notion-pause", label: "Mise en pause après", help: "Jusqu’au prochain « Lancer ».", value: 5, default: 5, min: 1, max: 20, unit: ["passage raté d’affilée", "passages ratés d’affilée"] }],
+        { key: "notion-pause", label: "Mise en pause après", help: "Jusqu’au prochain «\u00a0Lancer\u00a0».", value: 5, default: 5, min: 1, max: 20, unit: ["passage raté d’affilée", "passages ratés d’affilée"] }],
       advanced: [{ key: "notion-rows", label: "Fiches lues au plus par passage", value: 1000, default: 1000, min: 100, max: 100000, unit: ["fiche", "fiches"] },
         { key: "notion-big", label: "Grosse base à partir de", help: "Une grosse base n’est relue en entier qu’une fois par nuit.", value: 2000, default: 2000, min: 500, max: 50000, unit: ["fiche", "fiches"] }],
       // refused once, to show the server's words in red
-      save: function (edited) { return wait(500).then(function () { if (+edited["notion-every"] === 13) throw new Error("Refusé par le serveur : 13 min, ça porte malheur."); }); } }
+      save: function (edited) { return wait(500).then(function () { if (+edited["notion-every"] === 13) throw new Error("Refusé par le serveur\u00a0: 13 min, ça porte malheur."); }); } }
   ], { logsLink: "#" });
   document.getElementById("switches").append(ds.switch({ label: "Lecture du matin", on: true, help: "Chaque jour à 6h" }, function () { return wait(400); }));
 
@@ -188,14 +188,14 @@ document.addEventListener("DOMContentLoaded", function () {
   /* ---------- 3. the display: the lines of a cut list, each app's own setting (8.7.0), saved when left; the page hands
      it to ds (ds.lists.rows), which cuts every list with it, « Dernières envoyées » below too ---------- */
   ds.fields(document.getElementById("display"), [
-    { group: "Listes", key: "list-rows", label: "Lignes par liste", help: "Avant « Tout voir ». Une liste seule sur sa carte en montre le double.",
+    { group: "Listes", key: "list-rows", label: "Lignes par liste", help: "Avant «\u00a0Tout voir\u00a0». Une liste seule sur sa carte en montre le double.",
       value: ds.lists.rows || 5, default: 5, min: 3, max: 20, unit: ["ligne", "lignes"] }
   ], { prefix: "d-", onSave: function (key, value) { return wait(300).then(function () { ds.lists.rows = value; notify(); }); } });
 
   /* ---------- 4. the notifications: the phone first, a line per kind with its level and its switch, a threshold under
      a line, the last ones sent, and the test ---------- */
   var notify = function () { ds.notifications("#notify", {
-    phone: { linked: true, text: "Relié à Pushover : les notifications arrivent sur ton téléphone.", action: { href: "https://pushover.net", site: "Pushover", text: "appareils" } },
+    phone: { linked: true, text: "Relié à Pushover\u00a0: les notifications arrivent sur ton téléphone.", action: { href: "https://pushover.net", site: "Pushover", text: "appareils" } },
     kinds: [
       { key: "failing", name: "Synchro en panne", level: "urgent", on: true,
         // Studio's long unit and its long line under the field (8.5.1: the line wraps on a phone)
@@ -207,14 +207,14 @@ document.addEventListener("DOMContentLoaded", function () {
         fields: [{ key: "due-before", label: "Prévenir", help: "Avant l’échéance.", value: 7, default: 7, min: 1, max: 30, unit: ["jour avant", "jours avant"] }] },
       { key: "version", name: "Nouvelle version en ligne", level: -1, on: true },
       { key: "daily", name: "Bilan du jour", level: "discret", on: false, text: "Chaque soir à 21h, ce que les synchros ont fait." }],
-    sent: [{ t: now - 3 * min, title: "Notion ne répond pas : 3 échecs d’affilée", level: "urgent" },
+    sent: [{ t: now - 3 * min, title: "Notion ne répond pas\u00a0: 3 échecs d’affilée", level: "urgent" },
       { t: now - 2 * hour - 10 * min, title: "Nouvelle version en ligne", level: "discret" },
-      { t: now - day - 3 * hour, title: "Espace disque : 82 % utilisés", level: "normal" },
-      { t: now - 7 * day, title: "Rappel : une échéance dans 7 jours", level: "normal" },
+      { t: now - day - 3 * hour, title: "Espace disque\u00a0: 82 % utilisés", level: "normal" },
+      { t: now - 7 * day, title: "Rappel\u00a0: une échéance dans 7 jours", level: "normal" },
       // more than the last five: « Tout voir, 7 envoyées → » opens them all (8.6.0)
-      { t: now - 9 * day, title: "Session expirée : Google", level: "urgent" },
+      { t: now - 9 * day, title: "Session expirée\u00a0: Google", level: "urgent" },
       { t: now - 12 * day, title: "Nouvelle version en ligne", level: "discret" },
-      { t: now - 15 * day, title: "Notion ne répond pas : 3 échecs d’affilée", level: "urgent" }]
+      { t: now - 15 * day, title: "Notion ne répond pas\u00a0: 3 échecs d’affilée", level: "urgent" }]
   }, { onToggle: function () { return wait(400); }, onSave: function () { return wait(400); }, onTest: function () { return wait(800); } }); };
   notify();
 
@@ -224,7 +224,7 @@ document.addEventListener("DOMContentLoaded", function () {
       action: { href: "#", text: "Renouveler l’accès" } },
     { name: "Notion", tone: "bad", details: [{ text: "Le jeton a expiré " + ds.when(now - 2 * day - 6 * hour, "long"), tone: "bad" }],
       action: { href: "https://www.notion.so", site: "Notion", text: "page de l’appli" } },
-    { name: "Messagerie", tone: "bad", details: [{ text: "Code demandé : la source en enverra un par SMS au prochain clic", tone: "bad" }],
+    { name: "Messagerie", tone: "bad", details: [{ text: "Code demandé\u00a0: la source en enverra un par SMS au prochain clic", tone: "bad" }],
       action: [{ text: "Demander le code", run: function () { return wait(900); } }, { href: "#", text: "Voir la capture" }] },
     { name: "Render", tone: "good", details: ["Les clés de Notion et de Pushover sont reliées, jamais montrées ici"],
       action: { href: "https://dashboard.render.com", site: "Render", text: "variables" } }
