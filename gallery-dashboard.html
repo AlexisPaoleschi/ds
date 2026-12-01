@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html data-theme="vitrine" lang="fr"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
@@ -53,11 +52,6 @@ body > main { flex: 1; width: 100%; }
 @media (min-width: 769px) {
   .page-header { flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--space-md); }
 }
-/* min(240px, 100%) in every auto-fit grid: a bare minimum wider than the container will not shrink. */
-.dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: var(--space-lg); }
-.dashboard-card p { margin: 0; }
-/* The cards are links one rank under the page title: a section title, with a card title's room under it. */
-.dashboard-card-title { margin: 0 0 var(--card-gap); }
 /* The dashboard's figures: the design system's compact tiles, which Vitrine draws as the site's small cards. */
 .tiles.dashboard-metrics { margin: 0 0 var(--space-lg); }
 .dashboard-section { margin-top: var(--space-xl); }
@@ -104,6 +98,7 @@ ul.rows.is-cards > li.pending-gallery-row { position: relative; display: grid; g
 }
 .section-actions { margin-bottom: var(--s-12); }
 /* A button whose form has gone: it spins until the page changes (confirm-submit.js). */
+/* min(…px, 100%) in every auto-fit grid: a bare minimum wider than the container will not shrink. */
 .detail-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: var(--space-lg); }
 .detail-column { display: flex; flex-direction: column; min-width: 0; }
 .detail-column > .form-card, .detail-column > .export-card { flex: 1; max-width: none; margin-bottom: 0; }
@@ -215,12 +210,10 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 .client-welcome { margin: 0 0 var(--space-lg); white-space: pre-line; }
 /* the settings' cards across the page, not at the reading width of a form card */
 .card.settings-card { max-width: none; margin-bottom: var(--space-md); }
-.settings-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--space-md); }
-.settings-control { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-6); }
-.settings-zoom .zoom-slider { flex: 1; }
-.settings-secondary-action { margin-bottom: var(--space-md); }
-.settings-subtitle { margin: var(--space-lg) 0 var(--s-12); }
-.settings-subtitle ~ .tbl-wrap, .settings-subtitle ~ .empty-note { margin-bottom: var(--space-md); }
+/* Bunny's failed deletions, under its connection row (whose action is « Tout réessayer »): one row per key */
+.settings-failures { display: grid; gap: var(--s-12); margin-bottom: var(--s-12); }
+/* a key at Bunny is one long word: it breaks anywhere rather than run past a phone's edge */
+.settings-key { overflow-wrap: anywhere; }
 .gallery-activity { gap: var(--s-12); }
 /* the gallery's activity: the design system's rows (ul.rows), one not read yet with its gold dot (li.is-unread), a
    client selecting right now with the dot breathing (li.is-live) */
@@ -280,13 +273,13 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <a class="pop-foot bell-see-all" href="#">Voir toutes les notifications</a>
 </div>
 </div>
-<a class="topbar-icon" href="#" title="Configuration">
+<a class="topbar-icon" href="#" title="Réglages">
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-settings"></use></svg>
-<span class="visually-hidden">Configuration</span> </a>
+<span class="visually-hidden">Réglages</span> </a>
 <form action="#" method="post">
-<button class="topbar-icon" title="Déconnexion" type="submit">
+<button class="topbar-icon" title="Se déconnecter" type="submit">
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-logout"></use></svg>
-<span class="visually-hidden">Déconnexion</span>
+<span class="visually-hidden">Se déconnecter</span>
 </button>
 </form>
 </nav>
@@ -296,36 +289,31 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <div class="page-header">
 <h1 class="title-1">Espace admin</h1>
 </div>
-<!-- The design system's compact tiles: in Vitrine, small cards, the figure (dd) above its label (dt). -->
+<!-- The design system's compact tiles: in Vitrine, small cards, the figure (dd) above its label (dt), the bottom line
+         last. Clients and Galeries open their lists (.tile.is-link, its link a.row-link in the label), the design system
+         drawing the arrow after their title. -->
 <dl class="tiles is-compact dashboard-metrics">
-<div class="tile">
-<dt>Clients</dt>
+<div class="tile is-link">
+<dt><a class="row-link" href="#">Clients</a></dt>
 <dd>3</dd>
 </div>
-<div class="tile">
-<dt>Galeries</dt>
+<div class="tile is-link">
+<dt><a class="row-link" href="#">Galeries</a></dt>
 <dd>2</dd>
 </div>
 <div class="tile">
-<dt>En attente de sélection</dt>
+<dt>Sélections en cours</dt>
 <dd>1</dd>
 </div>
+<!-- the figure and its unit apart (.tile-unit), the alert's threshold on its bottom line (.tile-note) -->
 <div class="tile">
 <dt>Stockage utilisé</dt>
-<dd>2,1 GB</dd>
+<dd>2,1<span class="tile-unit">Go</span></dd>
+<span class="tile-note">alerte au-delà de 40 Go</span>
 </div>
 </dl>
-<div class="dashboard-cards">
-<a class="card is-ruled is-link dashboard-card" href="#">
-<h2 class="title-2 dashboard-card-title">Clients</h2>
-<p>Gérer les comptes clients</p>
-</a> <a class="card is-ruled is-link dashboard-card" href="#">
-<h2 class="title-2 dashboard-card-title">Galeries</h2>
-<p>Gérer les galeries et leurs partages</p>
-</a>
-</div>
 <section class="dashboard-section">
-<h2 class="title-2">Galeries en attente de sélection</h2>
+<h2 class="title-2">Sélections en cours</h2>
 <ul class="rows is-cards pending-gallery-list">
 <li class="is-link pending-gallery-row">
 <a class="pending-gallery-name" href="#">Mariage Léa et Hugo</a>
@@ -340,7 +328,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <span class="meter"><i style="width:22%"></i></span>
 <span class="note is-faint pending-gallery-progress">9 sur 40 sélectionnées</span>
-<span class="note is-faint pending-gallery-activity" title="23/11/2026 21:21">Dernière activité : il y a 2 h</span>
+<span class="note is-faint pending-gallery-activity" title="le 30 novembre à 21h05">Dernière activité : il y a 2 h</span>
 </li>
 </ul>
 </section>
@@ -349,7 +337,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <ul class="rows is-cards pending-gallery-list">
 <li class="is-link pending-gallery-row">
 <a class="pending-gallery-name" href="#">Portraits Zoé</a>
-<span class="pending-gallery-clients" title="21/11/2026 23:21">Terminée le 21/11, 23:21</span>
+<span class="pending-gallery-clients" title="le 30 novembre à 21h05">Terminée il y a 2 h</span>
 <span class="note is-faint pending-gallery-progress">4 sélectionnées</span>
 </li>
 </ul>

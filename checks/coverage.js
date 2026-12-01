@@ -18,6 +18,8 @@ const EXCEPT = {
   'newsletter-honeypot': 'a hidden field that only robots fill', 'signup-banner-honeypot': 'a hidden field that only robots fill',
   'landscape-warning': 'only on a phone held sideways, and the site has it off', 'landscape-warning-icon': 'idem', 'landscape-warning-text': 'idem',
   'social-banner-inner--no-border': 'a variant the site no longer uses',
+  // Selecta's slider and its magnifier in its settings, until 8.6.0: its slider is now a .field's box (.inp), as every setting
+  'settings-zoom': 'a piece Selecta no longer uses, to leave ds with its next version', 'settings-zoom-icon': 'idem',
   'api': 'asks the app’s server', 'json': 'reads a file from the server (the site’s Gist)', 'newsletter': 'posts to the newsletter’s server',
   'ready': 'the site’s first drawing, done before the copy was taken', 'screens': 'idem', 'photo': 'idem',
   'icon': 'the site kit draws its icons with it from inside (its own calls are not counted)'
