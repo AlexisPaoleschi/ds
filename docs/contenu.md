@@ -69,7 +69,7 @@ Le noyau, `core.js`, ouvre `ds.js`, `ds-photo.js` et `ds-site.js`. Une page qui 
 
 Le site n’a plus aucune feuille de style à lui : tout ce qu’il dessine vit dans son kit, que les applis ne chargent pas.
 
-Un client mail ne lit pas les variables CSS : le kit mail écrit donc ses couleurs, ses polices (Georgia et Helvetica) et sa largeur (560px).
+Un client mail ne lit pas les variables CSS : le kit mail écrit donc ses couleurs, ses polices et sa largeur (600px). Depuis 8.8.0, il a l’allure de la confirmation d’une demande d’atelier du site, avec les polices du site qu’Apple Mail charge (Georgia et Helvetica ailleurs).
 
 ## Les icônes
 

@@ -1,56 +1,114 @@
 <!--
   The mail kit's parts (ds-mail), to copy into a mail: every value is mail.json's, written plainly because a mail
-  client reads no stylesheet and no CSS variable. {{…}} marks what the mail fills in. The parts, in order: the page and
-  its card ruled in gold on top; the brand; the title; a paragraph; a detail; a label over a list with its rules; the
-  button, drawn by a table cell so that Outlook gives it its colour and its room; the foot under the card, with the
-  networks and the unsubscribe link.
+  client reads no stylesheet variable. {{…}} marks what the mail fills in (a mail sent by Brevo writes them otherwise:
+  Brevo reads double braces as its own). Since 8.8.0 they draw the look of the site's workshop confirmation. In order:
+  the head, with the site's fonts from the app's own copy (Apple Mail reads them, the others take Georgia and Helvetica)
+  and the phone's room; the hidden line a mail client shows after the subject; the page and its warm white card; the
+  photo across the card's top, when there is one; the eyebrow over the title; a paragraph and a detail; a box ruled in
+  gold on its left, its label over lines of a label and a value, or of a note under what it is about; the steps, each
+  numbered in gold; a band; the button, a cell outlined in gold that Outlook draws too; the words before the
+  signature and the signature; the foot.
 -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light" name="color-scheme"/>
+<meta content="light" name="supported-color-schemes"/>
 <title>{{title}}</title>
+<style>
+  /* the site's fonts, from the app's copy of ds/fonts: Apple Mail reads them, the other clients take Georgia and Helvetica */
+  @font-face { font-family: 'Gilda Display'; font-weight: 400; src: url('{{fonts}}/gilda-display-400-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'Urbanist'; font-weight: 300 700; src: url('{{fonts}}/urbanist-var-latin.woff2') format('woff2'); }
+  /* a phone: the card's sides and the title narrower, a line's label over its value */
+  @media screen and (max-width: 620px) {
+    .px { padding-left: 24px !important; padding-right: 24px !important; }
+    .mail-title { font-size: 30px !important; }
+    .lines .line-label, .lines .line-value { display: block !important; width: auto !important; }
+    .lines .line-label { padding: 10px 0 0 0 !important; }
+    .lines .line-value { padding: 2px 0 4px 0 !important; }
+  }
+</style>
 </head>
 <body style="margin:0;padding:0;background:#f7f4ef;">
+<!-- the hidden line after the subject -->
+<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#f7f4ef;">{{preheader}}</div>
 <!-- the page -->
 <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#f7f4ef;" width="100%">
   <tr>
-    <td align="center" style="padding:32px 16px;">
-      <!-- the card: white, its edge a gold line, ruled in gold on top -->
-      <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="max-width:560px;background:#ffffff;border:1px solid #efe6d2;border-top:3px solid #c9a961;" width="100%">
-        <!-- the brand -->
-        <tr><td style="padding:28px 32px 8px;font-family:Georgia,'Times New Roman',serif;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#1a1a1a;">{{brand}}</td></tr>
-        <!-- the title -->
-        <tr><td style="padding:8px 32px 0;font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:1.35;color:#1a1a1a;">{{title}}</td></tr>
-        <!-- a paragraph -->
-        <tr><td style="padding:14px 32px 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#3a3a3a;">{{paragraph}}</td></tr>
-        <!-- a detail under the title -->
-        <tr><td style="padding:10px 32px 0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#6b6b6b;">{{detail}}</td></tr>
-        <!-- a label over a list, each line under a gold rule -->
-        <tr><td style="padding:24px 32px 0;">
-          <p style="margin:0 0 10px;font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#b39654;">{{label}}</p>
-          <table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%">
-            <tr><td style="padding:10px 0;border-top:1px solid #efe6d2;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#1a1a1a;">
-              <span style="display:block;font-size:12px;color:#6b6b6b;">{{about}}</span><span style="white-space:pre-wrap;">{{line}}</span></td></tr>
+    <td align="center" style="padding:32px 12px;">
+      <!-- the card: a warm white, its edge a gold line -->
+      <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;max-width:600px;background:#fdfcfa;border:1px solid #efe6d2;" width="600">
+        <!-- the photo across its top, when there is one (Outlook draws it from its own shape) -->
+        <tr><td style="padding:0;font-size:0;line-height:0;">
+          <!--[if mso]><v:rect xmlns:v="urn:schemas-microsoft-com:vml" fill="true" stroke="false" style="width:600px;height:300px;"><v:fill type="frame" src="{{photo}}" color="#1a1a1a"/><v:textbox inset="0,0,0,0"><![endif]-->
+          <div role="img" aria-label="{{photoLabel}}" style="height:300px;width:100%;background:#1a1a1a url('{{photo}}') center/cover no-repeat;"></div>
+          <!--[if mso]></v:textbox></v:rect><![endif]-->
+        </td></tr>
+        <!-- the eyebrow over the title, then a paragraph and a detail -->
+        <tr><td class="px" style="padding:44px 56px 0;">
+          <p style="margin:0;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:12px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:#b39654;">{{eyebrow}}</p>
+          <h1 class="mail-title" style="margin:12px 0 0;font-family:'Gilda Display',Georgia,'Times New Roman',serif;font-size:36px;font-weight:400;letter-spacing:1px;line-height:1.2;color:#1a1a1a;">{{title}}</h1>
+          <p style="margin:24px 0 0;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:16px;font-weight:300;line-height:1.8;color:#3a3a3a;">{{paragraph}}</p>
+          <p style="margin:12px 0 0;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:14px;font-weight:300;line-height:1.7;color:#5e5e5e;">{{detail}}</p>
+        </td></tr>
+        <!-- a box ruled in gold on its left: its label over lines of a label and a value (on a phone, the label over the
+             value) or, below, of a note under what it is about -->
+        <tr><td class="px" style="padding:32px 56px 0;">
+          <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#f7f4ef;border-left:2px solid #c9a961;" width="100%">
+            <tr><td style="padding:22px 24px 8px;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:#b39654;">{{label}}</td></tr>
+            <tr><td style="padding:0 24px 18px;">
+              <table border="0" cellpadding="0" cellspacing="0" class="lines" role="presentation" width="100%">
+                <tr>
+                  <td class="line-label" style="width:120px;padding:6px 12px 6px 0;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#6b6b6b;" valign="top" width="120">{{lineLabel}}</td>
+                  <td class="line-value" style="padding:5px 0;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a;word-break:break-word;" valign="top">{{value}}</td>
+                </tr>
+              </table>
+              <table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%">
+                <tr><td style="padding:10px 0;border-top:1px solid #f3ebdb;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a;">
+                  <span style="display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#6b6b6b;">{{about}}</span><span style="white-space:pre-wrap;">{{note}}</span></td></tr>
+              </table>
+            </td></tr>
           </table>
         </td></tr>
-        <!-- the button: a table cell carries its gold, so that Outlook (which ignores a link's padding and background)
-             draws it too -->
-        <tr><td style="padding:28px 32px 32px;">
+        <!-- the steps, each numbered in gold, a rule between two -->
+        <tr><td class="px" style="padding:36px 56px 0;">
+          <p style="margin:0 0 8px;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:#b39654;">{{stepsLabel}}</p>
+          <table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%">
+            <tr>
+              <td style="width:40px;padding:12px 0;font-family:'Gilda Display',Georgia,'Times New Roman',serif;font-size:22px;color:#c9a961;" valign="top" width="40">1</td>
+              <td style="padding:12px 0;border-bottom:1px solid #f3ebdb;" valign="top">
+                <p style="margin:0;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:15px;font-weight:500;color:#1a1a1a;">{{step}} &nbsp;<span style="color:#b39654;">&#10003; {{done}}</span></p>
+                <p style="margin:4px 0 0;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:14px;font-weight:300;line-height:1.7;color:#5e5e5e;">{{stepLine}}</p>
+              </td>
+            </tr>
+          </table>
+        </td></tr>
+        <!-- a band: one quiet line, centred -->
+        <tr><td class="px" style="padding:28px 56px 0;">
+          <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#f7f4ef;" width="100%">
+            <tr><td style="padding:14px 20px;text-align:center;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#1a1a1a;">
+              <span style="font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:#b39654;">{{bandLabel}}</span>&nbsp;&nbsp;&nbsp;{{band}}</td></tr>
+          </table>
+        </td></tr>
+        <!-- the button: a cell outlined in gold, its room its link's, or its own in Outlook (mso-padding-alt), which leaves a
+             link's room out; then the words before the signature, and the signature -->
+        <tr><td class="px" style="padding:36px 56px 44px;">
           <table border="0" cellpadding="0" cellspacing="0" role="presentation"><tr>
-            <td bgcolor="#c9a961" style="background:#c9a961;">
-              <a href="{{url}}" style="display:inline-block;padding:12px 28px;border:1px solid #c9a961;font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;color:#ffffff;">{{action}}</a>
+            <td class="mail-button" style="border:1px solid #c9a961;mso-padding-alt:15px 36px;">
+              <a href="{{url}}" style="display:inline-block;padding:15px 36px;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:13px;font-weight:500;letter-spacing:2px;text-transform:uppercase;text-decoration:none;color:#b39654;">{{action}}</a>
             </td>
           </tr></table>
+          <p style="margin:32px 0 0;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:15px;font-weight:300;line-height:1.8;color:#3a3a3a;">{{closing}}</p>
+          <p style="margin:2px 0 0;font-family:'Gilda Display',Georgia,'Times New Roman',serif;font-size:22px;letter-spacing:1px;color:#1a1a1a;">{{signature}}</p>
+        </td></tr>
+        <!-- the foot: beige under a gold line, who writes and how to reach them, or why this mail comes -->
+        <tr><td class="px" style="padding:24px 56px;background:#f7f4ef;border-top:1px solid #efe6d2;">
+          <p style="margin:0;font-family:'Urbanist',Helvetica,Arial,sans-serif;font-size:11px;font-weight:300;letter-spacing:0.5px;line-height:1.7;color:#6b6b6b;">{{foot}}<br/>
+            <a href="{{site}}" style="color:#6b6b6b;text-decoration:none;">{{siteName}}</a> &middot; <a href="{{unsubscribe}}" style="color:#6b6b6b;text-decoration:underline;">{{unsubscribeLabel}}</a></p>
         </td></tr>
       </table>
-      <!-- the foot under the card: who writes, the networks, the way out -->
-      <p style="margin:16px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#9a9a9a;">
-        {{signature}}<br/>
-        <a href="{{instagram}}" style="color:#b39654;text-decoration:none;">Instagram</a> &middot; <a href="{{site}}" style="color:#b39654;text-decoration:none;">{{siteName}}</a><br/>
-        <a href="{{unsubscribe}}" style="color:#9a9a9a;text-decoration:underline;">{{unsubscribeLabel}}</a>
-      </p>
     </td>
   </tr>
 </table>

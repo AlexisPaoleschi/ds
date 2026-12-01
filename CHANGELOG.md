@@ -1,5 +1,20 @@
 # Changelog
 
+## 8.8.0 · 1er décembre 2026
+
+Le kit mail prend l’allure de la confirmation d’une demande d’atelier du site, pour que tous les mails se ressemblent.
+
+- `ds-mail.json` : une carte d’un blanc chaud (`#fdfcfa`) de 600px sur la page beige, son bord à l’or au quart ; le filet doré du haut part. Les polices du site d’abord, Gilda Display et Urbanist (`fontFiles` : leurs fichiers dans la copie `fonts/` de l’appli, qu’Apple Mail lit), Georgia et Helvetica ailleurs. Ses tailles, ses graisses, ses interlignes et ses marges sont ceux de la confirmation : un sur-titre doré de 12px en capitales, un titre de 36px (30 sur un téléphone), un texte de 16px à 1,8, une boîte, des étapes, un pied. Deux couleurs de plus : `rule`, le filet entre deux lignes (l’or au cinquième), et `soft`, un détail ; `faint` et `onGold` partent.
+- `ds-mail.html` : ses morceaux redessinés à cette allure. La tête charge les polices et resserre les côtés et le titre sur un téléphone ; une ligne cachée suit l’objet ; la photo traverse le haut de la carte quand il y en a une ; le sur-titre au-dessus du titre ; un paragraphe et un détail ; une boîte beige au filet doré à gauche, son étiquette au-dessus de lignes « étiquette, valeur » (l’étiquette au-dessus de la valeur sur un téléphone) ou de notes sous ce qu’elles concernent ; les étapes, numérotées en or ; une bande ; le bouton ; la formule avant la signature et la signature ; le pied beige sous un filet doré.
+- Le bouton n’est plus plein : une cellule cernée d’or, ses mots en or, comme « See the Workshop ». Outlook, qui ne lit pas la marge d’un lien, prend la sienne (`mso-padding-alt`).
+- `checks/mail.js` vérifie le nouveau bouton et que les morceaux chargent les polices du kit ; il ne lit plus les polices que dans les styles d’une balise.
+
+Ce que chaque appli change en prenant la version :
+
+- Selecta : ses deux mails passent à cette allure ; `MailKitTest` vérifie le nouveau bouton.
+- Le site : rien tant que ses mails ne la prennent pas ; la confirmation d’une demande l’a déjà.
+- Bank et Studio : rien ne change pour eux.
+
 ## 8.7.3 · 1er décembre 2026
 
 Un champ pris garde son contour doré entier, même dans une boîte qui défile.

@@ -1,32 +1,48 @@
 {
-  "about": "The mail kit of ds: the design system's values written plainly, because a mail client reads no CSS variable (a mail's styles are inline, its layout tables). A mail is a white card ruled in gold on top, at most width wide, on the beige page; mail.html holds its parts. Selecta's mails and the site's take these values.",
-  "width": 560,
+  "about": "The mail kit of ds: the design system's values written plainly, because a mail client reads no CSS variable (a mail's styles are inline, its layout tables). Since 8.8.0 it is the look of the site's workshop confirmation: a warm white card on the beige page, the photo across its top when there is one, a gold eyebrow over a large serif title, a beige box ruled in gold on its left, an outlined gold button, a signature and a beige foot. mail.html holds its parts. Selecta's mails and the site's take these values.",
+  "width": 600,
   "colors": {
     "page": "#f7f4ef",
-    "card": "#ffffff",
+    "card": "#fdfcfa",
     "line": "#efe6d2",
+    "rule": "#f3ebdb",
     "gold": "#c9a961",
     "goldText": "#b39654",
     "ink": "#1a1a1a",
     "text": "#3a3a3a",
-    "dim": "#6b6b6b",
-    "faint": "#9a9a9a",
-    "onGold": "#ffffff"
+    "soft": "#5e5e5e",
+    "dim": "#6b6b6b"
   },
   "colorNotes": {
-    "page": "--beige-100, the site's bands", "card": "--white", "line": "a gold line on white, the card's edge and a list's rules",
-    "gold": "--gold-500, the card's top rule and the button", "goldText": "--gold-600, a label or a link in gold",
-    "ink": "--coal-900, the brand and the title", "text": "a paragraph", "dim": "a detail under the title", "faint": "the foot under the card",
-    "onGold": "a button's words"
+    "page": "--beige-100, the page, a box, a band and the foot",
+    "card": "the card, a warm white",
+    "line": "the card's edge and the foot's rule: the gold at a quarter on the card",
+    "rule": "the rule between two steps or two lines of a list: the gold at a fifth on the card",
+    "gold": "--gold-500, a box's left rule, a step's number and the button's edge",
+    "goldText": "--gold-600, the eyebrow, a label, a link and the button's words",
+    "ink": "--coal-900, the title, a value, a step and the signature",
+    "text": "a paragraph",
+    "soft": "a detail, a step's line",
+    "dim": "a line's label and the foot"
   },
   "fonts": {
-    "title": "Georgia,'Times New Roman',serif",
-    "text": "Helvetica,Arial,sans-serif",
-    "fontNotes": "Gilda Display and Urbanist, the site's fonts, are not in a mail client: Georgia and Helvetica take their place"
+    "title": "'Gilda Display',Georgia,'Times New Roman',serif",
+    "text": "'Urbanist',Helvetica,Arial,sans-serif",
+    "fontNotes": "Gilda Display and Urbanist, the site's fonts, when the mail loads them (@font-face from the app's own copy of ds/fonts, which Apple Mail reads); Georgia and Helvetica elsewhere"
   },
-  "sizes": { "brand": 13, "title": 22, "text": 15, "detail": 14, "note": 12, "label": 11, "button": 12 },
-  "lineHeights": { "title": 1.35, "text": 1.7, "detail": 1.6 },
-  "letterSpacing": { "brand": 3, "label": 2, "button": 2 },
-  "padding": { "page": "32px 16px", "card": 32, "buttonX": 28, "buttonY": 12 },
-  "rule": 3
+  "fontFiles": {
+    "title": "fonts/gilda-display-400-latin.woff2",
+    "text": "fonts/urbanist-var-latin.woff2"
+  },
+  "sizes": {
+    "eyebrow": 12, "title": 36, "titlePhone": 30, "intro": 16, "text": 15, "detail": 14, "label": 11, "lineLabel": 12,
+    "value": 15, "step": 22, "button": 13, "signature": 22, "foot": 11
+  },
+  "weights": { "light": 300, "regular": 400, "medium": 500 },
+  "lineHeights": { "title": 1.2, "text": 1.8, "detail": 1.7, "value": 1.5, "foot": 1.7 },
+  "letterSpacing": { "eyebrow": 3, "title": 1, "label": 2.5, "lineLabel": 1, "button": 2, "signature": 1, "foot": 0.5 },
+  "padding": { "page": "32px 12px", "card": 56, "cardPhone": 24, "top": 44, "box": 24, "buttonX": 36, "buttonY": 15 },
+  "photo": 300,
+  "boxRule": 2,
+  "phone": 620
 }
