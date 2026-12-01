@@ -1,4 +1,4 @@
-/* ds 8.7.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.7.2 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The core every bundle of ds starts with (ds.js, ds-photo.js, ds-site.js): the small helpers its modules share, written
    once. A page that links several bundles keeps the first core, so that its listeners are wired once.
    Public: ds.h(tag, attrs, kids) builds a node: attrs.class, attrs.text, attrs.style, on… as real listeners (an inline
@@ -702,8 +702,9 @@
     return card._dsFold;
   }
 
-  /* Figures that must show whole in narrow tiles (Bank's sums on a phone): in .tiles.is-shrink, or in a holder given to
-     ds.fitFigures(holder), a tile's figure (dd) too long for its tile gets smaller, a pixel at a time, down to ds's
+  /* Figures that must show whole in narrow tiles (Bank's sums on a phone): in every .tiles (8.7.2: in .tiles.is-shrink
+     only, and a figure elsewhere broke inside, « 57 / 900 »; the class stays, it changes nothing now), or in a holder
+     given to ds.fitFigures(holder), a tile's figure (dd), on one line, too long for its tile gets smaller, a pixel at a time, down to ds's
      smallest text (the small capitals' size, never below); still too long there, it goes on two lines rather than be cut. Again when the
      tiles change width (a turned phone, a view shown) and whenever the page draws them anew. */
   var least = null;
@@ -756,17 +757,17 @@
   function shrinking(changes) {
     var found = new Set();
     changes.forEach(function (m) {
-      var at = m.target.nodeType === 1 ? m.target : m.target.parentElement, holder = at && at.closest && at.closest(".tiles.is-shrink");
+      var at = m.target.nodeType === 1 ? m.target : m.target.parentElement, holder = at && at.closest && at.closest(".tiles");
       if (holder) found.add(holder);
       [].forEach.call(m.addedNodes, function (n) {
         if (n.nodeType !== 1) return;
-        if (n.matches(".tiles.is-shrink")) found.add(n);
-        n.querySelectorAll(".tiles.is-shrink").forEach(function (x) { found.add(x); });
+        if (n.matches(".tiles")) found.add(n);
+        n.querySelectorAll(".tiles").forEach(function (x) { found.add(x); });
       });
     });
     return found;
   }
-  function fitAllFigures() { document.querySelectorAll(".tiles.is-shrink").forEach(fitFigures); }
+  function fitAllFigures() { document.querySelectorAll(".tiles").forEach(fitFigures); }
 
   /* Whole rows that open: a row (tr.is-link, a tile .tile.is-link, or any [data-row-link]) holding a link a.row-link, or a data-href, opens it on a
      click anywhere in it, but not on its own buttons, fields or links, not at the end of a text selection; Ctrl, ⌘ or the

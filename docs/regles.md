@@ -150,14 +150,15 @@ Les mêmes règles dans Bank, Studio et Selecta (l’étude des réglages du 30 
 ## Une case
 
 Les mêmes règles pour toutes les cases des trois applis (l’étude des cases du 30 novembre 2026, 8.6.0). Une case se lit
-toujours dans le même ordre : son titre, son chiffre à l’encre avec son unité, la ligne qui compare, puis une petite
+toujours dans le même ordre : son titre, son chiffre avec son unité (à l’encre dans Atelier ; en or dans Vitrine, le
+thème de Selecta et du site, comme les petites cartes du site), la ligne qui compare, puis une petite
 ligne pour la période ou le détail (`.tile`, voir [Composants](composants.md#les-données)).
 
 | Règle | Ce qu’elle dit |
 |:--|:--|
 | un seul nom par chose | la même quantité porte le même mot dans toutes les cases et toutes les applis : « payants », « Reste à payer », « Stockage utilisé » |
 | une unité après chaque chiffre | « 12 posts », « 45 % », « 5,9 Go » (`.tile-unit`, `.stat-unit`) ; seul un compte dont le titre nomme la chose s’en passe (« Ventes 12 ») ; jamais un nom ou une phrase à la place du chiffre |
-| une seule place pour la couleur | le vert et le rouge sur la ligne qui compare, quand elle juge, et cette ligne le dit aussi par son signe ou en mots ; le chiffre reste à l’encre (l’or des petites cartes en Vitrine) ; l’argent qui entre ou qui sort n’a pas de couleur ; le jaune veut dire « à vérifier » |
+| une seule place pour la couleur | le vert et le rouge sur la ligne qui compare, quand elle juge, et cette ligne le dit aussi par son signe ou en mots ; le chiffre garde la couleur de son thème, l’encre dans Atelier, l’or dans Vitrine ; l’argent qui entre ou qui sort n’a pas de couleur ; le jaune veut dire « à vérifier » |
 | une seule façon d’écrire un écart | le signe, le nombre, puis le repère en mots : « +12 en 30 jours », « −8 % par rapport à octobre » ; zéro s’écrit « 0 » (`ds.delta`) ; un pourcentage prend une espace, « 12 % » |
 | la période toujours dite | une case suit la période choisie en haut de sa carte, ou dit la sienne sur sa ligne du bas (« en ce moment », « depuis mars 2023 ») ; une durée en entier, « 7 jours », jamais « 7j » |
 | des mots simples à la place des rapports | ni « ×1,2 », ni « médiane », ni « panier moyen » : un vrai nombre (des vues, des likes, des euros) comparé à un post habituel ; un verdict dit « fort », « moyen » ou « faible » (`ds.verdict`) |

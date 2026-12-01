@@ -142,6 +142,31 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(first.whole === 5 && !first.scrolls && first.height > 560 && first.inside,
     'ds.pop: sur un ordinateur, cinq lignes sur trois lignes se voient entières, au-delà des 560px d’avant', first);
 
+  // its head (8.7.2): the title whole, on one line, beside a long action (Selecta's « Tout marquer comme lu »), which goes
+  // on two lines at the head's end, on a phone and on a computer, in both themes; a bell's lines laid out outside a bar too,
+  // their « Marquer comme lue » a gold dot without the browser's grey box
+  for (const [w, theme] of [[375, 'atelier'], [375, 'vitrine'], [1280, 'vitrine']]) {
+    const c = await b.newContext({ viewport: { width: w, height: 800 } }), q = await c.newPage(); q.on('pageerror', e => errors.push(String(e)));
+    await q.goto(base + '/checks/gestures.html'); await q.waitForFunction(() => window.ready);
+    const head = await q.evaluate(async theme => {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('bell-all').textContent = 'Tout marquer comme lu';
+      document.querySelector('main').insertAdjacentHTML('beforeend', '<ul class="bell-list" id="lines"><li class="bell-item is-unread"><a class="bell-item-body" href="#">' +
+        '<span class="bell-item-title">Zoé a terminé sa sélection</span><span class="bell-item-detail">4 sélectionnées</span><time class="bell-item-time">il y a 2 h</time></a>' +
+        '<button class="bell-item-read" type="button" aria-label="Marquer comme lue"></button></li></ul>');
+      ds.pop('#bell-b', '#bell-p').open(); await document.fonts.ready;
+      const t = document.querySelector('#bell-p .pop-head > .title-3'), a = document.getElementById('bell-all'), words = document.createRange();
+      words.selectNodeContents(t);
+      const body = document.querySelector('#lines .bell-item-body'), dot = getComputedStyle(document.querySelector('#lines .bell-item-read'));
+      return { title: t.scrollWidth <= t.clientWidth + 1 && words.getClientRects().length === 1, action: a.scrollWidth <= a.clientWidth + 1,
+        apart: t.getBoundingClientRect().right <= a.getBoundingClientRect().left,
+        body: [getComputedStyle(body).flexDirection, getComputedStyle(body).textDecorationLine], dot: [dot.backgroundColor, dot.borderTopWidth] };
+    }, theme);
+    assert(head.title && head.action && head.apart && same(head.body, ['column', 'none']) && same(head.dot, ['rgba(0, 0, 0, 0)', '0px']),
+      `ds.pop (${w}px, ${theme}) : le titre de la tête entier sur une ligne, l’action longue à côté, sur deux lignes au besoin ; une ligne de cloche hors d’une barre, son point sans la boîte du navigateur`, head);
+    await c.close();
+  }
+
   // arriving and going
   r = await p.evaluate(async () => { const one = document.getElementById('one'); const a = ds.enter(one); const anims = one.getAnimations().length; await a; await ds.leave('#two', { kind: 'fade' }); return [anims, !!document.getElementById('two'), !!document.getElementById('one')]; });
   assert(same(r, [1, false, true]), 'ds.enter, ds.leave: une animation, puis retiré', r);

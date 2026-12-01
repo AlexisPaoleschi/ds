@@ -25,6 +25,10 @@
   .pop-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--s-12); padding: var(--s-12) var(--space-md); border-bottom: 1px solid var(--line); }
   .pop-head > button, .pop-foot { color: var(--accent-strong); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); text-decoration: none; }
   .pop-head > button { padding: var(--s-4) 0; background: none; border: 0; cursor: pointer; }
+  /* its title keeps its width and never breaks inside a word; a long action (« Tout marquer comme lu ») goes on two
+     lines at the head's end instead (8.7.2: « Notificatio / ns ») */
+  .pop-head > :first-child:not(button) { flex: none; }
+  .pop-head > button { min-width: 0; text-align: end; text-wrap: balance; }
   .pop-head > button:disabled { color: var(--faint); cursor: default; }
   .pop-foot { display: flex; flex: none; align-items: center; justify-content: center; gap: var(--s-6); min-height: var(--touch-target); border-top: 1px solid var(--line); }
   .pop-foot .ico { width: var(--ico-sm); height: var(--ico-sm); }

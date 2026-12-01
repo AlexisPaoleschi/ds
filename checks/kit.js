@@ -133,6 +133,27 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(r.wide && r.figures === 2, theme + ': on a phone, a tile .is-wide takes its row, the two above it their figures in line', r);
   await p.setViewportSize({ width: 1280, height: 900 });
   }
+  // a tile's figure on one line, never broken inside (8.7.2: « 57 / 900 » on a phone): in every .tiles, too long for its
+  // tile it gets smaller (ds.fitFigures, by itself), the line that compares still wrapping; three tiles on a phone, the
+  // last across the row rather than a hole beside it
+  for (const theme of ['atelier', 'vitrine']) {
+    await p.setViewportSize({ width: 375, height: 812 });
+    r = await p.evaluate(async theme => { document.documentElement.dataset.theme = theme; const box = document.getElementById('build'); box.textContent = '';
+      box.insertAdjacentHTML('beforeend', '<dl class="tiles" id="fig3" style="width: 343px"><div class="tile"><dt>Instagram</dt><dd>57 900<span class="tile-unit">abonnés</span><span class="tile-delta is-bad">−120 en 7 jours · +340 en 30 jours</span></dd></div>'
+        + '<div class="tile"><dt>Patreon</dt><dd>1 240<span class="tile-unit">payants</span></dd></div><div class="tile"><dt>Ventes</dt><dd>57</dd></div></dl>');
+      await new Promise(ok => setTimeout(ok, 100));
+      const tiles = [...box.querySelectorAll('#fig3 .tile')], dd = tiles[0].querySelector('dd'), delta = dd.querySelector('.tile-delta'), g = document.createRange();
+      g.setStart(dd, 0); g.setEndBefore(delta);
+      const rect = e => e.getBoundingClientRect();
+      // the figure and its smaller unit share one line: every box of the range overlaps every other one vertically
+      const boxes = [...g.getClientRects()].filter(x => x.width);
+      return { oneLine: Math.max(...boxes.map(x => x.top)) < Math.min(...boxes.map(x => x.bottom)), inside: g.getBoundingClientRect().right <= rect(dd).right + 0.5,
+        wraps: delta.getClientRects().length > 1 || rect(delta).height > parseFloat(getComputedStyle(delta).lineHeight) * 1.5,
+        last: Math.round(rect(tiles[2]).width) === Math.round(rect(box.querySelector('#fig3')).width) - 2 };
+    }, theme);
+    assert(r.oneLine && r.inside && r.wraps && r.last, theme + ': on a phone, a tile’s figure on one line inside its tile, smaller if need be, its line that compares wrapping; the third of three tiles across the row', r);
+    await p.setViewportSize({ width: 1280, height: 900 });
+  }
   await p.evaluate(() => { document.documentElement.dataset.theme = 'vitrine'; });
 
   // the foot of a cut list (8.6.0): ds.seeAll only when there is more to see; ds.rank's more; ds.listSheet filled and

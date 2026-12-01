@@ -49,6 +49,8 @@
     padding: var(--s-12); background: var(--overlay-black-medium); opacity: 0; pointer-events: none; transition: opacity var(--t-mid) ease; }
   :hover > .tile-acts, :focus-within > .tile-acts { opacity: 1; pointer-events: auto; }
   .tile-acts .btn { width: 100%; max-width: var(--tile-act-w); }
+  /* in Vitrine its white is whole: at 80% over the dark veil it turned grey, and « Supprimer » read 3.9:1 (8.7.2) */
+  [data-theme="vitrine"] .tile-acts .btn { background: var(--panel); }
 @media (hover: none) {
   .tile-acts { inset: auto 0 0 0; flex-direction: row; gap: var(--s-6); padding: var(--s-8); background: linear-gradient(to top, var(--overlay-black-strong), transparent); opacity: 1; pointer-events: auto; }
   .tile-acts .btn { flex: 1; min-width: 0; max-width: none; }

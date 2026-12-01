@@ -1,14 +1,18 @@
-/* Figures in tiles: its title (dt), its figure in ink and its unit (dd, .tile-unit), the line that compares under it, the
+/* Figures in tiles: its title (dt), its figure and its unit (dd, .tile-unit; in ink in Atelier, in gold in Vitrine, as
+   the site's small cards), the line that compares under it, the
    only one in a colour (.tile-delta, in the dd), a small bottom line for the period or a detail (.tile-note); in a grid
    (the study of the tiles, 30 November 2026). The compact form is for the top of a screen. */
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin-top: var(--s-16); background: var(--line); border: 1px solid var(--line); border-radius: var(--r-l); overflow: hidden; }
   .tile { background: var(--panel); padding: var(--s-14) var(--s-14) var(--s-12); min-width: 0; border-top: 3px solid var(--n, var(--line)); }
   .tile dt { display: flex; align-items: center; gap: var(--s-6); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--title-lh) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); color: color-mix(in oklab, var(--n, var(--ink)) var(--tint-ink), var(--ink)); margin-bottom: var(--s-10); text-transform: var(--type-smallcaps-case); }
-  .tile dd { margin: 0; font: var(--type-figure-weight) var(--type-figure-size)/var(--title-lh) var(--type-figure-font); font-variant-numeric: tabular-nums; letter-spacing: var(--type-figure-ls); text-transform: var(--type-figure-case); }
+  /* a figure and its unit on one line, never broken inside (8.7.2: « 57 / 900 » on a phone): too long for its tile, it
+     gets smaller (ds.fitFigures, for every tile) */
+  .tile dd { margin: 0; font: var(--type-figure-weight) var(--type-figure-size)/var(--title-lh) var(--type-figure-font); font-variant-numeric: tabular-nums; letter-spacing: var(--type-figure-ls); text-transform: var(--type-figure-case); white-space: nowrap; }
   .tile .tile-unit { font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); color: var(--dim); margin-left: var(--s-6); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   /* the line that compares, under the figure (« +12 en 30 jours », « −8 % par rapport à octobre »), in a tone (is-good,
-     is-bad, is-mid) or plain: the only place of a tile that takes a colour, its figure staying in ink (8.6.0) */
-  .tile .tile-delta { display: block; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--type-caption-font); margin-top: var(--s-6); color: var(--dim); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
+     is-bad, is-mid) or plain: the only place of a tile that takes a tone, its figure keeping its theme's colour, ink
+     in Atelier, gold in Vitrine (8.6.0) */
+  .tile .tile-delta { display: block; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--type-caption-font); margin-top: var(--s-6); color: var(--dim); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); white-space: normal; }
   .tile .tile-delta:is(.is-good, .is-bad, .is-mid) { font-weight: var(--type-strong-weight); }
   .tile .tile-delta.is-good { color: var(--good); }
   .tile .tile-note { display: inline-block; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-text) var(--type-caption-font); color: var(--faint); margin-top: var(--s-8); text-decoration: none; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
@@ -40,7 +44,7 @@
      marge » ended in « … » on a phone) */
   .tiles.is-compact .tile .tile-delta { white-space: normal; }
   /* a tile's tone (.tile.is-good, .is-bad, .is-mid; ds.minitiles' tone) colours its line that compares, when that line
-     has no tone of its own, and never its figure, which stays in ink (8.6.0, the study of the tiles: it coloured the
+     has no tone of its own, and never its figure, which keeps its theme's colour (8.6.0, the study of the tiles: it coloured the
      figure) */
   .tiles .tile:is(.is-good, .is-bad, .is-mid) .tile-delta { font-weight: var(--type-strong-weight); }
   .tiles .tile.is-good .tile-delta:not(.is-bad, .is-mid) { color: var(--good); }
@@ -101,6 +105,11 @@
   .tiles.is-cols > .tile.is-wide { grid-column: 1 / -1; }
   [data-theme="vitrine"] .tiles.is-compact .tile { padding: var(--s-16); }
 }
+@media (max-width: 480px) {
+  /* two tiles a row on a phone: an odd last one takes the whole row rather than leave a hole beside it (8.7.2); a set
+     number of columns (.is-cols) says it with .tile.is-wide */
+  .tiles:not(.is-cols, .is-fit) > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 /* A figure put forward, alone on its line and centred (Bank's « Tous les comptes »): its
    small label above it (.big-fig-label), the figure in gold (.big-fig-value), what it stands for under it
    (.big-fig-note); the theme gives its font, Archivo heavy in Atelier, Gilda light and very large in Vitrine. A link
@@ -116,6 +125,8 @@
 /* a link of its own under it, closer to it than the rest (Bank's « En novembre : 2 345€ reçus · 1 234€ dépensés »,
    4.25.0; money in and out without colour, 8.6.0): dim, in ink under the pointer:
    <a class="big-fig-link" href="#operations?periode=mois">… */
-  a.big-fig-link { display: block; margin: calc(-1 * var(--s-12)) 0 var(--s-16); text-align: center; text-decoration: none;
+  /* 12px under the figure in both themes: Atelier's figure keeps 24px under it (--big-fig-pb), Vitrine's none (8.7.2: it
+     came up over Vitrine's figure) */
+  a.big-fig-link { display: block; margin: calc(var(--s-12) - var(--big-fig-pb)) 0 var(--s-16); text-align: center; text-decoration: none;
     font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); color: var(--dim); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   a.big-fig-link:hover { color: var(--ink); }

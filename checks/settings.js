@@ -3,7 +3,8 @@
 // themes, on a 375px phone and a 1280px computer. Their geometry is the same: each label, help, box, unit, switch, name and
 // line where the other one has it, to the pixel. A text and a choice written by the server keep the rows' columns (their
 // label where the others' are, their control at the row's end, under the label on a phone), a refusal under its help; a
-// switch is before its name, its column's name above it; the notifications' list takes its card's whole width.
+// switch is before its name, its column's name above it (on a phone, with a column per way, above its name, which takes
+// the row, 8.7.2); the notifications' list takes its card's whole width.
 // usage: node checks/settings.js (Playwright installed); it serves the repository itself on a free port
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -56,11 +57,13 @@ function layout() {
   const color = name => { const i = document.createElement('i'); i.style.color = 'var(' + name + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
   out.refusal = r(note).top >= help.bottom - 1 && Math.abs(r(note).left - lab0.left) < 1 && getComputedStyle(note).color === color('--bad')
     && getComputedStyle(wrong.querySelector('input')).borderTopColor !== getComputedStyle(written.querySelector('#w-to')).borderTopColor;
-  // a switch before its name, its column's name above it, in both cards
+  // a switch before its name, its column's name above it, in both cards; on a phone, with a column per way, the
+  // switches on their line and the name under them, across the row (8.7.2)
   out.switches = [...document.querySelectorAll('.notify-kind')].every(li => {
     const name = r(li.querySelector('.notify-kind-name')), cells = [...li.querySelectorAll('.notify-cell')];
-    const heads = [...li.closest('.notify').querySelectorAll('.notify-col')];
-    return cells.every((c, k) => r(c).right <= name.left && r(heads[k]).bottom <= r(c).top + 1 && Math.abs((r(heads[k]).left + r(heads[k]).right) / 2 - (r(c).left + r(c).right) / 2) < 1.5);
+    const heads = [...li.closest('.notify').querySelectorAll('.notify-col')], under = phone && li.closest('.notify.is-cols');
+    return cells.every((c, k) => (under ? r(c).bottom <= name.top + 1 && Math.abs(name.left - r(li).left) < 1 : r(c).right <= name.left)
+      && r(heads[k]).bottom <= r(c).top + 1 && Math.abs((r(heads[k]).left + r(heads[k]).right) / 2 - (r(c).left + r(c).right) / 2) < 1.5);
   });
   // ds.notifications writes the switches first, as the server does
   out.order = [...document.querySelectorAll('#drawn .notify-kind')].map(li => [...li.children].map(e => e.className.split(' ')[0]).join(',')).join(' | ');
@@ -96,7 +99,7 @@ function layout() {
     assert(ly.numbers, `${at} : un chiffre, son étiquette puis sa case puis son unité, son aide sous l’étiquette, chaque étiquette à la même place`, ly);
     assert(ly.controls.every(Boolean), `${at} : un texte, un choix et un texte refusé ${w < 769 ? 'sous leur étiquette, sur toute la ligne, leur aide dessous' : 'au bout de la ligne, dans la colonne de la case, leur étiquette où sont les autres'} ; un long texte sous son étiquette`, ly.controls);
     assert(ly.refusal, `${at} : un refus sous l’aide, en rouge, la case bordée de rouge`, ly);
-    assert(ly.switches && ly.oneSwitch, `${at} : chaque interrupteur avant son nom, le nom de sa colonne au-dessus de lui`, ly);
+    assert(ly.switches && ly.oneSwitch, `${at} : chaque interrupteur avant son nom${w < 769 ? ' (au-dessus de lui avec une colonne par moyen, le nom sur toute la ligne)' : ''}, le nom de sa colonne au-dessus de lui`, ly);
     assert(ly.order === 'notify-cell,notify-cell,notify-name,notify-text | notify-cell,notify-cell,notify-name,notify-text | notify-cell,notify-cell,notify-name',
       `${at} : ds.notifications écrit les interrupteurs avant le nom, comme le serveur`, ly.order);
     assert(ly.wide.every(Boolean) && ly.wide.length === 3, `${at} : la liste des notifications prend toute la largeur de sa carte, à une colonne et à deux`, ly.wide);

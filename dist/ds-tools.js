@@ -1,4 +1,4 @@
-/* ds 8.7.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.7.2 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -2038,7 +2038,7 @@
    ds.minitiles(holder, items): small tiles of reference figures at the top of a card. items: [{label, value, unit, delta,
      note, tone}]: delta, the line that compares under the figure (8.6.0, « +24 par rapport à un post habituel »), in the
      tone of its sign (« + » green, « − » red) unless tone ("good", "bad" or "mid") says otherwise; the tone colours that
-     line, never the figure, which stays in ink (8.6.0: it coloured the figure).
+     line, never the figure, which keeps its theme's colour, ink in Atelier, gold in Vitrine (8.6.0: it coloured the figure).
    ds.verdict(holder, ratio, {words, high, low}): a judgement of a figure against the usual one, in a word: « fort » in green
      from high (1.2), « moyen » in yellow from low (0.8), « faible » in red under it, « par rapport à un post habituel »
      under the pointer; never « ×1,4 » (8.6.0, the study of the tiles: a word, not a ratio). words: the tall one, its word

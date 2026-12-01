@@ -97,6 +97,9 @@
   --pop-w: 380px; --pop-gap: var(--space-md); --pop-fade: var(--s-48); --count-h: 16px;
   /* the window that asks (.dialog): its width on a computer, a phone's being its width */
   --dialog-w: 420px;
+  /* the first loading's screen (.boot, ds.boot) leaves this room above it, an app's top bar, so that nothing moves when
+     it goes (8.7.2: written 72px in page.css) */
+  --boot-top: 72px;
   /* the photo kit: a file's bar in the list of files sent, a photo framed alone (a cover) and the small dropzone beside it on a computer, a button on a tile's veil at most, the gold ring of a chosen
      photo, the light round behind a thumbnail's cross on a phone, the dark at the foot of a tile under its caption */
   --upload-meter-w: 120px; --photo-frame-h: 220px; --tile-act-w: 170px; --pick-ring: 1px; --thumb-x-r: 11px; --caption-veil: color-mix(in srgb, var(--black) 82%, transparent);

@@ -95,10 +95,12 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
 /* --- Bell, notifications page, settings screen. The bell is the design system's panel under a button of the top bar
    (.pop, .pop-panel, .pop-head, .pop-foot, its figure .pop-count), which also makes its list take the room left and
    scroll with its fade (8.7.1); Selecta draws only its lines. */
-.topbar-nav .bell-item-body { display: flex; flex: 1; flex-direction: column; gap: var(--s-2); min-width: 0; padding: var(--s-12) var(--space-md); font-size: var(--type-text-size); line-height: var(--lh-text); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); text-align: left; color: inherit; text-decoration: none; font-family: var(--type-text-font); font-weight: var(--type-text-weight); }
+.bell-list .bell-item-body { display: flex; flex: 1; flex-direction: column; gap: var(--s-2); min-width: 0; padding: var(--s-12) var(--space-md); font-size: var(--type-text-size); line-height: var(--lh-text); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); text-align: left; color: inherit; text-decoration: none; font-family: var(--type-text-font); font-weight: var(--type-text-weight); }
 /* a line that opens its gallery is not underlined: its title turns gold under the mouse, as a row of a list does */
 @media (hover: hover) { a.bell-item-body:hover .bell-item-title { color: var(--accent-text); } }
-.topbar-nav .bell-item-read { flex: none; width: var(--touch-target); height: var(--touch-target); }
+/* its lines laid out wherever the list stands, under a bar or not (8.7.2: only under .topbar-nav, a line elsewhere was a
+   link run on one line); « Marquer comme lue », its gold dot alone, without the browser's grey box (a ds button) */
+.bell-list .bell-item-read { flex: none; width: var(--touch-target); height: var(--touch-target); margin: 0; padding: 0; background: none; border: 0; border-radius: 0; cursor: pointer; }
 .bell-list { margin: 0; padding: 0; list-style: none; }
 .bell-item { position: relative; display: flex; align-items: flex-start; border-bottom: 1px solid var(--line); }
 .bell-item.is-unread { background: var(--accent-soft); }

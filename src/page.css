@@ -54,7 +54,7 @@
   .boot .boot-text { margin: var(--s-8) 0 0; font-size: var(--type-small-size); color: var(--dim); min-height: 1.3em; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .boot .boot-retry { margin-top: var(--s-16); }
 /* over the page below the header, so that nothing moves when it goes: the page is drawn under it, then it fades */
-  .boot { position: fixed; inset: calc(72px + var(--safe-top)) 0 0 0; z-index: var(--z-over); background: var(--bg); min-height: 0; }
+  .boot { position: fixed; inset: calc(var(--boot-top) + var(--safe-top)) 0 0 0; z-index: var(--z-over); background: var(--bg); min-height: 0; }
 /* the loading's spinner and share in the middle too, above what is being read: the eye goes there first */
   .boot .boot-progress { display: inline-flex; align-items: center; gap: var(--s-8); margin-bottom: var(--s-14); font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--mono); color: var(--accent-text); font-variant-numeric: tabular-nums; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .boot .boot-progress .spin { --spin-size: 18px; display: block; }

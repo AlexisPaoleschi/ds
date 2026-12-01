@@ -1,5 +1,27 @@
 # Changelog
 
+## 8.7.2 · 1er décembre 2026
+
+Des retouches trouvées en revoyant la vitrine, sa colonne Vitrine enfin vivante et les pages de Selecta copiées du jour.
+
+- La tête d’un panneau sous un bouton (`.pop-head`, la cloche de Selecta) garde son titre entier, sur une ligne : à côté de « Tout marquer comme lu », « Notifications » se coupait au milieu du mot (« Notificatio / ns »). L’action, longue, passe sur deux lignes égales au bout de la tête (« Tout marquer / comme lu »). La cloche de la vitrine porte le vrai texte de Selecta.
+- Les lignes de la cloche (`.bell-item-body`, `.bell-item-read`) se mettent en page sous leur liste (`.bell-list`), et plus seulement dans une barre du haut (`.topbar-nav`) : hors d’une barre, une ligne était un lien souligné, ses trois parties collées sur une ligne.
+- Le point « Marquer comme lue » (`.bell-item-read`) n’a plus la boîte grise du navigateur : ni fond, ni bord, comme un bouton de ds, son seul point doré.
+- La ligne sous un grand chiffre (`a.big-fig-link`, « En novembre : 2 345€ reçus · 1 234€ dépensés ») est à 12px sous lui dans les deux thèmes : en Vitrine, qui ne laisse pas de place sous le chiffre, elle remontait sur lui.
+- Le chiffre d’une case tient sur une ligne avec son unité, jamais coupé au milieu (« 57 / 900 abonnés » sur un téléphone). Trop long pour sa case, il rapetisse : `ds.fitFigures` vaut pour toutes les cases (`.tiles`), et plus seulement pour `.tiles.is-shrink`, qui ne change plus rien. La ligne qui compare passe toujours à la ligne.
+- Sur un téléphone, deux cases par rangée : la dernière, seule sur la sienne, prend toute la rangée au lieu de laisser un trou à côté d’elle (une rangée en colonnes fixes, `.is-cols`, le dit avec `.tile.is-wide`).
+- « Ce qui me prévient » en deux colonnes (`.notify.is-cols`) : sur un téléphone, le nom d’une sorte et son niveau passent sous ses interrupteurs, sur toute la ligne ; à côté des deux colonnes, il n’avait qu’un tiers de la ligne (« Sélection / terminée »). Les interrupteurs restent avant le nom, sous le nom de leur colonne.
+- L’écran du premier chargement (`ds.boot`) laisse au-dessus de lui la place de la barre d’une appli par un jeton, `--boot-top` (72px), qui était écrit en dur.
+- En Vitrine, un bouton posé sur le voile d’une photo (`.tile-acts`) a un fond blanc entier : à 80 % sur le voile sombre, il devenait gris, et « Supprimer » ne se lisait plus qu’à 3,9:1. La colonne Vitrine de la vitrine, qui marche enfin, le montrait.
+- `docs/regles.md`, `docs/composants.md`, `docs/fonctions.md` et `src/tiles.css` disent le chiffre d’une case comme les deux thèmes le dessinent : à l’encre dans Atelier, en or dans Vitrine (Selecta et le site), comme les petites cartes du site.
+- `checks/gestures.js` vérifie la tête du panneau (le titre sur une ligne à côté de « Tout marquer comme lu », à 375 et 1280px, dans les deux thèmes) et une ligne de cloche hors d’une barre ; `checks/kit.js`, un chiffre de case sur une ligne dans sa case et la troisième de trois cases sur toute la rangée d’un téléphone ; `checks/settings.js`, le nom d’une notification sous ses interrupteurs sur un téléphone.
+
+Ce que chaque appli change en prenant la version :
+
+- Selecta : sa cloche garde « Notifications » entier et son point « Marquer comme lue » n’a plus de boîte grise ; ses réglages mettent le nom d’une sorte sous ses deux interrupteurs sur un téléphone ; un bouton sur une photo de galerie a un fond blanc.
+- Bank et Studio : un chiffre de case trop long rapetisse partout, au lieu de passer à la ligne ; trois cases sur un téléphone n’ont plus de trou.
+- Le site : rien ne change pour lui.
+
 ## 8.7.1 · 1er décembre 2026
 
 La cloche de Selecta sur un iPhone de 375px : avec cinq lignes sur deux lignes chacune, la cinquième finissait à moitié

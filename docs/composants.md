@@ -63,8 +63,9 @@ Une carte se plie avec `details.fold`, ou par son titre avec `ds.foldCard`.
 | `table.css` | le tableau qui se trie et se choisit (`table.tbl`, `.is-num`, `.tbl-ck`, `.tbl-main`, `.tbl-end`, `.tbl-wide`, `.tbl-phone`), en cartes sur téléphone (`.is-cards`, `.tbl-sortmenu`), la barre du choix (`.selbar`, `.selbar-n`, `.selbar-x`, `.selbar-acts`) |
 | `rows.css` | les lignes séparées d’un trait (`ul.rows`, `--row-py`), en cartes (`.is-cards`), `.rows-head`, `.late-tag`, `.tint`, les paires de mots (`dl.facts`) ; les photos d’un post en tête de sa ligne (`.row-thumb`, `.row-thumb-n`, `.is-video`, `.is-empty`, `.rank.has-thumb`) ; les stories d’un jour en vignettes (`.thumb-strip`, `.thumb-strip-photo`, `.thumb-strip-fig`, `.is-best`) ; la ligne jugée (`ul.rows.is-scored`, ses chiffres `.row-figs`), sur une ligne sur un ordinateur, sur deux sur un téléphone, les chiffres sous le nom ; une ligne sans heure (`.row-date.is-none`), sa colonne gardée sur un ordinateur, laissée au titre sur un téléphone |
 
-Une case se lit toujours dans le même ordre (l’étude des cases, 8.6.0) : son titre, son chiffre à l’encre et son unité,
-la ligne qui compare, seule en couleur, puis une petite ligne pour la période ou le détail.
+Une case se lit toujours dans le même ordre (l’étude des cases, 8.6.0) : son titre, son chiffre et son unité (à l’encre
+dans Atelier, en or dans Vitrine, comme les petites cartes du site), la ligne qui compare, seule en vert ou en rouge,
+puis une petite ligne pour la période ou le détail. Le chiffre tient sur une ligne : trop long, il rapetisse (8.7.2).
 
 ```html
 <div class="tile"><dt>Fin du mois estimée</dt>
@@ -78,7 +79,8 @@ la ligne qui compare, seule en couleur, puis une petite ligne pour la période o
 * `.tile.is-wide` (8.6.0) : sur un téléphone, dans `.tiles.is-cols`, une case seule sur sa rangée la prend en entier.
 * `.tile.is-link` s’ouvre d’un clic n’importe où, par son lien `a.row-link` (Tab l’atteint). Elle dessine sa flèche après son titre, celle de la planche (8.6.0) : une appli n’écrit plus « → » dans ses mots.
 * `.stat-unit` (8.6.0) : l’unité d’un chiffre en ligne, petite et discrète, comme celle d’une case : `<span class="stat-value">6<span class="stat-unit">photos</span></span>`.
-* `.tiles.is-shrink` (ou `ds.fitFigures`) rapetisse un chiffre trop long jusqu’à 11px, jamais en dessous, puis le passe à la ligne.
+* Le chiffre d’une case tient sur une ligne, jamais coupé au milieu (« 57 / 900 »). Trop long, ds le rapetisse jusqu’à 11px, jamais en dessous, puis le passe à la ligne, dans toutes les cases depuis 8.7.2 (`ds.fitFigures` ; `.tiles.is-shrink` ne change plus rien).
+* Sur un téléphone, deux cases par rangée : la dernière seule prend toute la rangée (8.7.2).
 * Les règles du tableau sont dans `ds.css`, pour les listes de Selecta ; son tri et son choix restent dans `ds-tools.js`.
 
 ## Les pièces publiques et les pages
