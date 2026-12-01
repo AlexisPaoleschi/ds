@@ -1,9 +1,12 @@
 """The site's real pages on the showcase: a copy of each kind of page of alexispaoleschi.com (the home, an event, the list
 of events, the newsletter, a legal document), drawn by this repository's dist/ instead of the site's copy, its photos
-replaced by a plain gold ground, its own scripts left out (only the design system's run), its links going nowhere.
+replaced by stock photos chosen by the kind of place (scripts/copies.py), its own scripts left out (only the design
+system's run), its links going nowhere, a way back to the showcase and the day of the copy at the bottom left.
 The showcase thus shows every piece of the site kit as the site uses it. The pages its scripts build (the home's screens
-from the site's data, an event's testimonials) are taken as a browser draws them (scripts/site-render.js). Run both
-again when the site changes:
+from the site's data, an event's testimonials, its state: open, sold out or over) are taken as a browser draws them
+(scripts/site-render.js); the newsletter, a PHP page, gets the words its PHP writes for a visitor who came without a
+link, and the footer the site's script draws on every page; the request form of an open workshop checks its fields
+(ds.validate) and sends nothing. Run both again when the site changes:
     node scripts/site-render.js /path/to/the/site/checkout /tmp/site-drawn
     python3 scripts/site-pages.py /path/to/the/site/checkout /tmp/site-drawn
 """
@@ -12,6 +15,9 @@ import sys
 from pathlib import Path
 
 from bs4 import BeautifulSoup, Comment
+
+sys.dont_write_bytecode = True  # no __pycache__ left in the repository
+from copies import Photos, path, way_back  # noqa: E402
 
 SITE = Path(sys.argv[1])
 DRAWN = Path(sys.argv[2]) if len(sys.argv) > 2 else None
@@ -24,11 +30,16 @@ PAGES = {
     "site-newsletter.html": ("events/newsletter/index.php", "La newsletter"),
     "site-doc.html": ("events/lyon-2026/model-release.html", "Un document légal"),
 }
-# a photo's place: a plain gold ground, the same everywhere
-PHOTO = ("data:image/svg+xml," "%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient"
-         " id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E"
-         "%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E")
-DIST = {"ds": "dist/ds.css", "ds-site": "dist/ds-site.css"}
+# each page's own photos: its cover (dark enough for its gold line), the band of its pool, and the venue's rooms and grounds, a mansion and its park in
+# Lyon, a lagoon and its beach in Senegal
+COVER = {"site-home.html": "wide-381", "site-event.html": "wide-142", "site-senegal.html": "wide-184", "site-events.html": "wide-323",
+         "site-newsletter.html": "wide-193"}
+POOL = {"site-event.html": "wide-193", "site-senegal.html": "wide-215"}
+VENUE = {"site-event.html": ["venue-193", "venue-17", "venue-255", "venue-28", "venue-106"],
+         "site-senegal.html": ["venue-108", "venue-244", "venue-13", "venue-77", "venue-124"]}
+# a workshop's card in the list, by its slug
+CARD = {"senegal-2027": "card-162", "lyon-2026": "card-142", "corsica-2027": "card-323"}
+PHOTO_ATTRS = ("src", "data-full", "data-src", "poster", "content")
 
 
 def asset(href):
@@ -45,11 +56,57 @@ def asset(href):
     return None
 
 
+def php(text):
+    """A PHP page as a visitor without a link sees it: each « <?= e($name) ?> » takes the value the page gives $name
+    before anything else (« $message = '…'; » at the start of a line, not inside a branch), or nothing; the rest of
+    the PHP goes."""
+    first = {}
+    for name, value in re.findall(r"^\$(\w+)\s*=\s*(?:'((?:[^'\\]|\\.)*)'|null)\s*;", text, flags=re.M):
+        first.setdefault(name, value.replace("\\'", "'"))
+    text = re.sub(r"<\?=\s*e\(\$(\w+)(?:\s*\?\?\s*'')?\)\s*\?>", lambda m: first.get(m.group(1), ""), text)
+    return re.sub(r"<\?(php|=).*?\?>", "", text, flags=re.S)
+
+
+def photo_of(tag, name, photos):
+    """The photo a place takes, by what it is: a cover, a band, the organizer, a model, a room of the venue…"""
+    cls = set(tag.get("class", [])) | set((tag.parent.get("class", []) if tag.parent else []))
+    if cls & {"hero-parallax", "events-hero", "newsletter-hero", "section-main"}:
+        return path(COVER.get(name, "wide-142"))
+    if "parallax-models" in cls:
+        return path("wide-65")
+    if "parallax-pool" in cls:
+        return path(POOL.get(name, "wide-193"))
+    if "parallax-golden" in cls:
+        return path("wide-129")
+    if "gallery-bg" in cls:
+        return photos.next("cover")
+    if "profile-picture" in cls:
+        return photos.next("me")
+    if "organizer-image" in cls:
+        return photos.next("photographer")
+    if cls & {"portfolio-image", "model-gallery-image"}:
+        return photos.next("portrait")
+    card = tag.find_parent(attrs={"data-event-slug": True})
+    if tag.find_parent(class_="card-cover") and card:
+        return path(CARD.get(card["data-event-slug"], "card-162"))
+    if cls & {"event-card-model-avatar", "avatar"}:
+        return photos.next("avatar")
+    return photos.next("venue")
+
+
+footer = None
+if DRAWN:
+    for drawn in DRAWN.glob("*.html"):
+        found = BeautifulSoup(drawn.read_text(encoding="utf-8"), "html.parser").select_one("footer.site-footer")
+        if found:
+            footer = found
+            break
+
 for name, (source, title) in PAGES.items():
     drawn = DRAWN / name if DRAWN else None
     text = (drawn if drawn and drawn.exists() else SITE / source).read_text(encoding="utf-8")
-    text = re.sub(r"<\?(php|=).*?\?>", "", text, flags=re.S)
-    soup = BeautifulSoup(text, "html.parser")
+    soup = BeautifulSoup(php(text), "html.parser")
+    photos = Photos({"venue": VENUE[name]} if name in VENUE else None)
     for tag in soup.find_all("script"):
         src = tag.get("src") or ""
         kept = asset(src)
@@ -63,21 +120,30 @@ for name, (source, title) in PAGES.items():
             tag["href"] = kept
         else:
             tag.decompose()
-    for tag in soup.find_all(["img", "source"]):
+    for tag in soup.find_all("meta", attrs={"property": True}):
+        tag.decompose()
+    for tag in soup.find_all("source"):
+        tag.decompose()
+    # a photo's place, named in src (and the viewer's full size, data-full), a video's poster, or a style's url()
+    for tag in soup.find_all(True):
         for attr in ("srcset", "data-srcset", "sizes"):
             if tag.has_attr(attr):
                 del tag[attr]
-        if tag.name == "source":
-            tag.decompose()
-            continue
-        tag["src"] = PHOTO
-    # a photo named elsewhere (the viewer's full size, data-full)
-    for tag in soup.find_all(True):
-        for attr, value in list(tag.attrs.items()):
-            if isinstance(value, str) and re.search(r"\.(jpe?g|webp|png|avif)(\?.*)?$", value, re.I) and attr != "href":
-                tag[attr] = PHOTO
-    for tag in soup.find_all(style=re.compile(r"url\(")):
-        tag["style"] = re.sub(r"url\([^)]*\)", f'url("{PHOTO}")', tag["style"])
+        named = [a for a in PHOTO_ATTRS if isinstance(tag.get(a), str) and re.search(r"\.(jpe?g|webp|png|avif)(\?.*)?$", tag[a], re.I)]
+        styled = tag.has_attr("style") and "url(" in tag["style"]
+        if tag.name == "img" or tag.name == "video" or named or styled:
+            if tag.name == "meta":
+                continue
+            chosen = photo_of(tag, name, photos)
+            if tag.name == "img":
+                tag["src"] = chosen
+            if tag.name == "video":
+                tag["poster"] = chosen
+            for a in named:
+                tag[a] = chosen
+            # from the site's root: a url() in a custom property (--hero-photo) is read where the stylesheet uses it, in dist/
+            if styled:
+                tag["style"] = re.sub(r"url\([^)]*\)", f'url("/{chosen}")', tag["style"])
     for tag in soup.find_all("use"):
         for attr in ("href", "xlink:href"):
             if tag.has_attr(attr):
@@ -87,8 +153,10 @@ for name, (source, title) in PAGES.items():
         attr = "href" if tag.name == "a" else "action"
         if tag.has_attr(attr) and not tag[attr].startswith("#"):
             tag[attr] = "#"
-    for tag in soup.find_all("meta", attrs={"property": True}):
-        tag.decompose()
+    # the footer a script draws on every page, where the page only holds its place
+    hole = soup.find(id="footer")
+    if hole and footer:
+        hole.replace_with(BeautifulSoup(str(footer), "html.parser"))
     head = soup.head
     for tag in head.find_all("meta", attrs={"name": re.compile("description|robots")}):
         tag.decompose()
@@ -96,6 +164,15 @@ for name, (source, title) in PAGES.items():
     if head.title:
         head.title.string = f"{title} · Kit du site · Design system"
     soup.body.insert(0, Comment(f" the showcase's copy of the site's {source}: made by scripts/site-pages.py, do not edit it "))
+    way_back(soup, "dist/icons.svg")
+    # the request form of an open workshop checks its fields as the site's script has it check them (ds.validate), and
+    # sends nothing
+    form = soup.find("form", id="request-form")
+    if form and not form.has_attr("hidden"):
+        checks = soup.new_tag("script")
+        checks.string = ('var form = document.getElementById("request-form"); ds.validate(form);'
+                         ' form.addEventListener("submit", function (e) { e.preventDefault(); });')
+        soup.body.append(checks)
     # the loader goes as soon as the page is drawn (the site's own script would say so)
     done = soup.new_tag("script")
     done.string = "window.hideLoader && window.hideLoader();"

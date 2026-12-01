@@ -62,7 +62,7 @@ const EXCEPT = {
   for (const f of css) for (const m of fs.readFileSync(path.join(root, 'src', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '').matchAll(/\.([a-z][a-z0-9-]*)/g)) if (!/^(is|has)-/.test(m[1])) classes.add(m[1]);
   const missing = [...classes].filter(c => !seen.has(c) && !EXCEPT[c]).sort();
   assert(!missing.length, 'la vitrine montre chaque classe de ds', missing);
-  const shown = pages.map(p => fs.readFileSync(path.join(root, p), 'utf8')).join('') + fs.readdirSync(path.join(root, 'demos')).map(f => fs.readFileSync(path.join(root, 'demos', f), 'utf8')).join('');
+  const shown = pages.map(p => fs.readFileSync(path.join(root, p), 'utf8')).join('') + fs.readdirSync(path.join(root, 'demos')).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(root, 'demos', f), 'utf8')).join('');
   const api = new Set();
   for (const f of fs.readdirSync(path.join(root, 'src')).filter(f => f.endsWith('.js'))) for (const m of fs.readFileSync(path.join(root, 'src', f), 'utf8').matchAll(/\b(?:window\.)?ds\.([a-zA-Z]+)\s*=(?!=)/g)) api.add(m[1]);
   const never = [...api].filter(a => a !== '_' && !calls.has(a) && !new RegExp('ds\\.' + a + '\\b|data-' + a + '\\b').test(shown) && !EXCEPT[a]).sort();

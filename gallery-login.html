@@ -63,6 +63,9 @@ body { margin: 0; /* dvh: with vh the page is taller than the screen and the foo
         gap: 0;
     }
 }
+</style><style>/* the showcase's way back from its copy, and the day it was copied (scripts/copies.py) */
+.showcase-back { position: fixed; left: calc(var(--s-16) + var(--safe-left)); bottom: calc(var(--s-16) + var(--safe-bottom)); z-index: var(--z-over); }
+.showcase-back small { display: block; margin-top: var(--s-2); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
 </style></head>
 <body><!-- the showcase's copy of Selecta's login: made by scripts/gallery-pages.py, do not edit it -->
 <main class="auth-page">
@@ -90,4 +93,4 @@ body { margin: 0; /* dvh: with vh the page is taller than the screen and the foo
 <a class="footer-link" href="#" rel="noopener noreferrer" target="_blank">alexispaoleschi.com</a>
 </nav>
 </footer>
-<div class="toasts"><div aria-live="polite" class="visually-hidden" role="status"></div><div aria-live="assertive" class="visually-hidden" role="alert"></div></div></body></html>
+<div class="toasts"><div aria-live="polite" class="visually-hidden" role="status"></div><div aria-live="assertive" class="visually-hidden" role="alert"></div></div><a class="back-link on-photo showcase-back" href="index.html"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg><span>Design system<small>copie du 1er décembre 2026</small></span></a></body></html>

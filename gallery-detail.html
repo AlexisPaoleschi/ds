@@ -59,11 +59,6 @@ body > main { flex: 1; width: 100%; }
 @media (min-width: 769px) {
   .page-header { flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--space-md); }
 }
-/* min(240px, 100%) in every auto-fit grid: a bare minimum wider than the container will not shrink. */
-.dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: var(--space-lg); }
-.dashboard-card p { margin: 0; }
-/* The cards are links one rank under the page title: a section title, with a card title's room under it. */
-.dashboard-card-title { margin: 0 0 var(--card-gap); }
 /* The dashboard's figures: the design system's compact tiles, which Vitrine draws as the site's small cards. */
 .tiles.dashboard-metrics { margin: 0 0 var(--space-lg); }
 .dashboard-section { margin-top: var(--space-xl); }
@@ -110,6 +105,7 @@ ul.rows.is-cards > li.pending-gallery-row { position: relative; display: grid; g
 }
 .section-actions { margin-bottom: var(--s-12); }
 /* A button whose form has gone: it spins until the page changes (confirm-submit.js). */
+/* min(…px, 100%) in every auto-fit grid: a bare minimum wider than the container will not shrink. */
 .detail-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: var(--space-lg); }
 .detail-column { display: flex; flex-direction: column; min-width: 0; }
 .detail-column > .form-card, .detail-column > .export-card { flex: 1; max-width: none; margin-bottom: 0; }
@@ -221,12 +217,10 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 .client-welcome { margin: 0 0 var(--space-lg); white-space: pre-line; }
 /* the settings' cards across the page, not at the reading width of a form card */
 .card.settings-card { max-width: none; margin-bottom: var(--space-md); }
-.settings-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--space-md); }
-.settings-control { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-6); }
-.settings-zoom .zoom-slider { flex: 1; }
-.settings-secondary-action { margin-bottom: var(--space-md); }
-.settings-subtitle { margin: var(--space-lg) 0 var(--s-12); }
-.settings-subtitle ~ .tbl-wrap, .settings-subtitle ~ .empty-note { margin-bottom: var(--space-md); }
+/* Bunny's failed deletions, under its connection row (whose action is « Tout réessayer »): one row per key */
+.settings-failures { display: grid; gap: var(--s-12); margin-bottom: var(--s-12); }
+/* a key at Bunny is one long word: it breaks anywhere rather than run past a phone's edge */
+.settings-key { overflow-wrap: anywhere; }
 .gallery-activity { gap: var(--s-12); }
 /* the gallery's activity: the design system's rows (ul.rows), one not read yet with its gold dot (li.is-unread), a
    client selecting right now with the dot breathing (li.is-live) */
@@ -259,6 +253,9 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
         gap: 0;
     }
 }
+</style><style>/* the showcase's way back from its copy, and the day it was copied (scripts/copies.py) */
+.showcase-back { position: fixed; left: calc(var(--s-16) + var(--safe-left)); bottom: calc(var(--s-16) + var(--safe-bottom)); z-index: var(--z-over); }
+.showcase-back small { display: block; margin-top: var(--s-2); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
 </style></head>
 <body data-image-urls="/admin/galleries/1/image-urls"><!-- the showcase's copy of Selecta's admin-galleries-1: made by scripts/gallery-pages.py, do not edit it -->
 <header class="topbar is-solid is-compact">
@@ -275,24 +272,26 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <button aria-controls="bell-panel" aria-expanded="false" aria-haspopup="true" class="topbar-icon bell-toggle" id="bell-toggle" title="Notifications" type="button">
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-bell"></use></svg>
 <span class="visually-hidden">Notifications</span>
-<span class="pop-count bell-count" id="bell-count">1</span>
+<span class="pop-count bell-count" id="bell-count">2</span>
 </button>
-<div class="pop-panel bell-panel" hidden="hidden" id="bell-panel">
+<div class="pop-panel bell-panel" hidden="" id="bell-panel">
 <div class="pop-head bell-panel-head">
 <span class="title-3 bell-panel-title">Notifications</span>
 <button class="bell-mark-all" id="bell-mark-all" type="button">Tout marquer comme lu</button>
 </div>
-<ul class="bell-list" id="bell-list"></ul>
-<a class="pop-foot bell-see-all" href="#">Voir toutes les notifications</a>
+<ul class="bell-list" id="bell-list"><li class="bell-item is-unread"><a class="bell-item-body" href="#"><span class="bell-item-title">Zoé a terminé sa sélection sur la galerie « Portraits Zoé »</span><span class="bell-item-detail">4 sélectionnées</span><time class="bell-item-time" title="01/12/2026 10:37">il y a 2 h</time></a><button aria-label="Marquer comme lue" class="bell-item-read" title="Marquer comme lue" type="button"></button></li><li class="bell-item"><a class="bell-item-body" href="#"><span class="bell-item-title">Léa a travaillé sur la galerie « Mariage Léa et Hugo »</span><span class="bell-item-detail">6 photos ajoutées · 1 retirée · 3 notes · 9 sélectionnées</span><time class="bell-item-time" title="01/12/2026 08:07">il y a 4 h</time></a></li><li class="bell-item is-unread"><a class="bell-item-body" href="#"><span class="bell-item-title">Zoé a travaillé sur la galerie « Portraits Zoé »</span><span class="bell-item-detail">4 photos ajoutées · 4 sélectionnées</span><time class="bell-item-time" title="30/11/2026 11:07">hier, 11:07</time></a><button aria-label="Marquer comme lue" class="bell-item-read" title="Marquer comme lue" type="button"></button></li><li class="bell-item"><a class="bell-item-body" href="#"><span class="bell-item-title">Mail « photos prêtes » envoyé à Léa pour la galerie « Mariage Léa et Hugo »</span><time class="bell-item-time" title="30/11/2026 08:37">hier, 08:37</time></a></li><li class="bell-item"><a class="bell-item-body" href="#"><span class="bell-item-title">Léa a maintenant accès à la galerie « Mariage Léa et Hugo »</span><time class="bell-item-time" title="30/11/2026 08:32">hier, 08:32</time></a></li></ul>
+<!-- « Tout voir, 37 notifications → », only when the panel shows fewer than there are: its words come
+                     with the latest lines (/admin/notifications/summary), the arrow is the design system's -->
+<a class="pop-foot bell-see-all" href="#" id="bell-see-all"><span id="bell-see-all-text">Tout voir, 14 notifications</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-right"></use></svg></a>
 </div>
 </div>
-<a class="topbar-icon" href="#" title="Configuration">
+<a class="topbar-icon" href="#" title="Réglages">
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-settings"></use></svg>
-<span class="visually-hidden">Configuration</span> </a>
+<span class="visually-hidden">Réglages</span> </a>
 <form action="#" method="post">
-<button class="topbar-icon" title="Déconnexion" type="submit">
+<button class="topbar-icon" title="Se déconnecter" type="submit">
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-logout"></use></svg>
-<span class="visually-hidden">Déconnexion</span>
+<span class="visually-hidden">Se déconnecter</span>
 </button>
 </form>
 </nav>
@@ -324,7 +323,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <div><dt>Identifiant stable (Bunny)</dt>
 <dd class="is-mono">mariage-lea-hugo</dd></div>
 <div><dt>Stockage utilisé</dt>
-<dd id="gallery-storage">137,7 MB</dd></div>
+<dd id="gallery-storage">138 Mo</dd></div>
 </dl>
 <div class="acts">
 <button class="btn is-save" type="submit">Enregistrer</button>
@@ -338,11 +337,29 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <ul class="rows gallery-activity-list">
 <li class="is-unread">
 <span class="row-title"><span>Léa a travaillé sur sa sélection</span>
+<small>6 photos ajoutées · 1 retirée · 3 notes · 9 sélectionnées</small>
+<small><time title="01/12/2026 08:07">il y a 4 h</time></small></span>
+</li>
+<li>
+<span class="row-title"><span>Mail « photos prêtes » envoyé à Léa</span>
+<small><time title="30/11/2026 08:37">hier, 08:37</time></small></span>
+</li>
+<li>
+<span class="row-title"><span>Léa y a maintenant accès</span>
+<small><time title="30/11/2026 08:32">hier, 08:32</time></small></span>
+</li>
+<li>
+<span class="row-title"><span>Galerie créée</span>
+<small><time title="19/11/2026 12:37">le 19/11, 12:37</time></small></span>
+</li>
+<li>
+<span class="row-title"><span>Léa a travaillé sur sa sélection</span>
 <small>9 photos ajoutées · 1 retirée · 2 notes · 9 sélectionnées</small>
-<small><time title="23/11/2026 22:21">il y a 1 h</time></small></span>
+<small><time title="09/11/2026 22:39">le 09/11, 22:39</time></small></span>
 </li>
 </ul>
-<a class="go-link" href="#"><span>Voir tout l'historique de la galerie</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-right"></use></svg></a>
+<!-- A cut list (the setting « Lignes par liste »): the gallery's whole history under it, only when it
+                     holds more; the clients choosing right now stay above, out of its count -->
 </div>
 </section>
 </div>
@@ -391,7 +408,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </summary>
 <div class="card selection-status">
 <span class="badge is-soft">En cours</span>
-<p class="note is-faint selection-status-text">Le client n'a pas encore cliqué sur « Terminer ma sélection ».</p>
+<p class="note is-faint selection-status-text">Le client n'a pas encore cliqué sur « Terminer ma sélection ».</p>
 <form action="#" method="post">
 <button class="btn is-save" type="submit">Terminer la sélection</button>
 </form>
@@ -399,7 +416,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <div class="client-response">
 <section class="response-block">
 <h3 class="title-3">Sa sélection</h3>
-<div class="card is-ruled export-card" data-export-url="/admin/galleries/1/selection-export" data-str-copied="Copié !" data-str-count-template="{0} sélectionnée(s)" id="lightroom-export">
+<div class="card is-ruled export-card" data-export-url="/admin/galleries/1/selection-export" data-str-copied="Copié !" data-str-count-many="{0} sélectionnées" data-str-count-one="{0} sélectionnée" id="lightroom-export">
 <p class="export-count" id="export-count">9 sélectionnées</p>
 <div class="export-options">
 <label class="export-option"> <input id="export-jpeg" type="checkbox"/> <span>Ajouter .jpg</span> </label> <label class="export-option"> <input id="export-raw" type="checkbox"/> <span>Ajouter le RAW</span> </label> <input aria-label="Extension RAW" autocapitalize="characters" autocomplete="off" class="export-raw-extension" id="export-raw-extension" maxlength="8" spellcheck="false" type="text" value="CR3"/>
@@ -417,7 +434,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <h3 class="title-3">Ses notes photo par photo (1)</h3>
 <ul class="rows is-cards photo-note-list">
 <li class="photo-note">
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" class="photo-note-thumb" data-signed-image="1" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="IMG_1000.jpg" class="photo-note-thumb" data-signed-image="1" loading="lazy" src="demos/photos/venue-17.jpg"/>
 <div class="photo-note-body">
 <p class="photo-note-name">IMG_1000.jpg</p>
 <p class="photo-note-text">Celle-ci en noir et blanc, s'il te plaît !</p>
@@ -431,7 +448,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <summary class="panel-head">
 <h2 class="title-2">Photo de couverture</h2>
 </summary>
-<div class="cover-card" data-cover-url="/admin/galleries/1/cover" data-str-alt="Couverture actuelle" data-str-remove-confirm="Retirer la couverture de cette galerie ? Le fichier sera supprimé." data-str-remove-error="Échec de la suppression de la couverture" data-str-replace="Remplacer la couverture" data-str-select="Choisir une couverture" data-str-upload-error="Échec de l'envoi de la couverture" id="cover-card">
+<div class="cover-card" data-cover-url="/admin/galleries/1/cover" data-str-alt="Couverture actuelle" data-str-remove-confirm="Retirer la couverture de cette galerie ? Le fichier sera supprimé." data-str-remove-error="Échec de la suppression de la couverture" data-str-replace="Remplacer la couverture" data-str-select="Choisir une couverture" data-str-upload-error="Échec de l'envoi de la couverture" id="cover-card">
 <form action="#" class="dropzone is-compact cover-dropzone" enctype="multipart/form-data" id="cover-dropzone" method="post">
 <p>Glissez la photo de couverture ici, ou choisissez-la</p>
 <input accept="image/jpeg" hidden="hidden" id="cover-input" name="file" required="required" type="file"/>
@@ -441,7 +458,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <small class="field-note">Format paysage de préférence, JPG.</small>
 </form>
 <div class="photo-frame cover-preview" id="cover-preview">
-<img alt="Couverture actuelle" data-signed-image="cover" id="cover-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Couverture actuelle" data-signed-image="cover" id="cover-image" src="demos/photos/wide-129.jpg"/>
 <div class="photo-frame-empty cover-preview-placeholder" hidden="hidden" id="cover-placeholder"></div>
 <div class="spinner is-medium on-photo"></div>
 <div class="cover-preview-actions">
@@ -454,7 +471,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <summary class="panel-head">
 <h2 class="title-2">Ajouter des photos</h2>
 </summary>
-<div class="dropzone upload-dropzone" data-bulk-delete-url="/admin/galleries/1/photos/delete" data-icon-check="/ds/icons-5.1.0.svg#i-check" data-str-delete="Supprimer" data-str-delete-all-confirm-many="Supprimer les {0} photos de cette galerie ? Cette action est irréversible." data-str-delete-all-confirm-one="Supprimer la photo de cette galerie ? Cette action est irréversible." data-str-delete-all-many="Supprimer les {0} photos" data-str-delete-all-one="Supprimer la photo" data-str-delete-selected-confirm-many="Supprimer les {0} photos cochées ? Cette action est irréversible." data-str-delete-selected-confirm-one="Supprimer la photo cochée ? Cette action est irréversible." data-str-delete-selected-many="Supprimer les {0} photos cochées" data-str-delete-selected-one="Supprimer la photo cochée" data-str-format="Format non supporté, JPEG uniquement" data-str-generic="Échec de l'envoi" data-str-heic="Format HEIC non supporté, exportez en JPEG" data-str-photos-title-template="Photos ({0})" data-str-pick="Cocher cette photo" data-str-progress-template="{0} / {1} photo(s) envoyée(s)" data-str-retry="Réessayer" data-upload-url="/admin/galleries/1/photos" id="upload-dropzone">
+<div class="dropzone upload-dropzone" data-bulk-delete-url="/admin/galleries/1/photos/delete" data-icon-check="/ds/icons-8.7.1.svg#i-check" data-str-delete="Supprimer" data-str-delete-all-confirm-many="Supprimer les {0} photos de cette galerie ? Cette action est irréversible." data-str-delete-all-confirm-one="Supprimer la photo de cette galerie ? Cette action est irréversible." data-str-delete-all-many="Supprimer les {0} photos" data-str-delete-all-one="Supprimer la photo" data-str-delete-confirm="Supprimer la photo « {0} » ? Cette action est irréversible." data-str-delete-selected-confirm-many="Supprimer les {0} photos cochées ? Cette action est irréversible." data-str-delete-selected-confirm-one="Supprimer la photo cochée ? Cette action est irréversible." data-str-delete-selected-many="Supprimer les {0} photos cochées" data-str-delete-selected-one="Supprimer la photo cochée" data-str-format="Format non supporté, JPEG uniquement" data-str-generic="Échec de l'envoi" data-str-heic="Format HEIC non supporté, exportez en JPEG" data-str-photos-title-template="Photos ({0})" data-str-pick="Cocher cette photo" data-str-progress-many="{0} / {1} photos envoyées" data-str-progress-one="{0} / {1} photo envoyée" data-str-retry="Réessayer" data-upload-url="/admin/galleries/1/photos" id="upload-dropzone">
 <p>Glissez vos photos JPEG ici, ou cliquez pour les sélectionner</p>
 <label class="btn is-save"> <span>Choisir des fichiers</span> <input accept="image/jpeg" hidden="hidden" id="upload-input" multiple="multiple" type="file"/> </label>
 </div>
@@ -492,14 +509,14 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <div class="display-control">
 <label class="toolbar-icon photogrid-zoom" for="admin-zoom-slider" title="Taille des photos">
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-search"></use></svg>
-<span class="visually-hidden">Taille des photos</span> </label> <input aria-valuetext="7 colonnes" class="zoom-slider" id="admin-zoom-slider" max="3" min="0" step="1" type="range" value="2"/>
+<span class="visually-hidden">Taille des photos</span> </label> <input aria-valuetext="6 colonnes" class="zoom-slider" id="admin-zoom-slider" max="3" min="0" step="1" type="range" value="2"/>
 </div>
 </div>
 </div>
 <div class="photo-grid photogrid is-flush" id="photo-grid" style="--tile: 190px;">
 <div class="photo-tile has-tools is-pickable has-comment is-selected" data-key="1" data-photo-id="1">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="1" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1000.jpg" data-signed-image="1" height="400" loading="lazy" src="demos/photos/venue-17.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <p class="tile-caption" title="Celle-ci en noir et blanc, s'il te plaît !">Celle-ci en noir et blanc, s'il te plaît !</p>
 <div class="tile-acts photo-tile-actions">
@@ -509,7 +526,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="2" data-photo-id="2">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="2" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1001.jpg" data-signed-image="2" height="400" loading="lazy" src="demos/photos/venue-106.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -518,7 +535,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="3" data-photo-id="3">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="3" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1002.jpg" data-signed-image="3" height="400" loading="lazy" src="demos/photos/venue-255.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -527,7 +544,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="4" data-photo-id="4">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="4" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1003.jpg" data-signed-image="4" height="600" loading="lazy" src="demos/photos/portrait-64.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -536,7 +553,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable is-selected" data-key="5" data-photo-id="5">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="5" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1004.jpg" data-signed-image="5" height="600" loading="lazy" src="demos/photos/portrait-65.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -545,7 +562,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="6" data-photo-id="6">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="6" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1005.jpg" data-signed-image="6" height="400" loading="lazy" src="demos/photos/venue-193.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -554,7 +571,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="7" data-photo-id="7">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="7" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1006.jpg" data-signed-image="7" height="400" loading="lazy" src="demos/photos/venue-28.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -563,7 +580,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="8" data-photo-id="8">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="8" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1007.jpg" data-signed-image="8" height="600" loading="lazy" src="demos/photos/portrait-399.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -572,7 +589,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable is-selected" data-key="9" data-photo-id="9">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="9" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1008.jpg" data-signed-image="9" height="400" loading="lazy" src="demos/photos/venue-13.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -581,7 +598,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="10" data-photo-id="10">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="10" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1009.jpg" data-signed-image="10" height="400" loading="lazy" src="demos/photos/venue-77.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -590,7 +607,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="11" data-photo-id="11">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="11" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1010.jpg" data-signed-image="11" height="600" loading="lazy" src="demos/photos/portrait-325.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -599,7 +616,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="12" data-photo-id="12">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="12" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1011.jpg" data-signed-image="12" height="400" loading="lazy" src="demos/photos/venue-108.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -608,7 +625,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable is-selected" data-key="13" data-photo-id="13">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="13" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1012.jpg" data-signed-image="13" height="600" loading="lazy" src="demos/photos/portrait-447.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -617,7 +634,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="14" data-photo-id="14">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="14" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1013.jpg" data-signed-image="14" height="400" loading="lazy" src="demos/photos/venue-17.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -626,7 +643,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="15" data-photo-id="15">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="15" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1014.jpg" data-signed-image="15" height="600" loading="lazy" src="demos/photos/portrait-473.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -635,7 +652,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="16" data-photo-id="16">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="16" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1015.jpg" data-signed-image="16" height="400" loading="lazy" src="demos/photos/venue-106.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -644,7 +661,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable is-selected" data-key="17" data-photo-id="17">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="17" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1016.jpg" data-signed-image="17" height="600" loading="lazy" src="demos/photos/portrait-22.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -653,7 +670,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="18" data-photo-id="18">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="18" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1017.jpg" data-signed-image="18" height="600" loading="lazy" src="demos/photos/portrait-177.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -662,7 +679,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="19" data-photo-id="19">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="19" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1018.jpg" data-signed-image="19" height="400" loading="lazy" src="demos/photos/venue-255.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -671,7 +688,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="20" data-photo-id="20">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="20" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1019.jpg" data-signed-image="20" height="600" loading="lazy" src="demos/photos/portrait-64.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -680,7 +697,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable is-selected" data-key="21" data-photo-id="21">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="21" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1020.jpg" data-signed-image="21" height="600" loading="lazy" src="demos/photos/portrait-65.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -689,7 +706,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="22" data-photo-id="22">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="22" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1021.jpg" data-signed-image="22" height="400" loading="lazy" src="demos/photos/venue-193.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -698,7 +715,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="23" data-photo-id="23">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="23" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1022.jpg" data-signed-image="23" height="600" loading="lazy" src="demos/photos/portrait-399.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -707,7 +724,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="24" data-photo-id="24">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="24" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1023.jpg" data-signed-image="24" height="400" loading="lazy" src="demos/photos/venue-28.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -716,7 +733,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable is-selected" data-key="25" data-photo-id="25">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="25" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1024.jpg" data-signed-image="25" height="400" loading="lazy" src="demos/photos/venue-13.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -725,7 +742,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="26" data-photo-id="26">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="26" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1025.jpg" data-signed-image="26" height="400" loading="lazy" src="demos/photos/venue-77.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -734,7 +751,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="27" data-photo-id="27">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="27" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1026.jpg" data-signed-image="27" height="600" loading="lazy" src="demos/photos/portrait-325.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -743,7 +760,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="28" data-photo-id="28">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="28" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1027.jpg" data-signed-image="28" height="400" loading="lazy" src="demos/photos/venue-108.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -752,7 +769,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable is-selected" data-key="29" data-photo-id="29">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="29" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1028.jpg" data-signed-image="29" height="600" loading="lazy" src="demos/photos/portrait-447.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -761,7 +778,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="30" data-photo-id="30">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="30" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1029.jpg" data-signed-image="30" height="600" loading="lazy" src="demos/photos/portrait-473.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -770,7 +787,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="31" data-photo-id="31">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="31" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1030.jpg" data-signed-image="31" height="600" loading="lazy" src="demos/photos/portrait-22.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -779,7 +796,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="32" data-photo-id="32">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="32" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1031.jpg" data-signed-image="32" height="600" loading="lazy" src="demos/photos/portrait-177.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -788,7 +805,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable is-selected" data-key="33" data-photo-id="33">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="33" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1032.jpg" data-signed-image="33" height="400" loading="lazy" src="demos/photos/venue-17.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -797,7 +814,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="34" data-photo-id="34">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="34" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1033.jpg" data-signed-image="34" height="600" loading="lazy" src="demos/photos/portrait-64.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -806,7 +823,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="35" data-photo-id="35">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="35" height="400" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="600"/>
+<img alt="IMG_1034.jpg" data-signed-image="35" height="400" loading="lazy" src="demos/photos/venue-106.jpg" width="600"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -815,7 +832,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="photo-tile has-tools is-pickable" data-key="36" data-photo-id="36">
 <!-- The proportions travel with the tile: masonry reserves each photo height before the image loads. -->
-<img alt="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" data-signed-image="36" height="600" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" width="400"/>
+<img alt="IMG_1035.jpg" data-signed-image="36" height="600" loading="lazy" src="demos/photos/portrait-65.jpg" width="400"/>
 <button aria-pressed="false" class="box on-photo sel-box photo-tile-check" title="Cocher cette photo" type="button"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg></button>
 <div class="tile-acts photo-tile-actions">
 <button class="btn is-danger photo-tile-delete" type="button">Supprimer</button>
@@ -829,7 +846,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <h2 class="title-2">Zone dangereuse</h2>
 </summary>
 <button class="btn is-danger danger-action" id="bulk-delete-all" type="button">Supprimer les 36 photos</button>
-<form action="#" class="danger-form" data-confirm="Supprimer la galerie « Mariage Léa et Hugo » ? 1 client perdra l'accès et 36 photos seront définitivement supprimées. Cette action est irréversible." data-confirm-ok="Supprimer la galerie" method="post">
+<form action="#" class="danger-form" data-confirm="Supprimer la galerie « Mariage Léa et Hugo » ? 1 client perdra l'accès et 36 photos seront définitivement supprimées. Cette action est irréversible." data-confirm-ok="Supprimer la galerie" method="post">
 <p class="field-note">La suppression d'une galerie est irréversible et supprime son association avec tous les clients.</p>
 <button class="btn is-danger" type="submit">Supprimer la galerie</button>
 </form>
@@ -841,4 +858,4 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <a class="footer-link" href="#" rel="noopener noreferrer" target="_blank">alexispaoleschi.com</a>
 </nav>
 </footer>
-<div class="toasts"><div aria-live="polite" class="visually-hidden" role="status"></div><div aria-live="assertive" class="visually-hidden" role="alert"></div></div></body></html>
+<div class="toasts"><div aria-live="polite" class="visually-hidden" role="status"></div><div aria-live="assertive" class="visually-hidden" role="alert"></div></div><script>document.addEventListener("DOMContentLoaded", function () { if (window.ds && ds.pop) ds.pop("#bell-toggle", "#bell-panel"); });</script><a class="back-link on-photo showcase-back" href="index.html"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg><span>Design system<small>copie du 1er décembre 2026</small></span></a></body></html>

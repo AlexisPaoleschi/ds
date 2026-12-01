@@ -12,33 +12,38 @@
 
 <title>La newsletter · Kit du site · Design system</title>
 
+
+
 <link as="font" crossorigin="" href="dist/fonts/urbanist-var-latin.woff2" rel="preload" type="font/woff2"/>
 <link as="font" crossorigin="" href="dist/fonts/gilda-display-400-latin.woff2" rel="preload" type="font/woff2"/>
 <link href="dist/ds.css" rel="stylesheet"/>
 <link href="dist/ds-site.css" rel="stylesheet"/>
-<meta content="noindex" name="robots"/></head>
+<meta content="noindex" name="robots"/><style>/* the showcase's way back from its copy, and the day it was copied (scripts/copies.py) */
+.showcase-back { position: fixed; left: calc(var(--s-16) + var(--safe-left)); bottom: calc(var(--s-16) + var(--safe-bottom)); z-index: var(--z-over); }
+.showcase-back small { display: block; margin-top: var(--s-2); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
+</style></head>
 <body><!-- the showcase's copy of the site's events/newsletter/index.php: made by scripts/site-pages.py, do not edit it -->
 <div data-href="/events/" data-label="Events" id="back-button"></div>
-<header class="hero newsletter-hero" style="--hero-photo: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E&quot;)">
+<header class="hero newsletter-hero" style='--hero-photo: url("/demos/photos/wide-193.jpg")'>
 <div class="hero-in">
 <h1 class="hero-t">Newsletter</h1>
 <p class="hero-sub">Nude art photography in exceptional locations</p>
 </div>
 </header>
 <main class="newsletter-main">
-<section aria-live="polite" class="card is-ruled newsletter-card" data-email="" data-state="" data-token="" id="newsletter-card">
+<section aria-live="polite" class="card is-ruled newsletter-card" data-email="" data-state="anonymous" data-token="" id="newsletter-card">
 <!-- One icon, always: which one a visitor gets never depends on whether
              they were identified by a link, only on this page ever offering
              one thing (the newsletter) rather than several. -->
 <svg aria-hidden="true" class="ico newsletter-envelope"><use href="dist/icons.svg#i-mail"></use></svg>
-<p class="newsletter-message" id="newsletter-message"></p>
+<p class="newsletter-message" id="newsletter-message">Stay informed about new events, locations and booking openings, straight to your inbox!</p>
 <!-- One field, one button, every state: an identified visitor's address
              fills it read-only instead of being typed, but nothing about the
              row itself changes shape depending on how they arrived. -->
 <form class="newsletter-form" id="newsletter-form" novalidate="">
 <div class="newsletter-field">
 <input aria-label="Email address" autocomplete="email" class="newsletter-input" id="newsletter-input" name="email" placeholder="Your email address" required="" type="email" value=""/>
-<button class="btn is-save" id="newsletter-submit" type="submit"></button>
+<button class="btn is-save" id="newsletter-submit" type="submit">Subscribe</button>
 </div>
 <!-- Honeypot: hidden from people, filled in by bots that complete every field. -->
 <div aria-hidden="true" class="newsletter-honeypot">
@@ -59,10 +64,15 @@
 </div>
 </section>
 </main>
-<div id="footer"></div>
+<footer class="site-footer">
+<p>© 2026 Alexis Paoleschi – Nude Art Photographer</p>
+<nav>
+<a href="https://alexispaoleschi.com" rel="noopener noreferrer" target="_blank">alexispaoleschi.com</a>
+</nav>
+</footer>
 
 <script src="dist/ds-site.js"></script>
 
 
-<script>window.hideLoader && window.hideLoader();</script></body>
+<a class="back-link on-photo showcase-back" href="index.html"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg><span>Design system<small>copie du 1er décembre 2026</small></span></a><script>window.hideLoader && window.hideLoader();</script></body>
 </html>

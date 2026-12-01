@@ -27,7 +27,10 @@
 <meta content="#c9a961" name="theme-color"/>
 
 <link href="dist/ds.css" rel="stylesheet"/>
-<meta content="noindex" name="robots"/></head>
+<meta content="noindex" name="robots"/><style>/* the showcase's way back from its copy, and the day it was copied (scripts/copies.py) */
+.showcase-back { position: fixed; left: calc(var(--s-16) + var(--safe-left)); bottom: calc(var(--s-16) + var(--safe-bottom)); z-index: var(--z-over); }
+.showcase-back small { display: block; margin-top: var(--s-2); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
+</style></head>
 <body class="doc is-legal"><!-- the showcase's copy of the site's events/lyon-2026/model-release.html: made by scripts/site-pages.py, do not edit it -->
 <main>
 <div class="doc-head">
@@ -95,5 +98,5 @@
 <p>© 2026 Alexis Paoleschi – Nude art photographer</p>
 </div>
 </main>
-<script>window.hideLoader && window.hideLoader();</script></body>
+<a class="back-link on-photo showcase-back" href="index.html"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg><span>Design system<small>copie du 1er décembre 2026</small></span></a><script>window.hideLoader && window.hideLoader();</script></body>
 </html>

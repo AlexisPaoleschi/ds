@@ -30,20 +30,23 @@
 <link as="font" crossorigin="" href="dist/fonts/gilda-display-400-latin.woff2" rel="preload" type="font/woff2"/>
 <link href="dist/ds.css" rel="stylesheet"/>
 <link href="dist/ds-site.css" rel="stylesheet"/>
-<meta content="noindex" name="robots"/></head>
+<meta content="noindex" name="robots"/><style>/* the showcase's way back from its copy, and the day it was copied (scripts/copies.py) */
+.showcase-back { position: fixed; left: calc(var(--s-16) + var(--safe-left)); bottom: calc(var(--s-16) + var(--safe-bottom)); z-index: var(--z-over); }
+.showcase-back small { display: block; margin-top: var(--s-2); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
+</style></head>
 <body data-event-slug="senegal-2027"><!-- the showcase's copy of the site's events/senegal-2027/index.html: made by scripts/site-pages.py, do not edit it -->
 <div aria-hidden="true" class="page-loader is-hidden">
 <div class="spinner is-large"></div>
 </div>
 <a class="back-link on-photo back-button" href="#"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg> Events</a>
-<nav class="topbar is-site sticky-nav has-back"><a class="back-link on-photo topbar-back is-wide" href="#"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg> Events</a><div class="topbar-in"><a class="topbar-brand" href="#">Senegal 2027</a><div class="topbar-nav is-center is-wide"><a class="topbar-link" href="#venue">Venue</a> <a class="topbar-link" href="#models">Models</a> <a class="topbar-link" href="#schedule">Schedule</a>  <a class="topbar-link" href="#faq">FAQ</a></div><a class="btn is-save is-wide" href="#booking">Book Now</a><button aria-controls="site-menu" aria-expanded="false" aria-label="Menu" class="mobile-menu-toggle" type="button"><span></span> <span></span> <span></span></button></div></nav><div class="mobile-menu" id="site-menu"><div class="mobile-menu-links"><a class="mobile-menu-link is-back" href="#"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg> All events</a><a class="mobile-menu-link" href="#venue">Venue</a> <a class="mobile-menu-link" href="#models">Models</a> <a class="mobile-menu-link" href="#schedule">Schedule</a>  <a class="mobile-menu-link" href="#faq">FAQ</a><a class="mobile-menu-cta" href="#booking">Book Now</a></div></div><div aria-hidden="true" class="mobile-menu-overlay"></div>
+<nav class="topbar is-site sticky-nav has-back"><a class="back-link on-photo topbar-back is-wide" href="#"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg> Events</a><div class="topbar-in"><a class="topbar-brand" href="#">Senegal 2027</a><div class="topbar-nav is-center is-wide"><a class="topbar-link" href="#venue">Venue</a> <a class="topbar-link" href="#models">Models</a> <a class="topbar-link" href="#schedule">Schedule</a> <a class="topbar-link" href="#faq">FAQ</a></div><a class="btn is-save is-wide" href="#booking">Book Now</a><button aria-controls="site-menu" aria-expanded="false" aria-label="Menu" class="mobile-menu-toggle" type="button"><span></span> <span></span> <span></span></button></div></nav><div class="mobile-menu" id="site-menu"><div class="mobile-menu-links"><a class="mobile-menu-link is-back" href="#"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg> All events</a><a class="mobile-menu-link" href="#venue">Venue</a> <a class="mobile-menu-link" href="#models">Models</a> <a class="mobile-menu-link" href="#schedule">Schedule</a> <a class="mobile-menu-link" href="#faq">FAQ</a><a class="mobile-menu-cta" href="#booking">Book Now</a></div></div><div aria-hidden="true" class="mobile-menu-overlay"></div>
 <main>
-<section class="hero is-full is-parallax hero-parallax" style="--hero-photo: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E&quot;)">
+<section class="hero is-full is-parallax hero-parallax" style='--hero-photo: url("/demos/photos/wide-184.jpg")'>
 <div class="hero-in">
 <h1 class="hero-t">Senegal 2027</h1>
 <p class="hero-sub">Somone, Senegal</p>
 <p class="hero-meta">March 16–24, 2027</p>
-<div class="hero-acts"><a class="btn is-large is-save" href="#booking">Book Your Spot</a></div>
+<div class="hero-acts"><a class="btn is-large is-save" data-past-href="../" data-past-text="Upcoming Workshops" data-sold-out-text="Join the Waiting List" href="#booking">Book Your Spot</a></div>
 </div>
 </section>
 <section class="content-section">
@@ -73,10 +76,81 @@
 </div>
 </div>
 </section>
-<section class="hero is-band is-parallax parallax-section parallax-pool" style="--hero-photo: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E&quot;)">
+<section class="content-section dark-section">
+<div class="elegant-box">
+<div class="section-head">
+<h2>About the Organizers</h2>
+</div>
+<div class="organizer-intro">
+<div class="organizer-photo">
+<img alt="Alexis &amp; Katline" class="organizer-image" loading="lazy" src="demos/photos/portrait-91.jpg"/>
+</div>
+<div class="organizer-bio">
+<h3 class="organizer-name">Alex &amp; Kat</h3>
+<p class="organizer-text">
+                        We're Alexis and Katline, a couple in life and on set. Alexis has been shooting fine art nude photography
+                        in Lyon since 2019, and Katline has been modelling for about ten years.</p>
+<p class="organizer-text">
+                        We love passing on what we know and our love of photography, and bringing people together in
+                        extraordinary places. Every person we work with is chosen with care, both as an artist and as a
+                        human being.</p>
+<p class="organizer-text">
+                        After a first event in Lyon, we're now taking it abroad, to Senegal! It's a place that means a lot to
+                        us, and we can't wait to go back and share it with you.</p>
+<div class="organizer-links">
+<a class="pill-link" href="#" rel="noopener noreferrer" target="_blank">
+<svg aria-hidden="true" class="ico organizer-link-icon"><use href="dist/icons.svg#i-ig"></use></svg>
+                            Instagram </a>
+</div>
+</div>
+</div>
+<div class="organizer-portfolio">
+<h3 class="portfolio-title">Portfolio Highlights</h3>
+<p class="portfolio-subtitle">A selection of Alexis's work</p>
+<div class="portfolio-links">
+<a class="pill-link" href="#" rel="noopener noreferrer" target="_blank">
+<svg aria-hidden="true" class="ico organizer-link-icon"><use href="dist/icons.svg#i-globe"></use></svg>
+                        Website </a>
+<a class="pill-link" href="#" rel="noopener noreferrer" target="_blank">
+<svg aria-hidden="true" class="ico organizer-link-icon"><use href="dist/icons.svg#i-patreon"></use></svg>
+                        Patreon </a>
+</div>
+<div class="portfolio-grid" data-gallery-id="organizer">
+<div aria-label="Open Portfolio" class="portfolio-item" data-index="0" role="button" tabindex="0">
+<img alt="Portfolio" class="portfolio-image" data-full="demos/photos/portrait-64.jpg" loading="lazy" src="demos/photos/portrait-64.jpg"/>
+</div>
+<div aria-label="Open Portfolio" class="portfolio-item" data-index="1" role="button" tabindex="0">
+<img alt="Portfolio" class="portfolio-image" data-full="demos/photos/portrait-65.jpg" loading="lazy" src="demos/photos/portrait-65.jpg"/>
+</div>
+<div aria-label="Open Portfolio" class="portfolio-item" data-index="2" role="button" tabindex="0">
+<img alt="Portfolio" class="portfolio-image" data-full="demos/photos/portrait-399.jpg" loading="lazy" src="demos/photos/portrait-399.jpg"/>
+</div>
+<div aria-label="Open Portfolio" class="portfolio-item" data-index="3" role="button" tabindex="0">
+<img alt="Portfolio" class="portfolio-image" data-full="demos/photos/portrait-177.jpg" loading="lazy" src="demos/photos/portrait-177.jpg"/>
+</div>
+<div aria-label="Open Portfolio" class="portfolio-item" data-index="4" role="button" tabindex="0">
+<img alt="Portfolio" class="portfolio-image" data-full="demos/photos/portrait-22.jpg" loading="lazy" src="demos/photos/portrait-22.jpg"/>
+</div>
+<div aria-label="Open Portfolio" class="portfolio-item" data-index="5" role="button" tabindex="0">
+<img alt="Portfolio" class="portfolio-image" data-full="demos/photos/portrait-447.jpg" loading="lazy" src="demos/photos/portrait-447.jpg"/>
+</div>
+<div aria-label="Open Portfolio" class="portfolio-item" data-index="6" role="button" tabindex="0">
+<img alt="Portfolio" class="portfolio-image" data-full="demos/photos/portrait-473.jpg" loading="lazy" src="demos/photos/portrait-473.jpg"/>
+</div>
+<div aria-label="Open Portfolio" class="portfolio-item" data-index="7" role="button" tabindex="0">
+<img alt="Portfolio" class="portfolio-image" data-full="demos/photos/portrait-325.jpg" loading="lazy" src="demos/photos/portrait-325.jpg"/>
+</div>
+<div aria-label="Open Portfolio" class="portfolio-item portfolio-item-hide-mobile" data-index="8" role="button" tabindex="0">
+<img alt="Portfolio" class="portfolio-image" data-full="demos/photos/portrait-64.jpg" loading="lazy" src="demos/photos/portrait-64.jpg"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="hero is-band is-parallax parallax-section parallax-pool" style='--hero-photo: url("/demos/photos/wide-215.jpg")'>
 <div class="hero-in">
 <h2 class="hero-t">Senegal in March</h2>
-<p class="hero-meta">Perfect&nbsp;light · Perfect&nbsp;warmth</p>
+<p class="hero-meta">Perfect light · Perfect warmth</p>
 </div>
 </section>
 <section class="content-section dark-section" id="venue">
@@ -145,242 +219,238 @@
 <span>Transport from the airport to the venue is included in the workshop price</span>
 </div>
 </div>
-<figure class="video-frame"><video controls playsinline preload="none" aria-label="The venue, filmed from the sky"></video></figure>
 </div>
 <div class="venue-gallery">
 <h3 class="gallery-heading">Explore the Venue</h3>
 <p class="gallery-subtitle">Click any image to view in full size</p>
 <div class="gallery-grid">
 <div aria-label="Open Venue" class="gallery-item" data-index="0" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="1" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="2" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="3" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="4" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="5" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="6" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="7" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="8" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="9" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="10" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="11" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="12" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="13" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="14" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="15" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="16" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="17" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="18" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="19" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="20" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="21" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="22" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="23" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="24" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="25" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="26" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="27" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="28" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="29" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="30" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="31" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="32" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="33" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="34" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="35" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="36" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="37" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="38" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="39" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="40" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="41" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="42" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="43" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="44" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="45" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="46" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="47" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="48" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="49" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="50" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="51" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="52" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="53" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="54" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="55" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="56" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="57" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="58" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="59" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="60" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="61" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="62" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="63" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="64" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="65" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="66" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="67" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="68" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="69" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="70" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="71" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="72" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="73" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-77.jpg" loading="lazy" src="demos/photos/venue-77.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="74" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-124.jpg" loading="lazy" src="demos/photos/venue-124.jpg"/>
 </div>
 <div aria-label="Open Venue" class="gallery-item" data-index="75" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
-</div>
-<div aria-label="Open Venue" class="gallery-item" data-index="76" role="button" tabindex="0">
-<img alt="Venue" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Venue" class="gallery-image" data-full="demos/photos/venue-108.jpg" loading="lazy" src="demos/photos/venue-108.jpg"/>
 </div>
 </div>
 </div>
@@ -394,18 +464,18 @@
                 golden behind the branches.</p>
 <div class="gallery-grid gallery-grid-duo">
 <div aria-label="Open The leaning baobab near Somone" class="gallery-item" role="button" tabindex="0">
-<img alt="The leaning baobab near Somone" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="The leaning baobab near Somone" class="gallery-image" data-full="demos/photos/venue-244.jpg" loading="lazy" src="demos/photos/venue-244.jpg"/>
 </div>
 <div aria-label="Open The leaning baobab at sunset" class="gallery-item" role="button" tabindex="0">
-<img alt="The leaning baobab at sunset" class="gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="The leaning baobab at sunset" class="gallery-image" data-full="demos/photos/venue-13.jpg" loading="lazy" src="demos/photos/venue-13.jpg"/>
 </div>
 </div>
 </div>
 </section>
-<section class="hero is-band is-parallax parallax-section parallax-models" id="models" style="--hero-photo: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E&quot;)">
+<section class="hero is-band is-parallax parallax-section parallax-models" id="models" style='--hero-photo: url("/demos/photos/wide-65.jpg")'>
 <div class="hero-in">
 <h2 class="hero-t">Meet Your Models</h2>
-<p class="hero-meta">Three&nbsp;models · Three&nbsp;styles</p>
+<p class="hero-meta">Three models · Three styles</p>
 </div>
 </section>
 <section class="content-section dark-section">
@@ -426,16 +496,16 @@
 </div>
 <div class="model-gallery" data-model-id="deneb">
 <div aria-label="Open Deneb Delmas" class="model-gallery-item" data-index="0" role="button" tabindex="0">
-<img alt="Deneb Delmas" class="model-gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Deneb Delmas" class="model-gallery-image" data-full="demos/photos/portrait-65.jpg" loading="lazy" src="demos/photos/portrait-65.jpg"/>
 </div>
 <div aria-label="Open Deneb Delmas" class="model-gallery-item" data-index="1" role="button" tabindex="0">
-<img alt="Deneb Delmas" class="model-gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Deneb Delmas" class="model-gallery-image" data-full="demos/photos/portrait-399.jpg" loading="lazy" src="demos/photos/portrait-399.jpg"/>
 </div>
 <div aria-label="Open Deneb Delmas" class="model-gallery-item" data-index="2" role="button" tabindex="0">
-<img alt="Deneb Delmas" class="model-gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Deneb Delmas" class="model-gallery-image" data-full="demos/photos/portrait-177.jpg" loading="lazy" src="demos/photos/portrait-177.jpg"/>
 </div>
 <div aria-label="Open Deneb Delmas" class="model-gallery-item" data-index="3" role="button" tabindex="0">
-<img alt="Deneb Delmas" class="model-gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Deneb Delmas" class="model-gallery-image" data-full="demos/photos/portrait-22.jpg" loading="lazy" src="demos/photos/portrait-22.jpg"/>
 </div>
 </div>
 </div>
@@ -455,16 +525,16 @@
 </div>
 <div class="model-gallery" data-model-id="katline">
 <div aria-label="Open Katline Roddes" class="model-gallery-item" data-index="0" role="button" tabindex="0">
-<img alt="Katline Roddes" class="model-gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Katline Roddes" class="model-gallery-image" data-full="demos/photos/portrait-447.jpg" loading="lazy" src="demos/photos/portrait-447.jpg"/>
 </div>
 <div aria-label="Open Katline Roddes" class="model-gallery-item" data-index="1" role="button" tabindex="0">
-<img alt="Katline Roddes" class="model-gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Katline Roddes" class="model-gallery-image" data-full="demos/photos/portrait-473.jpg" loading="lazy" src="demos/photos/portrait-473.jpg"/>
 </div>
 <div aria-label="Open Katline Roddes" class="model-gallery-item" data-index="2" role="button" tabindex="0">
-<img alt="Katline Roddes" class="model-gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Katline Roddes" class="model-gallery-image" data-full="demos/photos/portrait-325.jpg" loading="lazy" src="demos/photos/portrait-325.jpg"/>
 </div>
 <div aria-label="Open Katline Roddes" class="model-gallery-item" data-index="3" role="button" tabindex="0">
-<img alt="Katline Roddes" class="model-gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Katline Roddes" class="model-gallery-image" data-full="demos/photos/portrait-64.jpg" loading="lazy" src="demos/photos/portrait-64.jpg"/>
 </div>
 </div>
 </div>
@@ -484,106 +554,38 @@
 </div>
 <div class="model-gallery" data-model-id="noemie">
 <div aria-label="Open Noémie Doragon" class="model-gallery-item" data-index="0" role="button" tabindex="0">
-<img alt="Noémie Doragon" class="model-gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Noémie Doragon" class="model-gallery-image" data-full="demos/photos/portrait-65.jpg" loading="lazy" src="demos/photos/portrait-65.jpg"/>
 </div>
 <div aria-label="Open Noémie Doragon" class="model-gallery-item" data-index="1" role="button" tabindex="0">
-<img alt="Noémie Doragon" class="model-gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Noémie Doragon" class="model-gallery-image" data-full="demos/photos/portrait-399.jpg" loading="lazy" src="demos/photos/portrait-399.jpg"/>
 </div>
 <div aria-label="Open Noémie Doragon" class="model-gallery-item" data-index="2" role="button" tabindex="0">
-<img alt="Noémie Doragon" class="model-gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Noémie Doragon" class="model-gallery-image" data-full="demos/photos/portrait-177.jpg" loading="lazy" src="demos/photos/portrait-177.jpg"/>
 </div>
 <div aria-label="Open Noémie Doragon" class="model-gallery-item" data-index="3" role="button" tabindex="0">
-<img alt="Noémie Doragon" class="model-gallery-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
+<img alt="Noémie Doragon" class="model-gallery-image" data-full="demos/photos/portrait-22.jpg" loading="lazy" src="demos/photos/portrait-22.jpg"/>
 </div>
 </div>
 </div>
 </div>
 <div class="cta-center">
-<a class="btn is-large is-save" href="#booking">Book Your Spot</a>
+<a class="btn is-large is-save" data-past-href="../" data-past-text="Upcoming Workshops" data-sold-out-text="Join the Waiting List" href="#booking">Book Your Spot</a>
 </div>
 </section>
-<section class="content-section">
-<div class="elegant-box">
-<div class="section-head">
-<h2>About the Organizer</h2>
-</div>
-<div class="organizer-intro">
-<div class="organizer-photo">
-<img alt="Alexis Paoleschi" class="organizer-image" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
-</div>
-<div class="organizer-bio">
-<h3 class="organizer-name">Alexis Paoleschi</h3>
-<p class="organizer-text">
-                        I'm a French photographer based in Lyon, specializing in fine art nude photography since 2019.
-                        My work focuses on the human connection with my models to create images that are authentic and
-                        beautiful.</p>
-<p class="organizer-text">
-                        I recently started organizing photography events, bringing together passionate
-                        photographers and models in exceptional locations.</p>
-<div class="organizer-links">
-<a class="pill-link" href="#" rel="noopener noreferrer" target="_blank">
-<svg aria-hidden="true" class="ico organizer-link-icon"><use href="dist/icons.svg#i-ig"></use></svg>
-                            Instagram </a>
-</div>
-</div>
-</div>
-<div class="organizer-portfolio">
-<h3 class="portfolio-title">Portfolio Highlights</h3>
-<p class="portfolio-subtitle">A selection of my work</p>
-<div class="portfolio-links">
-<a class="pill-link" href="#" rel="noopener noreferrer" target="_blank">
-<svg aria-hidden="true" class="ico organizer-link-icon"><use href="dist/icons.svg#i-globe"></use></svg>
-                        Website </a>
-<a class="pill-link" href="#" rel="noopener noreferrer" target="_blank">
-<svg aria-hidden="true" class="ico organizer-link-icon"><use href="dist/icons.svg#i-patreon"></use></svg>
-                        Patreon </a>
-</div>
-<div class="portfolio-grid" data-gallery-id="organizer">
-<div aria-label="Open Portfolio" class="portfolio-item" data-index="0" role="button" tabindex="0">
-<img alt="Portfolio" class="portfolio-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
-</div>
-<div aria-label="Open Portfolio" class="portfolio-item" data-index="1" role="button" tabindex="0">
-<img alt="Portfolio" class="portfolio-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
-</div>
-<div aria-label="Open Portfolio" class="portfolio-item" data-index="2" role="button" tabindex="0">
-<img alt="Portfolio" class="portfolio-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
-</div>
-<div aria-label="Open Portfolio" class="portfolio-item" data-index="3" role="button" tabindex="0">
-<img alt="Portfolio" class="portfolio-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
-</div>
-<div aria-label="Open Portfolio" class="portfolio-item" data-index="4" role="button" tabindex="0">
-<img alt="Portfolio" class="portfolio-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
-</div>
-<div aria-label="Open Portfolio" class="portfolio-item" data-index="5" role="button" tabindex="0">
-<img alt="Portfolio" class="portfolio-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
-</div>
-<div aria-label="Open Portfolio" class="portfolio-item" data-index="6" role="button" tabindex="0">
-<img alt="Portfolio" class="portfolio-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
-</div>
-<div aria-label="Open Portfolio" class="portfolio-item" data-index="7" role="button" tabindex="0">
-<img alt="Portfolio" class="portfolio-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
-</div>
-<div aria-label="Open Portfolio" class="portfolio-item portfolio-item-hide-mobile" data-index="8" role="button" tabindex="0">
-<img alt="Portfolio" class="portfolio-image" data-full="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E"/>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section class="content-section dark-section" id="schedule">
+<section class="content-section" id="schedule">
 <div class="elegant-box">
 <div class="section-head">
 <h2>Schedule &amp; Practical Information</h2>
 </div>
-<h3 class="section-subtitle session-title">2:1 Session — March 16 to 20, 2027</h3>
+<h3 class="section-subtitle session-title">2:1 Session<span class="phone-break"><span class="sep"> — </span>March 16 to 20, 2027</span></h3>
 <div class="schedule-container">
 <div class="schedule-day">
-<h3 class="day-title">Day 1 – March 16, 2027</h3>
+<h3 class="day-title">Day 1<span class="phone-break"><span class="sep"> – </span>March 16, 2027</span></h3>
 <p class="day-description">Arrival day. Check-in, welcome dinner, and orientation. Discover the
                         venue and meet your fellow photographers.</p>
 </div>
 <div class="schedule-day highlight-day">
-<h3 class="day-title">Days 2-4 – March 17-19, 2027</h3>
+<h3 class="day-title">Days 2-4<span class="phone-break"><span class="sep"> – </span>March 17-19, 2027</span></h3>
 <p class="day-description">Three full days of shooting in 2:1 format (2 photographers per model),
                         with three sessions each day:</p>
 <ul class="schedule-list">
@@ -595,20 +597,19 @@
                         adjusted.</p>
 </div>
 <div class="schedule-day">
-<h3 class="day-title">Day 5 – March 20, 2027</h3>
+<h3 class="day-title">Day 5<span class="phone-break"><span class="sep"> – </span>March 20, 2027</span></h3>
 <p class="day-description">Departure day. Breakfast and checkout.</p>
 </div>
 </div>
-<h3 class="section-subtitle session-title">1:1 Session — March 20 to 24,
-                2027</h3>
+<h3 class="section-subtitle session-title">1:1 Session<span class="phone-break"><span class="sep"> — </span>March 20 to 24, 2027</span></h3>
 <div class="schedule-container">
 <div class="schedule-day">
-<h3 class="day-title">Day 1 – March 20, 2027</h3>
+<h3 class="day-title">Day 1<span class="phone-break"><span class="sep"> – </span>March 20, 2027</span></h3>
 <p class="day-description">Arrival day. Check-in, welcome dinner, and orientation. Discover the
                         venue and meet your fellow photographers.</p>
 </div>
 <div class="schedule-day highlight-day">
-<h3 class="day-title">Days 2-4 – March 21-23, 2027</h3>
+<h3 class="day-title">Days 2-4<span class="phone-break"><span class="sep"> – </span>March 21-23, 2027</span></h3>
 <p class="day-description">Three full days of shooting in 1:1 format (1 photographer per model),
                         with three sessions each day:</p>
 <ul class="schedule-list">
@@ -620,7 +621,7 @@
                         adjusted.</p>
 </div>
 <div class="schedule-day">
-<h3 class="day-title">Day 5 – March 24, 2027</h3>
+<h3 class="day-title">Day 5<span class="phone-break"><span class="sep"> – </span>March 24, 2027</span></h3>
 <p class="day-description">Departure day. Breakfast and checkout.</p>
 </div>
 </div>
@@ -649,9 +650,19 @@
 </li>
 <li>
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg>
+<span>Wi-Fi access</span>
+</li>
+<li>
+<svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg>
 <span>Full access to the venue and its surroundings</span>
 </li>
 </ul>
+</div>
+<div class="info-box is-left">
+<h4 class="info-title">Price on request</h4>
+<p class="section-text">
+                    The price depends on the session you choose, 2:1 or 1:1, and isn't shown on the site: <a href="#booking">send me your application</a> or write to me by email or WhatsApp, and I'll send it
+                    to you with all the details.</p>
 </div>
 <div class="info-box is-left info-box-last">
 <h4 class="info-title">What to bring</h4>
@@ -676,10 +687,10 @@
 </div>
 </div>
 </section>
-<section class="hero is-band is-parallax parallax-section parallax-golden" style="--hero-photo: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d8c39a'/%3E%3Cstop offset='1' stop-color='%238a7550'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E&quot;)">
+<section class="hero is-band is-parallax parallax-section parallax-golden" style='--hero-photo: url("/demos/photos/wide-129.jpg")'>
 <div class="hero-in">
 <h2 class="hero-t">Your Format, Your Experience</h2>
-<p class="hero-meta">2:1&nbsp;or&nbsp;1:1 · 3&nbsp;days · 3&nbsp;models · All-inclusive</p>
+<p class="hero-meta">2:1 or 1:1 · 3 days · 3 models · All-inclusive</p>
 </div>
 </section>
 <section class="content-section" id="booking">
@@ -689,40 +700,126 @@
 </div>
 <div class="section-head">
 <h2>Book Your Spot</h2>
-<p class="section-sub">Limited Availability</p>
+<p class="section-sub" data-when="open">Limited Availability</p>
+<p class="section-sub" data-when="sold-out" hidden="">Waiting List</p>
+<p class="section-sub" data-when="past" hidden="">Booking Closed</p>
 </div>
-<p class="section-text">
-                Don't miss this opportunity to work with three exceptional models in one of Senegal's most beautiful
-                locations. The 2:1 session has 6 spots available; the 1:1 session has 3 spots.</p>
-<div class="info-box is-left info-booking-terms-box">
-<p class="section-text">
-                    By booking this workshop, you agree to our <a href="#" target="_blank">Terms
-                    and Conditions</a>. Please review them carefully before your reservation. A <a href="#" target="_blank">model release agreement</a> will also be signed
-                    on-site with each model before the event begins.</p>
+<p class="section-text" data-when="open sold-out">
+                Two sessions, a few spots each: six photographers share the models in the 2:1 session, three have each
+                model to themselves in the 1:1 session.</p>
+<div class="key-facts is-outline" data-when="sold-out" hidden="">
+<div class="key-facts-item">
+<svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-hourglass"></use></svg>
+<h4 class="key-facts-title">Waiting list</h4>
+<p class="key-facts-text">
+                        This workshop is full for now. Send me your application below and I'll put you on the waiting
+                        list: if a spot opens up, you'll be the first to know.</p>
 </div>
-<div class="contact-methods">
-<a class="contact-card" href="#">
-<svg aria-hidden="true" class="ico contact-icon"><use href="dist/icons.svg#i-mail"></use></svg>
-<h4 class="contact-title">Email</h4>
-<span class="contact-link">alexis.paoleschi@gmail.com</span> </a>
-<a class="contact-card" href="#" rel="noopener noreferrer" target="_blank">
-<svg aria-hidden="true" class="ico contact-icon"><use href="dist/icons.svg#i-phone"></use></svg>
-<h4 class="contact-title">WhatsApp</h4>
-<span class="contact-link">+33 6 65 59 11 22</span> </a>
 </div>
-<div class="companion-info">
-<h4 class="companion-title">Bring a companion</h4>
-<p class="companion-text">
-                    You may bring one non-photographer companion. They enjoy luxury
-                    accommodation, all meals, and full access to Sama Nopalu Kaï's amenities throughout your stay.</p>
+<div class="key-facts is-outline" data-when="past" hidden="">
+<div class="key-facts-item">
+<svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-cal-check"></use></svg>
+<h4 class="key-facts-title">This workshop has ended</h4>
+<p class="key-facts-text">
+                        It took place on March 16–24, 2027. Discover the workshops coming up, or join the newsletter at
+                        the bottom of the page to hear about the next ones first.</p>
 </div>
-
-<div class="payment-info">
-<h4 class="payment-title">Payment terms</h4>
-<p class="payment-text">
-                    To secure your reservation, a 50% non-refundable deposit is required. You may choose to pay the full
-                    amount upfront or complete the remaining balance one month before the workshop begins.</p>
 </div>
+<div class="cta-center" data-when="past" hidden="">
+<a class="btn is-large is-save" href="#">Upcoming Workshops</a>
+</div>
+<ol class="steps" data-when="open sold-out">
+<li>
+<span class="steps-dot"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-send"></use></svg></span>
+<h4 class="steps-title">Send your application</h4>
+<p class="steps-text">Your name, your portfolio, the session you would like and a few words about your photography.</p>
+</li>
+<li>
+<span class="steps-dot"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-chat"></use></svg></span>
+<h4 class="steps-title">Get the details</h4>
+<p class="steps-text">I answer your questions and send you the price and everything you need to know.</p>
+</li>
+<li>
+<span class="steps-dot"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-cal-check"></use></svg></span>
+<h4 class="steps-title">Secure your spot</h4>
+<p class="steps-text">Your deposit holds your place, and I send you everything you need to prepare your trip.</p>
+</li>
+</ol>
+<div class="key-facts is-outline" data-when="open sold-out">
+<div class="key-facts-item">
+<svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-users"></use></svg>
+<h4 class="key-facts-title">Bring a companion</h4>
+<p class="key-facts-text">
+                        You may bring one non-photographer companion, at an additional cost. They enjoy luxury
+                        accommodation, all meals, and full access to Sama Nopalu Kaï's amenities throughout your stay. Tick the
+                        box in the form and I'll send you their price along with yours.</p>
+</div>
+</div>
+<div class="key-facts" data-when="open sold-out">
+<div class="key-facts-item">
+<svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-euro"></use></svg>
+<h4 class="key-facts-title">Price on request</h4>
+<p class="key-facts-text">
+                        It depends on the session you choose. Send me your application below, or write to me by email or
+                        WhatsApp, and I'll send it to you.</p>
+</div>
+<div class="key-facts-item">
+<svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-wallet"></use></svg>
+<h4 class="key-facts-title">Payment terms</h4>
+<p class="key-facts-text">
+                        To secure your reservation, a 50% non-refundable deposit is required. You may choose to pay the
+                        full amount upfront or complete the remaining balance one month before the workshop begins.</p>
+</div>
+</div>
+<form class="card is-form is-wide" data-when="open sold-out" id="request-form" novalidate="">
+<input name="event" type="hidden" value="senegal-2027"/>
+<input name="waitlist" type="hidden" value=""/>
+<div class="field-group">
+<label class="field-label is-required" for="request-name">Your full name</label>
+<input autocomplete="name" data-error="Please tell me your full name." id="request-name" name="name" required="" type="text"/>
+</div>
+<div class="field-group">
+<label class="field-label is-required" for="request-email">Email</label>
+<input autocomplete="email" data-error="Please enter a valid email address." id="request-email" name="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" required="" type="email"/>
+</div>
+<div class="field-group">
+<label class="field-label is-required" for="request-phone">WhatsApp</label>
+<input autocomplete="tel" data-error="Please enter your WhatsApp number." id="request-phone" name="phone" required="" type="tel"/>
+</div>
+<div class="field-group">
+<label class="field-label" for="request-portfolio">Portfolio</label>
+<input autocapitalize="off" autocomplete="url" id="request-portfolio" inputmode="url" name="portfolio" placeholder="Your Instagram or website" spellcheck="false" type="text"/>
+</div>
+<div class="field-group">
+<span class="field-label is-required" id="request-session">Session</span>
+<div aria-labelledby="request-session" class="choices" data-error="Please choose a session." role="radiogroup">
+<label class="choice"><input name="session" required="" type="radio" value="2:1"/> <span class="choice-title">2:1 session</span> <span class="choice-text">March 16–20</span></label>
+<label class="choice"><input name="session" required="" type="radio" value="1:1"/> <span class="choice-title">1:1 session</span> <span class="choice-text">March 20–24</span></label>
+<label class="choice"><input name="session" required="" type="radio" value="unsure"/> <span class="choice-title">I don't know yet</span> <span class="choice-text">We'll decide together</span></label>
+</div>
+</div>
+<div class="field-group">
+<label class="field-label" for="request-message">Your message</label>
+<textarea id="request-message" name="message" placeholder="Your photography, what you would like to create, any question…" rows="4"></textarea>
+</div>
+<div class="checks">
+<label class="check"><input name="companion" type="checkbox"/> I would like to bring a companion</label>
+<label class="check"><input name="newsletter" type="checkbox"/> Sign me up for the newsletter</label>
+<label class="check"><input data-error="Please accept the Terms and Conditions." name="terms" required="" type="checkbox"/> <span class="is-required">I accept the <a href="#" target="_blank">Terms and Conditions</a></span></label>
+<p class="check-hint">A <a href="#" target="_blank">model release agreement</a> is signed on-site with each model.</p>
+</div>
+<!-- Honeypot: hidden from people, filled in by bots that complete every field. -->
+<div aria-hidden="true" class="newsletter-honeypot">
+<label for="request-check">Leave this field empty</label> <input autocomplete="off" id="request-check" name="email_address_check" tabindex="-1" type="text"/>
+</div>
+<div class="visually-hidden"></div><button class="btn is-large is-save" data-sold-out-text="Join the waiting list" type="submit">Send my application</button>
+<p aria-live="polite" class="field-note" id="request-feedback"></p>
+<div class="contact-links">
+<p>Prefer to write directly?</p>
+<a class="btn is-pill" href="#"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-mail"></use></svg>Email</a>
+<a class="btn is-pill" href="#" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-whatsapp"></use></svg>WhatsApp</a>
+</div>
+</form>
 </div>
 </section>
 <section class="content-section dark-section faq-section" id="faq">
@@ -790,8 +887,9 @@
 <h4 class="faq-question">What are the payment terms?</h4>
 <p class="faq-answer">
                         A 50% non-refundable deposit is required to book your spot. The price depends on the session you
-                        choose: write to me and I'll send it to you. You can choose to pay the full amount upfront, or pay the remaining 50%
-                        by February 16, 2027 (one month before the workshop begins).</p>
+                        choose: write to me and I'll send it to you. You can choose to pay the full amount upfront, or
+                        pay the remaining 50% one month before your session begins (February 16, 2027 for the 2:1 session, February
+                        20, 2027 for the 1:1 session).</p>
 </div>
 <div class="faq-item">
 <h4 class="faq-question">What is the cancellation policy?</h4>
@@ -916,4 +1014,4 @@
 
 
 <script src="dist/ds-photo.js"></script>
-<script>window.hideLoader && window.hideLoader();</script></body></html>
+<a class="back-link on-photo showcase-back" href="index.html"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg><span>Design system<small>copie du 1er décembre 2026</small></span></a><script>var form = document.getElementById("request-form"); ds.validate(form); form.addEventListener("submit", function (e) { e.preventDefault(); });</script><script>window.hideLoader && window.hideLoader();</script></body></html>

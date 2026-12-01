@@ -270,8 +270,8 @@ function stylesheets() {
   // a workshop's application (the form card across its width): its big button a step further from the boxes than two
   // fields are from each other, the line under it as far, nothing for the empty line of the sending (7.1.3)
   const room = async width => { const form = await browser.newPage({ viewport: { width, height: 900 } });
-    await form.goto(base + '/site-event.html', { waitUntil: 'networkidle' });
-    const got = await form.evaluate(() => { const f = document.getElementById('demo-request'), r = el => el.getBoundingClientRect();
+    await form.goto(base + '/site-senegal.html', { waitUntil: 'networkidle' });
+    const got = await form.evaluate(() => { const f = document.getElementById('request-form'), r = el => el.getBoundingClientRect();
     const groups = f.querySelectorAll('.field-group'), btn = f.querySelector(':scope > .btn.is-large'), line = f.querySelector('.contact-links');
     const under0 = [...groups].find(g => r(g).top > r(groups[0]).bottom);
     return { fields: Math.round(r(under0).top - r(groups[0]).bottom), above: Math.round(r(btn).top - r(f.querySelector('.checks')).bottom),
@@ -287,8 +287,8 @@ function stylesheets() {
   // the other on a phone, no round to tick (7.8.1), the chosen one gold as a gold button; ds.validate says it once under
   // the boxes, in the words of .choices, and is quiet once one is chosen
   const boxes = async width => { const page = await browser.newPage({ viewport: { width, height: 900 } });
-    await page.goto(base + '/site-event.html', { waitUntil: 'networkidle' });
-    const got = await page.evaluate(() => { const f = document.getElementById('demo-request'), r = el => el.getBoundingClientRect();
+    await page.goto(base + '/site-senegal.html', { waitUntil: 'networkidle' });
+    const got = await page.evaluate(() => { const f = document.getElementById('request-form'), r = el => el.getBoundingClientRect();
       const set = f.querySelector('.choices'), group = set.closest('.field-group'), text = f.querySelector('textarea').closest('.field-group');
       const each = [...set.querySelectorAll('.choice')].map(r);
       return { across: Math.round(r(group).width) === Math.round(r(text).width),
@@ -296,12 +296,12 @@ function stylesheets() {
         column: each.every((b, i) => !i || b.top >= each[i - 1].bottom), full: each.every(b => Math.round(b.width) === set.clientWidth),
         round: [...set.querySelectorAll('input')].every(x => x.getBoundingClientRect().width <= 1) }; });
     if (width > 768) {
-      got.said = await page.evaluate(async () => { const f = document.getElementById('demo-request'), set = f.querySelector('.choices');
+      got.said = await page.evaluate(async () => { const f = document.getElementById('request-form'), set = f.querySelector('.choices');
         const radios = [...set.querySelectorAll('input')], click = () => f.querySelector(':scope > .btn.is-large').click();
         click();
         const notes = f.querySelectorAll('.choices + .field-note.is-bad'), edge = getComputedStyle(set).borderTopColor;
         const out = { lines: notes.length, words: notes[0] && notes[0].textContent, invalid: radios.every(x => x.getAttribute('aria-invalid') === 'true'),
-          red: edge !== getComputedStyle(document.querySelector('#demo-request-portfolio')).borderTopColor };
+          red: edge !== getComputedStyle(document.querySelector('#request-portfolio')).borderTopColor };
         radios[1].closest('.choice').click();
         // the gold comes in with the boxes' short fade: read it once the fade is over
         await Promise.all(set.getAnimations({ subtree: true }).map(a => a.finished));

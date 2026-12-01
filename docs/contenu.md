@@ -100,9 +100,22 @@ En ligne sur [alexispaoleschi-ds.onrender.com](https://alexispaoleschi-ds.onrend
 | `site-*.html` | une copie des vraies pages du site : l’accueil, deux événements, leur liste, la newsletter, un document légal |
 | `gallery.html` et `gallery-*.html` | une copie des vraies pages de Selecta, de la connexion aux réglages |
 | `settings.html` | la page de réglages, dans l’ordre commun : Synchros, Réglages de l’appli, Notifications, Connexions, Compte ; dans les deux thèmes (`settings.html?theme=vitrine`), avec des réglages écrits par un serveur à côté de ceux que dessine ds (8.6.0) |
-| `demos/` | les scripts des démonstrations d’`index.html` |
+| `demos/` | les scripts des démonstrations d’`index.html`, et dans `demos/photos/` les photos de la vitrine |
 
-Les copies se refont quand le site ou Selecta change. Les photos y sont remplacées par un fond doré.
+Les copies se refont ensemble quand le site ou Selecta change. Chacune garde en bas à gauche un retour à la vitrine et
+le jour de la copie.
+
+Les photos de la vitrine et des copies sont des photos libres d’Unsplash, prises par picsum.photos (`demos/photos/`,
+leur liste dans son README). Chaque place prend une photo de son genre (`scripts/copies.py`) :
+
+| Place | Photo |
+|:--|:--|
+| une couverture, un bandeau | un paysage ou un lieu, 1920px de large, assez sombre pour la ligne dorée |
+| la carte d’un atelier | son lieu, 16:9 |
+| une pièce, le parc, la plage d’un lieu | 4:3 |
+| un modèle, un portfolio, l’organisateur | un portrait 3:4 |
+| un avatar | un portrait carré |
+| une photo de Selecta | un portrait ou un paysage, comme la sienne, la même partout où Selecta montre la même |
 
 ```bash
 # les pages du site, à partir d’une copie du site
@@ -111,6 +124,7 @@ python3 scripts/site-pages.py /chemin/du/site /tmp/site-drawn
 ```
 
 ```bash
-# les pages de Selecta, à partir de ses pages dessinées (Selecta lancé sur sa base de démo)
-python3 scripts/gallery-pages.py /chemin/de/selecta /chemin/des/pages-dessinees
+# les pages de Selecta, dessinées par un navigateur (Selecta lancé sur sa base de démo), puis copiées
+python3 scripts/gallery-render.py http://localhost:8096 /tmp/selecta-drawn admin@… mot-de-passe client@… mot-de-passe
+python3 scripts/gallery-pages.py /chemin/de/selecta /tmp/selecta-drawn
 ```

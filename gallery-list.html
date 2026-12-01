@@ -53,11 +53,6 @@ body > main { flex: 1; width: 100%; }
 @media (min-width: 769px) {
   .page-header { flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--space-md); }
 }
-/* min(240px, 100%) in every auto-fit grid: a bare minimum wider than the container will not shrink. */
-.dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: var(--space-lg); }
-.dashboard-card p { margin: 0; }
-/* The cards are links one rank under the page title: a section title, with a card title's room under it. */
-.dashboard-card-title { margin: 0 0 var(--card-gap); }
 /* The dashboard's figures: the design system's compact tiles, which Vitrine draws as the site's small cards. */
 .tiles.dashboard-metrics { margin: 0 0 var(--space-lg); }
 .dashboard-section { margin-top: var(--space-xl); }
@@ -104,6 +99,7 @@ ul.rows.is-cards > li.pending-gallery-row { position: relative; display: grid; g
 }
 .section-actions { margin-bottom: var(--s-12); }
 /* A button whose form has gone: it spins until the page changes (confirm-submit.js). */
+/* min(…px, 100%) in every auto-fit grid: a bare minimum wider than the container will not shrink. */
 .detail-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: var(--space-lg); }
 .detail-column { display: flex; flex-direction: column; min-width: 0; }
 .detail-column > .form-card, .detail-column > .export-card { flex: 1; max-width: none; margin-bottom: 0; }
@@ -215,12 +211,10 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 .client-welcome { margin: 0 0 var(--space-lg); white-space: pre-line; }
 /* the settings' cards across the page, not at the reading width of a form card */
 .card.settings-card { max-width: none; margin-bottom: var(--space-md); }
-.settings-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--space-md); }
-.settings-control { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-6); }
-.settings-zoom .zoom-slider { flex: 1; }
-.settings-secondary-action { margin-bottom: var(--space-md); }
-.settings-subtitle { margin: var(--space-lg) 0 var(--s-12); }
-.settings-subtitle ~ .tbl-wrap, .settings-subtitle ~ .empty-note { margin-bottom: var(--space-md); }
+/* Bunny's failed deletions, under its connection row (whose action is « Tout réessayer »): one row per key */
+.settings-failures { display: grid; gap: var(--s-12); margin-bottom: var(--s-12); }
+/* a key at Bunny is one long word: it breaks anywhere rather than run past a phone's edge */
+.settings-key { overflow-wrap: anywhere; }
 .gallery-activity { gap: var(--s-12); }
 /* the gallery's activity: the design system's rows (ul.rows), one not read yet with its gold dot (li.is-unread), a
    client selecting right now with the dot breathing (li.is-live) */
@@ -253,6 +247,9 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
         gap: 0;
     }
 }
+</style><style>/* the showcase's way back from its copy, and the day it was copied (scripts/copies.py) */
+.showcase-back { position: fixed; left: calc(var(--s-16) + var(--safe-left)); bottom: calc(var(--s-16) + var(--safe-bottom)); z-index: var(--z-over); }
+.showcase-back small { display: block; margin-top: var(--s-2); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
 </style></head>
 <body><!-- the showcase's copy of Selecta's admin-galleries: made by scripts/gallery-pages.py, do not edit it -->
 <header class="topbar is-solid is-compact">
@@ -269,24 +266,26 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <button aria-controls="bell-panel" aria-expanded="false" aria-haspopup="true" class="topbar-icon bell-toggle" id="bell-toggle" title="Notifications" type="button">
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-bell"></use></svg>
 <span class="visually-hidden">Notifications</span>
-<span class="pop-count bell-count" id="bell-count">2</span>
+<span class="pop-count bell-count" id="bell-count">3</span>
 </button>
-<div class="pop-panel bell-panel" hidden="hidden" id="bell-panel">
+<div class="pop-panel bell-panel" hidden="" id="bell-panel">
 <div class="pop-head bell-panel-head">
 <span class="title-3 bell-panel-title">Notifications</span>
 <button class="bell-mark-all" id="bell-mark-all" type="button">Tout marquer comme lu</button>
 </div>
-<ul class="bell-list" id="bell-list"></ul>
-<a class="pop-foot bell-see-all" href="#">Voir toutes les notifications</a>
+<ul class="bell-list" id="bell-list"><li class="bell-item is-unread"><a class="bell-item-body" href="#"><span class="bell-item-title">Zoé a terminé sa sélection sur la galerie « Portraits Zoé »</span><span class="bell-item-detail">4 sélectionnées</span><time class="bell-item-time" title="01/12/2026 10:37">il y a 2 h</time></a><button aria-label="Marquer comme lue" class="bell-item-read" title="Marquer comme lue" type="button"></button></li><li class="bell-item is-unread"><a class="bell-item-body" href="#"><span class="bell-item-title">Léa a travaillé sur la galerie « Mariage Léa et Hugo »</span><span class="bell-item-detail">6 photos ajoutées · 1 retirée · 3 notes · 9 sélectionnées</span><time class="bell-item-time" title="01/12/2026 08:07">il y a 4 h</time></a><button aria-label="Marquer comme lue" class="bell-item-read" title="Marquer comme lue" type="button"></button></li><li class="bell-item is-unread"><a class="bell-item-body" href="#"><span class="bell-item-title">Zoé a travaillé sur la galerie « Portraits Zoé »</span><span class="bell-item-detail">4 photos ajoutées · 4 sélectionnées</span><time class="bell-item-time" title="30/11/2026 11:07">hier, 11:07</time></a><button aria-label="Marquer comme lue" class="bell-item-read" title="Marquer comme lue" type="button"></button></li><li class="bell-item"><a class="bell-item-body" href="#"><span class="bell-item-title">Mail « photos prêtes » envoyé à Léa pour la galerie « Mariage Léa et Hugo »</span><time class="bell-item-time" title="30/11/2026 08:37">hier, 08:37</time></a></li><li class="bell-item"><a class="bell-item-body" href="#"><span class="bell-item-title">Léa a maintenant accès à la galerie « Mariage Léa et Hugo »</span><time class="bell-item-time" title="30/11/2026 08:32">hier, 08:32</time></a></li></ul>
+<!-- « Tout voir, 37 notifications → », only when the panel shows fewer than there are: its words come
+                     with the latest lines (/admin/notifications/summary), the arrow is the design system's -->
+<a class="pop-foot bell-see-all" href="#" id="bell-see-all"><span id="bell-see-all-text">Tout voir, 14 notifications</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-right"></use></svg></a>
 </div>
 </div>
-<a class="topbar-icon" href="#" title="Configuration">
+<a class="topbar-icon" href="#" title="Réglages">
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-settings"></use></svg>
-<span class="visually-hidden">Configuration</span> </a>
+<span class="visually-hidden">Réglages</span> </a>
 <form action="#" method="post">
-<button class="topbar-icon" title="Déconnexion" type="submit">
+<button class="topbar-icon" title="Se déconnecter" type="submit">
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-logout"></use></svg>
-<span class="visually-hidden">Déconnexion</span>
+<span class="visually-hidden">Se déconnecter</span>
 </button>
 </form>
 </nav>
@@ -298,6 +297,8 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <div class="page-header">
 <h1 class="title-1">Galeries</h1>
 </div>
+<!-- Narrowed to the finished selections (« Tout voir » under the dashboard's), the latest finished first: the whole
+         list, without the form that creates a gallery -->
 <form action="#" class="card is-ruled is-form form-card" method="post">
 <div class="field-group">
 <label class="field-label" for="name">Nom de la galerie</label> <input id="name" name="name" required="required" type="text"/>
@@ -336,7 +337,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </td>
 <td class="slug-value" data-label="Identifiant">portraits-zoe</td>
 <td data-label="Clients">1</td>
-<td data-label="Stockage utilisé">400,5 MB</td>
+<td data-label="Stockage utilisé">46 Mo</td>
 <td class="date-value" data-label="Date">03/10/2026</td>
 <td class="selection-cell" data-label="Sélection">
 <!-- One wrapper so the count and its bar stay on a single line once the row becomes a card. -->
@@ -357,7 +358,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </td>
 <td class="slug-value" data-label="Identifiant">mariage-lea-hugo</td>
 <td data-label="Clients">1</td>
-<td data-label="Stockage utilisé">1,7 GB</td>
+<td data-label="Stockage utilisé">138 Mo</td>
 <td class="date-value" data-label="Date">12/09/2026</td>
 <td class="selection-cell" data-label="Sélection">
 <!-- One wrapper so the count and its bar stay on a single line once the row becomes a card. -->
@@ -383,4 +384,4 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <a class="footer-link" href="#" rel="noopener noreferrer" target="_blank">alexispaoleschi.com</a>
 </nav>
 </footer>
-<div class="toasts"><div aria-live="polite" class="visually-hidden" role="status"></div><div aria-live="assertive" class="visually-hidden" role="alert"></div></div></body></html>
+<div class="toasts"><div aria-live="polite" class="visually-hidden" role="status"></div><div aria-live="assertive" class="visually-hidden" role="alert"></div></div><script>document.addEventListener("DOMContentLoaded", function () { if (window.ds && ds.pop) ds.pop("#bell-toggle", "#bell-panel"); });</script><a class="back-link on-photo showcase-back" href="index.html"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg><span>Design system<small>copie du 1er décembre 2026</small></span></a></body></html>

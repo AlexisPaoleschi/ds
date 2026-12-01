@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html data-theme="vitrine" lang="fr"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
@@ -248,6 +249,9 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
         gap: 0;
     }
 }
+</style><style>/* the showcase's way back from its copy, and the day it was copied (scripts/copies.py) */
+.showcase-back { position: fixed; left: calc(var(--s-16) + var(--safe-left)); bottom: calc(var(--s-16) + var(--safe-bottom)); z-index: var(--z-over); }
+.showcase-back small { display: block; margin-top: var(--s-2); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
 </style></head>
 <body><!-- the showcase's copy of Selecta's admin-settings: made by scripts/gallery-pages.py, do not edit it -->
 <header class="topbar is-solid is-compact">
@@ -264,15 +268,17 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <button aria-controls="bell-panel" aria-expanded="false" aria-haspopup="true" class="topbar-icon bell-toggle" id="bell-toggle" title="Notifications" type="button">
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-bell"></use></svg>
 <span class="visually-hidden">Notifications</span>
-<span class="pop-count bell-count" id="bell-count">1</span>
+<span class="pop-count bell-count" id="bell-count">2</span>
 </button>
-<div class="pop-panel bell-panel" hidden="hidden" id="bell-panel">
+<div class="pop-panel bell-panel" hidden="" id="bell-panel">
 <div class="pop-head bell-panel-head">
 <span class="title-3 bell-panel-title">Notifications</span>
 <button class="bell-mark-all" id="bell-mark-all" type="button">Tout marquer comme lu</button>
 </div>
-<ul class="bell-list" id="bell-list"></ul>
-<a class="pop-foot bell-see-all" href="#">Voir toutes les notifications</a>
+<ul class="bell-list" id="bell-list"><li class="bell-item is-unread"><a class="bell-item-body" href="#"><span class="bell-item-title">Zoé a terminé sa sélection sur la galerie « Portraits Zoé »</span><span class="bell-item-detail">4 sélectionnées</span><time class="bell-item-time" title="01/12/2026 10:37">il y a 2 h</time></a><button aria-label="Marquer comme lue" class="bell-item-read" title="Marquer comme lue" type="button"></button></li><li class="bell-item"><a class="bell-item-body" href="#"><span class="bell-item-title">Léa a travaillé sur la galerie « Mariage Léa et Hugo »</span><span class="bell-item-detail">6 photos ajoutées · 1 retirée · 3 notes · 9 sélectionnées</span><time class="bell-item-time" title="01/12/2026 08:07">il y a 4 h</time></a></li><li class="bell-item is-unread"><a class="bell-item-body" href="#"><span class="bell-item-title">Zoé a travaillé sur la galerie « Portraits Zoé »</span><span class="bell-item-detail">4 photos ajoutées · 4 sélectionnées</span><time class="bell-item-time" title="30/11/2026 11:07">hier, 11:07</time></a><button aria-label="Marquer comme lue" class="bell-item-read" title="Marquer comme lue" type="button"></button></li><li class="bell-item"><a class="bell-item-body" href="#"><span class="bell-item-title">Mail « photos prêtes » envoyé à Léa pour la galerie « Mariage Léa et Hugo »</span><time class="bell-item-time" title="30/11/2026 08:37">hier, 08:37</time></a></li><li class="bell-item"><a class="bell-item-body" href="#"><span class="bell-item-title">Léa a maintenant accès à la galerie « Mariage Léa et Hugo »</span><time class="bell-item-time" title="30/11/2026 08:32">hier, 08:32</time></a></li></ul>
+<!-- « Tout voir, 37 notifications → », only when the panel shows fewer than there are: its words come
+                     with the latest lines (/admin/notifications/summary), the arrow is the design system's -->
+<a class="pop-foot bell-see-all" href="#" id="bell-see-all"><span id="bell-see-all-text">Tout voir, 14 notifications</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-right"></use></svg></a>
 </div>
 </div>
 <a class="topbar-icon" href="#" title="Réglages">
@@ -334,25 +340,25 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <h3>Sur leurs pages</h3>
 <div class="field">
 <label class="lab" for="clientWelcomeMessage">Mot d'accueil</label>
-<div class="help">En tête de « Mes galeries ». Laissez vide pour ne rien afficher.</div>
-<div class="inp"><textarea id="clientWelcomeMessage" maxlength="1000" name="clientWelcomeMessage" rows="3">Bienvenue ! Prenez votre temps : rien ne part tant que vous n'avez pas terminé.</textarea></div>
+<div class="help">En tête de « Mes galeries ». Laissez vide pour ne rien afficher.</div>
+<div class="inp"><textarea id="clientWelcomeMessage" maxlength="1000" name="clientWelcomeMessage" rows="3"></textarea></div>
 </div>
 <div class="field">
 <label class="lab" for="contactEmail">E-mail de contact</label>
 <div class="help">En bas des pages client.</div>
-<div class="inp"><input autocomplete="email" id="contactEmail" inputmode="email" name="contactEmail" type="email" value="studio@selecta.test"/></div>
+<div class="inp"><input autocomplete="email" id="contactEmail" inputmode="email" name="contactEmail" type="email" value=""/></div>
 </div>
 <div class="field">
 <label class="lab" for="contactPhone">Téléphone de contact</label>
 <div class="help">En bas des pages client.</div>
-<div class="inp"><input autocomplete="tel" id="contactPhone" inputmode="tel" maxlength="32" name="contactPhone" type="tel" value="06 12 34 56 78"/></div>
+<div class="inp"><input autocomplete="tel" id="contactPhone" inputmode="tel" maxlength="32" name="contactPhone" type="tel" value=""/></div>
 </div>
 </div>
 <div class="group">
 <h3>À leur première visite</h3>
 <div class="field">
 <label class="lab" for="defaultClientLayout">Affichage par défaut</label>
-<div class="help">Grille : des vignettes toutes de la même taille, recadrées, alignées en rangées. Mosaïque : chaque photo entière, dans ses proportions, en colonnes. Un client qui choisit son propre affichage le garde.</div>
+<div class="help">Grille : des vignettes toutes de la même taille, recadrées, alignées en rangées. Mosaïque : chaque photo entière, dans ses proportions, en colonnes. Un client qui choisit son propre affichage le garde.</div>
 <div class="inp"><select id="defaultClientLayout" name="defaultClientLayout">
 <option selected="selected" value="grid">Grille</option>
 <option value="masonry">Mosaïque</option>
@@ -360,7 +366,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 </div>
 <div class="field">
 <label class="lab" for="defaultClientZoom">Taille des photos par défaut</label>
-<div class="help">La loupe que le client voit au-dessus de ses photos : à gauche, de petites vignettes et beaucoup de photos par ligne ; à droite, de grandes vignettes et moins de photos par ligne.</div>
+<div class="help">La loupe que le client voit au-dessus de ses photos : à gauche, de petites vignettes et beaucoup de photos par ligne ; à droite, de grandes vignettes et moins de photos par ligne.</div>
 <div class="inp"><input class="zoom-slider" id="defaultClientZoom" max="4" min="1" name="defaultClientZoom" step="1" type="range" value="2"/></div>
 </div>
 </div>
@@ -374,6 +380,10 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <summary class="panel-head">
 <h2 class="title-2">Mails aux clients</h2>
 </summary>
+<p class="msg">
+<span class="txt">Brevo n'est pas relié : aucun de ces mails ne part.</span>
+<a class="act" href="#connections">Voir Connexions</a>
+</p>
 <form action="#" class="card is-ruled is-form form-card settings-card" method="post">
 <!-- the mails a client gets, as the design system's list of what goes out (.notify, as ds.notifications draws
                  it with a switch per kind): each switch a box of this form before the mail's name, a line under it, and
@@ -381,31 +391,53 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <div class="settings">
 <div class="notify" id="client-mail-kinds">
 <ul class="notify-kinds">
-<li class="notify-kind">
-<span class="notify-cell"><label class="switch"><input aria-label="Mail de bienvenue à la création du compte" checked="checked" name="clientMailWelcome" role="switch" type="checkbox" value="true"/></label></span>
+<li class="notify-kind is-off">
+<span class="notify-cell"><label class="switch"><input aria-label="Mail de bienvenue à la création du compte" name="clientMailWelcome" role="switch" type="checkbox" value="true"/></label></span>
 <span class="notify-name"><span class="notify-kind-name">Mail de bienvenue à la création du compte</span></span>
-<span class="notify-text">Envoyé quand vous créez le compte. Il donne l'adresse de connexion et le lien, jamais le mot de passe : vous le transmettez vous-même.</span>
+<span class="notify-text">Envoyé quand vous créez le compte. Il donne l'adresse de connexion et le lien, jamais le mot de passe : vous le transmettez vous-même.</span>
 </li>
 <li class="notify-kind is-off">
-<span class="notify-cell"><label class="switch"><input aria-label="« Vos photos sont prêtes » quand une galerie est partagée" name="clientMailPhotosReady" role="switch" type="checkbox" value="true"/></label></span>
-<span class="notify-name"><span class="notify-kind-name">« Vos photos sont prêtes » quand une galerie est partagée</span></span>
+<span class="notify-cell"><label class="switch"><input aria-label="« Vos photos sont prêtes » quand une galerie est partagée" name="clientMailPhotosReady" role="switch" type="checkbox" value="true"/></label></span>
+<span class="notify-name"><span class="notify-kind-name">« Vos photos sont prêtes » quand une galerie est partagée</span></span>
 <span class="notify-text">Envoyé quand vous associez le client à une galerie qui contient déjà des photos, une seule fois par galerie.</span>
 </li>
-<li class="notify-kind">
-<span class="notify-cell"><label class="switch"><input aria-label="Relance d'une sélection pas terminée" checked="checked" name="clientMailReminder" role="switch" type="checkbox" value="true"/></label></span>
+<li class="notify-kind is-off">
+<span class="notify-cell"><label class="switch"><input aria-label="Relance d'une sélection pas terminée" name="clientMailReminder" role="switch" type="checkbox" value="true"/></label></span>
 <span class="notify-name"><span class="notify-kind-name">Relance d'une sélection pas terminée</span></span>
 <span class="notify-text">Une seule relance par galerie, quand la sélection n'est pas terminée et que personne n'y a touché depuis ce nombre de jours.</span>
 <div class="notify-fields">
 <div class="group">
 <div class="field">
 <label class="lab" for="clientMailReminderDays">Relancer au bout de</label>
-<div class="help">2 clients recevraient la relance dès son activation avec ce délai. <span class="def">Par défaut 7 jours, entre 1 et 90 jours.</span></div>
+<div class="help">Aucun client ne recevrait de relance pour l'instant avec ce délai. <span class="def">Par défaut 7 jours, entre 1 et 90 jours.</span></div>
 <div class="inp"><input id="clientMailReminderDays" inputmode="numeric" max="90" min="1" name="clientMailReminderDays" required="required" step="1" type="number" value="7"/><span class="unit">jours</span></div>
 </div>
 </div>
 </div>
 </li>
 </ul>
+</div>
+</div>
+<div class="acts">
+<button class="btn is-save" type="submit">Enregistrer</button>
+</div>
+</form>
+</details>
+<!-- What the admin's pages show: how many lines a cut list shows before « Tout voir » (the dashboard's finished
+         selections, a gallery's recent activity, the bell), the rule of every app's lists (ds.cut, ds 8.7.0). -->
+<details class="panel fold is-lead" data-fold="selecta-settings-display" id="display" open="">
+<summary class="panel-head">
+<h2 class="title-2">Affichage</h2>
+</summary>
+<form action="#" class="card is-ruled is-form form-card settings-card" method="post">
+<div class="settings">
+<div class="group">
+<h3>Listes</h3>
+<div class="field">
+<label class="lab" for="listRows">Lignes par liste</label>
+<div class="help">Avant « Tout voir ». Une liste seule sur sa carte en montre le double. <span class="def">Par défaut 5 lignes, entre 3 et 20 lignes.</span></div>
+<div class="inp"><input id="listRows" inputmode="numeric" max="20" min="3" name="listRows" required="required" step="1" type="number" value="5"/><span class="unit">lignes</span></div>
+</div>
 </div>
 </div>
 <div class="acts">
@@ -426,8 +458,9 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <div class="settings">
 <div class="notify is-cols" id="alerts">
 <div class="conn" id="alerts-phone">
-<span class="name"><i aria-hidden="true" class="sync-dot is-good"></i><span>Téléphone</span></span>
-<span class="det">Relié par Pushover : les notifications arrivent sur votre téléphone.</span>
+<span class="name"><i aria-hidden="true" class="sync-dot is-bad"></i><span>Téléphone</span></span>
+<span class="det">Pas relié : rien n'arrive sur le téléphone, seulement dans la cloche et par mail.</span>
+<a href="#connections">Voir Connexions →</a>
 </div>
 <div class="notify-head">
 <h3 class="notify-title">Ce qui me prévient</h3>
@@ -439,17 +472,17 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <span class="notify-cell"><label class="switch"><input aria-label="Sélection terminée · Téléphone" checked="checked" name="phone" role="switch" type="checkbox" value="SELECTION_COMPLETED"/></label></span>
 <span class="notify-cell"><label class="switch"><input aria-label="Sélection terminée · Mail" checked="checked" name="mail" role="switch" type="checkbox" value="SELECTION_COMPLETED"/></label></span>
 <span class="notify-name"><span class="notify-kind-name">Sélection terminée</span> <span class="tag notify-level">normal</span></span>
-<span class="notify-text">Dès qu'un client termine : ses photos choisies et ses notes.</span>
+<span class="notify-text">Dès qu'un client termine : ses photos choisies et ses notes.</span>
 </li>
 <li class="notify-kind">
 <span class="notify-cell"><label class="switch"><input aria-label="Nouvelles notes · Téléphone" checked="checked" name="phone" role="switch" type="checkbox" value="NEW_NOTES"/></label></span>
 <span class="notify-cell"><label class="switch"><input aria-label="Nouvelles notes · Mail" checked="checked" name="mail" role="switch" type="checkbox" value="NEW_NOTES"/></label></span>
 <span class="notify-name"><span class="notify-kind-name">Nouvelles notes</span> <span class="tag notify-level">normal</span></span>
-<span class="notify-text">Une séance où le client a écrit : une question peut attendre une réponse.</span>
+<span class="notify-text">Une séance où le client a écrit : une question peut attendre une réponse.</span>
 </li>
 <li class="notify-kind">
 <span class="notify-cell"><label class="switch"><input aria-label="Séance de sélection · Téléphone" checked="checked" name="phone" role="switch" type="checkbox" value="SELECTION_SESSION"/></label></span>
-<span class="notify-cell"><label class="switch"><input aria-label="Séance de sélection · Mail" name="mail" role="switch" type="checkbox" value="SELECTION_SESSION"/></label></span>
+<span class="notify-cell"><label class="switch"><input aria-label="Séance de sélection · Mail" checked="checked" name="mail" role="switch" type="checkbox" value="SELECTION_SESSION"/></label></span>
 <span class="notify-name"><span class="notify-kind-name">Séance de sélection</span> <span class="tag notify-level is-faint">discret</span></span>
 <span class="notify-text">Les cœurs d'un client, une fois qu'il s'arrête, quand il n'a rien écrit.</span>
 </li>
@@ -463,7 +496,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <div class="field">
 <label class="lab" for="storageAlertGigabytes">Au-delà de</label>
 <div class="help">Laissez vide pour ne pas surveiller le stockage utilisé. L'alerte part une fois, tant que le stockage utilisé reste au-dessus.</div>
-<div class="inp"><input id="storageAlertGigabytes" inputmode="numeric" min="1" name="storageAlertGigabytes" step="1" type="number" value="40"/><span class="unit">Go</span></div>
+<div class="inp"><input id="storageAlertGigabytes" inputmode="numeric" min="1" name="storageAlertGigabytes" step="1" type="number" value=""/><span class="unit">Go</span></div>
 </div>
 </div>
 </div>
@@ -472,7 +505,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <span class="notify-cell"><label class="switch"><input aria-label="Mail client non parti · Téléphone" checked="checked" name="phone" role="switch" type="checkbox" value="CLIENT_MAIL_FAILED"/></label></span>
 <span class="notify-cell"><label class="switch"><input aria-label="Mail client non parti · Mail" name="mail" role="switch" type="checkbox" value="CLIENT_MAIL_FAILED"/></label></span>
 <span class="notify-name"><span class="notify-kind-name">Mail client non parti</span> <span class="tag notify-level">normal</span></span>
-<span class="notify-text">Brevo l'a refusé cinq fois : prévenez le client vous-même.</span>
+<span class="notify-text">Brevo l'a refusé cinq fois : prévenez le client vous-même.</span>
 </li>
 </ul>
 </div>
@@ -485,7 +518,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <h3 id="session-end-label">Fin d'une séance</h3>
 <div class="field">
 <label class="lab" for="mailQuietMinutes">Après</label>
-<div class="help">Une séance, c'est ce qu'un client fait d'une traite. Finie, elle devient une ligne de la cloche, et une notification ou un mail selon « Ce qui me prévient ». <span class="def">Par défaut 30 min, entre 5 et 1 440 min.</span></div>
+<div class="help">Une séance, c'est ce qu'un client fait d'une traite. Finie, elle devient une ligne de la cloche, et une notification ou un mail selon « Ce qui me prévient ». <span class="def">Par défaut 30 min, entre 5 et 1 440 min.</span></div>
 <div class="inp"><input id="mailQuietMinutes" inputmode="numeric" max="1440" min="5" name="mailQuietMinutes" required="required" step="1" type="number" value="30"/><span class="unit">min sans rien faire</span></div>
 </div>
 <div class="field">
@@ -509,8 +542,8 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
                  this form to its own address, which only sends the test; one waits while its service is not linked -->
 <div class="settings">
 <div class="notify-acts">
-<button class="btn is-act" formaction="#" formnovalidate="formnovalidate" type="submit">Envoyer une notification de test</button>
-<button class="btn is-act" formaction="#" formnovalidate="formnovalidate" type="submit">Envoyer un mail de test</button>
+<button class="btn is-act" disabled="disabled" formaction="#" formnovalidate="formnovalidate" type="submit">Envoyer une notification de test</button>
+<button class="btn is-act" disabled="disabled" formaction="#" formnovalidate="formnovalidate" type="submit">Envoyer un mail de test</button>
 </div>
 </div>
 </form>
@@ -523,46 +556,20 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
              is linked, or what is missing and where; never a key -->
 <div class="card is-ruled settings-card settings">
 <div class="conn" id="connection-brevo">
-<span class="name"><i aria-hidden="true" class="sync-dot is-good"></i><span>Brevo</span></span>
-<span class="det">Les mails partent de studio@selecta.test.</span>
+<span class="name"><i aria-hidden="true" class="sync-dot is-bad"></i><span>Brevo</span></span>
+<span class="det is-bad">Pas relié : définissez BREVO_API_KEY et BREVO_SENDER_EMAIL sur Render. Aucun mail ne part en attendant, ni aux clients ni à vous.</span>
 </div>
 <div class="conn" id="connection-bunny">
 <span class="name"><i aria-hidden="true" class="sync-dot is-bad"></i><span>Bunny</span></span>
-<span class="det">Stockage utilisé : 2,1 Go</span>
-<span class="det is-bad" id="deletion-failures-count">1 suppression a échoué, à réessayer ci-dessous.</span>
+<span class="det">Stockage utilisé : 183 Mo</span>
+<span class="det is-bad">Pas relié : définissez BUNNY_STORAGE_PASSWORD et BUNNY_TOKEN_AUTH_KEY sur Render. Aucune photo ne s'envoie ni ne s'affiche en attendant.</span>
 <!-- the connection's action, a button that runs here (ds.conn's { text, run }) -->
-<span class="conn-acts" id="deletion-failures-actions">
-<button class="btn is-act" data-retry-all-url="/admin/bunny-deletion-log/retry-all" id="retry-all-deletions" type="button">Tout réessayer</button>
-</span>
-</div>
-<div class="settings-failures">
-<div class="tbl-wrap">
-<table class="tbl is-cards" data-str-error="La suppression a de nouveau échoué." id="deletion-failures">
-<thead>
-<tr>
-<th>Clé de stockage</th>
-<th>Actions</th>
-</tr>
-</thead>
-<tbody>
-<tr data-entry-id="7" data-retry-url="/admin/bunny-deletion-log/7/retry">
-<td class="settings-key" data-label="Clé de stockage">selecta/galleries/12/thumb/DSC_4201.jpg</td>
-<td class="row-actions">
-<button class="btn is-act deletion-retry" type="button">Réessayer</button>
-<span class="spinner row-spinner" hidden="hidden"></span> <span class="row-error" hidden="hidden"></span>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-<!-- shown by bunny-retry.js once every failure is retried -->
-<p class="empty-note is-box" hidden="hidden" id="deletion-failures-empty">Aucun échec en attente.</p>
 </div>
 <div class="conn" id="connection-pushover">
-<span class="name"><i aria-hidden="true" class="sync-dot is-good"></i><span>Pushover</span></span>
-<span class="det">Relié : les notifications arrivent sur votre téléphone.</span>
+<span class="name"><i aria-hidden="true" class="sync-dot is-bad"></i><span>Pushover</span></span>
+<span class="det">Pas relié : définissez PUSHOVER_USER et PUSHOVER_TOKEN sur Render. Rien n'arrive sur le téléphone en attendant.</span>
 </div>
-<small class="field-note">Les clés restent sur Render : cette page dit seulement si chaque service est relié, ou ce qui lui manque.</small>
+<small class="field-note">Les clés restent sur Render : cette page dit seulement si chaque service est relié, ou ce qui lui manque.</small>
 </div>
 </details>
 <!-- the account last, as in every app: its read-only values, its password, then « Se déconnecter » in red -->
@@ -579,7 +586,7 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <div><dt>Blocage du compte</dt>
 <dd>Après 5 échecs, pendant 15 min, doublé à chaque blocage suivant</dd></div>
 </dl>
-<small class="field-note">En lecture seule : une erreur ici pourrait vous enfermer dehors. Ces valeurs se changent dans la configuration de l'application.</small>
+<small class="field-note">En lecture seule : une erreur ici pourrait vous enfermer dehors. Ces valeurs se changent dans la configuration de l'application.</small>
 <!-- the design system's row whose last button keeps to the right (.outrow); « Se déconnecter » sends the form
                  under it -->
 <div class="settings">
@@ -598,4 +605,4 @@ ul.rows.is-cards > li.photo-note { display: flex; align-items: flex-start; gap: 
 <a class="footer-link" href="#" rel="noopener noreferrer" target="_blank">alexispaoleschi.com</a>
 </nav>
 </footer>
-<div class="toasts"><div aria-live="polite" class="visually-hidden" role="status"></div><div aria-live="assertive" class="visually-hidden" role="alert"></div></div></body></html>
+<div class="toasts"><div aria-live="polite" class="visually-hidden" role="status"></div><div aria-live="assertive" class="visually-hidden" role="alert"></div></div><script>document.addEventListener("DOMContentLoaded", function () { if (window.ds && ds.pop) ds.pop("#bell-toggle", "#bell-panel"); });</script><a class="back-link on-photo showcase-back" href="index.html"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg><span>Design system<small>copie du 1er décembre 2026</small></span></a></body></html>
