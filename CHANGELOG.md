@@ -1,5 +1,17 @@
 # Changelog
 
+## 8.10.1 · 2 décembre 2026
+
+La flèche d'une case qui ouvre quelque chose s'affiche seule sur un iPhone, sans barre à côté.
+
+- La flèche après le titre d'une case cliquable (`.tile.is-link`) est un carré de la taille de l'icône, sa largeur et sa hauteur posées, comme le chevron d'une liste. Sa place ne se règle plus par une marge intérieure : Safari, sur un iPhone, peignait une barre avant la flèche (8.8.1) puis après elle (« PLACEMENTS →▌ »).
+- `checks/kit.js` vérifie que la flèche est ce carré.
+
+Ce que chaque appli change en prenant la version :
+
+- Bank : plus de barre après la flèche d'« Entrées » et de « Sorties » sur un iPhone.
+- Studio, Selecta et le site : rien ne change pour eux.
+
 ## 8.10.0 · 2 décembre 2026
 
 Un verdict dit d'où vient son rapport (« mettre avec le ratio la donnée qu'on a utilisée pour le calcul »).

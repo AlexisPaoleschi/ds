@@ -115,7 +115,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const lines = e => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].map(x => Math.round(x.top))).size; };
     return { twoLines: lines(dts[1]) > 1 && lines(dts[0]) === 1, figures: new Set(tiles.map(t => Math.round(r(t.querySelector('dd')).top))).size,
       notes: new Set(tiles.slice(0, 2).map(t => Math.round(r(t.querySelector('.tile-note')).top))).size,
-      arrow: /svg/.test(after.maskImage || after.webkitMaskImage) && after.content === '""',
+      // a square of the icon's size, set in width and height (8.10.1: sized by padding, an iPhone painted a bar beside it)
+      arrow: /svg/.test(after.maskImage || after.webkitMaskImage) && after.content === '""' && after.width === after.height && after.paddingLeft === '0px' && after.display === 'inline-block',
       ink: getComputedStyle(tiles[1].querySelector('dd')).color === getComputedStyle(tiles[0].querySelector('dd')).color,
       line: getComputedStyle(tiles[1].querySelector('.tile-delta')).color === color('--good'),
       mini: [getComputedStyle(mini.querySelector('dd')).color === getComputedStyle(mini.nextElementSibling.querySelector('dd')).color, getComputedStyle(mini.querySelector('.tile-delta')).color === color('--good')],
