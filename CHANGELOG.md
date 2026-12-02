@@ -1,5 +1,17 @@
 # Changelog
 
+## 8.13.2 · 2 décembre 2026
+
+Les mots d'un modèle s'alignent sur les photos sous eux.
+
+- Les mots d'un modèle (`.model-info`) n'ont plus de retrait : son nom, ses mots et ses liens commencent où commencent les petites photos dessous. L'autre sens, une fiche sur deux, ils finissent où elles finissent. Un seul écart sépare tout.
+- `checks/site.js` le vérifie.
+
+Ce que chaque appli change en prenant la version :
+
+- Le site : sur une page d'événement, le texte de chaque modèle est aligné sur ses petites photos.
+- Bank, Studio et Selecta : rien ne change pour eux.
+
 ## 8.13.1 · 2 décembre 2026
 
 Le point d'or des filtres dit ce qu'il veut dire au survol.

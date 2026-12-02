@@ -283,6 +283,19 @@ function stylesheets() {
   assert(near(big.fields, 20) && near(big.above, 32) && near(big.under, 32) && near(big.text, 32) && near(small.fields, 16) && near(small.above, 24) && near(small.under, 24) && near(small.text, 24),
     'le gros bouton d’un formulaire : à un cran de plus des cases que deux champs entre eux, le trait aussi loin dessous, sans place pour la ligne vide de l’envoi ' + JSON.stringify([big, small]));
 
+  // a model's words start where the small photos under them start, and end where they end the other way round (8.13.2)
+  {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await page.goto(base + '/site-senegal.html', { waitUntil: 'networkidle' });
+    const mo = await page.evaluate(() => [...document.querySelectorAll('.model-card-full')].slice(0, 2).map((c, k) => {
+      const info = c.querySelector('.model-info').getBoundingClientRect(), small = [...c.querySelectorAll('.model-gallery-item')].slice(1).map(x => x.getBoundingClientRect());
+      const text = c.querySelector('.model-name').getBoundingClientRect();
+      return k === 0 ? Math.round(text.left - Math.min(...small.map(r => r.left))) : Math.round(Math.max(...small.map(r => r.right)) - info.right);
+    }));
+    await page.close();
+    assert(JSON.stringify(mo) === '[0,0]', 'un modèle : ses mots commencent où commencent les petites photos dessous, et finissent où elles finissent dans l’autre sens ' + JSON.stringify(mo));
+  }
+
   // a choice among a few in boxes (7.8.0): across a wide form as a long text, the boxes side by side and alike, one under
   // the other on a phone, no round to tick (7.8.1), the chosen one gold as a gold button; ds.validate says it once under
   // the boxes, in the words of .choices, and is quiet once one is chosen
