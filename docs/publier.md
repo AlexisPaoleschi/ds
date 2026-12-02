@@ -71,7 +71,7 @@ Puis, dans chaque appli :
 * lier la nouvelle version dans les pages, à la place de la précédente ;
 * copier le kit mail à part pour Selecta et le site (voir [Dans une appli](dans-une-appli.md#prendre-une-nouvelle-version)) ;
 * comparer ses pages avant et après (voir [Dans une appli](dans-une-appli.md#comparer-avant-et-après)) ;
-* faire le commit : la copie va dans le commit du changement qui s’en sert, ou seule dans « Moved to ds X.Y.Z ».
+* faire le commit : la copie va dans le commit du changement qui s’en sert, sinon seule dans « Moved to ds X.Y.Z », une fois en fin de session.
 
 > [!IMPORTANT]
-> Toutes les applis (Bank, Studio, Selecta et le site) reçoivent chaque version, même quand elle ne change rien pour elles.
+> Une version par demande, pas une par retouche. Toutes les applis (Bank, Studio, Selecta et le site) reçoivent la dernière, au plus tard en fin de session, même quand elle ne change rien pour elles.

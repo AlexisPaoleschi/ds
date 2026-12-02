@@ -70,7 +70,7 @@ Il reste à lier la nouvelle version dans les pages, à la place de la précéde
 > [!NOTE]
 > `sync.sh` ne copie pas le kit mail : Selecta et le site prennent `dist/ds-mail.json` à part, sous le nom `ds-mail-X.Y.Z.json`.
 
-Toutes les applis prennent chaque version publiée, même quand elle ne change rien pour elles.
+Toutes les applis prennent la dernière version, même quand elle ne change rien pour elles : avec le changement qui s’en sert, sinon une seule fois en fin de session, quel que soit le nombre de versions publiées entre-temps.
 
 ## Comparer avant et après
 
