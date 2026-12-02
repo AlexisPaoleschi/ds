@@ -62,12 +62,14 @@
      Tab reaches it; a click anywhere on the tile opens it (ds.js, as a row's) and its label turns gold on hover. It
      draws its own arrow after its title (8.6.0: the apps wrote « → » in the words), the sprite's, as a .go-link's, in
      the colour of the title. The arrow is an inline box of no letter, so that it never goes alone to a line of its own.
+     Its box is the arrow's own size, the room before it a margin, as the chevron of a list (8.8.1): Safari on an iPhone
+     painted the room of a wider box, a bar before the arrow (« ENTRÉES▌→ »).
      Figures that must show whole get smaller in .tiles.is-shrink (ds.fitFigures, ds.js). */
   .tile.is-link { cursor: pointer; }
-  .tile.is-link dt::after { content: ""; padding-left: calc(var(--s-6) + var(--ico-sm)); background: currentColor;
-    -webkit-mask: var(--arrow) right center / var(--ico-sm) no-repeat; mask: var(--arrow) right center / var(--ico-sm) no-repeat; }
+  .tile.is-link dt::after { content: ""; margin-left: var(--s-6); padding-left: var(--ico-sm); background: currentColor;
+    -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat; }
   /* in a tile's label laid out in a row (its swatch, its words), the row's gap stands before it */
-  .tiles:not(.is-compact) .tile.is-link dt::after { flex: none; height: var(--ico-sm); padding-left: var(--ico-sm); }
+  .tiles:not(.is-compact) .tile.is-link dt::after { flex: none; height: var(--ico-sm); margin-left: 0; }
   @media (hover: hover) { .tile.is-link:hover dt { color: var(--accent-text); } }
   /* fitted (ds.minitiles: a median, an average at the top of a card): the tiles side by side, each as wide as the widest,
      no wider than the words; the figure's unit just after it, what it is taken over under it */

@@ -1,5 +1,16 @@
 # Changelog
 
+## 8.8.1 · 2 décembre 2026
+
+La flèche d'une case qui ouvre quelque chose s'affiche seule sur un iPhone.
+
+- La flèche après le titre d'une case cliquable (`.tile.is-link`, « Entrées → », « Placements → ») a une boîte de sa taille, la place avant elle étant une marge, comme le chevron d'une liste. Safari, sur un iPhone, peignait toute la boîte, plus large que la flèche : une barre se voyait entre le titre et la flèche (« ENTRÉES▌→ »).
+
+Ce que chaque appli change en prenant la version :
+
+- Bank et Studio : plus de barre avant la flèche des cases cliquables sur un iPhone.
+- Selecta et le site : rien ne change pour eux.
+
 ## 8.8.0 · 1er décembre 2026
 
 Le kit mail prend l’allure de la confirmation d’une demande d’atelier du site, pour que tous les mails se ressemblent.
