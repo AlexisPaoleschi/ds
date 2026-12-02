@@ -1,4 +1,4 @@
-/* ds 8.10.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.11.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -1437,6 +1437,9 @@
      switches: keys ([{key, label, color, value, on}], by default one per series with its last value), each a button
      that calls onToggle(key) (the page draws the chart again with what it keeps); a key off is greyed and struck.
      format(v) writes a full value (the legend, the bubble), short(v) a value where room is tight (the scale, the ends).
+     The points may be days, weeks or months (8.11.0): each month is marked where its first point is, every month up to
+     seven, one in two up to two years, beyond that each year at its first point (« 2024 »), one in two beyond ten.
+     formatDay(x) writes a point's date in the bubble (a day by default).
    ds.chart.bars(holder, rows, {color, average, unit, short, value, onPick, top}): bars on a round scale (0, 500, 1 000…),
      the figure on each bar, a dashed line at the average. top (8.1.0): a value the scale must reach, to share one scale
      between charts shown side by side (Studio's two Patreon accounts: give each the larger of their tallest bars). rows: [{key, label, value, parts: [{value, color}], live,
@@ -1655,13 +1658,24 @@
       l.style.top = (Y(t) / H * 100) + "%";
       plot.append(l);
     });
-    // the months: their first days, one in two beyond seven of them
-    var firsts = [];
-    days.forEach(function (d, i) { if (/-01$/.test(String(d))) firsts.push(i); });
-    firsts.filter(function (i, k) { return firsts.length <= 7 || k % 2 === 0; }).forEach(function (i) {
-      // a month that starts on the left edge is laid from it, the others are centred on their first day
-      var m = el("span", X(i) / W < 0.04 ? "is-edge" : "", monthShort(String(days[i]).slice(0, 7)));
-      m.style.left = (X(i) / W * 100) + "%";
+    // the months where their first point is (a day, a week's or a month's point: 8.11.0, they had to fall on a 1st), one
+    // in two beyond seven of them; beyond two years each year where its first point is, one in two beyond ten
+    var firsts = [], years = [];
+    days.forEach(function (d, i) {
+      var m = String(d).slice(0, 7), before = i ? String(days[i - 1]).slice(0, 7) : null;
+      if (before !== null && m !== before) firsts.push(i);
+      else if (before === null && /-01$/.test(String(d))) firsts.push(i);
+      // a year where its first point is; the first point's own when it opens its January
+      if (before !== null ? m.slice(0, 4) !== before.slice(0, 4) : m.slice(5, 7) === "01") years.push(i);
+    });
+    var spanMonths = (function () { var a = String(days[0]), b = String(days[n - 1]); return (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + +b.slice(5, 7) - +a.slice(5, 7); })();
+    var marks = spanMonths > 24 ? years.filter(function (i, k) { return years.length <= 10 || k % 2 === 0; })
+        .map(function (i) { return [i, String(days[i]).slice(0, 4)]; })
+      : firsts.filter(function (i, k) { return firsts.length <= 7 || k % 2 === 0; }).map(function (i) { return [i, monthShort(String(days[i]).slice(0, 7))]; });
+    marks.forEach(function (mk) {
+      // a mark on the left edge is laid from it, the others are centred on their first point
+      var m = el("span", X(mk[0]) / W < 0.04 ? "is-edge" : "", mk[1]);
+      m.style.left = (X(mk[0]) / W * 100) + "%";
       months.append(m);
     });
     // each curve's last value on its right, in its colour, beside its curve: the largest first, each at its curve's height

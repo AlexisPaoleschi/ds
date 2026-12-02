@@ -208,6 +208,24 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const tipLines = await p.evaluate(() => [toggled.join(), lines.querySelectorAll('.chart-lines-tip > span').length, !lines.querySelector('.chart-lines-tip').hidden]);
   assert(many.paths === 2 && many.areas === 1 && many.ends.split('|').length === 2 && /sept\|oct\|nov/.test(many.months) && many.keys === 2 && /2\scourbes/.test(many.label)
     && JSON.stringify(tipLines) === '["b",2,true]', 'plusieurs courbes : une échelle, leurs dernières valeurs, les mois, la légende qui rappelle la page, le jour sous le pointeur ' + JSON.stringify([many, tipLines]));
+  // points other than days (8.11.0): weeks over eight years mark each year where its first week is; months over a year
+  // mark the months, the bubble saying a point's date as the page writes it
+  const span = await p.evaluate(() => {
+    const at = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+    const weeks = Array.from({ length: 52 * 8 }, (_, i) => at(2018, 0, 3 + i * 7)), months = Array.from({ length: 12 }, (_, i) => at(2025, 11 + i, 1));
+    const a = document.createElement('div'), b = document.createElement('div');
+    a.style.width = b.style.width = '358px';
+    document.body.append(a, b);
+    ds.chart.lines(a, [{ key: 'w', label: 'Total', color: '--accent', points: weeks.map((x, i) => ({ x, v: 1000 + i })) }], { format: v => v + '€' });
+    ds.chart.lines(b, [{ key: 'in', label: 'Entrées', color: '--good', points: months.map((x, i) => ({ x, v: 2000 + i * 10 })) },
+      { key: 'out', label: 'Sorties', color: '--bad', points: months.map((x, i) => ({ x, v: 1800 - i * 10 })) }], { format: v => v + '€', formatDay: x => x.slice(0, 7) });
+    const marks = el => [...el.querySelectorAll('.chart-lines-x span')].map(m => m.textContent).join('|');
+    const out = [marks(a), marks(b)];
+    a.remove(); b.remove();
+    return out;
+  });
+  assert(span[0] === '2018|2019|2020|2021|2022|2023|2024|2025' && span[1] === 'déc|févr|avr|juin|août|oct',
+    'des semaines sur huit ans : chaque année à sa première semaine ; des mois sur un an : les mois ' + JSON.stringify(span));
   // eleven curves packed under 10k: their last values stay beside the plot, never on one another, the largest kept; one
   // with no room near its curve is left to the legend (8.3.1). Bank's accounts on a phone ran down onto the legend
   const crowd = await p.evaluate(() => {

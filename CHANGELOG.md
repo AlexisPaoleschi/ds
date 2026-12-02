@@ -1,5 +1,19 @@
 # Changelog
 
+## 8.11.0 · 2 décembre 2026
+
+Des courbes sur des années, en semaines ou en mois (Bank : ses soldes depuis le début, ses entrées et sorties mois par mois).
+
+- `ds.chart.lines` marque chaque mois à son premier point, quel qu'il soit : un jour, une semaine ou un mois. Avant, un mois n'était marqué que si l'un de ses points tombait le 1er.
+- Au-delà de deux ans, l'axe marque les années (« 2024 ») plutôt que les mois, une sur deux au-delà de dix. La première année est marquée quand la courbe commence en janvier.
+- `formatDay(x)` écrit la date d'un point dans la bulle, par exemple « novembre 2026 » pour un mois ; un jour par défaut.
+- `checks/studio.js` vérifie huit ans de semaines (2018 à 2025) et douze mois (un sur deux).
+
+Ce que chaque appli change en prenant la version :
+
+- Bank : la durée « Tout » des soldes, et sa carte « Entrées et sorties » à deux courbes, mois par mois.
+- Studio, Selecta et le site : rien ne change pour eux.
+
 ## 8.10.1 · 2 décembre 2026
 
 La flèche d'une case qui ouvre quelque chose s'affiche seule sur un iPhone, sans barre à côté.
