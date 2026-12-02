@@ -1,5 +1,17 @@
 # Changelog
 
+## 8.11.2 · 2 décembre 2026
+
+Les marques sous une courbe gardent un pas égal.
+
+- `ds.chart.lines` : quand des marques du temps se toucheraient, il en garde une sur deux, sur trois…, depuis la première, au lieu de laisser de côté seulement celles qui touchent. Sur un téléphone, la fin de l'axe donnait « 2023 · 2025 2026 ».
+- `checks/studio.js` vérifie que les marques affichées sont toutes à un même pas.
+
+Ce que chaque appli change en prenant la version :
+
+- Bank : les années de ses soldes et de ses entrées et sorties sur « Tout » vont d'un pas égal.
+- Studio, Selecta et le site : rien ne change pour eux.
+
 ## 8.11.1 · 2 décembre 2026
 
 Les marques sous une courbe ne se touchent plus.

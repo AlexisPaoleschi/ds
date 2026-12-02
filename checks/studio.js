@@ -220,17 +220,19 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     ds.chart.lines(b, [{ key: 'in', label: 'Entrées', color: '--good', points: months.map((x, i) => ({ x, v: 2000 + i * 10 })) },
       { key: 'out', label: 'Sorties', color: '--bad', points: months.map((x, i) => ({ x, v: 1800 - i * 10 })) }], { format: v => v + '€', formatDay: x => x.slice(0, 7) });
     const marks = el => [...el.querySelectorAll('.chart-lines-x span')].map(m => m.textContent).join('|');
-    // laid out (8.11.1): no shown mark touches the one before it
+    // laid out (8.11.1): no shown mark touches the one before it, all one step apart (8.11.2)
     return new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
-      const shown = [...a.querySelectorAll('.chart-lines-x span:not([hidden])')].map(m => m.getBoundingClientRect());
+      const all = [...a.querySelectorAll('.chart-lines-x span')], kept = all.filter(m => !m.hidden);
+      const shown = kept.map(m => m.getBoundingClientRect()), at = kept.map(m => all.indexOf(m));
       const apart = shown.every((r, i) => !i || r.left >= shown[i - 1].right + 6);
-      const out = [marks(a), marks(b), apart, shown.length];
+      const even = at[0] === 0 && at.every((x, i) => i < 2 || x - at[i - 1] === at[1] - at[0]);
+      const out = [marks(a), marks(b), apart && even, shown.length];
       a.remove(); b.remove();
       done(out);
     })));
   });
   assert(span[0] === '2018|2019|2020|2021|2022|2023|2024|2025' && span[1] === 'déc|févr|avr|juin|août|oct' && span[2] && span[3] >= 4,
-    'des semaines sur huit ans : chaque année à sa première semaine, aucune ne touchant la précédente ; des mois sur un an : les mois ' + JSON.stringify(span));
+    'des semaines sur huit ans : chaque année à sa première semaine, aucune ne touchant la précédente, d’un pas égal ; des mois sur un an : les mois ' + JSON.stringify(span));
   // eleven curves packed under 10k: their last values stay beside the plot, never on one another, the largest kept; one
   // with no room near its curve is left to the legend (8.3.1). Bank's accounts on a phone ran down onto the legend
   const crowd = await p.evaluate(() => {

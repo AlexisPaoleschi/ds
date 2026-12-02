@@ -297,16 +297,22 @@
       lasts: all.map(function (x) { return x.label + " " + value(x.points[n - 1].v); }).join(", ") }), o, "img");
     box.append(el("div", "chart-lines-body", [plot, ends]), months, legend);
     // laid out, a mark that would touch the one before it is left out (8.11.1: the year on the left edge ran into the
-    // next one on a phone, « 20192020 »)
+    // next one on a phone, « 20192020 »), keeping an even step: one in two, three… from the first (8.11.2: leaving out
+    // only the touching ones gave « 2023 · 2025 2026 »)
     function clear() {
-      var right = -Infinity;
-      [].forEach.call(months.children, function (m) {
-        m.hidden = false;
-        var r = m.getBoundingClientRect();
-        if (!r.width) return;
-        if (r.left < right + 6) { m.hidden = true; return; }
-        right = r.right;
-      });
+      var marks = [].slice.call(months.children);
+      marks.forEach(function (m) { m.hidden = false; });
+      var rects = marks.map(function (m) { return m.getBoundingClientRect(); });
+      if (!rects.length || !rects[0].width) return;
+      for (var step = 1; step < marks.length; step++) {
+        var right = -Infinity, fits = true;
+        for (var i = 0; i < marks.length && fits; i += step) {
+          if (rects[i].left < right + 6) fits = false;
+          right = rects[i].right;
+        }
+        if (fits) break;
+      }
+      marks.forEach(function (m, i) { m.hidden = i % step !== 0; });
     }
     if (window.requestAnimationFrame) requestAnimationFrame(clear);
     return put(holder, box);
