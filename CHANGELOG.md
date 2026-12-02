@@ -1,5 +1,17 @@
 # Changelog
 
+## 8.11.1 · 2 décembre 2026
+
+Les marques sous une courbe ne se touchent plus.
+
+- `ds.chart.lines` : une fois la courbe posée, une marque du temps (un mois, une année) qui toucherait celle d'avant est laissée de côté. Sur un téléphone, l'année du bord gauche touchait la suivante (« 20192020 »).
+- `checks/studio.js` vérifie qu'aucune marque affichée ne touche celle d'avant.
+
+Ce que chaque appli change en prenant la version :
+
+- Bank : les années de ses soldes et de ses entrées et sorties sur « Tout » sont lisibles sur un téléphone.
+- Studio, Selecta et le site : rien ne change pour eux.
+
 ## 8.11.0 · 2 décembre 2026
 
 Des courbes sur des années, en semaines ou en mois (Bank : ses soldes depuis le début, ses entrées et sorties mois par mois).
