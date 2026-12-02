@@ -89,6 +89,8 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   // the drawer's gold dot while a filter hides something
   await p.evaluate(() => side.mark(true));
   const dot1 = await p.evaluate(() => document.querySelectorAll('[data-drawer-toggle] .filter-pip').length);
+  // it says what it means when hovered (8.13.1)
+  assert(await p.evaluate(() => document.querySelector('[data-drawer-toggle] .filter-pip').title) === 'Un filtre cache des lignes', 'le point d’or du tiroir dit ce qu’il veut dire au survol');
   await p.evaluate(() => side.set(!side.open));
   const dot2 = await p.evaluate(() => document.querySelectorAll('[data-drawer-toggle] .filter-pip').length);
   await p.evaluate(() => { side.set(!side.open); side.mark(false); });

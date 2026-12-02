@@ -1,5 +1,17 @@
 # Changelog
 
+## 8.13.1 · 2 décembre 2026
+
+Le point d'or des filtres dit ce qu'il veut dire au survol.
+
+- `ds.drawer` : le point d'or posé sur l'onglet des filtres (`mark(true)`) porte « Un filtre cache des lignes » dans son `title`, comme tout point depuis 8.13.0. Le point de la nouvelle version le disait déjà par son bouton.
+- `checks/behaviours.js` le vérifie.
+
+Ce que chaque appli change en prenant la version :
+
+- Bank et Studio : le point de leurs filtres s'explique au survol.
+- Selecta et le site : rien ne change pour eux.
+
 ## 8.13.0 · 2 décembre 2026
 
 Un point rouge pour ce qui ne va pas, et l'explication d'un point au survol.

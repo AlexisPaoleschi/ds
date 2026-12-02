@@ -1,4 +1,4 @@
-/* ds 8.13.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.13.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -8,7 +8,7 @@
   "use strict";
   var _ = window.ds._, tag = _.el, el = _.el, ico = window.ds.ico, date = _.date, TZ = "Europe/Paris";
   var WORDS = _.table({
-    fr: { openFilters: "Ouvrir les filtres", closeFilters: "Fermer les filtres",
+    fr: { openFilters: "Ouvrir les filtres", closeFilters: "Fermer les filtres", filtered: "Un filtre cache des lignes",
           journal: "Journal", run: "Lancer", runNow: " maintenant", started: "Lancé", running: "En cours", allLogs: "Tout sur Render ↗",
           live: "En direct, passage en cours", lastRuns: "Derniers passages", loading: "Chargement…", loaded: "Chargement terminé", failed: "Échec",
           nothing: "Rien d’écrit depuis le démarrage du serveur.", journalOf: function (x) { return "Journal : " + x; },
@@ -21,7 +21,7 @@
           jobGood: "dernier passage réussi", jobBad: "dernier passage en erreur", jobRun: "en cours", jobNone: "pas encore passé", jobOff: "en pause",
           settings: "Réglages", settingsOf: function (x) { return "Réglages : " + x; }, advanced: "Avancé", save: "Enregistrer", saved: "Enregistré.",
           wrong: "Une valeur est hors des limites.", edited: function (n) { return n + (n > 1 ? " réglages modifiés, pas encore enregistrés." : " réglage modifié, pas encore enregistré."); } },
-    en: { openFilters: "Open the filters", closeFilters: "Close the filters",
+    en: { openFilters: "Open the filters", closeFilters: "Close the filters", filtered: "A filter hides some lines",
           journal: "Log", run: "Run", runNow: " now", started: "Started", running: "Running", allLogs: "All on Render ↗",
           live: "Live, running now", lastRuns: "Last runs", loading: "Loading…", loaded: "Loading done", failed: "Failed",
           nothing: "Nothing written since the server started.", journalOf: function (x) { return "Log: " + x; },
@@ -53,9 +53,9 @@
     var d = drawers[name], w = words();
     document.querySelectorAll('[data-drawer="' + name + '"]').forEach(function (el) { el.classList.toggle("is-open", d.open); });
     document.querySelectorAll('[data-drawer-toggle="' + name + '"]').forEach(function (tab) {
-      // the gold dot on the tab while a filter hides something (mark)
+      // the gold dot on the tab while a filter hides something (mark), saying so when hovered (8.13.1)
       var dot = tab.querySelector(".filter-pip");
-      if (d.marked && !dot) { dot = document.createElement("i"); dot.className = "filter-pip"; dot.setAttribute("aria-hidden", "true"); tab.appendChild(dot); }
+      if (d.marked && !dot) { dot = document.createElement("i"); dot.className = "filter-pip"; dot.setAttribute("aria-hidden", "true"); dot.title = w.filtered; tab.appendChild(dot); }
       if (!d.marked && dot) dot.remove();
       tab.setAttribute("aria-expanded", d.open ? "true" : "false");
       tab.setAttribute("aria-label", d.open ? w.closeFilters : w.openFilters);
