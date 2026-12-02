@@ -12,10 +12,12 @@
      note, tone}]: delta, the line that compares under the figure (8.6.0, « +24 par rapport à un post habituel »), in the
      tone of its sign (« + » green, « − » red) unless tone ("good", "bad" or "mid") says otherwise; the tone colours that
      line, never the figure, which keeps its theme's colour, ink in Atelier, gold in Vitrine (8.6.0: it coloured the figure).
-   ds.verdict(holder, ratio, {words, high, low}): a judgement of a figure against the usual one, as its ratio: « ×1,4 »,
-     in green from high (1.2), in yellow from low (0.8), in red under it; its word (« fort », « moyen », « faible ») and
-     « par rapport à un post habituel » under the pointer (8.9.0, « je préfère un ratio dans les cases à droite »: 8.6.0
-     wrote the word alone). words: the tall one, its ratio larger (a post's line). null keeps its room.
+   ds.verdict(holder, ratio, {words, note, high, low}): a judgement of a figure against the usual one, as its ratio:
+     « ×1,4 », in green from high (1.2), in yellow from low (0.8), in red under it; its word (« fort », « moyen »,
+     « faible ») and « par rapport à un post habituel » under the pointer (8.9.0, « je préfère un ratio dans les cases à
+     droite »: 8.6.0 wrote the word alone). words: the tall one, its ratio larger (a post's line); note, in the tall one,
+     the figure the ratio was worked out from on a small line under it (8.10.0, « 48 likes », « 26,9k vues »), to read
+     against the usual one written above the list. null keeps its room.
    ds.periodPick(holder, options, {value, onPick, label, tabs, key}): a period selector: buttons on a computer, the design
      system's menu on a phone (768px and less, « 1 an ▾ », the same .pill as a month's or a sort's). options: [[value,
      label]]; with tabs, a phone keeps the buttons too, the tabs that scroll sideways (.tabs.is-scroll), the lit one
@@ -95,9 +97,14 @@
     var level = ratio >= high ? "good" : ratio >= low ? "mid" : "bad";
     // its ratio, one decimal (« ×1,4 », « ×2 »), its colour saying the level, every box as wide as the others; its word
     // under the pointer (8.9.0: 8.6.0 wrote the word alone)
-    var tenth = Math.round(ratio * 10);
-    var v = el("span", "verdict is-" + level + (o.words ? " is-tall" : ""), "×" + window.ds.number(tenth / 10, tenth % 10 ? 1 : 0));
+    var tenth = Math.round(ratio * 10), said = "×" + window.ds.number(tenth / 10, tenth % 10 ? 1 : 0);
+    var v = el("span", "verdict is-" + level + (o.words ? " is-tall" : ""), said);
     v.title = (level === "good" ? w.strong : level === "mid" ? w.average : w.weak) + " " + w.against;
+    // the figure it comes from, under it in the tall one (8.10.0): « ×1,4 » then « 48 likes », read out together
+    if (o.words && o.note) {
+      v.append(el("small", "", o.note));
+      v.setAttribute("aria-label", said + ", " + o.note + ", " + v.title);
+    }
     return put(holder, v);
   }
 

@@ -53,7 +53,8 @@
       return i === 3 ? function () { return new Promise(function (ok) { setTimeout(function () { ok(it); }, 1000); }); } : it;
     });
     // the photos of a post at the head of its row (ds.viewer.thumb): a series of five, a video's cover, a post without a photo
-    // in a judged row (ul.rows.is-scored): its figures (likes, comments, shares, views) and its verdict
+    // in a judged row (ul.rows.is-scored): its figures (likes, comments, shares, views) and its verdict, the likes it
+    // comes from under its ratio (8.10.0)
     var POSTS = [["Le col au matin, dans la brume avant le lever du soleil", "25 nov. · Léa Martin", 5, false, [2314, 79, 55, 14600], 2.1],
       ["Making-of à Saly", "21 nov. · Awa Diop", 1, true, [543, 15, 12, 7500], 0.5], ["Annonce du workshop", "17 nov.", 0, false, [851, 7, 28, 7162], 1.1]];
     function figs(n) {
@@ -71,7 +72,7 @@
     var posts = col.querySelector('[data-photo="posts"]');
     POSTS.forEach(function (p, k) {
       var li = document.createElement("li"), title = ds._.el("span", "row-title", [ds._.el("span", "", p[0]), ds._.el("small", "", p[1])]);
-      li.append(ds.viewer.thumb(photos(k, p), { label: p[0], caption: p[0] }), title, figs(p[4]), ds.verdict(null, p[5], { words: true }));
+      li.append(ds.viewer.thumb(photos(k, p), { label: p[0], caption: p[0] }), title, figs(p[4]), ds.verdict(null, p[5], { words: true, note: ds.count(p[4][0], "like") }));
       posts.appendChild(li);
     });
     col.querySelectorAll('[data-photo="rank"] > li').forEach(function (li, k) {

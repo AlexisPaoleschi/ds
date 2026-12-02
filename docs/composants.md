@@ -225,7 +225,7 @@ cloche) prend les mêmes mots et la même flèche :
 | `live.css` | le témoin « nouvelle version » (`.btn.is-icon.newver`, `.newver-pip`) |
 | `panel.css` | le panneau de filtres, venu de Studio : l’onglet sur le bord, le panneau, le tiroir sur téléphone |
 | `status.css` | l’état des sources, en bas de page |
-| `figures.css` | les classements (`.ranks`), « Tout voir » sous un classement coupé (le `more` de `ds.rank`, 8.6.0), les mini-tuiles (`.minitiles`, `.is-fit`), les verdicts (`.verdict` : leur rapport, « ×1,4 », en vert, en jaune ou en rouge, 8.9.0) |
+| `figures.css` | les classements (`.ranks`), « Tout voir » sous un classement coupé (le `more` de `ds.rank`, 8.6.0), les mini-tuiles (`.minitiles`, `.is-fit`), les verdicts (`.verdict` : leur rapport, « ×1,4 », en vert, en jaune ou en rouge, 8.9.0 ; dans la grande forme, le chiffre d’où il vient dessous, `.verdict small`, 8.10.0) |
 | `chart.css` | les graphiques ; la couleur d’une série est un jeton de la palette, posé en `--n` |
 | `calendar.css` | le calendrier, venu de l’agenda de Studio : le mois, la semaine, la liste |
 

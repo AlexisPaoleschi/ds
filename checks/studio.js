@@ -268,7 +268,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     && rk.verdict === 'verdict is-good' && rk.empty === 'Rien sur cette période.' && rk.side === 'column', 'les classements côte à côte : la place, les trois premiers en or, la barre de part, sans place, vide');
   const vd = await p.evaluate(() => verdicts.map(v => [v.className, v.textContent]));
   assert(JSON.stringify(vd) === JSON.stringify([['verdict is-good', '×1,4'], ['verdict is-mid', '×1'], ['verdict is-bad', '×0,6'], ['verdict is-good is-tall', '×1,3'], ['verdict is-none', ''],
-    ['verdict is-soon is-tall', 'Prévudans 5j']]),
+    ['verdict is-soon is-tall', 'Prévudans 5j'], ['verdict is-good is-tall', '×1,612 345 likes']]),
     'les verdicts en rapport (8.9.0, « ×1,4 ») : vert, jaune, rouge, la place gardée sans chiffre, et celui à venir ' + JSON.stringify(vd));
   const vw = await p.evaluate(() => [new Set(verdicts.slice(0, 3).map(v => Math.round(v.getBoundingClientRect().width))).size, Math.round(verdicts[0].getBoundingClientRect().width), verdicts[0].title]);
   assert(vw[0] === 1 && vw[1] > 0 && vw[2] === 'fort par rapport à un post habituel', 'les trois cases aussi larges l’une que l’autre, « fort par rapport à un post habituel » sous le pointeur ' + JSON.stringify(vw));
@@ -276,6 +276,12 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const soon = await p.evaluate(() => { const a = verdicts[3].getBoundingClientRect(), b = verdicts[5].getBoundingClientRect(), c = getComputedStyle(verdicts[5]);
     return [Math.round(a.width) === Math.round(b.width), c.color === getComputedStyle(document.documentElement).getPropertyValue('--accent-text').trim() || c.color, verdicts[5].title]; });
   assert(soon[0] && soon[2] === 'prévu le 28 novembre', 'un verdict à venir : son mot en or, aussi large qu’un grand verdict ' + JSON.stringify(soon));
+  // the figure under the ratio (8.10.0): on its own small line, inside a box as wide as the others, read out with it
+  const of = await p.evaluate(() => { const v = verdicts[6], s = v.querySelector('small'), a = v.getBoundingClientRect(), b = s.getBoundingClientRect();
+    return [Math.round(a.width) === Math.round(verdicts[3].getBoundingClientRect().width), b.top >= v.firstChild.parentNode.getBoundingClientRect().top + 8, b.left >= a.left && b.right <= a.right,
+      v.scrollWidth <= v.clientWidth, v.getAttribute('aria-label')]; });
+  assert(of[0] && of[1] && of[2] && of[3] && of[4] === '×1,6, 12 345 likes, fort par rapport à un post habituel',
+    'le chiffre sous le rapport : sur sa petite ligne, dans une case aussi large que les autres, lu avec lui ' + JSON.stringify(of));
   const mt = await p.evaluate(() => { const box = document.querySelector('#mini .minitiles'), t = box.querySelector('.tile');
     return { n: box.querySelectorAll('.tile').length, flow: getComputedStyle(box).gridAutoFlow, tiles: box.matches('dl.tiles.is-compact.is-fit'),
       unit: !!t.querySelector('dd .tile-unit'), note: !!box.querySelector('.tile .tile-note'), widths: [...box.querySelectorAll('.tile')].map(x => Math.round(x.getBoundingClientRect().width)),

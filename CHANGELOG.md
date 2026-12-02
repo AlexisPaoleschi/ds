@@ -1,5 +1,17 @@
 # Changelog
 
+## 8.10.0 · 2 décembre 2026
+
+Un verdict dit d'où vient son rapport (« mettre avec le ratio la donnée qu'on a utilisée pour le calcul »).
+
+- `ds.verdict(holder, ratio, {words: true, note})` écrit `note` sur une petite ligne sous le rapport : le chiffre d'où il vient, « ×1,4 » puis « 48 likes » ou « 26,9k vues ». On le lit contre l'habituel écrit au-dessus de la liste (« 30 par post »). La case garde sa largeur, et un lecteur d'écran entend les deux : « ×1,4, 48 likes, fort par rapport à un post habituel ».
+- La vitrine montre les likes sous le rapport des lignes de posts et des lignes jugées ; `checks/studio.js` vérifie la petite ligne, sa place dans la case et ce qui est lu.
+
+Ce que chaque appli change en prenant la version :
+
+- Studio : sous chaque rapport, le chiffre d'où il vient : les likes d'un post (X, Bluesky, Instagram), les vues d'un post Patreon ou d'une story, les réactions d'une story, le taux d'ouverture d'un envoi. Les cases des personnes gardent leur rapport seul : c'est la moyenne de ceux de leurs posts.
+- Bank, Selecta et le site : rien ne change pour eux.
+
 ## 8.9.0 · 2 décembre 2026
 
 Un verdict montre son rapport (« Je préfère un ratio dans les cases à droite »).

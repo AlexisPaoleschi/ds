@@ -116,7 +116,9 @@
       for (var i = 0; i < counts[net]; i++) {
         var li = node("li"), t = node("span", "row-title", pick(KINDS, i + net.length) + " · Irina");
         t.append(node("small", null, ds.date(addDays(today, -i * 9 - 2), { day: "numeric", month: "short", year: "numeric" })));
-        li.append(t, ds.verdict(null, 0.4 + rnd(i + 3) * 2, { words: true }));
+        // its ratio, and under it the figure it comes from (8.10.0): a usual post has 1 240 likes
+        var r = 0.4 + rnd(i + 3) * 2;
+        li.append(t, ds.verdict(null, r, { words: true, note: ds.count(Math.round(r * 1240), "like") }));
         items.push(li);
       }
       if (!items.length) items.push(node("li", "empty-note", "Aucun post Instagram pour l’instant."));
