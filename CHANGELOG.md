@@ -1,5 +1,19 @@
 # Changelog
 
+## 8.13.0 · 2 décembre 2026
+
+Un point rouge pour ce qui ne va pas, et l'explication d'un point au survol.
+
+- `.pip.is-bad` : le point d'or, en rouge, pour dire que quelque chose ne va pas. Après le nom d'une ligne (`.sum-name > .pip`), il laisse le solde en face, sur la même ligne.
+- `.pip` se pose sur la ligne d'un texte (`inline-block`, au milieu).
+- Un point dit ce qu'il veut dire dans son `title`, affiché au survol, et par `role="img"` et `aria-label` pour un lecteur d'écran. La page vitrine le montre pour les deux points.
+- `checks/showcase.js` vérifie le point rouge : après le nom, rouge, le solde sur la même ligne, ses mots au survol.
+
+Ce que chaque appli change en prenant la version :
+
+- Bank : un compte mal lu prend un point rouge après son nom au lieu de l'étiquette « lecture en échec », et son solde reste en face. Ses points disent ce qu'ils veulent dire au survol.
+- Studio, Selecta et le site : rien ne change pour eux.
+
 ## 8.12.1 · 2 décembre 2026
 
 La colonne des dernières valeurs revient sur un téléphone, sans le vide à sa droite.

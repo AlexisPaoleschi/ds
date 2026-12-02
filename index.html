@@ -367,9 +367,9 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <h2 class="cat" data-cat="cartes">Cartes, listes et tableaux</h2>
     <div class="card"><h3 class="ct">Résumés, parties et arbres</h3>
-      <p class="spec-k">Une banque de plusieurs comptes&nbsp;: la fin de mois estimée sous la ligne du compte, puisque sa droite porte déjà son solde <code>.sum-head</code> <code>.sum-line</code> <code>.sum-note</code></p>
+      <p class="spec-k">Une banque de plusieurs comptes&nbsp;: la fin de mois estimée sous la ligne du compte, puisque sa droite porte déjà son solde&nbsp;; un compte mal lu, un point rouge après son nom, son solde gardé en face <code>.sum-head</code> <code>.sum-line</code> <code>.sum-note</code> <code>.pip.is-bad</code></p>
       <div class="card is-ruled"><a class="sum-head" href="#"><span class="sum-name">BoursoBank</span><span class="sum-fig">4 210,00€</span></a>
-        <a class="sum-line" href="#"><span class="sum-name">Compte courant</span><span class="sum-fig">3 120,00€</span></a><a class="sum-line" href="#"><span class="sum-name">Compte facture</span><span class="sum-fig">1 090,00€</span></a>
+        <a class="sum-line" href="#"><span class="sum-name">Compte courant<i class="pip is-bad" role="img" aria-label="Lecture en échec à 6h00" title="Lecture en échec à 6h00"></i></span><span class="sum-fig">3 120,00€</span></a><a class="sum-line" href="#"><span class="sum-name">Compte facture</span><span class="sum-fig">1 090,00€</span></a>
         <a class="sum-note" href="#">fin du mois estimée 940,00€<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
       <p class="spec-k">Une banque d’un seul compte&nbsp;: la même fin de mois, à droite de la ligne, où il y a la place&nbsp;; ici en rouge, sous la marge <code>.sum-row</code> <code>.sum-link</code></p>
       <div class="card is-ruled"><a class="sum-head" href="#"><span class="sum-name">Qonto</span><span class="sum-fig">1 090,00€</span></a>
@@ -434,7 +434,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <h4 class="sect">Les petites marques</h4>
         <dl class="spec"><dt><i class="swatch" style="--n:var(--c-ciel)"></i></dt><dd>La couleur d’une banque, d’une catégorie<code>.swatch</code></dd>
           <dt><i class="swatch is-open" style="--n:var(--c-rose)"></i></dt><dd>La même, pour ce qui est à venir<code>.swatch.is-open</code></dd>
-          <dt><i class="pip"></i></dt><dd>Quelque chose attend<code>.pip</code></dd>
+          <dt><i class="pip" role="img" aria-label="3 opérations à classer" title="3 opérations à classer"></i></dt><dd>Quelque chose attend, ses mots au survol<code>.pip</code></dd>
+          <dt><i class="pip is-bad" role="img" aria-label="Lecture en échec à 6h00" title="Lecture en échec à 6h00"></i></dt><dd>Quelque chose ne va pas, ses mots au survol<code>.pip.is-bad</code></dd>
           <dt><i class="spinner"></i></dt><dd>En cours<code>.spinner</code></dd></dl>
       </div>
       <div class="scrim"></div>

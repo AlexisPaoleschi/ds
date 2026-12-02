@@ -24,7 +24,7 @@ et restent gris sans s’allumer quand ils n’ont rien à faire (`disabled`).
 
 | Fichier | Ce qu’il dessine |
 |:--|:--|
-| `marks.css` | le carré de couleur (`.swatch`, `--swatch-size`, `.is-open` pour le vide), le point d’or (`.pip`), la roue (`.spinner`, `--spin-size`, `--spin-time`), l’étiquette (`.tag`) |
+| `marks.css` | le carré de couleur (`.swatch`, `--swatch-size`, `.is-open` pour le vide), le point d’or (`.pip`) et le rouge, quand quelque chose ne va pas (`.pip.is-bad`), chacun avec ses mots en `title` et `aria-label`, la roue (`.spinner`, `--spin-size`, `--spin-time`), l’étiquette (`.tag`) |
 | `buttons.css` | `.btn` et `is-act`, `is-save`, `is-danger`, `is-icon` (carré, `--btn-icon-h`), `is-select`, `is-large`, `is-busy` |
 | `tabs.css` | les onglets ; les vues d’une appli (`.tabs.is-bar`) ; `.tabs.is-icons`, des icônes seules |
 | `pick.css` | la pilule (`.pill`, `.pill-value`, `.pills`), le sélecteur avec recherche, le bouton pointillé qui ajoute (`.add-btn`) |

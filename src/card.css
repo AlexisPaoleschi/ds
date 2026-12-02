@@ -120,6 +120,8 @@
      link, gold under the pointer */
   :is(.sum-head, .sum-line) { display: flex; align-items: center; gap: var(--s-12); color: inherit; text-decoration: none; }
   :is(.sum-head, .sum-line) > .sum-name { flex: 1; min-width: 0; }
+  /* a pip after a line's name (8.13.0: Bank's read that failed, its figure kept on the line) */
+  .sum-name > .pip { margin-left: var(--s-6); }
   .sum-head > .sum-name { color: var(--n, var(--accent-text)); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .sum-head > .sum-fig { font: var(--type-figure-weight) var(--type-figure-size)/var(--lh-tight) var(--type-figure-font); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: var(--type-figure-ls); text-transform: var(--type-figure-case); }
   /* a line too narrow for its name and what follows it (a late tag, a figure) puts them under the name, never over it */

@@ -143,6 +143,17 @@ async function tools(b, base) {
   const sk = await p.evaluate(c => { const a = document.querySelector('[data-anchor="agenda-atelier"]'), r = a.getBoundingClientRect(); return [r.top >= -2 && r.top < innerHeight / 2, a.classList.contains('is-lit')]; }, col);
   assert(ro[0] === '#analyse/patreon-alexis?compte=hb' && ro[1] === 'analyse / patreon-alexis · {"compte":"hb"}' && ro2 === '—' && sk.join() === 'true,true',
     'page vitrine, ds.route et ds.seek : un lien lu par ds.route, l’adresse vidée par ds.route.go ; l’agenda retrouvé et allumé ' + JSON.stringify([ro, ro2, sk]));
+  // the red pip (8.13.0): after a line's name, red, the line's figure kept on its line; it says what it means when hovered
+  const pp = await p.evaluate(() => {
+    const pip = document.querySelector('.sum-line .sum-name > .pip.is-bad'), line = pip.closest('.sum-line'), name = line.querySelector('.sum-name');
+    const fig = line.querySelector('.sum-fig').getBoundingClientRect(), n = name.getBoundingClientRect(), r = pip.getBoundingClientRect(), cs = getComputedStyle(pip);
+    const bad = getComputedStyle(document.documentElement).getPropertyValue('--bad').trim();
+    const probe = document.createElement('i'); probe.style.color = bad; document.body.append(probe); const want = getComputedStyle(probe).color; probe.remove();
+    return [cs.backgroundColor === want, Math.round(r.width), Math.abs(fig.top + fig.height / 2 - (n.top + n.height / 2)) < 2, r.left < fig.left, pip.title, pip.getAttribute('role'),
+      [...document.querySelectorAll('.pip:not(.filter-pip):not(.newver-pip)')].filter(x => x.closest('dl.spec')).every(x => x.title)];
+  });
+  assert(JSON.stringify(pp) === '[true,7,true,true,"Lecture en échec à 6h00","img",true]',
+    'page vitrine, le point rouge : après le nom d’une ligne, rouge, le solde gardé en face, ses mots au survol ' + JSON.stringify(pp));
   // a list in its window (.sheet.is-list, 4.11.0): as high from one network to the other, 720 × 640px on a computer like every sheet, the
   // whole width on a phone; its head stays while its list scrolls
   // a card's title sits at the same place with a tool on its line or without (a button, a period list, a month's
