@@ -35,16 +35,22 @@
 /* several curves (8.2.0, Bank's balances): the plot and the column of last values side by side, the months under them,
    the legend that switches each curve under all; --lines-h the plot's height */
   .chart-lines { --lines-h: 240px; display: grid; gap: var(--s-8); min-width: 0; }
-  .chart-lines-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-10); min-width: 0; padding-top: var(--s-14); }
+  /* the plot and the column of last values on their right, the months under the plot (8.12.1: in the same grid, so that
+     they keep the plot's width whatever the column's) */
+  .chart-lines-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-8) var(--s-10); min-width: 0; padding-top: var(--s-14); }
   .chart-lines-plot { position: relative; min-width: 0; cursor: crosshair; touch-action: pan-y; }
   .chart-lines-svg { display: block; width: 100%; height: var(--lines-h); overflow: visible; }
   /* a step's figure on the card's ground, so that a curve passing under it does not cross it out (8.3.1) */
   .chart-lines-y { position: absolute; left: 0; transform: translateY(calc(-100% - var(--s-2))); color: var(--faint); pointer-events: none; background: var(--card-bg); padding-right: var(--s-4);
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  .chart-lines-ends { position: relative; min-width: 6ch; }
-  .chart-lines-end { position: absolute; left: 0; transform: translateY(-50%); color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink), var(--ink)); white-space: nowrap;
+  /* the column is as wide as its longest figure, an unseen copy of it holding the width (8.12.1: six characters of the
+     page's font left a blank on the right of « 93k€ ») */
+  .chart-lines-ends { position: relative; }
+  .chart-lines-end { position: absolute; left: 0; transform: translateY(-50%); color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink), var(--ink)); }
+  .chart-lines-end, .chart-lines-ends-size { white-space: nowrap;
     font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  .chart-lines-x { position: relative; height: calc(var(--type-caption-size) * 1.4); margin-right: calc(6ch + var(--s-10)); color: var(--faint);
+  .chart-lines-ends-size { display: block; height: 0; overflow: hidden; visibility: hidden; }
+  .chart-lines-x { position: relative; height: calc(var(--type-caption-size) * 1.4); color: var(--faint);
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-lines-x span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
   .chart-lines-x span.is-edge { transform: none; }
@@ -64,13 +70,6 @@
   @media (hover: hover) { .chart-lines-key:not(:disabled):hover { color: var(--ink); } }
   .chart-lines-key:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); border-radius: var(--r-s); }
 @media (max-width: 768px) { .chart-lines { --lines-h: 200px; } }
-/* on a phone the curves take the whole width: their last values are in the legend and under the finger, their column on
-   the right took a sixth of the plot (8.12.0) */
-@media (max-width: 480px) {
-  .chart-lines-body { grid-template-columns: minmax(0, 1fr); }
-  .chart-lines-ends { display: none; }
-  .chart-lines-x { margin-right: 0; }
-}
 /* the bars: a round scale on the left, its dashed lines behind the bars, the average as a lighter dashed line;
    --bars-h is the tallest step, --bars-room the room above it for the figures. The scale's gutter is --axc characters
    of its own figures (1ch in its font) */

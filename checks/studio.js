@@ -435,19 +435,22 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.waitForTimeout(100);
   const sc = await p.evaluate(() => { const s = document.querySelector('#heat .chart-heat-scroll'); return [s.scrollLeft, s.scrollWidth - s.clientWidth]; });
   assert(sc[1] > 0 && Math.abs(sc[0] - sc[1]) <= 1 && ph.mini === 2 && ph.ranks === 'row' && ph.wide <= 375, 'sur téléphone, l’année défile de côté, ouverte sur ses dernières semaines ; deux rangs de mini-tuiles, les classements l’un sous l’autre, rien ne dépasse');
-  // on a phone the curves take the whole width, their last values left to the legend; no mark passes the right edge
-  // (8.12.0: their column on the right took a sixth of the plot)
+  // on a phone the last values keep their column, as wide as the longest of them, nothing blank on its right; the months
+  // under the plot, as wide as it; no mark passes the right edge (8.12.1: six characters of the page's font left a
+  // blank on the right of « 93k€ »)
   await p.bringToFront();
   await p.waitForTimeout(200);
   const lw = await p.evaluate(() => {
     const c = document.querySelector('#lines .chart-lines'), box = c.getBoundingClientRect(), plot = c.querySelector('.chart-lines-plot').getBoundingClientRect();
-    const x = c.querySelector('.chart-lines-x').getBoundingClientRect();
+    const col = c.querySelector('.chart-lines-ends').getBoundingClientRect(), x = c.querySelector('.chart-lines-x').getBoundingClientRect();
+    const ends = [...c.querySelectorAll('.chart-lines-end')].map(e => e.getBoundingClientRect());
     const shown = [...c.querySelectorAll('.chart-lines-x span:not([hidden])')].map(m => m.getBoundingClientRect());
-    return { full: Math.abs(plot.width - box.width) < 1, xs: Math.abs(x.width - box.width) < 1, ends: getComputedStyle(c.querySelector('.chart-lines-ends')).display,
-      inside: shown.every(r => r.left >= x.left - 0.5 && r.right <= x.right + 0.5), n: shown.length, keys: c.querySelectorAll('.chart-lines-key b').length };
+    return { n: ends.length, fit: ends.length > 0 && Math.abs(Math.max(...ends.map(r => r.right)) - box.right) < 1 && Math.abs(Math.max(...ends.map(r => r.width)) - col.width) < 1,
+      xs: Math.abs(x.left - plot.left) < 1 && Math.abs(x.width - plot.width) < 1, inside: shown.every(r => r.left >= x.left - 0.5 && r.right <= x.right + 0.5),
+      marks: shown.length, plot: Math.round(plot.width / box.width * 100) };
   });
-  assert(lw.full && lw.xs && lw.ends === 'none' && lw.inside && lw.n >= 2 && lw.keys >= 1,
-    'sur téléphone, les courbes prennent toute la largeur, leurs dernières valeurs laissées à la légende ; aucune marque ne dépasse le bord ' + JSON.stringify(lw));
+  assert(lw.n >= 1 && lw.fit && lw.xs && lw.inside && lw.marks >= 2 && lw.plot >= 85,
+    'sur téléphone, la colonne des dernières valeurs a la largeur de la plus longue, rien de vide à sa droite ; les mois aussi larges que le graphique, aucune marque ne dépasse le bord ' + JSON.stringify(lw));
   await p.evaluate(() => cal.set({ view: 'week' }));
   const wk = await p.evaluate(() => getComputedStyle(document.querySelector('.cal-week')).gridTemplateColumns.split(' ').length);
   assert(wk === 1, 'sur téléphone, les jours de la semaine l’un sous l’autre');

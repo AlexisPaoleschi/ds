@@ -1,5 +1,19 @@
 # Changelog
 
+## 8.12.1 · 2 décembre 2026
+
+La colonne des dernières valeurs revient sur un téléphone, sans le vide à sa droite.
+
+- `ds.chart.lines` : la colonne des dernières valeurs, à droite des courbes, revient sur un téléphone. Sa largeur est celle de la plus longue (une copie invisible, `.chart-lines-ends-size`, la tient). Elle faisait six caractères de la police de la page, et laissait un vide à droite de « 93k€ ».
+- Les mois passent dans la même grille que le graphique, sous lui, et gardent sa largeur, quelle que soit celle de la colonne.
+- Restent de 8.12.0 : la marque qui dépasserait le bord droit se pose depuis ce bord, et les marques s'espacent aussi quand le graphique a été dessiné caché.
+- `checks/studio.js` vérifie la colonne sur un téléphone : la largeur de sa plus longue valeur, rien de vide à droite.
+
+Ce que chaque appli change en prenant la version :
+
+- Bank : ses soldes et ses entrées et sorties gardent leurs chiffres à droite, sans vide après eux.
+- Studio, Selecta et le site : rien ne change pour eux.
+
 ## 8.12.0 · 2 décembre 2026
 
 Sur un téléphone, les courbes prennent toute la largeur.

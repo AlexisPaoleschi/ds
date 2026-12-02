@@ -1,4 +1,4 @@
-/* ds 8.12.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.12.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -1693,6 +1693,9 @@
         if (free.length) placed.push({ y: free[0], text: e.text, color: e.color });
       });
     placed.forEach(function (e) { var v = paint(el("span", "chart-lines-end", e.text), e.color); v.style.top = e.y + "%"; ends.append(v); });
+    // the column as wide as its longest figure (8.12.1), the figures being in a font of even widths
+    var longest = placed.reduce(function (a, e) { return e.text.length > a.length ? e.text : a; }, "");
+    if (longest) { var sizer = el("span", "chart-lines-ends-size", longest); sizer.setAttribute("aria-hidden", "true"); ends.append(sizer); }
     // the pointer or the finger: the day, and each curve's value on it
     var cur = el("i", "chart-cursor"), tip = el("span", "chart-tip chart-lines-tip");
     cur.hidden = tip.hidden = true;
@@ -1716,7 +1719,7 @@
     plot.addEventListener("pointerleave", hide);
     summed(box, w.lines({ n: all.length, from: dayText(days[0]), to: dayText(days[n - 1]),
       lasts: all.map(function (x) { return x.label + " " + value(x.points[n - 1].v); }).join(", ") }), o, "img");
-    box.append(el("div", "chart-lines-body", [plot, ends]), months, legend);
+    box.append(el("div", "chart-lines-body", [plot, ends, months]), legend);
     // laid out, a mark that would touch the one before it is left out (8.11.1: the year on the left edge ran into the
     // next one on a phone, « 20192020 »), keeping an even step: one in two, three… from the first (8.11.2: leaving out
     // only the touching ones gave « 2023 · 2025 2026 »). One that would pass the right edge is laid from it. Done again
