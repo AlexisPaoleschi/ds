@@ -1,4 +1,4 @@
-/* ds 8.13.2 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.14.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -91,6 +91,8 @@
   /* the arrow after a tile that opens something (.tile.is-link, 8.6.0): the sprite's arrow-right, as a mask in the colour of
      its words, as the arrow of a .go-link */
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E");
+  /* the eye after a tile that shows only part of a list (.tile.is-link.is-see, 8.14.0): the sprite's eye, drawn as the arrow */
+  --eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
   /* the least a finger can aim at */
   --touch-target: 44px;
   /* the least room of a search field, its words looked for and its placeholder whole (« Chercher un nom », 8.6.0) */
@@ -1523,6 +1525,12 @@
   /* in a tile's label laid out in a row (its swatch, its words), the row's gap stands before it */
   .tiles:not(.is-compact) .tile.is-link dt::after { flex: none; margin-left: 0; }
   @media (hover: hover) { .tile.is-link:hover dt { color: var(--accent-text); } }
+  /* a tile that shows only part of the list under it rather than opening somewhere else (Bank's Entrées and Sorties: only
+     those operations, a second click all of them again): .tile.is-link.is-see, an eye in the arrow's place, shown only
+     while the pointer is on the tile or Tab on its link (8.14.0). Its room stays: the title does not move when it shows. */
+  .tile.is-link.is-see dt::after { visibility: hidden; -webkit-mask-image: var(--eye); mask-image: var(--eye); }
+  .tile.is-link.is-see:focus-within dt::after { visibility: visible; }
+  @media (hover: hover) { .tile.is-link.is-see:hover dt::after { visibility: visible; } }
   /* fitted (ds.minitiles: a median, an average at the top of a card): the tiles side by side, each as wide as the widest,
      no wider than the words; the figure's unit just after it, what it is taken over under it */
   .tiles.is-fit { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; width: fit-content; max-width: 100%; margin: 0 0 var(--s-16); }

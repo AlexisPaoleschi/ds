@@ -1,5 +1,18 @@
 # Changelog
 
+## 8.14.0 · 3 décembre 2026
+
+Une case qui filtre montre un œil au survol, plus de flèche.
+
+- `.tile.is-link.is-see` : une case qui ne montre qu'une partie de la liste en dessous, au lieu de mener ailleurs. Elle n'a plus de flèche ; un œil, celui de la planche, apparaît après son titre quand la souris est dessus ou que Tab est sur son lien. Sa place reste prise, le titre ne bouge pas.
+- Le jeton `--eye` dessine cet œil, comme `--arrow` la flèche.
+- La vitrine le montre sur la case « Sorties ».
+
+Ce que chaque appli change en prenant la version :
+
+- Bank : les cases Entrées et Sorties d'Opérations perdent leur flèche et montrent l'œil au survol.
+- Studio, Selecta et le site : rien ne change pour eux.
+
 ## 8.13.2 · 2 décembre 2026
 
 Les mots d'un modèle s'alignent sur les photos sous eux.

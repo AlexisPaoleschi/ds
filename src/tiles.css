@@ -73,6 +73,12 @@
   /* in a tile's label laid out in a row (its swatch, its words), the row's gap stands before it */
   .tiles:not(.is-compact) .tile.is-link dt::after { flex: none; margin-left: 0; }
   @media (hover: hover) { .tile.is-link:hover dt { color: var(--accent-text); } }
+  /* a tile that shows only part of the list under it rather than opening somewhere else (Bank's Entrées and Sorties: only
+     those operations, a second click all of them again): .tile.is-link.is-see, an eye in the arrow's place, shown only
+     while the pointer is on the tile or Tab on its link (8.14.0). Its room stays: the title does not move when it shows. */
+  .tile.is-link.is-see dt::after { visibility: hidden; -webkit-mask-image: var(--eye); mask-image: var(--eye); }
+  .tile.is-link.is-see:focus-within dt::after { visibility: visible; }
+  @media (hover: hover) { .tile.is-link.is-see:hover dt::after { visibility: visible; } }
   /* fitted (ds.minitiles: a median, an average at the top of a card): the tiles side by side, each as wide as the widest,
      no wider than the words; the figure's unit just after it, what it is taken over under it */
   .tiles.is-fit { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; width: fit-content; max-width: 100%; margin: 0 0 var(--s-16); }

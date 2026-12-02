@@ -74,6 +74,8 @@
   /* the arrow after a tile that opens something (.tile.is-link, 8.6.0): the sprite's arrow-right, as a mask in the colour of
      its words, as the arrow of a .go-link */
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E");
+  /* the eye after a tile that shows only part of a list (.tile.is-link.is-see, 8.14.0): the sprite's eye, drawn as the arrow */
+  --eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
   /* the least a finger can aim at */
   --touch-target: 44px;
   /* the least room of a search field, its words looked for and its placeholder whole (« Chercher un nom », 8.6.0) */

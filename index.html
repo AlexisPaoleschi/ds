@@ -310,12 +310,13 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="card"><h3 class="ct">Étiquettes, cases et onglets</h3>
       <div class="row"><span class="tag">bientôt</span><span class="tag is-good">+12,40 %</span><span class="tag is-mid">à classer</span><span class="tag is-bad">en retard</span><span class="tag" style="--a: var(--c-bleu)">Revolut</span><a class="tag" href="#">2 à faire</a></div>
       <!-- a tile's anatomy (8.6.0): its title, its figure in ink, the line that compares (alone in a colour), its bottom
-           line; a tile that opens draws its own arrow; the figures of a row in line when a title takes two lines; a tile
-           alone on a phone's row across it (.is-wide) -->
+           line; a tile that opens draws its own arrow, one that shows only part of a list an eye under the pointer
+           (.is-see, 8.14.0); the figures of a row in line when a title takes two lines; a tile alone on a phone's row
+           across it (.is-wide) -->
       <dl class="tiles is-compact is-cols is-shrink" style="--tile-cols: 3; margin-top: var(--s-14)" data-demo-tiles>
         <div class="tile is-link"><dt><a class="row-link" href="#">Placements</a></dt><dd>48 210,55€</dd><span class="tile-note">Compte titres · PEA</span></div>
         <div class="tile"><dt>Fin du mois estimée</dt><dd>412,34€<span class="tile-delta is-good">+142,80€ par rapport à la marge</span></dd><span class="tile-note">marge 300€</span></div>
-        <div class="tile is-wide"><dt>Sorties</dt><dd>−12 345 678,90€</dd><span class="tile-note">tout octobre, prévu ou non</span></div>
+        <div class="tile is-wide is-link is-see"><dt><a class="row-link" href="#" title="Seulement les sorties">Sorties</a></dt><dd>−12 345 678,90€</dd><span class="tile-note">tout octobre, prévu ou non</span></div>
       </dl>
       <div class="row" style="margin-top: var(--s-14)">
         <div class="tabs is-icons" role="group" aria-label="Disposition"><button type="button" aria-pressed="true" aria-label="Grille" title="Grille"><svg class="ico" aria-hidden="true"><use href="#i-gallery"/></svg></button><button type="button" aria-pressed="false" aria-label="Mosaïque" title="Mosaïque"><svg class="ico" aria-hidden="true"><use href="#i-layout"/></svg></button></div>

@@ -58,7 +58,7 @@ Une carte se plie avec `details.fold`, ou par son titre avec `ds.foldCard`.
 
 | Fichier | Ce qu’il dessine |
 |:--|:--|
-| `tiles.css` | les chiffres en tuiles (`.tiles`, `.tile`, `.tile-unit`, `.tile-delta`, `.tile-note`), la forme compacte (`.tiles.is-compact`), `.is-cols`, `.tile.is-link`, `.tile.is-wide`, `.is-shrink` ; les chiffres en ligne (`.stats`, `.stat`, `.stat-value`, `.stat-unit`, `.stat-label`) |
+| `tiles.css` | les chiffres en tuiles (`.tiles`, `.tile`, `.tile-unit`, `.tile-delta`, `.tile-note`), la forme compacte (`.tiles.is-compact`), `.is-cols`, `.tile.is-link`, `.tile.is-link.is-see`, `.tile.is-wide`, `.is-shrink` ; les chiffres en ligne (`.stats`, `.stat`, `.stat-value`, `.stat-unit`, `.stat-label`) |
 | `meter.css` | une barre par catégorie (`.meter`) |
 | `table.css` | le tableau qui se trie et se choisit (`table.tbl`, `.is-num`, `.tbl-ck`, `.tbl-main`, `.tbl-end`, `.tbl-wide`, `.tbl-phone`), en cartes sur téléphone (`.is-cards`, `.tbl-sortmenu`), la barre du choix (`.selbar`, `.selbar-n`, `.selbar-x`, `.selbar-acts`) |
 | `rows.css` | les lignes séparées d’un trait (`ul.rows`, `--row-py`), en cartes (`.is-cards`), `.rows-head`, `.late-tag`, `.tint`, les paires de mots (`dl.facts`) ; les photos d’un post en tête de sa ligne (`.row-thumb`, `.row-thumb-n`, `.is-video`, `.is-empty`, `.rank.has-thumb`) ; les stories d’un jour en vignettes (`.thumb-strip`, `.thumb-strip-photo`, `.thumb-strip-fig`, `.is-best`) ; la ligne jugée (`ul.rows.is-scored`, ses chiffres `.row-figs`), sur une ligne sur un ordinateur, sur deux sur un téléphone, les chiffres sous le nom ; une ligne sans heure (`.row-date.is-none`), sa colonne gardée sur un ordinateur, laissée au titre sur un téléphone |
@@ -78,6 +78,7 @@ puis une petite ligne pour la période ou le détail. Le chiffre tient sur une l
 * `.tiles.is-cols` fixe les colonnes : `--tile-cols` (4), `--tile-cols-phone` (2) sur téléphone. Les chiffres d’une rangée restent alignés quand un titre passe sur deux lignes, et les petites lignes du bas aussi (8.6.0) : chaque case partage les trois lignes de sa rangée, tant que ses cases ne tiennent qu’un titre, un chiffre et une petite ligne.
 * `.tile.is-wide` (8.6.0) : sur un téléphone, dans `.tiles.is-cols`, une case seule sur sa rangée la prend en entier.
 * `.tile.is-link` s’ouvre d’un clic n’importe où, par son lien `a.row-link` (Tab l’atteint). Elle dessine sa flèche après son titre, celle de la planche (8.6.0) : une appli n’écrit plus « → » dans ses mots.
+* `.tile.is-link.is-see` ne mène pas ailleurs : elle ne montre qu’une partie de la liste en dessous (les entrées de Bank, un second clic les remet toutes). À la place de la flèche, un œil apparaît quand la souris est dessus ou que Tab est sur son lien (8.14.0).
 * `.stat-unit` (8.6.0) : l’unité d’un chiffre en ligne, petite et discrète, comme celle d’une case : `<span class="stat-value">6<span class="stat-unit">photos</span></span>`.
 * Le chiffre d’une case tient sur une ligne, jamais coupé au milieu (« 57 / 900 »). Trop long, ds le rapetisse jusqu’à 11px, jamais en dessous, puis le passe à la ligne, dans toutes les cases depuis 8.7.2 (`ds.fitFigures` ; `.tiles.is-shrink` ne change plus rien).
 * Sur un téléphone, deux cases par rangée : la dernière seule prend toute la rangée (8.7.2).

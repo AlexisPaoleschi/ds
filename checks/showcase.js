@@ -154,6 +154,15 @@ async function tools(b, base) {
   });
   assert(JSON.stringify(pp) === '[true,7,true,true,"Lecture en échec à 6h00","img",true]',
     'page vitrine, le point rouge : après le nom d’une ligne, rouge, le solde gardé en face, ses mots au survol ' + JSON.stringify(pp));
+  // a tile that filters (.tile.is-link.is-see, 8.14.0): no arrow, an eye after its title only under the pointer, its
+  // title not moved when it shows
+  const tileSel = '.tile.is-link.is-see';
+  await p.mouse.move(0, 0);
+  const see = async () => p.evaluate(sel => { const t = document.querySelector(sel), dt = t.querySelector('dt'), a = getComputedStyle(dt, '::after');
+    return [a.visibility, /circle/.test(a.maskImage || a.webkitMaskImage), Math.round(dt.querySelector('a').getBoundingClientRect().left - t.getBoundingClientRect().left), Math.round(dt.getBoundingClientRect().height)]; }, tileSel);
+  const seeOff = await see(); await p.hover(tileSel); const seeOn = await see(); await p.mouse.move(0, 0);
+  assert(seeOff[0] === 'hidden' && seeOn[0] === 'visible' && seeOff[1] && seeOff[2] === seeOn[2] && seeOff[3] === seeOn[3],
+    'page vitrine, la case qui filtre : pas de flèche, un œil après son titre seulement sous la souris, le titre immobile ' + JSON.stringify([seeOff, seeOn]));
   // a list in its window (.sheet.is-list, 4.11.0): as high from one network to the other, 720 × 640px on a computer like every sheet, the
   // whole width on a phone; its head stays while its list scrolls
   // a card's title sits at the same place with a tool on its line or without (a button, a period list, a month's
