@@ -233,6 +233,26 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(span[0] === '2018|2019|2020|2021|2022|2023|2024|2025' && span[1] === 'déc|févr|avr|juin|août|oct' && span[2] && span[3] >= 4,
     'des semaines sur huit ans : chaque année à sa première semaine, aucune ne touchant la précédente, d’un pas égal ; des mois sur un an : les mois ' + JSON.stringify(span));
+  // drawn hidden, in a tab not open yet: its marks are thinned once it shows (8.12.0: they were thinned only when drawn
+  // shown, Bank's Analyse being drawn before it is opened)
+  const late = await p.evaluate(() => {
+    const at = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+    const c = document.createElement('div');
+    c.style.width = '358px';
+    c.hidden = true;
+    document.body.append(c);
+    ds.chart.lines(c, [{ key: 'w', label: 'Total', color: '--accent', points: Array.from({ length: 52 * 8 }, (_, i) => ({ x: at(2018, 0, 3 + i * 7), v: 1000 + i })) }]);
+    return new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+      c.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const kept = [...c.querySelectorAll('.chart-lines-x span:not([hidden])')].map(m => m.getBoundingClientRect());
+        const apart = kept.every((r, i) => !i || r.left >= kept[i - 1].right + 6);
+        c.remove();
+        done([apart, kept.length]);
+      }));
+    })));
+  });
+  assert(late[0] && late[1] >= 2 && late[1] < 8, 'dessiné caché, dans un onglet pas encore ouvert : ses marques s’espacent une fois qu’il se montre ' + JSON.stringify(late));
   // eleven curves packed under 10k: their last values stay beside the plot, never on one another, the largest kept; one
   // with no room near its curve is left to the legend (8.3.1). Bank's accounts on a phone ran down onto the legend
   const crowd = await p.evaluate(() => {
@@ -415,6 +435,19 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.waitForTimeout(100);
   const sc = await p.evaluate(() => { const s = document.querySelector('#heat .chart-heat-scroll'); return [s.scrollLeft, s.scrollWidth - s.clientWidth]; });
   assert(sc[1] > 0 && Math.abs(sc[0] - sc[1]) <= 1 && ph.mini === 2 && ph.ranks === 'row' && ph.wide <= 375, 'sur téléphone, l’année défile de côté, ouverte sur ses dernières semaines ; deux rangs de mini-tuiles, les classements l’un sous l’autre, rien ne dépasse');
+  // on a phone the curves take the whole width, their last values left to the legend; no mark passes the right edge
+  // (8.12.0: their column on the right took a sixth of the plot)
+  await p.bringToFront();
+  await p.waitForTimeout(200);
+  const lw = await p.evaluate(() => {
+    const c = document.querySelector('#lines .chart-lines'), box = c.getBoundingClientRect(), plot = c.querySelector('.chart-lines-plot').getBoundingClientRect();
+    const x = c.querySelector('.chart-lines-x').getBoundingClientRect();
+    const shown = [...c.querySelectorAll('.chart-lines-x span:not([hidden])')].map(m => m.getBoundingClientRect());
+    return { full: Math.abs(plot.width - box.width) < 1, xs: Math.abs(x.width - box.width) < 1, ends: getComputedStyle(c.querySelector('.chart-lines-ends')).display,
+      inside: shown.every(r => r.left >= x.left - 0.5 && r.right <= x.right + 0.5), n: shown.length, keys: c.querySelectorAll('.chart-lines-key b').length };
+  });
+  assert(lw.full && lw.xs && lw.ends === 'none' && lw.inside && lw.n >= 2 && lw.keys >= 1,
+    'sur téléphone, les courbes prennent toute la largeur, leurs dernières valeurs laissées à la légende ; aucune marque ne dépasse le bord ' + JSON.stringify(lw));
   await p.evaluate(() => cal.set({ view: 'week' }));
   const wk = await p.evaluate(() => getComputedStyle(document.querySelector('.cal-week')).gridTemplateColumns.split(' ').length);
   assert(wk === 1, 'sur téléphone, les jours de la semaine l’un sous l’autre');

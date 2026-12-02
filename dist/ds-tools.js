@@ -1,4 +1,4 @@
-/* ds 8.11.2 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.12.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -1719,12 +1719,16 @@
     box.append(el("div", "chart-lines-body", [plot, ends]), months, legend);
     // laid out, a mark that would touch the one before it is left out (8.11.1: the year on the left edge ran into the
     // next one on a phone, « 20192020 »), keeping an even step: one in two, three… from the first (8.11.2: leaving out
-    // only the touching ones gave « 2023 · 2025 2026 »)
+    // only the touching ones gave « 2023 · 2025 2026 »). One that would pass the right edge is laid from it. Done again
+    // whenever the chart's width changes, and once it shows when it was drawn hidden, in a tab not open yet (8.12.0)
     function clear() {
-      var marks = [].slice.call(months.children);
-      marks.forEach(function (m) { m.hidden = false; });
+      var marks = [].slice.call(months.children), edge = months.getBoundingClientRect().right;
+      marks.forEach(function (m) { m.hidden = false; m.classList.remove("is-end"); });
       var rects = marks.map(function (m) { return m.getBoundingClientRect(); });
       if (!rects.length || !rects[0].width) return;
+      marks.forEach(function (m, i) {
+        if (rects[i].right > edge + 0.5 && !m.classList.contains("is-edge")) { m.classList.add("is-end"); rects[i] = m.getBoundingClientRect(); }
+      });
       for (var step = 1; step < marks.length; step++) {
         var right = -Infinity, fits = true;
         for (var i = 0; i < marks.length && fits; i += step) {
@@ -1735,7 +1739,10 @@
       }
       marks.forEach(function (m, i) { m.hidden = i % step !== 0; });
     }
-    if (window.requestAnimationFrame) requestAnimationFrame(clear);
+    if (window.ResizeObserver) {
+      var watch = new ResizeObserver(function () { if (!months.isConnected) watch.disconnect(); else clear(); });
+      watch.observe(months);
+    } else if (window.requestAnimationFrame) requestAnimationFrame(clear);
     return put(holder, box);
   }
 

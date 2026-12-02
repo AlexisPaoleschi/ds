@@ -1,4 +1,4 @@
-/* ds 8.11.2 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.12.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The period header, the same in Bank's operations and Studio's calendar: a big title that opens a picker,
    and the arrows (and « Aujourd'hui ») on the right; on a phone the arrows go under the title. */
   .periodhead { position: relative; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s-14); margin-bottom: var(--s-14); }
@@ -368,6 +368,8 @@
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-lines-x span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
   .chart-lines-x span.is-edge { transform: none; }
+  /* a mark that would pass the plot's right edge is laid from it (8.12.0) */
+  .chart-lines-x span.is-end { transform: translateX(-100%); }
   .chart-lines-tip { top: var(--s-4); display: grid; gap: var(--s-2); text-align: left; transform: none; }
   .chart-lines-tip > span { display: flex; align-items: center; gap: var(--s-6); }
   .chart-lines-tip .swatch, .chart-lines-key .swatch { flex: none; width: 9px; height: 9px; border-radius: var(--r-xs, 2px); background: var(--n, var(--accent)); }
@@ -382,6 +384,13 @@
   @media (hover: hover) { .chart-lines-key:not(:disabled):hover { color: var(--ink); } }
   .chart-lines-key:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); border-radius: var(--r-s); }
 @media (max-width: 768px) { .chart-lines { --lines-h: 200px; } }
+/* on a phone the curves take the whole width: their last values are in the legend and under the finger, their column on
+   the right took a sixth of the plot (8.12.0) */
+@media (max-width: 480px) {
+  .chart-lines-body { grid-template-columns: minmax(0, 1fr); }
+  .chart-lines-ends { display: none; }
+  .chart-lines-x { margin-right: 0; }
+}
 /* the bars: a round scale on the left, its dashed lines behind the bars, the average as a lighter dashed line;
    --bars-h is the tallest step, --bars-room the room above it for the figures. The scale's gutter is --axc characters
    of its own figures (1ch in its font) */

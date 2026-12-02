@@ -1,5 +1,19 @@
 # Changelog
 
+## 8.12.0 · 2 décembre 2026
+
+Sur un téléphone, les courbes prennent toute la largeur.
+
+- `ds.chart.lines` : sur un téléphone (480px et moins), la colonne des dernières valeurs, à droite, disparaît. Elle prenait un sixième du graphique. Ces valeurs restent dans la légende, et sous le doigt.
+- Une marque du temps qui dépasserait le bord droit se pose depuis ce bord (`.chart-lines-x span.is-end`).
+- Les marques s'espacent aussi quand le graphique a été dessiné caché, dans un onglet pas encore ouvert, et de nouveau quand sa largeur change. Avant, elles ne s'espaçaient qu'au dessin.
+- `checks/studio.js` vérifie les trois.
+
+Ce que chaque appli change en prenant la version :
+
+- Bank : sur un téléphone, ses soldes et ses entrées et sorties prennent toute la largeur de leur carte.
+- Studio, Selecta et le site : rien ne change pour eux.
+
 ## 8.11.2 · 2 décembre 2026
 
 Les marques sous une courbe gardent un pas égal.
