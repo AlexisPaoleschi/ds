@@ -1,4 +1,4 @@
-/* ds 8.8.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.9.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -2039,10 +2039,10 @@
      note, tone}]: delta, the line that compares under the figure (8.6.0, « +24 par rapport à un post habituel »), in the
      tone of its sign (« + » green, « − » red) unless tone ("good", "bad" or "mid") says otherwise; the tone colours that
      line, never the figure, which keeps its theme's colour, ink in Atelier, gold in Vitrine (8.6.0: it coloured the figure).
-   ds.verdict(holder, ratio, {words, high, low}): a judgement of a figure against the usual one, in a word: « fort » in green
-     from high (1.2), « moyen » in yellow from low (0.8), « faible » in red under it, « par rapport à un post habituel »
-     under the pointer; never « ×1,4 » (8.6.0, the study of the tiles: a word, not a ratio). words: the tall one, its word
-     larger (a post's line). null keeps its room.
+   ds.verdict(holder, ratio, {words, high, low}): a judgement of a figure against the usual one, as its ratio: « ×1,4 »,
+     in green from high (1.2), in yellow from low (0.8), in red under it; its word (« fort », « moyen », « faible ») and
+     « par rapport à un post habituel » under the pointer (8.9.0, « je préfère un ratio dans les cases à droite »: 8.6.0
+     wrote the word alone). words: the tall one, its ratio larger (a post's line). null keeps its room.
    ds.periodPick(holder, options, {value, onPick, label, tabs, key}): a period selector: buttons on a computer, the design
      system's menu on a phone (768px and less, « 1 an ▾ », the same .pill as a month's or a sort's). options: [[value,
      label]]; with tabs, a phone keeps the buttons too, the tabs that scroll sideways (.tabs.is-scroll), the lit one
@@ -2120,10 +2120,11 @@
     }
     if (ratio == null || isNaN(ratio)) return put(holder, el("span", "verdict is-none" + (o.words ? " is-tall" : "")));
     var level = ratio >= high ? "good" : ratio >= low ? "mid" : "bad";
-    // its word alone, short words as wide as each other, so that every verdict reads the same (8.6.0: « ×1,4 », its word
-    // under it in the tall one)
-    var v = el("span", "verdict is-" + level + (o.words ? " is-tall" : ""), level === "good" ? w.strong : level === "mid" ? w.average : w.weak);
-    v.title = w.against;
+    // its ratio, one decimal (« ×1,4 », « ×2 »), its colour saying the level, every box as wide as the others; its word
+    // under the pointer (8.9.0: 8.6.0 wrote the word alone)
+    var tenth = Math.round(ratio * 10);
+    var v = el("span", "verdict is-" + level + (o.words ? " is-tall" : ""), "×" + window.ds.number(tenth / 10, tenth % 10 ? 1 : 0));
+    v.title = (level === "good" ? w.strong : level === "mid" ? w.average : w.weak) + " " + w.against;
     return put(holder, v);
   }
 

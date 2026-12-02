@@ -212,7 +212,7 @@
       { label: "Dernier post", value: "1 480", unit: "likes", delta: "+240 par rapport à un post habituel", tone: "good" }]));
     var ranks = node("div", "ranks");
     // a ranking given its whole list cuts it at its first five itself (8.7.0: more without its count), « Tout voir,
-    // 8 modèles → » under it opening them all in a list sheet (8.6.0), the verdicts in a word (« fort », never « ×1,9 »)
+    // 8 modèles → » under it opening them all in a list sheet (8.6.0), the verdicts as their ratio (« ×1,9 », 8.9.0)
     var row = function (p) { return { name: p[0], href: "#", sub: p[1] + " posts", value: ds.verdict(null, p[2]) }; };
     var sheet = ds.listSheet({ parent: holder.closest(".theme") });
     ranks.append(

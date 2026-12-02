@@ -1,5 +1,19 @@
 # Changelog
 
+## 8.9.0 · 2 décembre 2026
+
+Un verdict montre son rapport (« Je préfère un ratio dans les cases à droite »).
+
+- `ds.verdict` écrit le rapport d'un chiffre à l'habituel, à un chiffre près après la virgule : « ×1,4 », « ×2 », « ×0,6 ». Sa couleur dit toujours son niveau, vert à partir de 1,2, jaune à partir de 0,8, rouge dessous. Son mot passe sous le pointeur, avec son repère : « fort par rapport à un post habituel ». Depuis 8.6.0, il n'écrivait que son mot.
+- La grande forme (`words`, la ligne d'un post) écrit son rapport plus grand ; toutes les cases d'une colonne gardent la même largeur.
+- `docs/regles.md` : seul un verdict montre un rapport ; une case garde un vrai nombre comparé à un post habituel.
+- La vitrine et `checks/studio.js` montrent et vérifient les rapports.
+
+Ce que chaque appli change en prenant la version :
+
+- Studio : « Ce qui a marché », les lignes des posts et les jours de stories montrent le rapport de chacun (« ×1,4 ») au lieu de « fort », « moyen » ou « faible ».
+- Bank, Selecta et le site : rien ne change pour eux.
+
 ## 8.8.1 · 2 décembre 2026
 
 La flèche d'une case qui ouvre quelque chose s'affiche seule sur un iPhone.

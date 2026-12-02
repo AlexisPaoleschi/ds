@@ -161,7 +161,7 @@ ligne pour la période ou le détail (`.tile`, voir [Composants](composants.md#l
 | une seule place pour la couleur | le vert et le rouge sur la ligne qui compare, quand elle juge, et cette ligne le dit aussi par son signe ou en mots ; le chiffre garde la couleur de son thème, l’encre dans Atelier, l’or dans Vitrine ; l’argent qui entre ou qui sort n’a pas de couleur ; le jaune veut dire « à vérifier » |
 | une seule façon d’écrire un écart | le signe, le nombre, puis le repère en mots : « +12 en 30 jours », « −8 % par rapport à octobre » ; zéro s’écrit « 0 » (`ds.delta`) ; un pourcentage prend une espace, « 12 % » |
 | la période toujours dite | une case suit la période choisie en haut de sa carte, ou dit la sienne sur sa ligne du bas (« en ce moment », « depuis mars 2023 ») ; une durée en entier, « 7 jours », jamais « 7j » |
-| des mots simples à la place des rapports | ni « ×1,2 », ni « médiane », ni « panier moyen » : un vrai nombre (des vues, des likes, des euros) comparé à un post habituel ; un verdict dit « fort », « moyen » ou « faible » (`ds.verdict`) |
+| des mots simples à la place des rapports | ni « ×1,2 », ni « médiane », ni « panier moyen » dans une case : un vrai nombre (des vues, des likes, des euros) comparé à un post habituel ; seul un verdict montre un rapport, « ×1,4 », dans la couleur de son niveau, son mot (« fort », « moyen », « faible ») sous le pointeur (`ds.verdict`, 8.9.0) |
 
 Une case qui s’ouvre (`.tile.is-link`) dessine sa flèche elle-même, après son titre : ses mots n’en écrivent pas.
 
