@@ -163,6 +163,29 @@ async function tools(b, base) {
   const seeOff = await see(); await p.hover(tileSel); const seeOn = await see(); await p.mouse.move(0, 0);
   assert(seeOff[0] === 'hidden' && seeOn[0] === 'visible' && seeOff[1] && seeOff[2] === seeOn[2] && seeOff[3] === seeOn[3],
     'page vitrine, la case qui filtre : pas de flèche, un œil après son titre seulement sous la souris, le titre immobile ' + JSON.stringify([seeOff, seeOn]));
+  // the arrow of a tile that opens and the eye of one that filters sit in the middle of the capitals of its title, measured
+  // on the ink (« pk l'oeil n'est pas centré avec le txt ? », 2 December 2026: they sat 0.75px low, on the small letters)
+  {
+    const q = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 4 }); await q.goto(base + '/index.html'); await q.waitForLoadState('networkidle'); await q.waitForTimeout(300);
+    const off = [];
+    for (const sel of ['#theme-atelier', '#theme-vitrine'].flatMap(t => [t + ' [data-demo-tiles] .tile.is-link:not(.is-see)', t + ' [data-demo-tiles] .tile.is-link.is-see'])) {
+      await q.hover(sel);
+      // measured on the whole tile, the arrow hanging in its margin when the word fills the label (8.14.1)
+      const box = await q.evaluate(s => { const t = document.querySelector(s).getBoundingClientRect(), dt = document.querySelector(s + ' dt').getBoundingClientRect(), a = document.querySelector(s + ' dt a').getBoundingClientRect();
+        return { top: dt.top - t.top, bottom: dt.bottom - t.top, left: dt.left - t.left, split: a.right - t.left }; }, sel);
+      const png = await q.locator(sel).screenshot();
+      off.push(await q.evaluate(async ({ b64, box }) => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data, y0 = Math.round(box.top * 4), y1 = Math.round(box.bottom * 4), x0 = Math.round(box.left * 4), cut = Math.round(box.split * 4), o = (y0 * c.width + x0) * 4;
+        const ink = (xa, xb) => { let top = -1, bot = -1; for (let y = y0; y < y1; y++) { for (let x = xa; x < xb; x++) { const i = (y * c.width + x) * 4;
+          if (Math.abs(d[i] - d[o]) + Math.abs(d[i + 1] - d[o + 1]) + Math.abs(d[i + 2] - d[o + 2]) > 120) { if (top < 0) { top = y; } bot = y; break; } } } return (top + bot) / 2; };
+        return Math.round((ink(cut + 2, c.width - 2) - ink(x0, cut)) / 4 * 100) / 100;
+      }, { b64: png.toString('base64'), box }));
+    }
+    assert(off.every(o => Math.abs(o) <= 0.5), 'page vitrine, la flèche et l’œil d’une case au milieu des capitales de son titre, Atelier puis Vitrine (écart en px) ' + JSON.stringify(off));
+    await q.close();
+  }
   // a list in its window (.sheet.is-list, 4.11.0): as high from one network to the other, 720 × 640px on a computer like every sheet, the
   // whole width on a phone; its head stays while its list scrolls
   // a card's title sits at the same place with a tool on its line or without (a button, a period list, a month's

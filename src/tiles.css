@@ -61,17 +61,23 @@
   /* a tile that opens something (Bank's Placements): .tile.is-link holding its link, a.row-link, in its label so that
      Tab reaches it; a click anywhere on the tile opens it (ds.js, as a row's) and its label turns gold on hover. It
      draws its own arrow after its title (8.6.0: the apps wrote « → » in the words), the sprite's, as a .go-link's, in
-     the colour of the title. The arrow is an inline box of no letter, so that it never goes alone to a line of its own.
+     the colour of the title. The arrow is an inline box of no letter.
      Its box is the arrow's own square, set in width and height as the chevron of a list, the room before it a margin
      (8.10.1): Safari on an iPhone painted the room of a box sized by padding alone, a bar before the arrow (« ENTRÉES▌→ »,
      8.8.1) then after it (« PLACEMENTS →▌ »).
+     Its middle is the middle of the capitals, as a tile's title is always in capitals (8.14.1): vertical-align: middle
+     took the middle of the small letters, and set the arrow and the eye 0.75px under the words.
      Figures that must show whole get smaller in .tiles.is-shrink (ds.fitFigures, ds.js). */
   .tile.is-link { cursor: pointer; }
   .tile.is-link dt::after { content: ""; display: inline-block; width: var(--ico-sm); height: var(--ico-sm); margin-left: var(--s-6);
-    vertical-align: middle; background: currentColor;
+    vertical-align: calc((1cap - var(--ico-sm)) / 2); background: currentColor;
     -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat; }
   /* in a tile's label laid out in a row (its swatch, its words), the row's gap stands before it */
   .tiles:not(.is-compact) .tile.is-link dt::after { flex: none; margin-left: 0; }
+  /* in a label of words alone (a compact tile's), the arrow takes none of the line's width, so that it never goes alone
+     to a line of its own: when a word fills the tile, it hangs in the tile's margin (8.14.1: « PLACEMENTS », in a narrow
+     Vitrine tile, sent its arrow under it); the label, the figure and the tile keep their widths */
+  .tiles.is-compact .tile.is-link dt::after { margin-right: calc(-1 * (var(--ico-sm) + var(--s-6))); }
   @media (hover: hover) { .tile.is-link:hover dt { color: var(--accent-text); } }
   /* a tile that shows only part of the list under it rather than opening somewhere else (Bank's Entrées and Sorties: only
      those operations, a second click all of them again): .tile.is-link.is-see, an eye in the arrow's place, shown only

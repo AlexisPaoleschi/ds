@@ -1,5 +1,19 @@
 # Changelog
 
+## 8.14.1 · 3 décembre 2026
+
+La flèche et l'œil d'une case sont au milieu de son titre.
+
+- La flèche d'une case qui s'ouvre (`.tile.is-link`) et l'œil d'une case qui filtre (`.is-see`) se centraient sur la hauteur des minuscules ; le titre d'une case est toujours en capitales, ils étaient 0,75px trop bas. Ils se centrent maintenant sur les capitales.
+- Dans une case compacte, la flèche ne passe plus seule à la ligne quand un mot remplit la case (« PLACEMENTS » en Vitrine, dans une case étroite) : elle ne prend plus de place dans la ligne et déborde dans la marge de la case. Le titre, le chiffre et la case gardent leur taille.
+- `checks/showcase.js` le mesure à l'encre, dans les deux thèmes.
+
+Ce que chaque appli change en prenant la version :
+
+- Bank : l'œil d'Entrées et de Sorties est centré sur le mot.
+- Selecta : les flèches de Clients et Galeries, au tableau de bord, sont centrées sur leur mot.
+- Studio et le site : rien ne change pour eux.
+
 ## 8.14.0 · 3 décembre 2026
 
 Une case qui filtre montre un œil au survol, plus de flèche.
