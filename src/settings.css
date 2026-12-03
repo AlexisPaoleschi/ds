@@ -255,6 +255,8 @@
 }
 @media (max-width: 480px) {
   :where(.settings) .wide-only { display: none; }
-  /* a long test button takes the whole width, and its words two lines inside a button's height */
-  :where(.settings) .notify-acts > .btn { flex: 1 1 100%; text-align: center; white-space: normal; }
+  /* a long test button takes the whole width, and its words two lines inside a button's height; so do the buttons that
+     end the page (« Changer mon mot de passe », « Se déconnecter », 8.14.2: they kept their own width, one on the left,
+     the other on the right, under the buttons above them that took the whole line) */
+  :where(.settings) :is(.notify-acts, .outrow) > .btn { flex: 1 1 100%; text-align: center; white-space: normal; }
 }

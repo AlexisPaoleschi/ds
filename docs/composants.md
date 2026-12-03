@@ -110,7 +110,7 @@ puis une petite ligne pour la période ou le détail. Le chiffre tient sur une l
 Ses cartes vont dans l’ordre commun (voir [Règles](regles.md#une-page-de-réglages)) : Synchros, les réglages de l’appli,
 Notifications, Connexions, Compte. `settings.html` la montre en entier.
 
-* Une ligne `.outrow` finit par son bouton (« Se déconnecter », `.btn.is-danger`), qui reste à droite quand la ligne passe à la ligne sur un téléphone.
+* Une ligne `.outrow` finit par son bouton (« Se déconnecter », `.btn.is-danger`), qui reste à droite quand la ligne passe à la ligne ; jusqu'à 480px, ses boutons prennent toute la ligne, comme ceux du test (8.14.2).
 * Les réglages d’une synchro s’ouvrent sous elle, dans la même boîte que son journal ; les réglages techniques sous « Avancé ». `ds.jobs` les dessine (voir [Fonctions](fonctions.md#une-page-de-réglages)).
 * La liste des notifications : le téléphone d’abord, puis une ligne par sorte, son interrupteur avant son nom, son niveau en mot (`.tag.notify-level` : urgent en rouge, normal en or, discret en gris), un seuil sous elle au besoin ; puis les dernières envoyées et le test. Avec une colonne d’interrupteurs par moyen (`.notify.is-cols` : « Téléphone », « Mail »), les interrupteurs en tête de la ligne, avant le nom, sous le nom de leur colonne (8.6.0 : ils étaient au bout) ; sur un téléphone, la ligne d’une sorte (`.notify-text`) et ses chiffres passent sous ses interrupteurs, sur toute la largeur (8.5.1).
 * Hors d’une page `.settings` (le formulaire de Selecta), on pose ces pièces dans un `<div class="settings">`.

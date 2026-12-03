@@ -1,5 +1,18 @@
 # Changelog
 
+## 8.14.2 · 3 décembre 2026
+
+Les boutons qui finissent la page de réglages prennent toute la ligne sur un téléphone.
+
+- Les boutons d'une ligne `.outrow` (« Changer mon mot de passe », « Se déconnecter ») gardaient leur largeur sur un téléphone : l'un à gauche, l'autre à droite, sous les boutons de test qui, eux, prenaient toute la ligne. Ils la prennent maintenant aussi, jusqu'à 480px. Sur un ordinateur, rien ne change : « Se déconnecter » reste à droite, à sa largeur.
+- `checks/showcase.js` le mesure à 360, 375 et 1280px, dans les deux thèmes.
+
+Ce que chaque appli change en prenant la version :
+
+- Selecta : « Changer mon mot de passe » et « Se déconnecter », en bas des réglages, prennent toute la ligne sur un téléphone.
+- Bank et Studio : « Se déconnecter », sous sa phrase, prend toute la ligne sur un téléphone.
+- Le site : rien ne change pour lui.
+
 ## 8.14.1 · 3 décembre 2026
 
 La flèche et l'œil d'une case sont au milieu de son titre.

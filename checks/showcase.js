@@ -325,6 +325,14 @@ async function tools(b, base) {
       + ' · ' + [...document.querySelectorAll('.wrap > section.card')].pop().querySelector('.btn:last-child').className);
     assert(wd.scroll <= w && !wd.out.length && !wd.cut.length && order === 'Synchros / Réglages de l’appli / Affichage / Notifications / Connexions / Compte · btn is-danger' && !errors.length,
       `${at}${w}px, la page de réglages dans l’ordre commun, ses réglages ouverts : rien ne dépasse ni n’est coupé ` + JSON.stringify([wd, order, errors]));
+    // the buttons that end the page (8.14.2): on a phone the whole width of their row, as the tests above them; on a
+    // computer « Se déconnecter » keeps its own width, on the right
+    const out = await q.evaluate(() => [...document.querySelectorAll('.outrow')].filter(r => r.querySelector(':scope > .btn')).map(r => {
+      const row = r.getBoundingClientRect(), b = r.querySelector(':scope > .btn:last-child').getBoundingClientRect();
+      return [Math.round(row.width - b.width), Math.round(row.right - b.right)];
+    }));
+    assert(out.length === 1 && out.every(([gap, right]) => (w < 481 ? gap === 0 : gap > 0) && right === 0),
+      `${at}${w}px, « Se déconnecter » ${w < 481 ? 'sur toute la ligne' : 'à droite, à sa largeur'} (largeur de la ligne moins le bouton, écart à droite) ` + JSON.stringify(out));
     // the fields (8.5.1): the line under a field wraps inside its field, in a card or in a sync's settings (it ran past
     // them on a phone); in a group, every box in one column and every unit after them, a long unit (« vérifications
     // ratées d'affilée », « min sans rien faire ») on one line on a computer, two at most on a phone
