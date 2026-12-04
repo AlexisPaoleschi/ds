@@ -163,6 +163,17 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(pr.tall && pr.area && pr.ref === 'prix de revient 6,05€' && pr.marks === 2 && JSON.stringify(pr.x) === '["1er oct.","15 oct.","30 oct."]' && pr.height === 180 && pr.hidden
     && tip.shown && tip.text === '30 oct. · 6,29€' && tip.inside && gone,
     'la courbe haute : son fond, son niveau en pointillé et son nom, un point par achat, son jour du milieu ; la bulle suit le pointeur, dans la courbe ' + JSON.stringify([pr, tip]));
+  // a price every 15 minutes (8.17.0): its days under the curve and in the sentence read, its day and time in the bubble
+  const pw = await p.evaluate(() => ({ x: [...document.querySelectorAll('#price-week .chart-line-x span')].map(s => s.textContent), label: priceWeek.getAttribute('aria-label') }));
+  await p.locator('#price-week').scrollIntoViewIfNeeded();
+  const wplot = await p.locator('#price-week .chart-line-plot').boundingBox();
+  await p.mouse.move(wplot.x + 1, wplot.y + wplot.height / 2);
+  const wfirst = await p.evaluate(() => document.querySelector('#price-week .chart-tip').textContent);
+  await p.mouse.move(wplot.x + wplot.width - 1, wplot.y + wplot.height / 2);
+  const wlast = await p.evaluate(() => document.querySelector('#price-week .chart-tip').textContent);
+  await p.mouse.move(0, 0);
+  assert(JSON.stringify(pw.x) === '["2 nov.","4 nov.","6 nov."]' && /^Courbe du 2 nov\. au 6 nov\. : /.test(pw.label) && wfirst === '2 nov. à 9h00 · 6,10€' && wlast === '6 nov. à 17h30 · 6,27€',
+    'un cours toutes les 15 minutes : ses jours sous la courbe et dans la phrase lue, le jour et l’heure dans la bulle ' + JSON.stringify([pw, wfirst, wlast]));
   // floor: the scale goes down to 0, the level (Bank's margin) above it at its true height
   const fl = await p.evaluate(() => {
     const h = document.createElement('div'); h.style.maxWidth = '600px'; document.body.appendChild(h);

@@ -1,5 +1,17 @@
 # Changelog
 
+## 8.17.0 · 4 décembre 2026
+
+Une courbe peut avoir un point toutes les 15 minutes, comme le cours d'une action dans l'app Bourse de l'iPhone.
+
+- `ds.chart.line` : un point peut porter son heure (`x` vaut « 2026-11-05T09:00+01:00 »). Sous la courbe et dans la phrase lue, on trouve son jour ; sous le pointeur ou le doigt, son jour et son heure (« 5 nov. à 9h00 · 6,10€ »). Une page qui donne `formatDay` garde la sienne partout.
+- La vitrine le montre avec le cours d'une action sur une semaine ; `checks/studio.js` le vérifie.
+
+Ce que chaque appli change en prenant la version :
+
+- Bank : la courbe d'une action sur 7 jours a son cours toutes les 15 minutes, et sur un mois toutes les 30 minutes, au lieu d'un cours par jour.
+- Studio, Selecta et le site : rien ne change pour eux.
+
 ## 8.16.1 · 4 décembre 2026
 
 - Le lien d'une icône à côté d'un nom (`a.icon-link`) ne rend plus sa ligne plus haute : son fond, sous le pointeur, déborde sur la ligne au lieu de l'agrandir. Studio : dans les tableaux des modèles et des photographes, une ligne avec les icônes des réseaux fait la même hauteur qu'une ligne sans (29 px au lieu de 31). Bank, Selecta et le site : rien ne change pour eux.

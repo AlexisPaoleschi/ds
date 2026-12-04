@@ -3,7 +3,9 @@
    name (color: "--c-bleu") and set as --n on the chart; the lines, labels and grounds come from the theme.
    ds.chart.line(holder, points, {color, formatDay, format, tall, area, ref, floor, marks, hover, now, nowLabel}): a curve, its highest and lowest
      values on its right, its first and last days under it. points: [{x: "2026-11-09", v: 1240}]; formatDay(x) and format(v)
-     write them (a short date and a figure by default). Tall, a chart of its own (a share's price): taller, its middle
+     write them (a short date and a figure by default). A point may hold its time of day (8.17.0, a share's price every
+     15 minutes: x "2026-11-05T09:00+01:00"): its day under the curve, its day and time under the pointer (« 5 nov. à
+     9h00 »). Tall, a chart of its own (a share's price): taller, its middle
      day under it too; area fills its ground; ref: {v, label} a dashed level with its name (a cost price); floor: the
      lowest value the scale goes down to (0 for a balance), the level then at its true height above it; marks:
      [{x, label}] a dot on each day given (purchases), its label on hover; hover: the day and value under the pointer or
@@ -55,7 +57,7 @@
   // a figure and its word, agreeing (« 1 barre », « 0 jour », « 0 days »): ds.count, from ds.js, which this file follows
   function count(n, one, many) { return window.ds.count(n, one, many); }
   var WORDS = _.table({
-    fr: { none: "rien", one: "1", many: function (n) { return n + " et plus"; }, live: "en cours",
+    fr: { none: "rien", one: "1", at: " à ", many: function (n) { return n + " et plus"; }, live: "en cours",
           line: function (a) { return "Courbe du " + a.from + " au " + a.to + " : de " + a.first + " à " + a.last + ", au plus haut " + a.hi + ", au plus bas " + a.lo + "."; },
           lines: function (a) { return count(a.n, "courbe") + " du " + a.from + " au " + a.to + ", au " + a.to + " : " + a.lasts + "."; },
           off: "masqué", hide: function (x) { return "Masquer " + x; }, show: function (x) { return "Afficher " + x; },
@@ -64,7 +66,7 @@
           heat: function (a) { return "Du " + a.from + " au " + a.to + " : " + count(a.days, "jour") + " avec au moins " + a.one + (a.many ? ", dont " + a.many + " avec " + a.two + " et plus" : "") + (a.best ? " ; le plus chargé, le " + a.best + " (" + a.bestN + ")" : "") + "."; },
           spark: function (a) { return count(a.n, "valeur") + ", de " + a.lo + " à " + a.hi + ", la dernière " + a.last + "."; },
           donut: function (a) { return "Total " + a.total + " en " + count(a.n, "part") + " : " + a.parts + "."; } },
-    en: { none: "none", one: "1", many: function (n) { return n + " or more"; }, live: "running",
+    en: { none: "none", one: "1", at: " at ", many: function (n) { return n + " or more"; }, live: "running",
           line: function (a) { return "Curve from " + a.from + " to " + a.to + ": from " + a.first + " to " + a.last + ", highest " + a.hi + ", lowest " + a.lo + "."; },
           lines: function (a) { return count(a.n, "curve") + " from " + a.from + " to " + a.to + ", on " + a.to + ": " + a.lasts + "."; },
           off: "hidden", hide: function (x) { return "Hide " + x; }, show: function (x) { return "Show " + x; },
@@ -106,7 +108,10 @@
     o = o || {};
     var pts = (points || []).filter(function (p) { return p && typeof p.v === "number"; });
     if (pts.length < 2) return put(holder, null);
-    var label = o.formatDay || function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x) ? window.ds.date(x, "day") : String(x); };
+    // a point's day; one that holds its time of day (8.17.0) says its day under the curve, its day and time under the pointer
+    var timed = function (x) { return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x); };
+    var label = o.formatDay || function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x) || timed(x) ? window.ds.date(x, "day") : String(x); };
+    var when = o.formatDay || function (x) { return timed(x) ? window.ds.date(x, "day") + words().at + window.ds.time(x) : label(x); };
     var value = o.format || num;
     var ref = o.ref && typeof o.ref.v === "number" ? o.ref : null;
     var vals = pts.map(function (p) { return p.v; }), all = ref ? vals.concat([ref.v]) : vals;
@@ -168,7 +173,7 @@
         var i = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (pts.length - 1));
         cur.style.left = X(i) + "%";
         at(dot, i, pts[i].v);
-        tip.textContent = label(pts[i].x) + " · " + value(pts[i].v);
+        tip.textContent = when(pts[i].x) + " · " + value(pts[i].v);
         cur.hidden = dot.hidden = tip.hidden = false;
         // the bubble stays within the chart
         var w = tip.offsetWidth, x = X(i) / 100 * r.width;

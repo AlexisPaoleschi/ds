@@ -83,6 +83,21 @@
     ds.chart.line(holder, pts, { tall: true, area: true, hover: true, marks: marks, ref: { v: 5.56, label: "prix de revient 5,56€" },
       format: function (x) { return ds.number(x, 3) + "€"; } });
   });
+  /* a share's price over its last five sessions, every 15 minutes from 9:00 to 17:30 (Paris time, its offset that day):
+     its days under the curve, the day and time under the finger (8.17.0) */
+  each("price-week", function (holder) {
+    var pts = [], v = 6.2, days = [];
+    for (var n = -1; days.length < 5; n--) { var k = addDays(today, n), wd = new Date(k + "T12:00:00Z").getUTCDay(); if (wd > 0 && wd < 6) days.unshift(k); }
+    days.forEach(function (k, d) {
+      var off = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", timeZoneName: "longOffset" }).formatToParts(new Date(k + "T12:00:00Z"))
+        .filter(function (p) { return p.type === "timeZoneName"; })[0].value.replace("GMT", "") || "+00:00";
+      for (var i = 0; i < 35; i++) {
+        v = Math.max(5, v * (1 + (rnd(d * 35 + i + 3) - 0.49) * 0.004));
+        pts.push({ x: k + "T" + String(9 + Math.floor(i / 4)).padStart(2, "0") + ":" + String(i % 4 * 15).padStart(2, "0") + off, v: Math.round(v * 1000) / 1000 });
+      }
+    });
+    ds.chart.line(holder, pts, { tall: true, area: true, hover: true, format: function (x) { return ds.number(x, 3) + "€"; } });
+  });
   // a month's balance (Bank's bills account): as it was up to today, then as it should go, each thing to come a dot
   // (a month around today, two weeks before it and two after, so that today is never the last day: on the last day of a
   // month the calendar month had nothing ahead, and the « aujourd’hui » rule did not show)

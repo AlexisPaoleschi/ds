@@ -6,6 +6,7 @@
   <div id="cal"></div>
   <dl class="tiles"><div class="tile" style="--n:var(--c-bleu)"><dt><i></i>Patreon</dt><dd>1 240</dd><div id="line"></div></div></dl>
   <div id="price" style="max-width: 600px"></div>
+  <div id="price-week" style="max-width: 600px"></div>
   <div id="ahead" style="max-width: 600px; margin-top: 40px"></div>
   <div id="line-none"></div>
   <div id="bars"></div>
@@ -50,6 +51,11 @@
     // tall, a share's price: its cost price, two purchases, the day and value under the pointer
     window.price = ds.chart.line(document.getElementById("price"), pts.map(p => ({ x: p.x, v: p.v / 200 })), { tall: true, area: true, hover: true,
       ref: { v: 6.05, label: "prix de revient 6,05€" }, marks: [{ x: "2026-10-05", label: "achat" }, { x: "2026-10-20", label: "achat" }], format: v => ds.number(v, 2) + "€" });
+    // a price every 15 minutes, from 9:00 to 17:30, from Monday 2 to Friday 6 November 2026 (8.17.0)
+    const week = [];
+    for (const d of ["02", "03", "04", "05", "06"])
+      for (let i = 0; i < 35; i++) week.push({ x: `2026-11-${d}T${String(9 + Math.floor(i / 4)).padStart(2, "0")}:${String(i % 4 * 15).padStart(2, "0")}+01:00`, v: 6.1 + week.length / 1000 });
+    window.priceWeek = ds.chart.line(document.getElementById("price-week"), week, { tall: true, area: true, hover: true, format: v => ds.number(v, 2) + "€" });
     // a month's balance: as it was up to the 12th, then as it should go, the margin dashed
     window.ahead = ds.chart.line(document.getElementById("ahead"), pts.map((p, i) => ({ x: p.x, v: 3000 - i * 60 })), { tall: true, area: true,
       now: "2026-10-12", nowLabel: "aujourd’hui", ref: { v: 100, label: "marge 100€" } });
