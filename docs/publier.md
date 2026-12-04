@@ -53,7 +53,7 @@ for c in checks/*.js; do node "$c"; done
 * Son message finit par le numéro entre parenthèses, « (5.19.2) ». Le reste suit les [Consignes pour Claude](../CLAUDE.md#commits).
 * Une retouche de la vitrine qui ne publie rien fait son propre commit, sans numéro.
 * À chaque poussée sur `main`, `.github/workflows/tag.yml` pose le tag `vX.Y.Z` sur le commit qui a publié la version.
-* Quand il pose le tag de la version du moment, il l'annonce sur mon iPhone, en silence, avec la première ligne de son CHANGELOG (les secrets `PUSHOVER_USER` et `PUSHOVER_TOKEN` du dépôt, l'appli « Deploy »).
+* Quand il pose le tag de la version du moment, il l'annonce sur mon iPhone, en silence, avec la première ligne de son CHANGELOG et le lien « Ouvrir la vitrine du design system » (les secrets `PUSHOVER_USER` et `PUSHOVER_TOKEN` du dépôt, l'appli « Deploy »).
 
 ## La copie dans les applis
 

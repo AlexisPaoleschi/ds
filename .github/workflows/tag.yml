@@ -49,4 +49,4 @@ jobs:
             --form-string "token=$PUSHOVER_TOKEN" --form-string "user=$PUSHOVER_USER" \
             --form-string "title=Design system $VERSION publié" --form-string "message=$line" \
             --form-string "priority=-1" --form-string "url=https://alexispaoleschi-ds.onrender.com" \
-            --form-string "url_title=Voir la vitrine"
+            --form-string "url_title=Ouvrir la vitrine du design system"
