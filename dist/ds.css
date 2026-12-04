@@ -1,4 +1,4 @@
-/* ds 8.16.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.16.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -474,8 +474,9 @@
 /* its second line, in small under it (a linked operation's kind, 4.25.0): <a class="link">Le nom<small>remboursement</small></a> */
   a.link > small { display: block; color: var(--faint); font-size: var(--type-caption-size); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
 /* a quiet link of one icon beside a name (a person's profile on a network, 4.25.0): faint, gold on a gold ground under
-   the pointer or the focus, its icon the small one: <a class="icon-link" href="…" aria-label="…"><svg class="ico">… */
-  a.icon-link { display: inline-flex; padding: var(--s-2); border-radius: var(--r-s); color: var(--faint); }
+   the pointer or the focus, its icon the small one: <a class="icon-link" href="…" aria-label="…"><svg class="ico">…
+   Its ground spills over the line instead of making it taller (8.16.1): a table row with profiles is as high as one without. */
+  a.icon-link { display: inline-flex; margin-block: calc(-1 * var(--s-2)); padding: var(--s-2); border-radius: var(--r-s); color: var(--faint); }
   a.icon-link:focus-visible { color: var(--accent); background: var(--accent-soft); }
   @media (hover: hover) { a.icon-link:hover { color: var(--accent); background: var(--accent-soft); } }
   a.icon-link .ico { width: var(--ico-sm); height: var(--ico-sm); }

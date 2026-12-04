@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.16.1 · 4 décembre 2026
+
+- Le lien d'une icône à côté d'un nom (`a.icon-link`) ne rend plus sa ligne plus haute : son fond, sous le pointeur, déborde sur la ligne au lieu de l'agrandir. Studio : dans les tableaux des modèles et des photographes, une ligne avec les icônes des réseaux fait la même hauteur qu'une ligne sans (29 px au lieu de 31). Bank, Selecta et le site : rien ne change pour eux.
+
 ## 8.16.0 · 4 décembre 2026
 
 Un onglet où quelque chose attend porte le point d'or, construit par `ds.tabs`.
