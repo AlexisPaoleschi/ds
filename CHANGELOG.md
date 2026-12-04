@@ -1,5 +1,17 @@
 # Changelog
 
+## 8.16.0 · 4 décembre 2026
+
+Un onglet où quelque chose attend porte le point d'or, construit par `ds.tabs`.
+
+- `ds.tabs(holder, items, {dots})` : `dots` donne, pour la clé d'un onglet, ce qui l'attend (« 2 posts sans modèle »). L'onglet porte alors le point d'or (`.tabn`), ces mots au survol ; dans une barre d'onglets à icônes (`bar`), son nom devient « Analyse, 2 posts sans modèle » pour un lecteur d'écran. Les autres onglets ne changent pas.
+- La vitrine le montre sur les onglets construits (Instagram) ; `checks/kit.js` le vérifie, dans les deux sortes d'onglets.
+
+Ce que chaque appli change en prenant la version :
+
+- Studio : l'onglet d'un réseau où un post n'a ni modèle ni photographe porte le point d'or, et l'onglet Analyse du haut aussi.
+- Bank, Selecta et le site : rien ne change pour eux.
+
 ## 8.15.0 · 4 décembre 2026
 
 Les groupes de colonnes d'un tableau se voient : leurs colonnes ensemble, chaque groupe à part.

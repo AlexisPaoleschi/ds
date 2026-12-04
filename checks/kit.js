@@ -237,6 +237,16 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       ds.tabs(null, [['x', 'Vues', 'eye']], { value: 'x', bar: true }).querySelector('.tab-label').textContent]; });
   assert(same(r, ['tablist', ['false:-1', 'false:-1', 'true:0'], ['b', 'c'], 'c', 1, 'Vues']), 'ds.tabs: one tab list, the chosen one reached by Tab, the arrows and End choose', r);
 
+  // a tab where something waits: the gold dot, what waits on hover and in the bar tab's name; the others have none
+  r = await p.evaluate(() => {
+    const plain = ds.tabs(null, [['x', 'X'], ['b', 'Bluesky']], { value: 'b', dots: { x: '2 posts sans modèle' } });
+    const bar = ds.tabs(null, [['a', 'Agenda', 'cal'], ['n', 'Analyse', 'rise']], { value: 'a', bar: true, dots: { n: '2 posts sans modèle' } });
+    const dot = (nav, v) => { const i = nav.querySelector('[data-v="' + v + '"] i.tabn'); return i ? [i.getAttribute('role'), i.title, i.getAttribute('aria-label')] : null; };
+    return [dot(plain, 'x'), dot(plain, 'b'), dot(bar, 'n'), bar.querySelector('[data-v="n"]').getAttribute('aria-label'), bar.querySelector('[data-v="a"]').getAttribute('aria-label'),
+      plain.querySelectorAll('.tabn').length + bar.querySelectorAll('.tabn').length]; });
+  assert(same(r, [['img', '2 posts sans modèle', '2 posts sans modèle'], null, ['img', '2 posts sans modèle', '2 posts sans modèle'], 'Analyse, 2 posts sans modèle', 'Agenda', 2]),
+    'ds.tabs: the dot of a tab where something waits, said in its name', r);
+
   r = await p.evaluate(() => { const m = ds.meter(30, 120, { label: '25 %', color: '--c-vert' }); const l = ds.legend([{ label: 'Payé', value: '12€' }, { label: 'Reste', value: '3€', open: true }]);
     return [m.className, m.getAttribute('aria-label'), m.firstChild.style.width, m.style.getPropertyValue('--n').trim(), ds.meter.html(50, 200), l.children.length, l.querySelector('.is-open') !== null, ds.legend.html([{ label: 'A', value: 1 }]),
       ds.median([3, 1, 2]), ds.median([4, 1, 3, 2]), ds.median([]), ds.mean([1, 2, 'x', 3]), ds.ico.html('eye')]; });

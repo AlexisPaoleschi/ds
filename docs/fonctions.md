@@ -47,6 +47,7 @@ Les plus utilisées :
 * `ds.toast({type, text, action, duration, key})` : la bulle, de type `good`, `info`, `busy` ou `bad`. Une même `key` la change au lieu d’en ajouter une.
 * `ds.confirm({title, text, ok, danger, value, placeholder, inputmode, autocomplete, maxlength, check})` répond par une promesse. Elle remplace `confirm()` et `prompt()`.
 * `ds.number` et `ds.money` prennent `{decimals}`, `{min, max}` et `{signed}` ; `ds.percent(part, {decimals, signed})` écrit « 12 % » ; `ds.time(t, {pad})` « 9h05 ».
+* `ds.tabs(holder, items, {value, bar, scroll, cls, key, label, dots, onPick})` : des onglets, chaque élément `[clé, nom, icône]`. `dots: {clé: "2 posts sans modèle"}` met le point d’or sur l’onglet où quelque chose attend, ces mots au survol et dans son nom (8.16.0).
 * `ds.delta(n, {format, invert})` écrit un écart signé dans son ton : « +12 » en vert, « −3 » en rouge, « 0 » sans ton (8.6.0 : « ±0 », que l’étude des cases écarte).
 * Les dates en mots, à l’heure de Paris (voir plus bas) : `ds.when`, `ds.ago`, `ds.soon`, `ds.date`, et les durées : `ds.duration`, `ds.every`, `ds.since`.
 * `ds.foldCard(card, key, {open})` fait du titre d’une carte le bouton qui la plie ; l’appareil s’en souvient comme d’un `details.fold`.

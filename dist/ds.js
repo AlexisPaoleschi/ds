@@ -1,4 +1,4 @@
-/* ds 8.15.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.16.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The core every bundle of ds starts with (ds.js, ds-photo.js, ds-site.js): the small helpers its modules share, written
    once. A page that links several bundles keeps the first core, so that its listeners are wired once.
    Public: ds.h(tag, attrs, kids) builds a node: attrs.class, attrs.text, attrs.style, on… as real listeners (an inline
@@ -1245,9 +1245,13 @@
     function pick(v) { if (o.onPick) o.onPick(v); }
     (items || []).forEach(function (x) {
       var on = String(x[0]) === String(o.value);
+      /* o.dots ({key: what waits}): a tab where something waits carries the gold dot (.tabn), what waits on hover and read
+         with the tab's name (8.16.0) */
+      var wait = o.dots ? o.dots[x[0]] : null, name = wait ? x[1] + ", " + wait : x[1];
+      var dot = wait ? h("i", { class: "tabn", role: "img", "aria-label": wait, title: wait }) : null;
       nav.append(h("button", { type: "button", role: "tab", "aria-selected": on ? "true" : "false", tabindex: on ? null : "-1", "data-v": String(x[0]),
-        title: o.bar ? x[1] : null, "aria-label": o.bar ? x[1] : null, onclick: function () { if (!on) pick(x[0]); } },
-        o.bar ? [x[2] ? ds.ico(x[2]) : null, h("span", { class: "tab-label", text: x[1] })] : [x[2] ? ds.ico(x[2]) : null, x[1]]));
+        title: o.bar ? name : null, "aria-label": o.bar ? name : null, onclick: function () { if (!on) pick(x[0]); } },
+        o.bar ? [x[2] ? ds.ico(x[2]) : null, h("span", { class: "tab-label", text: x[1] }), dot] : [x[2] ? ds.ico(x[2]) : null, x[1], dot]));
     });
     // none chosen: the first can still be reached with Tab
     if (!nav.querySelector('[aria-selected="true"]') && nav.firstElementChild) nav.firstElementChild.removeAttribute("tabindex");

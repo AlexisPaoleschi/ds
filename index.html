@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const theme = col.dataset.theme, $ = sel => col.querySelector(sel), id = name => col.querySelector("#" + name + "-" + theme);
     $('[data-kit="relative"]').textContent = ds.date(ds.day.add(today, 3), "relative");
     $('[data-kit="heading"]').textContent = ds.date(ds.day.add(today, -1), "heading") + " · " + ds.date("2026-11-06", "heading");
-    let tab = "x"; const tabs = () => ds.tabs($('[data-build="tabs"]'), [["x", "X"], ["bsky", "Bluesky"], ["ig", "Instagram"]], { value: tab, onPick: v => { tab = v; tabs(); } }); tabs();
+    let tab = "x"; const tabs = () => ds.tabs($('[data-build="tabs"]'), [["x", "X"], ["bsky", "Bluesky"], ["ig", "Instagram"]], { value: tab, dots: { ig: "2 posts sans modèle" }, onPick: v => { tab = v; tabs(); } }); tabs();
     ds.tiles($('[data-build="tiles"]'), [{ label: "Abonnés", color: "--c-bleu", swatch: true, value: "1 234", unit: "payants", delta: "+12 en 7 jours", tone: "good", note: "@lea ↗", href: "https://x.com" },
       { label: "Ventes", value: "57", delta: "−8 par rapport à octobre", tone: "bad", note: "en novembre" }, { label: "Paliers", value: "3", kids: [ds.h("ul", { class: "tile-list" }, [ds.h("li", {}, [ds.h("span", { text: "Soutien" }), ds.h("b", { text: "12" })]), ds.h("li", {}, [ds.h("span", { text: "Collection" }), ds.h("b", { text: "4" })])])] }]);
     $('[data-build="meter"]').append(ds.meter(640, 1000, { label: "64 %" }), ds.legend([{ label: "Payé", value: "640€" }, { label: "À venir", value: "360€", open: true }]));
@@ -459,7 +459,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="sheet is-list" data-studio="listsheet" hidden><div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Les posts d’Irina"><button class="sheet-close" type="button" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><div class="sheet-head"><p class="sheet-sub">Tous les posts</p><h2 class="sheet-t">Irina</h2><span data-studio="listnets"></span><h4 class="sect is-ruled">Du plus récent au plus ancien</h4></div><div class="sheet-list"><ul class="rows" data-studio="listrows"></ul></div></div></div>
     </div>
     <div class="card demo-flow" id="build-demo"><h3 class="ct">Des pièces que ds construit</h3>
-      <p class="note">Les onglets, les cases, les chiffres en ligne, la barre et sa légende, que chaque appli écrivait à la main. <code class="k">ds.card</code><code class="k">ds.tile</code><code class="k">ds.tiles</code><code class="k">ds.tabs</code><code class="k">ds.meter</code><code class="k">ds.legend</code></p>
+      <p class="note">Les onglets (le point d’or sur celui où quelque chose attend, <code class="k">dots</code>), les cases, les chiffres en ligne, la barre et sa légende, que chaque appli écrivait à la main. <code class="k">ds.card</code><code class="k">ds.tile</code><code class="k">ds.tiles</code><code class="k">ds.tabs</code><code class="k">ds.meter</code><code class="k">ds.legend</code></p>
       <div data-build="tabs"></div>
       <div data-build="tiles"></div>
       <div class="stats"><div class="stat"><span class="stat-value">120</span><span class="stat-label">Photos</span></div><div class="stat is-accent"><span class="stat-value">34<span class="stat-unit">sur 40</span></span><span class="stat-label">Sélectionnées</span></div><div class="stat"><span class="stat-value">6<span class="stat-unit">photos</span></span><span class="stat-label">Encore possibles</span></div></div>
