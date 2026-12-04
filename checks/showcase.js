@@ -243,6 +243,16 @@ async function tools(b, base) {
     assert(ok, `page vitrine, une liste dans sa fenêtre (${w}px) : même hauteur d’un réseau à l’autre, son haut reste quand sa liste défile, ${w === 1440 ? '720px de large, 640px de haut' : 'toute la largeur'}, ses réseaux en onglets sur une ligne qui défile, le choisi en vue ` + JSON.stringify([a1, a2, a3, nets, seen]));
     if (q !== p) await q.close();
   }
+  // a table's column groups (8.15.0): each group apart from the one before (40px more than between two of its columns),
+  // the line under each group's name ending before the next one's begins, and the table at its own width, not the page's
+  const cg = await p.evaluate(c => { const t = document.querySelector(c + '[data-tools="colgroups"]'), heads = [...t.querySelectorAll('thead tr.is-group th.tbl-colgroup-start')];
+    const pad = el => parseFloat(getComputedStyle(el).paddingLeft), line = th => { const r = th.getBoundingClientRect(), a = getComputedStyle(th, '::after'); return [r.left + parseFloat(a.left), r.right - parseFloat(a.right)]; };
+    const lines = heads.map(line), cells = [...t.querySelectorAll('tbody tr:first-child td')];
+    return { lines: lines.map(l => l.map(Math.round)), apart: lines.slice(1).map((l, i) => Math.round(l[0] - lines[i][1])), starts: cells.filter(td => td.classList.contains('tbl-colgroup-start')).map(pad),
+      others: cells.filter(td => !td.classList.contains('tbl-colgroup-start')).map(pad), fit: (() => { const w = t.parentElement, was = w.style.width; w.style.width = '2000px'; const f = t.getBoundingClientRect().width < 1000; w.style.width = was; return f; })(),
+      words: heads.map(th => { const r = document.createRange(); r.selectNodeContents(th); return Math.round(r.getBoundingClientRect().left - line(th)[0]); }) }; }, col);
+  assert(cg.lines.length === 3 && cg.apart.every(g => g >= 60) && cg.starts.every(x => x === 40) && cg.others.every(x => x === 0) && cg.words.every(x => x === 0) && cg.fit,
+    'page vitrine, les groupes de colonnes d’un tableau : chacun à part du précédent, son trait de son premier mot à sa dernière colonne, coupé avant le suivant, le tableau à sa largeur ' + JSON.stringify(cg));
   // the live feed: linked, an event received, then stopped
   await p.click(col + '[data-tools="stream"]');
   await p.waitForFunction(c => /Reçu\u00a0: Bonjour/.test(document.querySelector(c + '[data-tools="streamed"]').textContent), col, { timeout: 5000 }).catch(() => {});

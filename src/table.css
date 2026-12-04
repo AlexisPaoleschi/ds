@@ -73,11 +73,19 @@
   .tbl th .sort:hover, .tbl th[aria-sort="ascending"] .sort, .tbl th[aria-sort="descending"] .sort { color: var(--ink); }
   /* the arrow's room is kept in every title, so that the columns do not move when another one sorts */
   .tbl th .sort::after { content: "\00a0"; content: "\00a0" / ""; display: inline-block; min-width: 0.75em; }
-  /* a row of column groups over the titles (Studio's « Dernière publication », « Visibilité », « Argent »): quieter, one
-     continuous line under it over every column but the first (the names), an unnamed group included, the titles under
-     it a little apart */
+  /* a row of column groups over the titles (Studio's « Dernière publication », « Vues et likes par post », « Argent »):
+     quieter, the titles under it a little apart. The first cell of each group, in every row, is .tbl-colgroup-start: the
+     group stands apart from the one before it (--s-40 more), and its name has its own line under it, from its first
+     word to its last column, broken where the next group begins; an unnamed group has none. Its columns keep together:
+     the table takes its own width, not the page's, the room left going to its right (8.15.0: « 3 groupes de colonnes »,
+     the four columns of a group close, the groups apart) */
+  .tbl:has(> thead > tr.is-group) { width: auto; --tbl-cell-end: var(--s-8); --tbl-colgroup-start: calc(var(--s-8) + var(--s-40)); }
+  .tbl.is-dense:has(> thead > tr.is-group) { --tbl-cell-end: var(--s-20); --tbl-colgroup-start: var(--s-40); }
+  .tbl.is-dense:has(> thead > tr.is-group) :is(th, td) { padding-right: var(--tbl-cell-end); }
+  .tbl:has(> thead > tr.is-group) :is(th, td).tbl-colgroup-start { padding-left: var(--tbl-colgroup-start); }
   .tbl thead tr.is-group th { padding-bottom: var(--s-6); border-bottom: 0; color: var(--dim); }
-  .tbl thead tr.is-group th:not(:first-child) { border-bottom: 1px solid var(--line); }
+  .tbl thead tr.is-group th.tbl-colgroup-start:not(:empty) { position: relative; }
+  .tbl thead tr.is-group th.tbl-colgroup-start:not(:empty)::after { content: ""; position: absolute; left: var(--tbl-colgroup-start); right: var(--tbl-cell-end); bottom: 0; border-bottom: 1px solid var(--line); }
   .tbl thead tr.is-group + tr th { padding-top: var(--s-8); }
   /* over figures, the arrow goes before the title, whose words stay in line with the figures under it */
   .tbl th.is-num .sort { flex-direction: row-reverse; }

@@ -1,5 +1,19 @@
 # Changelog
 
+## 8.15.0 · 4 décembre 2026
+
+Les groupes de colonnes d'un tableau se voient : leurs colonnes ensemble, chaque groupe à part.
+
+- La première cellule de chaque groupe, dans chaque ligne, porte `.tbl-colgroup-start` : le groupe s'écarte de celui d'avant (40px de plus qu'entre deux de ses colonnes).
+- Le nom d'un groupe a son propre trait, de son premier mot à sa dernière colonne, coupé là où commence le suivant. L'ancien trait continu, sur toutes les colonnes sauf la première, disparaît ; un groupe sans nom n'a pas de trait.
+- Un tableau qui a des groupes de colonnes (`thead tr.is-group`) prend sa propre largeur, plus celle de la page : ses colonnes restent proches, la place qui reste va à sa droite. Dans un tableau serré (`.is-dense`), 20px séparent deux colonnes d'un groupe.
+- La vitrine le montre sur le tableau serré (trois groupes) ; `checks/showcase.js` le mesure.
+
+Ce que chaque appli change en prenant la version :
+
+- Studio : les tableaux Modèles et Photographes passent à trois groupes, Dernière publication, Vues et likes par post, Argent, chacun à part.
+- Bank, Selecta et le site : rien ne change pour eux.
+
 ## 8.14.2 · 3 décembre 2026
 
 Les boutons qui finissent la page de réglages prennent toute la ligne sur un téléphone.
