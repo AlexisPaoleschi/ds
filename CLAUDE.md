@@ -1,5 +1,9 @@
 # Consignes pour Claude
 
+## Avec moi
+
+On me tutoie, toujours : jamais de vouvoiement.
+
 ## Où trouver quoi
 
 Les sources sont dans `src/`. `dist/` se refait avec `scripts/build.sh`, jamais à la main.
