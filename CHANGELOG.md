@@ -1,5 +1,19 @@
 # Changelog
 
+## 8.21.0 · 6 décembre 2026
+
+Deux retouches demandées sur l'outil des workshops, pour toutes les applis.
+
+- Les boutons d'une fenêtre (`.sheet-acts`) se placent en bas à droite, « Enregistrer » dans le coin, comme ceux d'une question (`ds.confirm`) et de la barre des réglages. Une suppression mise en premier (`.btn.is-danger`) reste seule à gauche, loin d'eux. Sur un téléphone, rien ne change : les boutons se partagent toujours la largeur.
+- Un tableau ou une liste juste sous un message durable (`.msg + .tbl-wrap`, `.tbl` ou `ul.rows`) en reste séparé de 16 px, au lieu que ses titres touchent le cadre du message.
+- La vitrine montre la suppression à gauche dans le petit formulaire, et un message au-dessus d'un tableau (« Le partage »).
+
+Ce que chaque appli change en prenant la version :
+
+- L'outil des workshops : ses fenêtres ont leurs boutons à droite et « Supprimer » à gauche ; « Le partage » laisse de l'air sous son message.
+- Bank : la fenêtre d'un voyage n'a plus besoin de sa propre règle (`.tr-actions`) pour mettre « Supprimer le voyage » à gauche et « Enregistrer » à droite.
+- Studio, Selecta et le site : rien. Leurs fenêtres n'ont pas de boutons d'enregistrement, et aucun message n'y est suivi d'un tableau.
+
 ## 8.20.0 · 6 décembre 2026
 
 Sur un téléphone, l'outil des workshops gagne de la place dans ses fenêtres et sa couverture.

@@ -471,12 +471,12 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <div class="card"><h3 class="ct">Un petit formulaire dans sa fenêtre <button class="btn is-act ct-tools" type="button" data-studio="fitopen">Ouvrir la formule</button></h3>
       <p class="spec-k"><code>.sheet.is-fit</code></p>
-      <p class="note">Une fenêtre dont les champs ne changent pas pendant qu’elle est ouverte prend la hauteur de ce qu’elle montre, jamais plus que la fenêtre habituelle&nbsp;: pas de grand vide sous ses boutons.</p>
+      <p class="note">Une fenêtre dont les champs ne changent pas pendant qu’elle est ouverte prend la hauteur de ce qu’elle montre, jamais plus que la fenêtre habituelle&nbsp;: pas de grand vide sous ses boutons. Ses boutons sont en bas à droite, «&nbsp;Enregistrer&nbsp;» dans le coin&nbsp;; «&nbsp;Supprimer&nbsp;», mis en premier, reste seul à gauche.</p>
       <div class="sheet is-fit" data-studio="fitsheet" hidden><div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Photographe 1:1"><button class="sheet-close" type="button" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
         <p class="sheet-sub">Corse 2027 · Formules</p><h2 class="sheet-t">Photographe 1:1</h2>
         <div class="field-group"><label class="field-label is-required" for="fit-name">Nom</label><input id="fit-name" type="text" value="Photographe 1:1" required></div>
         <div class="field-group"><label class="field-label" for="fit-seats">Places</label><span class="field-with-unit"><input id="fit-seats" type="text" inputmode="decimal" value="12" aria-describedby="fit-u"><span class="field-unit" id="fit-u">places</span></span></div>
-        <div class="sheet-acts"><button class="btn" type="button" data-studio="fitclose">Annuler</button><button class="btn is-save" type="button" data-studio="fitclose">Enregistrer</button></div>
+        <div class="sheet-acts"><button class="btn is-danger" type="button" data-studio="fitclose"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Supprimer</button><button class="btn" type="button" data-studio="fitclose">Annuler</button><button class="btn is-save" type="button" data-studio="fitclose">Enregistrer</button></div>
       </div></div>
     </div>
     <div class="card demo-flow" id="build-demo"><h3 class="ct">Des pièces que ds construit</h3>
@@ -563,6 +563,13 @@ document.addEventListener("DOMContentLoaded", () => {
     <p class="spec-k">Un message qui reste&nbsp;: réussi, puis en échec <code>.msg</code></p>
     <div class="msg is-good"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span class="txt"><b>Synchronisé.</b> 3 comptes lus.</span></div>
     <div class="msg is-bad"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><span class="txt"><b>BoursoBank n’a pas répondu.</b> <small>Nouvel essai dans 10 minutes.</small></span></div>
+    <div class="card"><h3 class="ct">Le partage</h3>
+      <div class="msg" role="status"><svg class="ico" aria-hidden="true"><use href="#i-transfer"/></svg><div class="txt"><b>Kat doit 412,50€ à Alex</b><small>Ce qui reste (3 180€) se partage en deux&nbsp;: 1 590€ chacun.</small></div></div>
+      <div class="tbl-wrap"><table class="tbl is-cards"><thead><tr><th></th><th class="is-num">A reçu</th><th class="is-num">A payé</th><th class="is-num">Détient</th></tr></thead><tbody>
+        <tr><td class="tbl-main">Alex</td><td class="is-num" data-label="A reçu">4 200€</td><td class="is-num" data-label="A payé">2 897,50€</td><td class="is-num tbl-end">1 302,50€</td></tr>
+        <tr><td class="tbl-main">Kat</td><td class="is-num" data-label="A reçu">2 950€</td><td class="is-num" data-label="A payé">1 072,50€</td><td class="is-num tbl-end">1 877,50€</td></tr>
+      </tbody></table></div>
+      <p class="spec-k">Un tableau ou une liste juste sous un message en garde un peu d’air <code>.msg + .tbl-wrap</code></p></div>
     <p class="spec-k">Les bulles qui passent&nbsp;: en cours, réussie avec «&nbsp;Annuler&nbsp;», en échec avec «&nbsp;Réessayer&nbsp;» <code>ds.toast</code></p>
     <div class="toasts">
       <div class="toast is-busy" role="status"><span class="mark" aria-hidden="true"></span><span class="txt">Lecture des banques… 4/7</span><button type="button" class="toast-close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>

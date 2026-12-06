@@ -6,6 +6,9 @@
   .msg.is-good { background: var(--good-soft); border-color: var(--good-line); }
   .msg.is-good .ico { color: var(--good); }
   .msg > .txt { flex: 1 1 auto; min-width: 0; }
+  /* a table or a list right under a message keeps some air from it, instead of its titles against its edge (the
+     workshop tool's « Le partage »: « Kat doit … à Alex », then who received and paid what; « trop collé », 6 December 2026) */
+  .msg + :is(.tbl-wrap, .tbl, ul.rows) { margin-top: var(--s-16); }
   .msg .txt b { color: var(--ink); font-weight: var(--type-strong-weight); }
   .msg .txt small { display: block; margin-top: var(--s-4); font-size: var(--type-small-size); color: var(--faint); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .msg .txt small.det { font-family: var(--mono); font-size: var(--type-caption-size); overflow-wrap: anywhere; font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
