@@ -48,7 +48,7 @@ et restent gris sans s’allumer quand ils n’ont rien à faire (`disabled`).
 | `msg.css` | le message durable, avec son icône, son ton et son action |
 | `toast.css` | la bulle, en bas à droite ; au-dessus de la barre d’onglets sur téléphone, de sa largeur (`--tabbar-w`) |
 | `dialog.css` | la fenêtre qui demande avant une action sans retour, ou un court texte (`ds.confirm`) |
-| `sheet.css` | la fiche (`.sheet`, `.sheet-panel`, `.sheet-close`, `.sheet-sub`, `.sheet-t`, `.sheet-fig`, `.sheet-acts`) : au milieu sur ordinateur, du bas sur téléphone ; la fiche d’une liste entière (`.sheet.is-list`, `.sheet-head`, `.sheet-list`), que `ds.listSheet` fait et remplit (8.6.0) |
+| `sheet.css` | la fiche (`.sheet`, `.sheet-panel`, `.sheet-close`, `.sheet-sub`, `.sheet-t`, `.sheet-fig`, `.sheet-acts`) : au milieu sur ordinateur, du bas sur téléphone ; la fiche d’une liste entière (`.sheet.is-list`, `.sheet-head`, `.sheet-list`), que `ds.listSheet` fait et remplit (8.6.0) ; le petit formulaire, aussi haut que ce qu’il montre (`.sheet.is-fit`, 8.19.0) |
 | `pop.css` | le panneau sous un bouton de la barre du haut (`.pop`, `.pop-panel`, `.pop-head`, `.pop-foot`, `.pop-count`) ; son pied, « Tout voir, 37 notifications → » et la flèche de la planche, seulement quand le panneau n’en montre qu’une partie (8.7.0) ; il descend jusqu’au bas de l’écran (moins `--pop-gap`), ses lignes entières quand l’écran les tient, sinon sa liste défile, coupée au milieu d’une ligne sous un fondu (`.has-more-below`, `.has-more-above`, posés par `ds.pop`), et des lignes `ul.rows` y gardent sa marge (8.7.1) |
 | `viewer.css` | la visionneuse de photos (`.viewer`, `.viewer-count`), et ce que `ds.viewer` y ajoute |
 

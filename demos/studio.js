@@ -114,6 +114,12 @@
   });
   var SPANS = [[30, "30 jours"], [90, "90 jours"], [365, "1 an"], [0, "Tout"]];
   // a period: the period selector, in the title's place for it (on the right)
+  // a short form in its window (.sheet.is-fit): as tall as its fields and buttons
+  each("fitopen", function (btn) {
+    var card = btn.closest(".card"), s = ds.sheet(card.querySelector('[data-studio="fitsheet"]'));
+    btn.addEventListener("click", function () { s.open(btn); });
+    card.querySelectorAll('[data-studio="fitclose"]').forEach(function (b) { b.addEventListener("click", function () { s.close(); }); });
+  });
   /* a list in its window (.sheet.is-list): a model's posts, 24 on Patreon, 3 on X, 1 on Bluesky; the window keeps its
      height from one network to the other, its head stays while the list scrolls */
   each("listopen", function (btn) {

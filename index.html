@@ -465,6 +465,16 @@ document.addEventListener("DOMContentLoaded", () => {
       <p class="note">La fenêtre garde sa hauteur d’un réseau à l’autre, 24 posts ou un seul&nbsp;: son haut reste en place, seule la liste défile.</p>
       <div class="sheet is-list" data-studio="listsheet" hidden><div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Les posts d’Irina"><button class="sheet-close" type="button" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><div class="sheet-head"><p class="sheet-sub">Tous les posts</p><h2 class="sheet-t">Irina</h2><span data-studio="listnets"></span><h4 class="sect is-ruled">Du plus récent au plus ancien</h4></div><div class="sheet-list"><ul class="rows" data-studio="listrows"></ul></div></div></div>
     </div>
+    <div class="card"><h3 class="ct">Un petit formulaire dans sa fenêtre <button class="btn is-act ct-tools" type="button" data-studio="fitopen">Ouvrir la formule</button></h3>
+      <p class="spec-k"><code>.sheet.is-fit</code></p>
+      <p class="note">Une fenêtre dont les champs ne changent pas pendant qu’elle est ouverte prend la hauteur de ce qu’elle montre, jamais plus que la fenêtre habituelle&nbsp;: pas de grand vide sous ses boutons.</p>
+      <div class="sheet is-fit" data-studio="fitsheet" hidden><div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Photographe 1:1"><button class="sheet-close" type="button" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+        <p class="sheet-sub">Corse 2027 · Formules</p><h2 class="sheet-t">Photographe 1:1</h2>
+        <div class="field-group"><label class="field-label is-required" for="fit-name">Nom</label><input id="fit-name" type="text" value="Photographe 1:1" required></div>
+        <div class="field-group"><label class="field-label" for="fit-seats">Places</label><span class="field-with-unit"><input id="fit-seats" type="text" inputmode="decimal" value="12" aria-describedby="fit-u"><span class="field-unit" id="fit-u">places</span></span></div>
+        <div class="sheet-acts"><button class="btn" type="button" data-studio="fitclose">Annuler</button><button class="btn is-save" type="button" data-studio="fitclose">Enregistrer</button></div>
+      </div></div>
+    </div>
     <div class="card demo-flow" id="build-demo"><h3 class="ct">Des pièces que ds construit</h3>
       <p class="note">Les onglets (le point d’or sur celui où quelque chose attend, <code class="k">dots</code>), les cases, les chiffres en ligne, la barre et sa légende, que chaque appli écrivait à la main. <code class="k">ds.card</code><code class="k">ds.tile</code><code class="k">ds.tiles</code><code class="k">ds.tabs</code><code class="k">ds.meter</code><code class="k">ds.legend</code></p>
       <div data-build="tabs"></div>

@@ -1,5 +1,17 @@
 # Changelog
 
+## 8.19.0 · 6 décembre 2026
+
+Deux retouches demandées sur l'outil des workshops.
+
+- Le titre d'une carte (`.card-title`) prend en Atelier le rôle titre 2 (22 px) au lieu du titre 3 (17 px) : il restait plus petit que les chiffres de sa carte (28 px). En Vitrine, il garde le titre 1.
+- `.sheet.is-fit` : un petit formulaire, dont les champs ne changent pas pendant qu'il est ouvert (une formule, une catégorie), prend la hauteur de ce qu'il montre, jamais plus que la fenêtre habituelle, au lieu d'un grand vide sous ses boutons. Les autres fenêtres gardent leur taille fixe (23 novembre). La vitrine le montre.
+
+Ce que chaque appli change en prenant la version :
+
+- L'outil des workshops : ses titres de cartes grandissent tout seuls ; ses fenêtres d'une formule et d'une catégorie prennent `is-fit`.
+- Bank, Studio, Selecta et le site : rien. En Atelier, seul l'outil a des `.card-title` ; `is-fit` attend qu'une appli le demande.
+
 ## 8.18.1 · 6 décembre 2026
 
 - Une rangée d'actions (`.acts`) sur un téléphone : un bouton n'est plus jamais plus étroit que ses mots. Dans l'en-tête d'une page (`.page-head`), la rangée prenait la largeur de ce qu'elle tient, et ses boutons, écrasés, laissaient leurs mots déborder (l'outil des workshops : « Infos », « Dupliquer », « Supprimer »). Les mots qui ne tiennent pas côte à côte passent sur deux lignes.

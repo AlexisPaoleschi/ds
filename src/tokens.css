@@ -178,9 +178,9 @@
   --type-smallcaps-font: var(--display); --type-smallcaps-size: 11px; --type-smallcaps-weight: 700; --type-smallcaps-ls: var(--track-m); --type-smallcaps-case: uppercase;
   /* a button's words */
   --type-button-font: var(--body); --type-button-size: 13px; --type-button-weight: 600; --type-button-ls: var(--track-0); --type-button-case: none;
-  /* a card's title is a block's here, a page's on the site's big cards (vitrine below) */
-  --type-card-title-font: var(--type-title-3-font); --type-card-title-size: var(--type-title-3-size); --type-card-title-weight: var(--type-title-3-weight);
-  --type-card-title-ls: var(--type-title-3-ls); --type-card-title-case: var(--type-title-3-case);
+  /* a card's title is a section's here, above the figures of its card; a page's on the site's big cards (vitrine below) */
+  --type-card-title-font: var(--type-title-2-font); --type-card-title-size: var(--type-title-2-size); --type-card-title-weight: var(--type-title-2-weight);
+  --type-card-title-ls: var(--type-title-2-ls); --type-card-title-case: var(--type-title-2-case);
   /* the name on the left of a bar: a logo more than a text, the one size outside the roles */
   --brand-font: var(--display); --brand-size: 13px; --brand-weight: 800; --brand-ls: .22em; --brand-color: var(--accent);
   /* the line heights of a title, of a small heading, of running text */

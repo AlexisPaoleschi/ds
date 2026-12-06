@@ -57,7 +57,7 @@ est parti en 6.0.0, le site n’en affiche plus).
 | le bouton | `--type-button-…` | un bouton |
 
 * Chaque rôle a une police, une taille, une graisse, un espacement et une casse (`-font`, `-size`, `-weight`, `-ls`, `-case`), que chaque thème règle.
-* Un composant choisit un rôle, jamais une taille. `--type-card-title-…` n’est pas un rôle : le titre 3 en Atelier, le titre 1 en Vitrine.
+* Un composant choisit un rôle, jamais une taille. `--type-card-title-…` n’est pas un rôle : le titre 2 en Atelier, le titre 1 en Vitrine.
 * Un mot peut passer en mono (un chiffre, une date) ou prendre la graisse du texte fort.
 * Le texte fort nomme une chose (une séance, un champ, un lieu, une personne) : on le lit en premier, le texte à côté précise (une heure, une date, une durée). Jamais une phrase entière en fort, jamais pour insister au milieu d’un paragraphe. La phrase d’une case à cocher est du texte.
 * Le petit texte pèse comme le texte, jamais comme le texte fort : une précision ne doit pas ressortir autant que ce qu’elle précise.
