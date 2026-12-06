@@ -12,3 +12,5 @@
   .lede { max-width: var(--read-m); margin: 0 0 var(--space-lg); color: var(--lede-color); font-size: var(--type-text-size); line-height: var(--text-lh); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-12) var(--s-16); margin-bottom: var(--space-lg); }
   .page-head > .eyebrow { flex: 0 0 100%; margin: 0 0 calc(-1 * var(--s-8)); }
+  /* on a phone, the page's actions take the whole line under its title, their buttons sharing it (8.18.1) */
+  @media (max-width: 480px) { .page-head > .acts { flex: 1 1 100%; } }

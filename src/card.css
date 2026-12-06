@@ -87,11 +87,13 @@
   /* folded, a little less room under its title than above it, over the card's thinner bottom line (Studio's) */
   .card.is-folded { padding-bottom: var(--s-14); }
 /* a row of actions under a block (Bank: a trip's « Voir les opérations », « Modifier »): on one line while they hold,
-   then on two; on a narrow phone its buttons share the row, as wide as each other, their icons kept: <div class="acts"> */
+   then on two; on a narrow phone its buttons share the row, as wide as each other, their icons kept: <div class="acts">.
+   A button is never narrower than its words: where they do not hold side by side, the row goes on two lines (8.18.1: in
+   a row that takes the width of what it holds, a page's head, they were squeezed and their words ran out of them) */
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8); }
 @media (max-width: 480px) {
   .acts { gap: var(--s-6); }
-  .acts > .btn { flex: 1 1 0; min-width: 0; gap: var(--s-4); padding-inline: var(--s-4); }
+  .acts > .btn { flex: 1 1 0; min-width: max-content; gap: var(--s-4); padding-inline: var(--s-4); }
 }
 /* cards side by side as the width allows, each at least --grid-min (Bank's accounts, Studio's overview, Selecta's galleries) */
   /* a card used as a bar (Selecta's selection, its panel, its state): the lightest shadow, its groups apart on a line, in

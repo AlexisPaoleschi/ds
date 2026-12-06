@@ -1,4 +1,4 @@
-/* ds 8.18.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.18.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -573,6 +573,8 @@
   .lede { max-width: var(--read-m); margin: 0 0 var(--space-lg); color: var(--lede-color); font-size: var(--type-text-size); line-height: var(--text-lh); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-12) var(--s-16); margin-bottom: var(--space-lg); }
   .page-head > .eyebrow { flex: 0 0 100%; margin: 0 0 calc(-1 * var(--s-8)); }
+  /* on a phone, the page's actions take the whole line under its title, their buttons sharing it (8.18.1) */
+  @media (max-width: 480px) { .page-head > .acts { flex: 1 1 100%; } }
 /* A form's pieces outside a settings page (Selecta's admin, a sign-in): a field with its label above and its line under
    it (.field-group: .field-label, the control, .field-note); a card holding a form at reading width (.card.is-form); a
    field and its buttons on one line, in a column on a phone (.field-row); a figure and its unit after it (.field-with-unit,
@@ -1088,11 +1090,13 @@
   /* folded, a little less room under its title than above it, over the card's thinner bottom line (Studio's) */
   .card.is-folded { padding-bottom: var(--s-14); }
 /* a row of actions under a block (Bank: a trip's « Voir les opérations », « Modifier »): on one line while they hold,
-   then on two; on a narrow phone its buttons share the row, as wide as each other, their icons kept: <div class="acts"> */
+   then on two; on a narrow phone its buttons share the row, as wide as each other, their icons kept: <div class="acts">.
+   A button is never narrower than its words: where they do not hold side by side, the row goes on two lines (8.18.1: in
+   a row that takes the width of what it holds, a page's head, they were squeezed and their words ran out of them) */
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8); }
 @media (max-width: 480px) {
   .acts { gap: var(--s-6); }
-  .acts > .btn { flex: 1 1 0; min-width: 0; gap: var(--s-4); padding-inline: var(--s-4); }
+  .acts > .btn { flex: 1 1 0; min-width: max-content; gap: var(--s-4); padding-inline: var(--s-4); }
 }
 /* cards side by side as the width allows, each at least --grid-min (Bank's accounts, Studio's overview, Selecta's galleries) */
   /* a card used as a bar (Selecta's selection, its panel, its state): the lightest shadow, its groups apart on a line, in

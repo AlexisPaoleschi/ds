@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.18.1 · 6 décembre 2026
+
+- Une rangée d'actions (`.acts`) sur un téléphone : un bouton n'est plus jamais plus étroit que ses mots. Dans l'en-tête d'une page (`.page-head`), la rangée prenait la largeur de ce qu'elle tient, et ses boutons, écrasés, laissaient leurs mots déborder (l'outil des workshops : « Infos », « Dupliquer », « Supprimer »). Les mots qui ne tiennent pas côte à côte passent sur deux lignes.
+- Sur un téléphone, les actions d'un `.page-head` prennent toute la ligne sous le titre, leurs boutons de même largeur.
+
+Rien à changer dans les applis : prendre la version suffit.
+
 ## 8.18.0 · 6 décembre 2026
 
 Deux pièces pour l'outil des workshops, que les autres applis peuvent reprendre.
