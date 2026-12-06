@@ -48,6 +48,10 @@
   .hero-acts .btn { min-height: var(--btn-l-h); padding: 0 var(--btn-l-px); }
   /* the way back, in the hero's top left corner, clear of an iPhone's notch */
   .hero > .back-link { position: absolute; z-index: var(--z-raise); top: max(var(--s-24), var(--safe-top)); left: max(var(--s-24), var(--safe-left)); }
+  /* in an app (every theme but Vitrine), the page's root already keeps clear of the notch (page.css): the way back takes
+     only its own room, else it sat a notch lower in a hero under the app's bar (the workshop tool on an iPhone: 59px
+     down a 220px hero) */
+  :root:not([data-theme="vitrine"]) .hero > .back-link { top: var(--s-24); }
 
   /* an event page: the screen’s height, its name, the place, the date, then its button */
   .hero.is-full { --hero-h: 100vh; --hero-pad: 0px; --hero-side: 0px; --hero-in-max: var(--read-xl); --hero-in-pad: var(--s-20);
@@ -95,6 +99,7 @@
   .hero.is-full { --hero-h: 100vh; --hero-pad: 0px; --hero-pad-end: 0px; --hero-side: 0px; }
   .hero.is-short { --hero-h: 220px; --hero-pad: var(--s-20); --hero-pad-end: var(--s-20); --hero-side: var(--s-16); }
   .hero > .back-link { top: max(var(--s-16), var(--safe-top)); left: max(var(--s-16), var(--safe-left)); }
+  :root:not([data-theme="vitrine"]) .hero > .back-link { top: var(--s-16); }
 }
 @media (prefers-reduced-motion: reduce) {
   video.hero-img { display: none; }

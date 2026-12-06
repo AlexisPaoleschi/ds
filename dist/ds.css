@@ -1,4 +1,4 @@
-/* ds 8.19.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.20.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -577,8 +577,8 @@
   @media (max-width: 480px) { .page-head > .acts { flex: 1 1 100%; } }
 /* A form's pieces outside a settings page (Selecta's admin, a sign-in): a field with its label above and its line under
    it (.field-group: .field-label, the control, .field-note); a card holding a form at reading width (.card.is-form); a
-   field and its buttons on one line, in a column on a phone (.field-row); a figure and its unit after it (.field-with-unit,
-   .field-unit); a box with its words (.check, a finger's height
+   field and its buttons on one line, in a column on a phone (.field-row); fields side by side (.field-duo, .field-trio,
+   below); a figure and its unit after it (.field-with-unit, .field-unit); a box with its words (.check, a finger's height
    on a touch screen, its hint under it, .check-hint) and a list of them (.checks, a fieldset whose legend is a .field-label, or a div); a
    choice among a few in one bar cut in boxes (.choices, .choice); the newer and older pages at the two ends of a list
    (.pager). A button that stays pressed is in buttons.css. */
@@ -652,15 +652,28 @@
   .choice:has(> input:disabled) { color: var(--faint); background: var(--band); cursor: not-allowed; }
   .choice:has(> input:disabled) > .choice-text { color: var(--faint); }
   .choices:has(> .choice > input[aria-invalid="true"]) { border-color: var(--bad-line); }
+  /* .is-short: a few short words (« Alex », « Kat »), kept in one bar on a phone, as high as a field beside it (its
+     border counted) */
+  .choices.is-short > .choice { min-height: calc(var(--control-h) - 2px); padding-block: 0; }
   @media (max-width: 768px) {
-    .choices { grid-auto-flow: row; grid-auto-columns: auto; }
-    .choice + .choice { border-left: 0; border-top: 1px solid var(--field-line); }
+    .choices:not(.is-short) { grid-auto-flow: row; grid-auto-columns: auto; }
+    .choices:not(.is-short) > .choice + .choice { border-left: 0; border-top: 1px solid var(--field-line); }
   }
   /* two fields side by side with their words (« du … au … »), one under the other on a phone */
   .field-pair { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-8); align-items: center; }
   .field-pair > label { display: contents; color: var(--faint); font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .field-pair :is(input, select) { min-width: 0; }
   @media (min-width: 769px) { .field-pair { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); } }
+  /* fields side by side: two (.field-duo) or three (.field-trio) .field-group on one line, one under the other on a
+     phone. .is-amount: an amount and its currency, side by side on a phone too, the currency as wide as its longest
+     choice and the amount all the rest; .is-short: two short fields (a date, a .choices.is-short of two names), side by
+     side on a phone too */
+  .field-duo, .field-trio { display: grid; gap: var(--s-14) var(--s-10); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .field-duo.is-amount { grid-template-columns: minmax(0, 1fr) auto; }
+  @media (max-width: 480px) {
+    .field-duo:not(.is-amount, .is-short), .field-trio { grid-template-columns: minmax(0, 1fr); }
+  }
   .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-12); margin-top: var(--space-lg); }
   .pager > :only-child { margin-left: auto; }
 /* The page of an app (Bank, Studio): its reset, its header and the loading in it, the first loading over the page, the
@@ -2171,6 +2184,10 @@
   .hero-acts .btn { min-height: var(--btn-l-h); padding: 0 var(--btn-l-px); }
   /* the way back, in the hero's top left corner, clear of an iPhone's notch */
   .hero > .back-link { position: absolute; z-index: var(--z-raise); top: max(var(--s-24), var(--safe-top)); left: max(var(--s-24), var(--safe-left)); }
+  /* in an app (every theme but Vitrine), the page's root already keeps clear of the notch (page.css): the way back takes
+     only its own room, else it sat a notch lower in a hero under the app's bar (the workshop tool on an iPhone: 59px
+     down a 220px hero) */
+  :root:not([data-theme="vitrine"]) .hero > .back-link { top: var(--s-24); }
 
   /* an event page: the screen’s height, its name, the place, the date, then its button */
   .hero.is-full { --hero-h: 100vh; --hero-pad: 0px; --hero-side: 0px; --hero-in-max: var(--read-xl); --hero-in-pad: var(--s-20);
@@ -2218,6 +2235,7 @@
   .hero.is-full { --hero-h: 100vh; --hero-pad: 0px; --hero-pad-end: 0px; --hero-side: 0px; }
   .hero.is-short { --hero-h: 220px; --hero-pad: var(--s-20); --hero-pad-end: var(--s-20); --hero-side: var(--s-16); }
   .hero > .back-link { top: max(var(--s-16), var(--safe-top)); left: max(var(--s-16), var(--safe-left)); }
+  :root:not([data-theme="vitrine"]) .hero > .back-link { top: var(--s-16); }
 }
 @media (prefers-reduced-motion: reduce) {
   video.hero-img { display: none; }
@@ -2365,7 +2383,8 @@
 /* The photo kit, taken from Selecta's galleries (the audit of 23 November 2026): what an app that receives and shows
    photos draws around them.
    .dropzone: the dashed frame that takes files dropped on it or opens the choice (ds.dropzone), gold while files are
-   dragged over it (.is-over), its button first and across on a phone; .is-compact for a small one beside a photo.
+   dragged over it (.is-over), its button first and across on a phone (or its .dropzone-acts, side by side while their
+   words fit); .is-compact for a small one beside a photo.
    The files being sent (ds.upload): .upload-total (the batch's bar and « 3 sur 12 ») and ul.rows.is-cards >
    li.upload-row (a file's name, its bar, what happened, « Réessayer »).
    On a tile of .photogrid: .tile-acts, its buttons on a dark veil under the pointer or the focus (a bar fading up from
@@ -2378,14 +2397,17 @@
   .dropzone { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: var(--space-md); padding: var(--space-lg) var(--space-md);
     text-align: center; background: var(--panel); border: 2px dashed var(--line); border-radius: var(--r-l); transition: border-color var(--t-mid) ease, background-color var(--t-mid) ease; }
   .dropzone > .btn, .dropzone > .dropzone-acts { order: -1; width: 100%; }
-  .dropzone > .dropzone-acts > .btn { width: 100%; }
+  /* its buttons side by side, across the frame on a phone, one under the other only when their words do not fit */
+  .dropzone-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8); }
+  .dropzone > .dropzone-acts > .btn { flex: 1 1 auto; }
   .dropzone.is-over { border-color: var(--accent); background: var(--accent-soft); }
   .dropzone p { margin: 0; color: var(--faint); font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .dropzone.is-compact { gap: var(--s-12); padding: var(--space-md); }
   .dropzone.is-compact p { font-size: inherit; }
 @media (min-width: 769px) {
   .dropzone { align-items: center; padding: var(--space-xl); }
-  .dropzone > .btn, .dropzone > .dropzone-acts, .dropzone > .dropzone-acts > .btn { order: 0; width: auto; }
+  .dropzone > .btn, .dropzone > .dropzone-acts { order: 0; width: auto; }
+  .dropzone > .dropzone-acts > .btn { flex: none; }
   .dropzone.is-compact { min-height: var(--photo-frame-h); padding: var(--space-lg); }
 }
 

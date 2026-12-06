@@ -1,7 +1,8 @@
 /* The photo kit, taken from Selecta's galleries (the audit of 23 November 2026): what an app that receives and shows
    photos draws around them.
    .dropzone: the dashed frame that takes files dropped on it or opens the choice (ds.dropzone), gold while files are
-   dragged over it (.is-over), its button first and across on a phone; .is-compact for a small one beside a photo.
+   dragged over it (.is-over), its button first and across on a phone (or its .dropzone-acts, side by side while their
+   words fit); .is-compact for a small one beside a photo.
    The files being sent (ds.upload): .upload-total (the batch's bar and « 3 sur 12 ») and ul.rows.is-cards >
    li.upload-row (a file's name, its bar, what happened, « Réessayer »).
    On a tile of .photogrid: .tile-acts, its buttons on a dark veil under the pointer or the focus (a bar fading up from
@@ -14,14 +15,17 @@
   .dropzone { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: var(--space-md); padding: var(--space-lg) var(--space-md);
     text-align: center; background: var(--panel); border: 2px dashed var(--line); border-radius: var(--r-l); transition: border-color var(--t-mid) ease, background-color var(--t-mid) ease; }
   .dropzone > .btn, .dropzone > .dropzone-acts { order: -1; width: 100%; }
-  .dropzone > .dropzone-acts > .btn { width: 100%; }
+  /* its buttons side by side, across the frame on a phone, one under the other only when their words do not fit */
+  .dropzone-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8); }
+  .dropzone > .dropzone-acts > .btn { flex: 1 1 auto; }
   .dropzone.is-over { border-color: var(--accent); background: var(--accent-soft); }
   .dropzone p { margin: 0; color: var(--faint); font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .dropzone.is-compact { gap: var(--s-12); padding: var(--space-md); }
   .dropzone.is-compact p { font-size: inherit; }
 @media (min-width: 769px) {
   .dropzone { align-items: center; padding: var(--space-xl); }
-  .dropzone > .btn, .dropzone > .dropzone-acts, .dropzone > .dropzone-acts > .btn { order: 0; width: auto; }
+  .dropzone > .btn, .dropzone > .dropzone-acts { order: 0; width: auto; }
+  .dropzone > .dropzone-acts > .btn { flex: none; }
   .dropzone.is-compact { min-height: var(--photo-frame-h); padding: var(--space-lg); }
 }
 

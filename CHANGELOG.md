@@ -1,5 +1,20 @@
 # Changelog
 
+## 8.20.0 · 6 décembre 2026
+
+Sur un téléphone, l'outil des workshops gagne de la place dans ses fenêtres et sa couverture.
+
+- Le lien retour d'une couverture (`.hero > .back-link`) se place à 16 px de son haut sur un téléphone (24 px plus large), dans une appli. Il ajoutait l'encoche de l'iPhone à une page qui la compte déjà : dans l'outil, il tombait à 59 px du haut d'une couverture de 220 px. En Vitrine, où la couverture touche le haut de l'écran, il garde la place de l'encoche.
+- `.field-duo`, `.field-trio` : deux ou trois champs côte à côte, l'un sous l'autre sur un téléphone. `.field-duo.is-amount` (un montant et sa devise : la devise aussi large que son plus long choix, le montant tout le reste) et `.field-duo.is-short` (deux champs courts, une date et un choix de deux noms) restent côte à côte sur un téléphone.
+- `.choices.is-short` : quelques mots courts (« Alex », « Kat ») restent dans une seule barre sur un téléphone, au lieu d'une case sous l'autre.
+- `.dropzone-acts` : les boutons d'un dépôt se mettent côte à côte sur un téléphone, et ne passent l'un sous l'autre que si leurs mots ne tiennent pas.
+- La vitrine montre les rangées de champs dans son formulaire.
+
+Ce que chaque appli change en prenant la version :
+
+- L'outil des workshops : ses rangées de champs passent dans ds (la page n'en dessine plus), le montant et la devise, la date et « Payé par » restent côte à côte sur un téléphone, les deux boutons du reçu aussi.
+- Bank, Studio, Selecta et le site : rien. Le seul bouton du dépôt de Selecta reste sur toute la largeur ; aucune autre appli n'a de couverture avec un lien retour en Atelier.
+
 ## 8.19.0 · 6 décembre 2026
 
 Deux retouches demandées sur l'outil des workshops.

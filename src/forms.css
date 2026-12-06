@@ -1,7 +1,7 @@
 /* A form's pieces outside a settings page (Selecta's admin, a sign-in): a field with its label above and its line under
    it (.field-group: .field-label, the control, .field-note); a card holding a form at reading width (.card.is-form); a
-   field and its buttons on one line, in a column on a phone (.field-row); a figure and its unit after it (.field-with-unit,
-   .field-unit); a box with its words (.check, a finger's height
+   field and its buttons on one line, in a column on a phone (.field-row); fields side by side (.field-duo, .field-trio,
+   below); a figure and its unit after it (.field-with-unit, .field-unit); a box with its words (.check, a finger's height
    on a touch screen, its hint under it, .check-hint) and a list of them (.checks, a fieldset whose legend is a .field-label, or a div); a
    choice among a few in one bar cut in boxes (.choices, .choice); the newer and older pages at the two ends of a list
    (.pager). A button that stays pressed is in buttons.css. */
@@ -75,14 +75,27 @@
   .choice:has(> input:disabled) { color: var(--faint); background: var(--band); cursor: not-allowed; }
   .choice:has(> input:disabled) > .choice-text { color: var(--faint); }
   .choices:has(> .choice > input[aria-invalid="true"]) { border-color: var(--bad-line); }
+  /* .is-short: a few short words (« Alex », « Kat »), kept in one bar on a phone, as high as a field beside it (its
+     border counted) */
+  .choices.is-short > .choice { min-height: calc(var(--control-h) - 2px); padding-block: 0; }
   @media (max-width: 768px) {
-    .choices { grid-auto-flow: row; grid-auto-columns: auto; }
-    .choice + .choice { border-left: 0; border-top: 1px solid var(--field-line); }
+    .choices:not(.is-short) { grid-auto-flow: row; grid-auto-columns: auto; }
+    .choices:not(.is-short) > .choice + .choice { border-left: 0; border-top: 1px solid var(--field-line); }
   }
   /* two fields side by side with their words (« du … au … »), one under the other on a phone */
   .field-pair { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-8); align-items: center; }
   .field-pair > label { display: contents; color: var(--faint); font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .field-pair :is(input, select) { min-width: 0; }
   @media (min-width: 769px) { .field-pair { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); } }
+  /* fields side by side: two (.field-duo) or three (.field-trio) .field-group on one line, one under the other on a
+     phone. .is-amount: an amount and its currency, side by side on a phone too, the currency as wide as its longest
+     choice and the amount all the rest; .is-short: two short fields (a date, a .choices.is-short of two names), side by
+     side on a phone too */
+  .field-duo, .field-trio { display: grid; gap: var(--s-14) var(--s-10); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .field-duo.is-amount { grid-template-columns: minmax(0, 1fr) auto; }
+  @media (max-width: 480px) {
+    .field-duo:not(.is-amount, .is-short), .field-trio { grid-template-columns: minmax(0, 1fr); }
+  }
   .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-12); margin-top: var(--space-lg); }
   .pager > :only-child { margin-left: auto; }
