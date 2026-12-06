@@ -51,4 +51,5 @@ for c in checks/*.js; do node "$c"; done
 | 🧪 [Vérifications](docs/verifications.md) | ce que vérifie chaque script de `checks/` |
 | 📐 [Règles](docs/regles.md) | une seule façon de nommer, les quinze rôles du texte, les jetons, les largeurs |
 | 📜 [Journaux](docs/journaux.md) | comment chaque appli écrit ses journaux, et le panneau « Journal » qui les montre |
+| 🔑 [Clés](docs/cles.md) | comment se nomme chaque clé des applis, dans la console du service qui la donne |
 | 🤖 [Consignes pour Claude](CLAUDE.md) | les règles à suivre dans ce dépôt |
