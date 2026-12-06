@@ -1,5 +1,19 @@
 # Changelog
 
+## 8.22.0 · 6 décembre 2026
+
+Les boutons d'une fenêtre restent collés en bas, demandé sur l'outil des workshops, pour toutes les applis.
+
+- Dans une fenêtre (`.sheet`) dont les boutons (`.sheet-acts`) sont posés directement dans le panneau, ils restent collés en bas. La fenêtre garde sa taille fixe ; le vide qu'un formulaire court laisse passe au-dessus des boutons, jamais en dessous. Un formulaire plus long que la fenêtre défile sous ses boutons, qui restent en vue, et s'efface doucement juste au-dessus d'eux.
+- La fenêtre se range alors en colonne, comme celle d'une liste : la croix reste dans son coin sans prendre de ligne, la petite ligne et le titre lui laissent sa place. Les marges de ses pièces s'ajoutent au lieu de se confondre.
+- Le petit formulaire (`.sheet.is-fit`) ne change pas : il est déjà aussi haut que ce qu'il montre. La fenêtre d'une liste (`.sheet.is-list`) non plus.
+- La vitrine montre un formulaire dans sa fenêtre (« Ajouter une entrée »).
+
+Ce que chaque appli change en prenant la version :
+
+- L'outil des workshops : ses fenêtres ont leurs boutons en bas. Son formulaire réduit sa marge du haut (8 px au lieu de 14), puisque celle du titre (6 px) s'y ajoute : il garde sa place au pixel près.
+- Bank, Studio, Selecta et le site : rien. La fenêtre d'une opération de Bank met ses boutons dans son propre contenu, celles de Studio et de Bank (un voyage) sont des listes, et Selecta et le site n'ont pas de fenêtre.
+
 ## 8.21.0 · 6 décembre 2026
 
 Deux retouches demandées sur l'outil des workshops, pour toutes les applis.

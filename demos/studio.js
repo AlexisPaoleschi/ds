@@ -114,6 +114,12 @@
   });
   var SPANS = [[30, "30 jours"], [90, "90 jours"], [365, "1 an"], [0, "Tout"]];
   // a period: the period selector, in the title's place for it (on the right)
+  // a form in its window (.sheet): of its one size, its buttons at the bottom, the room above them
+  each("formopen", function (btn) {
+    var card = btn.closest(".card"), s = ds.sheet(card.querySelector('[data-studio="formsheet"]'));
+    btn.addEventListener("click", function () { s.open(btn); });
+    card.querySelectorAll('[data-studio="formclose"]').forEach(function (b) { b.addEventListener("click", function () { s.close(); }); });
+  });
   // a short form in its window (.sheet.is-fit): as tall as its fields and buttons
   each("fitopen", function (btn) {
     var card = btn.closest(".card"), s = ds.sheet(card.querySelector('[data-studio="fitsheet"]'));

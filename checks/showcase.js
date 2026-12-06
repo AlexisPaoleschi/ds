@@ -243,6 +243,28 @@ async function tools(b, base) {
     assert(ok, `page vitrine, une liste dans sa fenêtre (${w}px) : même hauteur d’un réseau à l’autre, son haut reste quand sa liste défile, ${w === 1440 ? '720px de large, 640px de haut' : 'toute la largeur'}, ses réseaux en onglets sur une ligne qui défile, le choisi en vue ` + JSON.stringify([a1, a2, a3, nets, seen]));
     if (q !== p) await q.close();
   }
+  // a form in its window (8.22.0): the window keeps its size, its buttons stay at the bottom, the room a short form
+  // leaves above them (« s'il y a un espace, il faut qu'il soit au-dessus des boutons », 6 December 2026); a small form
+  // (.is-fit) stays as tall as what it shows
+  for (const [w, h] of [[1440, 900], [375, 812]]) {
+    const q = w === 1440 ? p : await b.newPage({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
+    if (q !== p) { await q.goto(base + '/index.html?theme=both'); await q.waitForLoadState('networkidle'); await q.waitForTimeout(600); }
+    const pinned = [];
+    for (const [open, sheet] of [['formopen', 'formsheet'], ['fitopen', 'fitsheet']]) {
+      const sel = col + `[data-studio="${sheet}"]`;
+      await q.click(col + `[data-studio="${open}"]`);
+      await q.waitForFunction(s => !document.querySelector(s).hidden, sel);
+      await q.evaluate(s => Promise.all(document.querySelector(s + ' .sheet-panel').getAnimations().map(a => a.finished)), sel);
+      pinned.push(await q.evaluate(s => { const pn = document.querySelector(s + ' .sheet-panel'), r = pn.getBoundingClientRect(), cs = getComputedStyle(pn), acts = pn.querySelector('.sheet-acts');
+        const btn = acts.querySelector('.btn').getBoundingClientRect(), last = acts.previousElementSibling.getBoundingClientRect();
+        return { h: Math.round(r.height), under: Math.round(r.bottom - parseFloat(cs.borderBottomWidth) - parseFloat(cs.paddingBottom) - btn.bottom), above: Math.round(btn.top - last.bottom), scroll: pn.scrollHeight > pn.clientHeight }; }, sel));
+      await q.keyboard.press('Escape');
+    }
+    const [form, fit] = pinned;
+    assert(form.under === 0 && fit.under === 0 && !form.scroll && form.above > fit.above && fit.above >= 14 && fit.h < form.h && (w === 1440 ? form.h === 640 : true),
+      `${w}px, les boutons d’une fenêtre restent collés en bas, le vide au-dessus d’eux ; un petit formulaire reste aussi haut que ce qu’il montre ` + JSON.stringify(pinned));
+    if (q !== p) await q.close();
+  }
   // a table's column groups (8.15.0): each group apart from the one before (40px more than between two of its columns),
   // the line under each group's name ending before the next one's begins, and the table at its own width, not the page's
   const cg = await p.evaluate(c => { const t = document.querySelector(c + '[data-tools="colgroups"]'), heads = [...t.querySelectorAll('thead tr.is-group th.tbl-colgroup-start')];

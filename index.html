@@ -469,6 +469,17 @@ document.addEventListener("DOMContentLoaded", () => {
       <p class="note">La fenêtre garde sa hauteur d’un réseau à l’autre, 24 posts ou un seul&nbsp;: son haut reste en place, seule la liste défile.</p>
       <div class="sheet is-list" data-studio="listsheet" hidden><div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Les posts d’Irina"><button class="sheet-close" type="button" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><div class="sheet-head"><p class="sheet-sub">Tous les posts</p><h2 class="sheet-t">Irina</h2><span data-studio="listnets"></span><h4 class="sect is-ruled">Du plus récent au plus ancien</h4></div><div class="sheet-list"><ul class="rows" data-studio="listrows"></ul></div></div></div>
     </div>
+    <div class="card"><h3 class="ct">Un formulaire dans sa fenêtre <button class="btn is-act ct-tools" type="button" data-studio="formopen">Ajouter une entrée</button></h3>
+      <p class="spec-k"><code>.sheet</code> <code>.sheet-acts</code></p>
+      <p class="note">La fenêtre garde sa taille, quel que soit son formulaire&nbsp;: ses boutons restent collés en bas, et le vide passe au-dessus d’eux. Plus long que la fenêtre, le formulaire défile sous ses boutons, qui restent en vue.</p>
+      <div class="sheet" data-studio="formsheet" hidden><div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Nouvelle entrée"><button class="sheet-close" type="button" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+        <p class="sheet-sub">Corse 2027 · Entrées</p><h2 class="sheet-t">Nouvelle entrée</h2>
+        <div class="field-group"><label class="field-label" for="form-client">Client</label><input id="form-client" type="text" placeholder="Prénom Nom"></div>
+        <div class="field-group"><label class="field-label" for="form-amount">Montant</label><span class="field-with-unit"><input id="form-amount" type="text" inputmode="decimal" value="400" aria-describedby="form-u"><span class="field-unit" id="form-u">€</span></span></div>
+        <div class="field-group"><label class="field-label" for="form-note">Note</label><textarea id="form-note" rows="2" placeholder="Acompte de la formule 1:1"></textarea></div>
+        <div class="sheet-acts"><button class="btn" type="button" data-studio="formclose">Annuler</button><button class="btn is-save" type="button" data-studio="formclose">Ajouter</button></div>
+      </div></div>
+    </div>
     <div class="card"><h3 class="ct">Un petit formulaire dans sa fenêtre <button class="btn is-act ct-tools" type="button" data-studio="fitopen">Ouvrir la formule</button></h3>
       <p class="spec-k"><code>.sheet.is-fit</code></p>
       <p class="note">Une fenêtre dont les champs ne changent pas pendant qu’elle est ouverte prend la hauteur de ce qu’elle montre, jamais plus que la fenêtre habituelle&nbsp;: pas de grand vide sous ses boutons. Ses boutons sont en bas à droite, «&nbsp;Enregistrer&nbsp;» dans le coin&nbsp;; «&nbsp;Supprimer&nbsp;», mis en premier, reste seul à gauche.</p>

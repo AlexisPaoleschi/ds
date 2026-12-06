@@ -165,6 +165,13 @@ function stylesheets() {
   const stuck = await p.evaluate(async () => { const panel = document.querySelector('#sheet .sheet-panel'); panel.scrollTop = 900; await new Promise(r => requestAnimationFrame(r));
     const x = document.querySelector('#sheet .sheet-close').getBoundingClientRect().top - panel.getBoundingClientRect().top; panel.scrollTop = 0; return Math.round(x); });
   assert(stuck >= 0 && stuck <= 24, 'la croix reste dans son coin quand une longue fiche défile (' + stuck + 'px)');
+  // its buttons stay in sight at the bottom while it scrolls, at the start, halfway and at the end (8.22.0)
+  const actsSeen = await p.evaluate(async () => { const panel = document.querySelector("#sheet .sheet-panel"), cs = getComputedStyle(panel), out = [];
+    for (const at of [0, 0.5, 1]) { panel.scrollTop = at * (panel.scrollHeight - panel.clientHeight); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const r = panel.getBoundingClientRect(), b = document.getElementById('first-act').getBoundingClientRect();
+      out.push(Math.round(r.bottom - parseFloat(cs.borderBottomWidth) - parseFloat(cs.paddingBottom) - b.bottom)); }
+    panel.scrollTop = 0; return out; });
+  assert(actsSeen.every(k => k === 0), "les boutons d’une longue fiche restent en vue en bas pendant qu’elle défile " + JSON.stringify(actsSeen));
   await p.keyboard.press('Escape');
   assert(await p.evaluate(() => document.getElementById('sheet').hidden && document.activeElement.id === 'open' && log.includes('closed')), 'Échap ferme, le curseur revient au bouton, onClose est appelé');
   await p.click('#open');

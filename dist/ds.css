@@ -1,4 +1,4 @@
-/* ds 8.21.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.22.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -1439,7 +1439,7 @@
   .sheet.is-list > .sheet-panel { display: flex; flex-direction: column; overflow: hidden; }
   .sheet.is-list > .sheet-panel > .sheet-close { position: absolute; top: var(--s-10); right: var(--s-10); margin: 0; }
   .sheet.is-list .sheet-head { flex: none; }
-  .sheet.is-list .sheet-head > :is(.sheet-sub, .sheet-t) { margin-right: calc(var(--btn-icon-h) + var(--s-8)); }
+  .sheet.is-list .sheet-head > :is(.sheet-sub, .sheet-t), .sheet > .sheet-panel:has(> .sheet-acts) > :is(.sheet-sub, .sheet-t) { margin-right: calc(var(--btn-icon-h) + var(--s-8)); }
   .sheet.is-list .sheet-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
     margin: 0 calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-pad)); padding: 0 var(--sheet-pad) var(--sheet-pad); }
   /* its actions after the list (Bank: a trip's days to tick, then « Enregistrer »): always in sight at the bottom */
@@ -1473,6 +1473,19 @@
   .sheet-acts { --btn-px: var(--sheet-acts-btn-px);display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-8); margin-top: var(--s-14); }
   .sheet-acts > .btn { max-width: 100%; }
   .sheet-acts > .btn.is-danger:first-child { margin-right: auto; }
+  /* in its window, the buttons stay at the bottom: the room a short form leaves goes above them, never under them (« s'il
+     y a un espace, il faut qu'il soit au-dessus des boutons », 6 December 2026), and while a long form scrolls they stay
+     in sight at the bottom, the form fading out under them. The window is then a column, as a list's window: its cross
+     sits in its corner without taking a line, its small line and its title leave it room, and the margins of its pieces
+     add up instead of merging. Only a window whose buttons are its own child (<div class="sheet-acts"> right in its
+     .sheet-panel); a list's window keeps its own way */
+  .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) { display: flex; flex-direction: column; }
+  .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > .sheet-close { flex: none; align-self: flex-end; margin-bottom: calc(-1 * (var(--btn-icon-h) + var(--sheet-x-at))); }
+  /* its buttons reach the window's bottom edge, their room below them their own: a browser holds a stuck box inside the
+     window's padding, so they are stuck one padding lower */
+  .sheet:not(.is-list) > .sheet-panel > .sheet-acts { --sheet-acts-under: var(--sheet-pad); flex: none; position: sticky; bottom: calc(-1 * var(--sheet-acts-under)); z-index: var(--z-raise);
+    margin-top: auto; margin-bottom: calc(-1 * var(--sheet-acts-under)); padding: var(--s-14) 0 var(--sheet-acts-under);
+    background: linear-gradient(transparent, var(--panel) var(--s-14)); }
   /* vitrine: the site's buttons, a little narrower and less spaced, so that three hold on the line */
 
   @keyframes sheet-veil { from { background-color: transparent; } }
@@ -1488,6 +1501,8 @@
     padding-right: calc(var(--sheet-pad) + var(--safe-right)); padding-bottom: calc(var(--sheet-pad) + var(--safe-bottom)); animation-name: sheet-up; }
   .sheet.is-fit > .sheet-panel { height: auto; max-height: 88vh; max-height: 88dvh; }
   .sheet-acts > .btn { flex: 1 1 0; min-width: max-content; padding-inline: var(--s-8); }
+  /* the buttons' room below them takes the iPhone's bar, as the window's padding does */
+  .sheet:not(.is-list) > .sheet-panel > .sheet-acts { --sheet-acts-under: calc(var(--sheet-pad) + var(--safe-bottom)); }
   /* while a sheet is open, the finger scrolls the sheet and the page behind stays still; one left open in a hidden view
      does not hold the page */
   :root:has(.sheet:not([hidden]):not([hidden] *)) { overflow: hidden; }
