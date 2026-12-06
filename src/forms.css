@@ -32,6 +32,14 @@
   .field-with-unit { display: flex; align-items: center; gap: var(--s-8); min-width: 0; }
   .field-with-unit > input { flex: 0 1 8em; width: 8em; min-width: 0; text-align: right; }
   .field-unit { flex: none; color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
+  /* a count chosen with − and + (8.18.0, ds.stepper; the workshop tool: the places sold of each offer): its two square
+     buttons as tall as a field, the figure between them in mono, and « sur 6 » after it in small: <span class="stepper">
+     <button class="btn is-icon">−</button><output class="stepper-value"><span class="stepper-n">4</span><span
+     class="stepper-of">sur 6</span></output><button class="btn is-icon">+</button></span> */
+  .stepper { display: inline-flex; align-items: center; gap: var(--s-6); flex: none; }
+  .stepper-value { display: inline-flex; align-items: baseline; justify-content: center; gap: var(--s-4); min-width: 6ch; white-space: nowrap; }
+  .stepper-n { color: var(--ink); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
+  .stepper-of { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .check { display: flex; align-items: center; gap: var(--s-8); cursor: pointer; font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .check > input { flex: none; margin: 0; }
   /* in Vitrine, what belongs to a form (a label, the line under a field, a box's words, its hint, a button) is medium; only

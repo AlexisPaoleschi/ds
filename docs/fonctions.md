@@ -33,7 +33,7 @@ Sur iPhone et iPad, il ajoute `maximum-scale=1` à la balise viewport : toucher 
 | `ds.js` | `ds.toast`, `ds.confirm`, `ds.when`, `ds.ago`, `ds.soon`, `ds.date`, `ds.time`, `ds.number`, `ds.money`, `ds.percent`, `ds.compact`, `ds.api`, `ds.avatar`, `ds.fold`, `ds.foldCard`, `ds.fitFigures`, `ds.route`, `ds.seek` |
 | `kit.js` | `ds.text`, `ds.plural`, `ds.count`, `ds.list`, `ds.duration`, `ds.every`, `ds.since`, `ds.store`, `ds.poll`, `ds.onSeen`, `ds.boot` (`done({images, wait})` attend les photos du premier écran avant de s’en aller), `ds.ext`, `ds.delta` |
 | `build.js` | `ds.tile`, `ds.tiles`, `ds.card`, `ds.tabs`, `ds.meter`, `ds.legend`, `ds.median`, `ds.mean`, `ds.seeAll` (8.6.0), `ds.cut` et `ds.lists` (8.7.0) |
-| `forms.js` | `ds.rows`, `ds.password`, `ds.autosave` |
+| `forms.js` | `ds.rows`, `ds.password`, `ds.autosave`, `ds.stepper` |
 | `validate.js` | `ds.validate(form, {words})` : les contrôles d’un formulaire, dans les mots de la page plutôt que les bulles du navigateur (aussi dans `ds-site.js`) |
 | `gestures.js` | `ds.undo`, `ds.optimistic`, `ds.copy`, `ds.openAll`, `ds.pop`, `ds.enter`, `ds.leave`, `ds.redraw`, `ds.keepPlace`, `ds.highlight`, `ds.suggest` |
 | `selection.js` | `ds.selection(holder, {bar, count, sum, onPick, cls})` : choisir des lignes ou des tuiles, par leur case `.sel-box` (`.sel-all` pour toutes) |
@@ -51,6 +51,7 @@ Les plus utilisées :
 * `ds.delta(n, {format, invert})` écrit un écart signé dans son ton : « +12 » en vert, « −3 » en rouge, « 0 » sans ton (8.6.0 : « ±0 », que l’étude des cases écarte).
 * Les dates en mots, à l’heure de Paris (voir plus bas) : `ds.when`, `ds.ago`, `ds.soon`, `ds.date`, et les durées : `ds.duration`, `ds.every`, `ds.since`.
 * `ds.foldCard(card, key, {open})` fait du titre d’une carte le bouton qui la plie ; l’appareil s’en souvient comme d’un `details.fold`.
+* `ds.stepper(holder, {value, min, max, of, label, less, more, onChange})` (8.18.0) : un compte entre `min` (0) et `max`, choisi avec − et +, « sur 6 » après lui avec `of: true` ; les flèches du clavier le bougent aussi, Début et Fin vont aux bouts. Il rend `{get(), set(n)}`.
 
 Tant que `ds.confirm` est ouverte, Tab tourne à l’intérieur et la page derrière ne répond plus (`inert`).
 Avec `check: {label, checked}`, une case paraît sous le champ et la réponse est `{value, checked}`.

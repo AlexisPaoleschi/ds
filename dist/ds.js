@@ -1,4 +1,4 @@
-/* ds 8.17.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.18.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The core every bundle of ds starts with (ds.js, ds-photo.js, ds-site.js): the small helpers its modules share, written
    once. A page that links several bundles keeps the first core, so that its listeners are wired once.
    Public: ds.h(tag, attrs, kids) builds a node: attrs.class, attrs.text, attrs.style, on… as real listeners (an inline
@@ -1362,14 +1362,21 @@
    (a promise of) what the server kept, which goes back in the field (null: the field stays as it is; false: nothing was
    sent, nothing is said), called at once when the field is left; the line under it (note, a .field-note) says how it
    works, then the error in red (is-bad) if saving failed; a bubble says « Enregistré ». said: {idle, saved, error}.
-   Gives back {save(), reset(value)}. */
+   Gives back {save(), reset(value)}.
+   ds.stepper(holder, {value, min, max, of, label, less, more, onChange}) (8.18.0, the workshop tool: the places sold of
+   each offer): a count between min (0) and max chosen with − and +, the figure between them and « sur 6 » after it when
+   of is true; a button greys at its end; the arrow keys move it too, Home and End go to its ends. label names the group
+   for screen readers; less and more name the buttons (« Moins », « Plus »). onChange(n) after each move. Gives back
+   {get(), set(n)}; set does not call onChange. */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._;
   var INTERACTIVE = 'a, button, input, textarea, select, label, summary, details, [role="button"], [role="switch"]';
   var WORDS = _.table({
-    fr: { show: "Afficher", hide: "Masquer", saved: "Enregistré.", error: "Pas enregistré : réessaie en quittant le champ." },
-    en: { show: "Show", hide: "Hide", saved: "Saved.", error: "Not saved: try again by leaving the field." }
+    fr: { show: "Afficher", hide: "Masquer", saved: "Enregistré.", error: "Pas enregistré : réessaie en quittant le champ.",
+          less: "Moins", more: "Plus", of: function (n) { return "sur " + ds.number(n); } },
+    en: { show: "Show", hide: "Hide", saved: "Saved.", error: "Not saved: try again by leaving the field.",
+          less: "Less", more: "More", of: function (n) { return "of " + ds.number(n); } }
   });
 
   function rows(holder, o) {
@@ -1458,7 +1465,44 @@
     return { save: save, reset: function (value) { field.value = value; last = value; calm(); } };
   }
 
-  ds.rows = rows; ds.password = password; ds.autosave = autosave;
+  function stepper(holder, o) {
+    holder = _.find(holder);
+    o = o || {};
+    var w = _.words(WORDS), h = ds.h, min = o.min == null ? 0 : o.min, max = o.max == null ? Infinity : o.max;
+    var n = Math.min(max, Math.max(min, o.value == null ? min : o.value));
+    var less = h("button", { class: "btn is-icon", type: "button", "aria-label": o.less || w.less, title: o.less || w.less }, [ds.ico("minus")]);
+    var more = h("button", { class: "btn is-icon", type: "button", "aria-label": o.more || w.more, title: o.more || w.more }, [ds.ico("plus")]);
+    var figure = h("span", { class: "stepper-n" }), of = o.of && max !== Infinity ? h("span", { class: "stepper-of", text: w.of(max) }) : null;
+    var value = h("output", { class: "stepper-value", "aria-live": "polite" }, [figure, of]);
+    var box = h("span", { class: "stepper", role: "group", "aria-label": o.label || null }, [less, value, more]);
+    function show() {
+      figure.textContent = ds.number(n);
+      less.disabled = n <= min;
+      more.disabled = n >= max;
+    }
+    function move(to) {
+      to = Math.min(max, Math.max(min, to));
+      if (to === n) return;
+      n = to;
+      show();
+      if (o.onChange) o.onChange(n);
+    }
+    less.addEventListener("click", function () { move(n - 1); });
+    more.addEventListener("click", function () { move(n + 1); });
+    box.addEventListener("keydown", function (e) {
+      var to = { ArrowUp: n + 1, ArrowRight: n + 1, ArrowDown: n - 1, ArrowLeft: n - 1, Home: min, End: max }[e.key];
+      if (to == null || to === Infinity) return;
+      e.preventDefault();
+      move(to);
+      // the focus stays on a button that can still move, not on one just greyed
+      if (document.activeElement && document.activeElement.disabled) (less.disabled ? more : less).focus();
+    });
+    show();
+    if (holder) { holder.textContent = ""; holder.appendChild(box); }
+    return { el: box, get: function () { return n; }, set: function (to) { n = Math.min(max, Math.max(min, to)); show(); } };
+  }
+
+  ds.rows = rows; ds.password = password; ds.autosave = autosave; ds.stepper = stepper;
 })();
 /* A form's own checks, in the page's words, instead of the browser's bubbles (the site's workshop request, 6.2.0).
    ds.validate(form, {words}): the form is checked when it is sent, before anything else listens to it (ds.newsletter

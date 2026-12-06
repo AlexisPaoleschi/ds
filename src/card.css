@@ -170,6 +170,13 @@
   @media (hover: hover) { .card.is-link:hover .card-cover img { transform: scale(var(--cover-zoom)); } }
   .card-body { display: flex; flex: 1; flex-direction: column; gap: var(--card-gap); padding: var(--card-pad); }
   .card-body > * { margin: 0; }
+  /* a card's foot (8.18.0, the workshop tool's analyses): its small tools first, on the left (.btn.is-icon: duplicate,
+     delete), the way in last, on the right (.go-link, « Ouvrir → »); at the bottom of a card with a cover, so that the
+     feet of cards side by side line up: <div class="card-foot"><button class="btn is-icon">…</button>…<a class="go-link">
+     Ouvrir…</a></div> */
+  .card-foot { display: flex; align-items: center; gap: var(--s-8); margin-top: var(--s-12); }
+  .card-body > .card-foot { margin-top: auto; padding-top: var(--s-4); }
+  .card-foot > .go-link { margin-left: auto; }
   /* a card's title that leads where its cover leads, and keeps the title's look (6.0.0) */
   .card-title > a { color: inherit; text-decoration: none; }
   /* a small card, for narrow columns (Selecta's galleries): the same card with a smaller title and less room */

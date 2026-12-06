@@ -1,5 +1,18 @@
 # Changelog
 
+## 8.18.0 · 6 décembre 2026
+
+Deux pièces pour l'outil des workshops, que les autres applis peuvent reprendre.
+
+- `.card-foot` : le pied d'une carte, ses petits outils à gauche (dupliquer, supprimer) et « Ouvrir → » à droite, en bas d'une carte à couverture pour que les pieds des cartes voisines s'alignent.
+- `ds.stepper` (`.stepper`) : un compte qu'on choisit avec − et +, le chiffre entre les deux et « sur 6 » après lui ; un bouton se grise à son bout, les flèches du clavier le bougent aussi.
+- La vitrine montre les deux : une carte à couverture avec son pied, et les places vendues d'une formule dans le formulaire.
+
+Ce que chaque appli change en prenant la version :
+
+- L'outil des workshops : ses cartes d'analyses prennent le pied, et le résultat prévu compte les places vendues de chaque formule.
+- Bank, Studio, Selecta et le site : rien ne change pour eux.
+
 ## 8.17.0 · 4 décembre 2026
 
 Une courbe peut avoir un point toutes les 15 minutes, comme le cours d'une action dans l'app Bourse de l'iPhone.
