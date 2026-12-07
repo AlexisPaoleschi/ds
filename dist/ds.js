@@ -1,4 +1,4 @@
-/* ds 8.25.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.26.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The core every bundle of ds starts with (ds.js, ds-photo.js, ds-site.js): the small helpers its modules share, written
    once. A page that links several bundles keeps the first core, so that its listeners are wired once.
    Public: ds.h(tag, attrs, kids) builds a node: attrs.class, attrs.text, attrs.style, on… as real listeners (an inline
@@ -2759,10 +2759,15 @@
     function tell() { if (o.onChange) o.onChange({ edited: Object.assign({}, edited), wrong: wrong() }); }
     // the unit for a figure: [one, many] by ds.plural (« 1 jour », « 30 jours »), a single word as the page wrote it
     function unitOf(f, n) { return Array.isArray(f.unit) ? window.ds.plural(n, f.unit[0], f.unit[1]) : f.unit; }
-    // a figure of the line under the field, as ds.number writes it (« 100 000 »), its unit after it
-    function said(f, n) { return window.ds.number(n) + (f.unit ? " " + unitOf(f, n) : ""); }
+    // a figure of the line under the field, as ds.number writes it (« 100 000 », « 24,6 »), its unit after it
+    function said(f, n) { return window.ds.number(n, { min: 0, max: f.decimals || 0 }) + (f.unit ? " " + unitOf(f, n) : ""); }
+    /* a figure with decimals (8.26.0, f.decimals: as many at most, « 24,6 % » with 1): typed with a comma or a point,
+       the spaces between thousands left out, shown with the page's mark (a comma in French); without, digits alone */
+    function plain(v) { return String(v).replace(/[\s\u00a0\u202f]/g, ""); }
+    function read(v) { return +plain(v).replace(",", "."); }
+    function shown(f, n) { return f.decimals && n != null && !_.english() ? String(n).replace(".", ",") : n; }
     function bounds(f) {
-      if (f.min != null && f.max != null) return w.between + window.ds.number(f.min) + w.and + said(f, f.max);
+      if (f.min != null && f.max != null) return w.between + window.ds.number(f.min, { min: 0, max: f.decimals || 0 }) + w.and + said(f, f.max);
       if (f.min != null) return w.least + said(f, f.min);
       if (f.max != null) return w.most + said(f, f.max);
       return "";
@@ -2771,30 +2776,31 @@
       return h("div", { class: "group" }, [g ? h("h3", { text: g }) : null].concat(groups[g].map(function (f) {
         // a text field of digits (8.23.0): type="number" let « 1e3 » through, gave an empty value for letters in Firefox
         // (nothing said, nothing saved) and changed under the mouse wheel; its min and max stay for the line under it
-        var id = prefix + f.key, input = h("input", { id: id, type: "text", inputmode: "numeric", autocomplete: "off", min: f.min, max: f.max, value: f.value });
+        var id = prefix + f.key, input = h("input", { id: id, type: "text", inputmode: f.decimals ? "decimal" : "numeric", autocomplete: "off", min: f.min, max: f.max, value: shown(f, f.value) });
         var unit = f.unit ? h("span", { class: "unit", text: unitOf(f, f.value) }) : null;
         inputs.push(input);
-        function bad(v) { return v !== "" && (!/^-?\d+$/.test(v) || (f.min != null && +v < f.min) || (f.max != null && +v > f.max)); }
+        var figure = f.decimals ? new RegExp("^-?\\d+([.,]\\d{1," + f.decimals + "})?$") : /^-?\d+$/;
+        function bad(v) { return v !== "" && (!figure.test(plain(v)) || (f.min != null && read(v) < f.min) || (f.max != null && read(v) > f.max)); }
         input.addEventListener("input", function () {
           var v = input.value.trim();
-          if (v === "" || +v === f.value) delete edited[f.key]; else edited[f.key] = v;
+          if (v === "" || read(v) === f.value) delete edited[f.key]; else edited[f.key] = v;
           var no = bad(v);
           if (no) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
           input.classList.toggle("is-changed", f.key in edited && !no);
           // the word beside the field follows the figure typed (the value kept while the field is empty)
-          if (unit) unit.textContent = unitOf(f, v !== "" && !isNaN(+v) ? +v : f.value);
+          if (unit) unit.textContent = unitOf(f, v !== "" && !isNaN(read(v)) ? read(v) : f.value);
           tell();
         });
         // saved by itself when left changed and within its bounds (8.5.0): « Enregistré », or the figure back
         if (o.onSave) input.addEventListener("change", function () {
           var v = input.value.trim();
-          if (v === "" || bad(v) || +v === f.value) return;
+          if (v === "" || bad(v) || read(v) === f.value) return;
           input.readOnly = true; input.setAttribute("aria-busy", "true");
-          Promise.resolve().then(function () { return o.onSave(f.key, +v, f); }).then(function () {
-            f.value = +v; delete edited[f.key]; input.classList.remove("is-changed");
+          Promise.resolve().then(function () { return o.onSave(f.key, read(v), f); }).then(function () {
+            f.value = read(v); delete edited[f.key]; input.classList.remove("is-changed");
             window.ds.toast({ type: "good", text: w.saved });
           }, function (e) {
-            input.value = f.value; delete edited[f.key]; input.classList.remove("is-changed"); input.removeAttribute("aria-invalid");
+            input.value = shown(f, f.value); delete edited[f.key]; input.classList.remove("is-changed"); input.removeAttribute("aria-invalid");
             if (unit) unit.textContent = unitOf(f, f.value);
             fail(e);
           }).then(function () { input.readOnly = false; input.removeAttribute("aria-busy"); tell(); });
@@ -2811,7 +2817,7 @@
       edited: function () { return Object.assign({}, edited); }, wrong: wrong,
       // what was typed is saved: it becomes the fields' value, nothing is changed any more
       saved: function () {
-        inputs.forEach(function (i) { var f = i._dsField; if (f.key in edited) f.value = +edited[f.key]; i.classList.remove("is-changed"); });
+        inputs.forEach(function (i) { var f = i._dsField; if (f.key in edited) f.value = read(edited[f.key]); i.classList.remove("is-changed"); });
         edited = {};
         tell();
       }

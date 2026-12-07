@@ -1,5 +1,15 @@
 # Changelog
 
+## 8.26.0 · 7 décembre 2026
+
+Une demande de l'outil des workshops, pour toutes les applis.
+
+- `ds.fields` prend un chiffre à virgule (`decimals`, le nombre de décimales au plus) : un taux de 24,6 % se tape avec une virgule ou un point, s'écrit avec la virgule, sa ligne « Par défaut » aussi, et part en nombre. Avant, un champ ne prenait que des chiffres entiers.
+- Un champ sans `decimals` ne change pas.
+- La page des réglages de la vitrine en montre un (« Part mise de côté »).
+
+Ce que chaque appli change en prenant la version : rien.
+
 ## 8.25.0 · 7 décembre 2026
 
 Une demande de l'outil des workshops, pour toutes les applis.

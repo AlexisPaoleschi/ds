@@ -134,7 +134,9 @@ Les pièces de `settings.js` (dans `ds.js`, pour toutes les applis) et les régl
 
 ### `ds.fields(holder, champs, {onChange, onSave, prefix})`
 
-Des champs de chiffres, par groupe : `[{group, key, label, help, value, default, min, max, unit}]`.
+Des champs de chiffres, par groupe : `[{group, key, label, help, value, default, min, max, unit, decimals}]`.
+
+* `decimals` (8.26.0) : un chiffre à virgule, avec au plus autant de décimales (`1` : « 24,6 % »). Il se tape avec une virgule ou un point (`inputmode="decimal"`), s'écrit avec la virgule de la page, sa ligne « Par défaut » aussi, et part en nombre (`onSave("rate", 24.6)`). Sans lui, des chiffres seuls, comme avant.
 
 * `unit` : un mot (« min », « % », « € ») ou ses deux formes (`["jour", "jours"]`), qui s’accordent au chiffre. Une longue unité (« vérifications ratées d’affilée ») prend la place qu’il lui faut (8.5.1) : une ligne sur un ordinateur, deux au plus sur un téléphone ; les champs d’un groupe partagent leurs colonnes, leurs cases l’une sous l’autre et leurs unités après elles.
 * La ligne sous le champ écrit les milliers à part et l’unité après le défaut et après les bornes (8.5.0) : « Par défaut 1 000 fiches, entre 100 et 100 000 fiches. », « au moins 5 min » avec `min` seul, « au plus 60 min » avec `max` seul. Elle passe à la ligne quand elle ne tient pas (8.5.1).

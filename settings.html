@@ -181,7 +181,9 @@ document.addEventListener("DOMContentLoaded", function () {
     { group: "Listes", key: "rows", label: "Lignes par page", value: 24, default: 24, min: 6, max: 100 },
     // a long unit (8.5.1): on one line on a computer, two on a phone, the boxes of its group still in one column
     { group: "Listes", key: "close", label: "Refermer une fiche après", help: "Une fiche ouverte se referme seule.", value: 30, default: 30, min: 5, max: 1440, unit: "min sans rien faire" },
-    { group: "Archives", key: "keep", label: "Garder les fiches fermées", help: "Au-delà, elles partent dans l’archive.", value: 1000, default: 1000, min: 100, max: 100000, unit: ["fiche", "fiches"] }
+    { group: "Archives", key: "keep", label: "Garder les fiches fermées", help: "Au-delà, elles partent dans l’archive.", value: 1000, default: 1000, min: 100, max: 100000, unit: ["fiche", "fiches"] },
+    // a figure with decimals (8.26.0): typed with a comma or a point, shown with a comma
+    { group: "Calculs", key: "share", label: "Part mise de côté", help: "Sur chaque entrée, à titre indicatif.", value: 24.6, default: 25, min: 0, max: 100, unit: "%", decimals: 1 }
   ], { onChange: function (st) { typed = st; bar(); } });
   document.getElementById("form").addEventListener("submit", function (e) { e.preventDefault(); fields.saved(); typed = { edited: {}, wrong: 0 }; bar("Enregistré.", "good"); });
 

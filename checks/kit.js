@@ -323,6 +323,19 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(same(r, [['Par défaut 1\u00a0000 fiches, entre 100 et 100\u00a0000 fiches.', 'Par défaut 5 min, au moins 5 min.', 'Par défaut 1 jour, au plus 1 jour.', 'Par défaut 70 %, entre 1 et 100 %.'],
     [['rows', 2000], ['share', 13]], [false, false], ['70', false], '{"x":"4"}', ['{}', false], '{"x":"2"}']),
     'ds.fields: the thousands apart and the unit after each bound; onSave when left, within bounds, its figure back when refused; saved()', r);
+  // a figure with decimals (8.26.0): typed with a comma or a point, out of its decimals refused (letters never get in: see
+  // validate.js), sent as a number, shown with a comma, the line under it with its decimals
+  r = await p.evaluate(async () => { const box = document.createElement('div'); document.body.append(box); const tick = () => new Promise(ok => setTimeout(ok, 30)), saved = [];
+    ds.fields(box, [{ key: 'rate', label: 'Taux', value: 24.6, default: 28, min: 0, max: 100, unit: '%', decimals: 1 }],
+      { prefix: 'dec-', onSave: (k, v) => { saved.push([k, v]); return v > 50 ? Promise.reject(new Error('non')) : Promise.resolve(); } });
+    const i = box.querySelector('#dec-rate'), first = [i.value, i.getAttribute('inputmode'), box.querySelector('.def').textContent];
+    const type = v => { i.value = v; i.dispatchEvent(new Event('input')); return i.getAttribute('aria-invalid') === 'true'; };
+    const wrong = ['21,25', '21,', '1.25', '101'].map(type).concat(['21,2', '21.2', '0'].map(type));
+    type('26,1'); i.dispatchEvent(new Event('change')); await tick();
+    type('60,5'); i.dispatchEvent(new Event('change')); await tick();
+    box.remove(); return [first, wrong, saved, i.value]; });
+  assert(same(r, [['24,6', 'decimal', 'Par défaut 28 %, entre 0 et 100 %.'], [true, true, true, true, false, false, false], [['rate', 26.1], ['rate', 60.5]], '26,1']),
+    'ds.fields: a figure with decimals, typed with a comma or a point, sent as a number, back with its comma when refused', r);
   // a connection's links say where they go (8.5.0): « Site · page ↗ » to another site, « Verbe … → » in the app; a button
   // that runs, busy meanwhile; several actions; the same written as HTML
   r = await p.evaluate(async () => { const box = document.createElement('div'); document.body.append(box); let ran = 0;
