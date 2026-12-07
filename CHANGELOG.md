@@ -1,5 +1,16 @@
 # Changelog
 
+## 8.24.0 · 7 décembre 2026
+
+Des pièces demandées sur l'outil des workshops, pour toutes les applis.
+
+- `ds.reorder` mesure la place d'un élément depuis le haut de la page, quel que soit ce dont il se mesure : une catégorie d'un tableau (un `tbody`) ou une ligne (`tr`) qu'on attrape ne saute plus hors de l'écran. Avant, la section devenue positionnée se mesurait depuis la page au lieu de son tableau, et disparaissait le temps du glissement.
+- Le total sous ses colonnes (`tfoot`) : une dernière rangée, son nom dans un `th` (« Total »), chaque chiffre sous sa colonne, un trait plus marqué au-dessus, les chiffres dans le texte fort. Sur un téléphone, une dernière carte, ses chiffres nommés par leur `data-label`.
+- Le bouton en pointillés reste allumé tant que ce qu'il met en marche l'est (`.add-btn[aria-pressed="true"]`) : « Changer l'ordre » à côté de « Ajouter une ligne ». Son rond peut tenir une autre icône que le +.
+- Un mot dans sa couleur peut avoir son icône devant lui (`.tint > .ico`) : l'icône d'une catégorie dans la tête de ses lignes, dans la même couleur, au milieu du mot.
+
+Ce que chaque appli change en prenant la version : rien.
+
 ## 8.23.1 · 7 décembre 2026
 
 - `ds.validate` écrit ce qui ne va pas au pied du groupe d'un champ (`.field-group`) quand celui-ci n'a pas encore de ligne : sous un chiffre et son unité (`.field-with-unit`), plus entre les deux. Une case et des choix gardent la leur sous eux.

@@ -1,4 +1,4 @@
-/* ds 8.23.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.24.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -2318,12 +2318,17 @@
   var _ = window.ds._, find = _.find;
   var WORDS = _.table({ fr: { move: "Déplacer" }, en: { move: "Move" } });
   function words() { return _.words(WORDS); }
+  // where an item stands in the page, its moves left out: the sum of its offsets up to the page, with the borders of
+  // what they are measured from. Its own offsetTop alone is not enough: a table's section or row, positioned while it
+  // is dragged, measures it from the page instead of its table, and jumped out of sight (8.24.0: the workshop tool's
+  // categories « disparaissent momentanément »)
+  function y(el) { var t = 0; for (var e = el; e; e = e.offsetParent) t += e.offsetTop + (e.offsetParent ? e.offsetParent.clientTop : 0); return t; }
   // the neighbours move at once in the page, then slide from where they were to where they are
   function slide(els, move) {
-    var before = els.map(function (el) { return el.offsetTop; });
+    var before = els.map(y);
     move();
     els.forEach(function (el, i) {
-      var delta = before[i] - el.offsetTop;
+      var delta = before[i] - y(el);
       if (!delta) return;
       el.classList.remove("is-shifting");
       el.style.transform = "translateY(" + delta + "px)";
@@ -2366,15 +2371,15 @@
     function place() {
       var it = d.it, all = r.items(), h = it.offsetHeight;
       var want = d.top + (d.last + window.scrollY) - (d.y + d.sy);
-      var low = Math.min.apply(null, all.map(function (x) { return x.offsetTop; }));
-      var high = Math.max.apply(null, all.map(function (x) { return x.offsetTop + x.offsetHeight; })) - h;
+      var low = Math.min.apply(null, all.map(y));
+      var high = Math.max.apply(null, all.map(function (x) { return y(x) + x.offsetHeight; })) - h;
       want = Math.max(low, Math.min(high, want));
       // a neighbour gives way once the item's far edge passes its middle, whatever their heights (a bank and its
       // accounts past a bank with a single one)
       var sib;
-      while ((sib = next(it)) && want + h > sib.offsetTop + sib.offsetHeight / 2) slide([sib], function () { list.insertBefore(sib, it); });
-      while ((sib = prev(it)) && want < sib.offsetTop + sib.offsetHeight / 2) slide([sib], function () { list.insertBefore(sib, it.nextSibling); });
-      it.style.transform = "translateY(" + (want - it.offsetTop) + "px)";
+      while ((sib = next(it)) && want + h > y(sib) + sib.offsetHeight / 2) slide([sib], function () { list.insertBefore(sib, it); });
+      while ((sib = prev(it)) && want < y(sib) + sib.offsetHeight / 2) slide([sib], function () { list.insertBefore(sib, it.nextSibling); });
+      it.style.transform = "translateY(" + (want - y(it)) + "px)";
     }
     function move(e) { if (d && e.pointerId === d.id) { d.last = e.clientY; place(); } }
     // near an edge of the screen, the page scrolls along with the item
@@ -2405,7 +2410,7 @@
       var h = grip(e.target), it = h && itemOf(h);
       if (!it) return;
       e.preventDefault();
-      d = { it: it, h: h, id: e.pointerId, y: e.clientY, last: e.clientY, sy: window.scrollY, top: it.offsetTop, order: r.items(), raf: 0 };
+      d = { it: it, h: h, id: e.pointerId, y: e.clientY, last: e.clientY, sy: window.scrollY, top: y(it), order: r.items(), raf: 0 };
       try { h.setPointerCapture(e.pointerId); } catch (err) {}
       it.classList.remove("is-shifting");
       it.classList.add("is-dragging");

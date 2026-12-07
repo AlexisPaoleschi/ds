@@ -101,6 +101,12 @@
     var order = col.querySelector('[data-b="order"]'), said = function () { ds.toast({ type: "good", text: "Ordre enregistré" }); };
     ds.reorder(order, { onEnd: said });
     order.querySelectorAll('[data-b="accs"]').forEach(function (list) { ds.reorder(list, { onEnd: said }); });
+    // a table's categories, each a tbody that moves with its lines, and the lines within their category
+    var plan = document.querySelector('[data-b="plan"]');
+    if (plan) {
+      ds.reorder(plan, { item: "tbody", handle: ".tbl-group .grip", onEnd: said });
+      plan.querySelectorAll("tbody").forEach(function (b) { ds.reorder(b, { item: "tr[data-key]", handle: "tr[data-key] .grip", onEnd: said }); });
+    }
   }
   document.querySelectorAll("#themes > .theme").forEach(column);
 })();

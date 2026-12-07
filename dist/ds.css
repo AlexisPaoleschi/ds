@@ -1,4 +1,4 @@
-/* ds 8.23.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.24.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -1036,10 +1036,12 @@
   .picker-none { margin: var(--s-8) var(--s-6); color: var(--dim); font-size: var(--type-small-size); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
 
 /* The dashed button that adds one more (Bank: « Connecter une banque »): the page's width, a gold + in its ring, what
-   it adds in bold and a line under it. Lit while what it opened is open (aria-expanded="true"). */
+   it adds in bold and a line under it. Lit while what it opened is open (aria-expanded="true"), or while what it turns
+   on stays on (aria-pressed="true": the workshop tool's « Changer l'ordre », beside « Ajouter une ligne », 8.24.0); its
+   ring may hold another icon than the + (a grip). */
   .add-btn { display: flex; align-items: center; gap: var(--s-12); width: 100%; box-sizing: border-box; margin: 0; padding: var(--s-12) var(--s-14);
     background: none; border: 1px dashed var(--line-2); border-radius: var(--r-l); color: var(--ink); cursor: pointer; font: inherit; text-align: left; }
-  .add-btn:hover, .add-btn[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
+  .add-btn:hover, .add-btn[aria-expanded="true"], .add-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
   .add-plus { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%;
     color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--accent-line); font: var(--type-title-2-weight) var(--type-title-2-size)/var(--lh-tight) var(--type-title-2-font); letter-spacing: var(--type-title-2-ls); text-transform: var(--type-title-2-case); }
   .add-plus .ico { width: var(--ico-m); height: var(--ico-m); }
@@ -1761,6 +1763,12 @@
   @media (hover: hover) { .tbl tbody tr.tbl-group:hover > td { background: none; } }
   .tbl-group-head { display: flex; justify-content: space-between; gap: var(--s-12); color: var(--dim); font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .tbl-group-sum { font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--mono); white-space: nowrap; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  /* the total under its columns (the workshop tool's planned costs under « Prévu » and « Réel », 8.24.0): a last row in
+     <tfoot>, its name in a th (« Total »), each figure under its own column; a stronger line over it, its figures in the
+     strong text, so that the eye reads down a column to its total. A phone's cards take it as a last card */
+  .tbl tfoot :is(th, td) { padding: var(--s-12) var(--s-8) var(--s-8); border-top: 1px solid var(--line-2); border-bottom: 0; vertical-align: baseline; }
+  .tbl tfoot td { color: var(--ink); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-ui) var(--type-strong-font); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
+  .tbl-wrap.is-card .tbl tfoot :is(th, td) { background: none; border-top: 1px solid var(--line-2); border-bottom: 0; }
   /* nothing yet (« jamais »): quieter than the row */
   .tbl .is-faint { color: var(--faint); }
   .tbl .tbl-ck { width: 28px; }
@@ -1866,6 +1874,10 @@
   .tbl.is-cards tbody tr.tbl-group:first-child { padding-top: var(--s-8); }
   .tbl.is-cards tr.tbl-group > td { padding: 0; border: 0; }
   .tbl.is-cards tr.tbl-group > td[colspan] { grid-column: main-start / end-end; grid-row: 1; }
+  /* the total's card: its name where a row's name is, its figures where a row's are, a stronger line over it */
+  .tbl.is-cards tfoot { display: block; }
+  .tbl.is-cards tfoot tr { border-top-color: var(--line-2); }
+  .tbl.is-cards tfoot th { display: block; grid-column: main; grid-row: 1; padding: 0; border: 0; }
   /* a cell named by its column: the name on the left, the value on the right */
   .tbl.is-cards td[data-label] { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-8); }
   /* a cell with nothing in it takes no line, its label neither (8.23.0: the workshop tool's « Compte » left empty) */
@@ -2011,6 +2023,10 @@
   @media (hover: hover) { a.row-title:hover, .row-title > a:hover, ul.rows li.is-link:hover .row-title { color: var(--accent-text); } }
   /* a word in a palette colour (a bank's name): <span class="tint" style="--n: var(--c-ciel)">; in vitrine darkened with ink to read */
   .tint { color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink), var(--ink)); }
+  /* with its icon before it (a category's, in the head of its lines: the workshop tool, 8.24.0), the icon in its colour,
+     on the word's middle */
+  .tint:has(> .ico) { display: inline-flex; align-items: center; gap: var(--s-6); }
+  .tint > .ico { width: var(--ico-sm); height: var(--ico-sm); }
   .who { background: color-mix(in srgb, var(--n, var(--accent)) var(--tint-soft), transparent); border-radius: var(--r-s); color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink-on-tint), var(--ink)); flex: 0 0 auto; font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); padding: var(--s-2) var(--s-6); text-transform: var(--type-smallcaps-case); }
   /* never cut over lines: on a narrow line it goes under what it follows (.sum-line wraps) */
   .late-tag { flex: none; white-space: nowrap; font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); color: var(--bad); background: var(--bad-soft); border: 1px solid var(--bad-line); padding: var(--s-2) var(--s-6); border-radius: var(--r-s); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }

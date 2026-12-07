@@ -45,6 +45,12 @@
   @media (hover: hover) { .tbl tbody tr.tbl-group:hover > td { background: none; } }
   .tbl-group-head { display: flex; justify-content: space-between; gap: var(--s-12); color: var(--dim); font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .tbl-group-sum { font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--mono); white-space: nowrap; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  /* the total under its columns (the workshop tool's planned costs under « Prévu » and « Réel », 8.24.0): a last row in
+     <tfoot>, its name in a th (« Total »), each figure under its own column; a stronger line over it, its figures in the
+     strong text, so that the eye reads down a column to its total. A phone's cards take it as a last card */
+  .tbl tfoot :is(th, td) { padding: var(--s-12) var(--s-8) var(--s-8); border-top: 1px solid var(--line-2); border-bottom: 0; vertical-align: baseline; }
+  .tbl tfoot td { color: var(--ink); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-ui) var(--type-strong-font); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
+  .tbl-wrap.is-card .tbl tfoot :is(th, td) { background: none; border-top: 1px solid var(--line-2); border-bottom: 0; }
   /* nothing yet (« jamais »): quieter than the row */
   .tbl .is-faint { color: var(--faint); }
   .tbl .tbl-ck { width: 28px; }
@@ -150,6 +156,10 @@
   .tbl.is-cards tbody tr.tbl-group:first-child { padding-top: var(--s-8); }
   .tbl.is-cards tr.tbl-group > td { padding: 0; border: 0; }
   .tbl.is-cards tr.tbl-group > td[colspan] { grid-column: main-start / end-end; grid-row: 1; }
+  /* the total's card: its name where a row's name is, its figures where a row's are, a stronger line over it */
+  .tbl.is-cards tfoot { display: block; }
+  .tbl.is-cards tfoot tr { border-top-color: var(--line-2); }
+  .tbl.is-cards tfoot th { display: block; grid-column: main; grid-row: 1; padding: 0; border: 0; }
   /* a cell named by its column: the name on the left, the value on the right */
   .tbl.is-cards td[data-label] { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-8); }
   /* a cell with nothing in it takes no line, its label neither (8.23.0: the workshop tool's « Compte » left empty) */
