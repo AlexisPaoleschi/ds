@@ -7,9 +7,14 @@
     touch-action: none; user-select: none; -webkit-user-select: none; }
   .grip:hover { color: var(--ink); }
   .grip .ico { width: var(--ico-m); height: var(--ico-m); }
-  /* a grip before a group's name in a table (the workshop tool's categories) takes no more height than the name's line:
-     the row keeps its height while the order is changed, and the name stays level with the group's sum */
-  .tbl-group-head .grip { vertical-align: middle; margin-block: calc((var(--type-small-size) * var(--lh-tight) - var(--grip)) / 2); }
+  /* a grip before a name in a table (the workshop tool's categories and their lines) takes no height of its own, set
+     on the middle of the name's line: every row keeps its height while the order is changed, a group's name stays level
+     with its sum, and each grip level with its name (8.24.1: a line's grip, set on the text's baseline, made its row
+     5px higher and sat above its name) */
+  .tbl td .grip { vertical-align: middle; margin-block: calc(-1 * var(--grip) / 2); }
+  /* in a cell's own text (a line's name), « middle » is half the x-height over the baseline: the grip is lifted to half
+     the capitals' height, the middle of the name (a group's grip is centred by its flex row, .tint) */
+  .tbl td > .grip { font: inherit; translate: 0 calc((1ex - 1cap) / 2); }
   /* the item being moved follows the pointer, above the others, which make room for it */
   [data-reorder] > .is-dragging { position: relative; z-index: var(--z-raise); background: var(--panel-2); box-shadow: var(--shadow-pop); cursor: grabbing; }
   [data-reorder] > .is-dragging .grip { color: var(--accent-text); cursor: grabbing; }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 8.24.1 · 7 décembre 2026
+
+Une correction demandée sur l'outil des workshops, pour toutes les applis.
+
+- La poignée qui déplace une ligne d'un tableau (`.grip` dans une cellule) ne prend plus de hauteur : une ligne garde la même hauteur pendant qu'on change l'ordre, comme la tête de sa catégorie. Avant, posée sur la ligne de base du texte, elle grandissait chaque ligne de 5px et se tenait au-dessus de son nom.
+- Elle se tient au milieu du nom, à la moitié de la hauteur des capitales, comme celle de la catégorie au milieu de la sienne.
+
+Ce que chaque appli change en prenant la version : rien.
+
 ## 8.24.0 · 7 décembre 2026
 
 Des pièces demandées sur l'outil des workshops, pour toutes les applis.
