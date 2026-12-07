@@ -3,7 +3,8 @@
    With the mouse or a finger, the item follows the pointer and the others make room for it; near the top or the
    bottom of the screen the page scrolls along. With the keyboard, ↑ and ↓ on a grip move its item by one.
    A list inside an item (the accounts of a bank) is a list of its own: call ds.reorder on it too; each grip moves the
-   item of its own list only. onEnd(items, item) once an item has landed somewhere else: the items in their new order
+   item of its own list only, the nearest list around it whose handle it is (a category's grip may sit in the head of
+   its lines when they have a grip of another kind). onEnd(items, item) once an item has landed somewhere else: the items in their new order
    (read their data-key), and the one that moved. Returns {items()}; called again on the same list it gives the same. */
 (function () {
   "use strict";
@@ -38,14 +39,20 @@
     r.items = function () { return [].filter.call(list.children, isItem); };
     function next(it) { var c = it.nextElementSibling; while (c && !isItem(c)) c = c.nextElementSibling; return c; }
     function prev(it) { var c = it.previousElementSibling; while (c && !isItem(c)) c = c.previousElementSibling; return c; }
-    // a grip of this list, not of a list inside one of its items
+    // a grip of this list, not of a list inside one of its items; the nearest list around a grip that has grips of its
+    // kind is its own (a category's grip in the head of its lines, which are a list of their own with another grip)
+    function owner(h) {
+      var l = h.closest("[data-reorder]");
+      while (l && l !== list && !(l._dsReorder && h.matches(l._dsReorder.o.handle || ".grip"))) l = l.parentNode && l.parentNode.closest("[data-reorder]");
+      return l;
+    }
     function grip(target) {
       var h = target.closest && target.closest(handle());
-      return h && h.closest("[data-reorder]") === list ? h : null;
+      return h && owner(h) === list ? h : null;
     }
     function itemOf(h) { var c = h; while (c && c.parentNode !== list) c = c.parentNode; return isItem(c) ? c : null; }
     function name() {
-      list.querySelectorAll(handle()).forEach(function (h) { if (h.closest("[data-reorder]") === list && !h.hasAttribute("aria-label")) h.setAttribute("aria-label", words().move); });
+      list.querySelectorAll(handle()).forEach(function (h) { if (owner(h) === list && !h.hasAttribute("aria-label")) h.setAttribute("aria-label", words().move); });
     }
     function done(it) { if (r.o.onEnd) r.o.onEnd(r.items(), it); }
     // where the dragged item should be: under the pointer, within the list; the neighbours it passed go the other way

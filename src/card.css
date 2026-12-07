@@ -39,6 +39,9 @@
      chevron just after them, and a folded card hides them (its chevron back on the right) */
   .ct-tools :is(.tabs, .periodpick) { margin: 0; }
   .card.is-folded > .ct > .ct-tools { display: none; }
+  /* a figure, then its button (the workshop tool's planned costs: the total, then « Changer l’ordre »): side by side,
+     a button's gap apart, centred on the title's line */
+  .ct-tools:not(.periodnav):has(> .btn:last-child) { display: inline-flex; align-items: center; gap: var(--s-8); }
 /* a section that folds, its state kept by ds.fold: <details class="fold" data-fold="key"><summary>Courses
    <span class="fold-n">12</span></summary>…</details>; in a card, <details class="card fold"> with <summary class="ct">.
    Its chevron turns; a closed card's title takes no room below it. A card's title that folds its card itself, its state
@@ -80,6 +83,15 @@
   .folds > details.fold:first-child { border-top: none; }
   .folds > details.fold > summary { padding-block: var(--s-12); }
   details.fold .fold-n { font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); color: var(--faint); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
+  /* a fold at the foot of a block, set apart from what is above it (8.23.0, the workshop tool's « Déjà rangées » under
+     what is left to do): a hairline over it, its title in small capitals, then what it holds in words (.fold-s, « 3
+     ajoutées · 1 ignorée »): <details class="fold is-ruled"><summary>Déjà rangées<span class="fold-s">…</span></summary>
+     <ul class="rows is-sub">…; first in its block, no line over it */
+  details.fold.is-ruled { border-top: 1px solid var(--line); margin-top: var(--s-12); padding-top: var(--s-8); }
+  details.fold.is-ruled:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+  details.fold.is-ruled > summary { color: var(--dim); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
+  details.fold.is-ruled > summary + * { margin-top: var(--s-4); }
+  .fold-s { color: var(--faint); font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   details.card.fold:not([open]) > summary.ct { margin-bottom: 0; }
   /* a card folded by its title (ds.foldCard): only the title stays */
   .card.is-folded > :not(.ct) { display: none !important; }
@@ -153,7 +165,10 @@
   .sum-link.is-bad :is(b, small) { color: var(--bad); }
   @media (hover: hover) { a:is(.sum-head, .sum-line):hover > .sum-name { color: var(--accent); } .sum-link:hover :is(b, .ico) { color: var(--accent); } }
   .sum-link:focus-visible b { color: var(--accent); }
-  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-min, 320px), 100%), 1fr)); gap: var(--s-12); }
+  /* never more than --grid-cols cards a line, when it is set: each then takes its share of the width, larger than its
+     minimum (8.23.0, the workshop tool's analyses, 7 December 2026: « en mettre 3 par ligne … des cartes plus grandes ») */
+  .grid-cards { display: grid; gap: var(--s-12);
+    grid-template-columns: repeat(auto-fill, minmax(min(max(var(--grid-min, 320px), (100% - (var(--grid-cols, 99) - 1) * var(--s-12)) / var(--grid-cols, 99)), 100%), 1fr)); }
   /* a card's title, then its lines of details (a place, a date), each with its icon */
   .card-title { margin: 0 0 var(--card-gap); padding-block: var(--title-wrap-pad); color: var(--ink); font: var(--type-card-title-weight) var(--type-card-title-size)/var(--title-wrap-lh) var(--type-card-title-font);
     letter-spacing: var(--type-card-title-ls); text-transform: var(--type-card-title-case); }

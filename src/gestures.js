@@ -286,9 +286,8 @@
     if (window.ResizeObserver) new ResizeObserver(fit).observe(panel);
     place();
     button.addEventListener("click", function () { if (isOpen()) close(); else open(); });
-    document.addEventListener("click", function (e) {
-      if (isOpen() && !panel.contains(e.target) && !button.contains(e.target)) close();
-    });
+    // a click elsewhere closes it, when the press began elsewhere too (ds._.aroundClick)
+    _.aroundClick(document, function (t) { return !panel.contains(t) && !button.contains(t); }, function () { close(); });
     return (panel._dsPop = { open: open, close: close, toggle: function () { if (isOpen()) close(); else open(); }, isOpen: isOpen });
   }
   pop.count = function (el, n) {

@@ -12,6 +12,7 @@
    Returns {by, up, set(by, up)}; called again on the same table it gives the same, so a page that draws its table anew
    (Studio) calls it again on the new one and finds its choice under key, and the new table's box keeps the place it
    was scrolled to sideways (a wide table, « ça me remet à gauche », 23 November 2026) and its title the focus.
+   ds.sameCols(tables): tables one under the other whose columns line up (see below).
    ds.selection, which picks rows, is in ds.js (selection.js) since 4.21.0: tiles of photos use it too. */
 (function () {
   "use strict";
@@ -143,6 +144,63 @@
     return s;
   }
 
+  /* ds.sameCols(tables) (8.23.0): tables one under the other with the same columns (the workshop tool's entrées and
+     sorties) take the same widths, so that their columns line up: each column as wide as the table that needs it widest
+     draws it, as a share of the width, the same in each. tables: a selector or a list of tables. A table drawn as
+     cards (a phone) keeps its cards, and the widths come once it is a table again; tables drawn while the page is still
+     hidden (behind its first loader) take them once they are shown; a page that draws its tables anew calls it again. */
+  var same = null, waiting = null;
+  // tables not laid out yet (no width at all): their widths are taken once they have one, if nothing came since
+  function later(tables) {
+    if (waiting) { waiting.disconnect(); waiting = null; }
+    if (!window.ResizeObserver) return;
+    waiting = new ResizeObserver(function () {
+      if (same !== tables || !tables.every(function (t) { return t.isConnected; })) { waiting.disconnect(); waiting = null; return; }
+      if (!tables[0].offsetWidth) return;
+      waiting.disconnect();
+      waiting = null;
+      sameCols(tables);
+    });
+    tables.forEach(function (t) { waiting.observe(t); });
+  }
+  function sameCols(list) {
+    var tables = [].slice.call(typeof list === "string" ? document.querySelectorAll(list) : list || []).map(find).filter(Boolean);
+    same = tables;
+    tables.forEach(function (t) {
+      var g = t.querySelector(":scope > colgroup[data-same]");
+      if (g) g.remove();
+      t.style.tableLayout = "";
+    });
+    var heads = tables.map(function (t) { var r = t.tHead && t.tHead.rows[t.tHead.rows.length - 1]; return r ? [].slice.call(r.cells) : []; });
+    var n = heads.length ? heads[0].length : 0;
+    if (waiting) { waiting.disconnect(); waiting = null; }
+    if (tables.length < 2 || !n || heads.some(function (h) { return h.length !== n; })) return;
+    if (!tables[0].offsetWidth) return later(tables);
+    // two tables at least, the same number of columns, and drawn as tables (a phone's cards hide their titles)
+    if (heads.some(function (h) { return !h[0].offsetWidth; })) return;
+    var widths = [];
+    for (var i = 0; i < n; i++) widths.push(Math.max.apply(null, heads.map(function (h) { return h[i].getBoundingClientRect().width; })));
+    var sum = widths.reduce(function (a, b) { return a + b; }, 0);
+    tables.forEach(function (t) {
+      var g = document.createElement("colgroup");
+      g.setAttribute("data-same", "");
+      widths.forEach(function (w) {
+        var c = document.createElement("col");
+        c.style.width = (w / sum * 100).toFixed(3) + "%";
+        g.appendChild(c);
+      });
+      t.insertBefore(g, t.firstChild);
+      t.style.tableLayout = "fixed";
+    });
+  }
+  // from a phone's cards back to tables (a phone turned, a window widened): the widths are taken then
+  if (window.matchMedia) {
+    var wide = window.matchMedia("(min-width: 769px)");
+    var follow = function () { if (wide.matches && same && same.length && same.every(function (t) { return t.isConnected && !t.querySelector(":scope > colgroup[data-same]"); })) sameCols(same); };
+    if (wide.addEventListener) wide.addEventListener("change", follow);
+  }
+
   window.ds = window.ds || {};
   window.ds.sortable = sortable;
+  window.ds.sameCols = sameCols;
 })();

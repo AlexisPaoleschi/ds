@@ -117,7 +117,9 @@
     }
     var out = Object.keys(groups).map(function (g) {
       return h("div", { class: "group" }, [g ? h("h3", { text: g }) : null].concat(groups[g].map(function (f) {
-        var id = prefix + f.key, input = h("input", { id: id, type: "number", inputmode: "numeric", min: f.min, max: f.max, step: 1, value: f.value });
+        // a text field of digits (8.23.0): type="number" let « 1e3 » through, gave an empty value for letters in Firefox
+        // (nothing said, nothing saved) and changed under the mouse wheel; its min and max stay for the line under it
+        var id = prefix + f.key, input = h("input", { id: id, type: "text", inputmode: "numeric", autocomplete: "off", min: f.min, max: f.max, value: f.value });
         var unit = f.unit ? h("span", { class: "unit", text: unitOf(f, f.value) }) : null;
         inputs.push(input);
         function bad(v) { return v !== "" && (!/^-?\d+$/.test(v) || (f.min != null && +v < f.min) || (f.max != null && +v > f.max)); }

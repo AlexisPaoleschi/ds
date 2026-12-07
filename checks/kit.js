@@ -291,7 +291,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     ds.conns(box, [{ name: 'Notion', tone: 'good', details: ['relié', { text: 'en échec', tone: 'bad' }], action: { href: 'https://notion.so', text: 'Ouvrir' } }]);
     const c = box.querySelector('.conn');
     const f = ds.fields(box, [{ group: 'Lecture', key: 'every', label: 'Toutes les', value: 5, default: 5, min: 1, max: 60, unit: 'min' }], { onChange: x => changes.push(x) });
-    const field = box.querySelector('input[type=number]'); field.value = '90'; field.dispatchEvent(new Event('input')); field.value = '10'; field.dispatchEvent(new Event('input'));
+    const field = box.querySelector('input[inputmode=numeric]'); field.value = '90'; field.dispatchEvent(new Event('input')); field.value = '10'; field.dispatchEvent(new Event('input'));
     return [saved, input.checked, input.disabled, c.querySelectorAll('.det').length, c.querySelector('.det.is-bad') !== null, c.querySelector('a').target, c.querySelector('a').textContent,
       changes.map(x => x.wrong), f.edited(), field.classList.contains('is-changed'), box.querySelector('.def').textContent]; });
   assert(same(r, [false, true, false, 2, true, '_blank', 'Ouvrir ↗', [0, 1, 0], { every: '10' }, true, 'Par défaut 5 min, entre 1 et 60 min.']),
@@ -301,7 +301,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     ds.fields(box, [{ group: 'G', key: 'a', label: 'Passage', value: 5, default: 5, min: 5, max: 240, unit: 'min' },
       { group: 'G', key: 'b', label: 'Écritures au plus', value: 700, default: 700, min: 50, max: 5000, unit: 'écritures' },
       { group: 'G', key: 'c', label: 'Vérifications ratées d’affilée avant « Échec »', value: 3, default: 3, min: 1, max: 12 }]);
-    const out = [...box.querySelectorAll('input[type=number]')].map(i => Math.round(i.getBoundingClientRect().right)); box.remove(); return out; });
+    const out = [...box.querySelectorAll('input[inputmode=numeric]')].map(i => Math.round(i.getBoundingClientRect().right)); box.remove(); return out; });
   assert(new Set(r).size === 1, 'ds.fields: every box in one column, with a unit or without', r);
   // the line under a field (8.5.0): the thousands apart, the unit after the default and after the bounds, one bound alone;
   // a field that saves itself when left (onSave): sent within its bounds only, its figure back when refused; ids by prefix;

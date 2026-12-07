@@ -40,3 +40,10 @@
 /* links at a block's foot, one under the other (8.6.0: Studio's « Tout voir, 70 posts », then « Voir le détail », ran
    into each other on a line): <div class="go-links"><button class="go-link">…</button><a class="go-link">…</a></div> */
   .go-links { display: flex; flex-direction: column; align-items: flex-start; margin-top: var(--s-6); }
+/* The way out to another site (8.23.0, the workshop tool's page in Notion): <a class="out-link" href target="_blank"
+   rel="noopener">Notion · fiche du workshop ↗</a>, its site, a middle dot, what it opens, then ↗ (→ for a page of the
+   app). The link of a settings page's connection (.conn a, « Render · variables ↗ »), outside it: in the accent, in the
+   strong role, underlined under the pointer. At the end of a row of actions (.acts) it goes to the right. */
+  :is(.out-link, :where(.settings) .conn a) { color: var(--accent-text); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--type-strong-font); text-decoration: none; white-space: nowrap; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
+  :is(.out-link, :where(.settings) .conn a):hover { text-decoration: underline; }
+  .acts > .out-link { margin-left: auto; }

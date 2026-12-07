@@ -49,8 +49,10 @@
     };
     s.toggle = function (from) { return s.isOpen ? s.close() : s.open(from); };
     el.addEventListener("click", function (e) {
-      if (e.target === el || (e.target.closest && e.target.closest(".sheet-close, [data-sheet-close]"))) s.close();
+      if (e.target.closest && e.target.closest(".sheet-close, [data-sheet-close]")) s.close();
     });
+    // around the window, a press and its release both outside it close it
+    _.aroundClick(el, function (t) { return t === el; }, function () { s.close(); });
     return s;
   }
   var lists = 0;

@@ -25,8 +25,8 @@ et restent gris sans s’allumer quand ils n’ont rien à faire (`disabled`).
 | Fichier | Ce qu’il dessine |
 |:--|:--|
 | `marks.css` | le carré de couleur (`.swatch`, `--swatch-size`, `.is-open` pour le vide), le point d’or (`.pip`) et le rouge, quand quelque chose ne va pas (`.pip.is-bad`), chacun avec ses mots en `title` et `aria-label`, la roue (`.spinner`, `--spin-size`, `--spin-time`), l’étiquette (`.tag`) |
-| `buttons.css` | `.btn` et `is-act`, `is-save`, `is-danger`, `is-icon` (carré, `--btn-icon-h`), `is-select`, `is-large`, `is-busy` |
-| `tabs.css` | les onglets ; les vues d’une appli (`.tabs.is-bar`) ; `.tabs.is-icons`, des icônes seules |
+| `buttons.css` | `.btn` et `is-act`, `is-save`, `is-danger`, `is-icon` (carré, `--btn-icon-h`), `is-icon-phone` (son mot dans `.btn-words` sur un ordinateur, son icône seule et carrée sur un téléphone, 8.23.0), `is-select`, `is-large`, `is-busy` |
+| `tabs.css` | les onglets ; les vues d’une appli (`.tabs.is-bar`) ; `.tabs.is-icons`, des icônes seules ; les onglets d’une vue et ce qui agit sur elle, sur une ligne (`.tabs-line`, 8.23.0) |
 | `pick.css` | la pilule (`.pill`, `.pill-value`, `.pills`), le sélecteur avec recherche, le bouton pointillé qui ajoute (`.add-btn`) |
 | `chosen.css` | l’or d’un choix fait, le même partout (`--chosen-ink`, `--chosen-bg`, `--chosen-line`) ; l’onglet choisi a le sien, `--tab-on-bg` |
 
@@ -43,7 +43,7 @@ et restent gris sans s’allumer quand ils n’ont rien à faire (`disabled`).
 
 | Fichier | Ce qu’il dessine |
 |:--|:--|
-| `card.css` | `.card`, son filet doré `.is-ruled`, sa couleur `.is-tinted`, la carte qu’on clique `.is-link`, son titre `.ct`, `.card-title` (un lien dedans garde l’allure du titre), `.card-meta`, la carte pliée `.is-folded`, la photo de couverture (`.has-cover`, `.card-cover`, `.card-body`), le pied d'une carte (`.card-foot` : ses petits outils à gauche, son `.go-link` « Ouvrir → » à droite, en bas d'une carte à couverture, 8.18.0), `.is-small`, `.grid-cards` |
+| `card.css` | `.card`, son filet doré `.is-ruled`, sa couleur `.is-tinted`, la carte qu’on clique `.is-link`, son titre `.ct`, `.card-title` (un lien dedans garde l’allure du titre), `.card-meta`, la carte pliée `.is-folded`, la photo de couverture (`.has-cover`, `.card-cover`, `.card-body`), le pied d'une carte (`.card-foot` : ses petits outils à gauche, son `.go-link` « Ouvrir → » à droite, en bas d'une carte à couverture, 8.18.0), `.is-small`, `.grid-cards` (chacune au moins `--grid-min`, jamais plus de `--grid-cols` par ligne quand il est posé, 8.23.0) |
 | `avatar.css` | le logo à initiale (`ds.avatar`) et ce que l’adresse désigne (`ds.seek`) |
 | `msg.css` | le message durable, avec son icône, son ton et son action ; un tableau ou une liste juste dessous en reste séparé (8.21.0) |
 | `toast.css` | la bulle, en bas à droite ; au-dessus de la barre d’onglets sur téléphone, de sa largeur (`--tabbar-w`) |
@@ -114,7 +114,7 @@ Notifications, Connexions, Compte. `settings.html` la montre en entier.
 * Les réglages d’une synchro s’ouvrent sous elle, dans la même boîte que son journal ; les réglages techniques sous « Avancé ». `ds.jobs` les dessine (voir [Fonctions](fonctions.md#une-page-de-réglages)).
 * La liste des notifications : le téléphone d’abord, puis une ligne par sorte, son interrupteur avant son nom, son niveau en mot (`.tag.notify-level` : urgent en rouge, normal en or, discret en gris), un seuil sous elle au besoin ; puis les dernières envoyées et le test. Avec une colonne d’interrupteurs par moyen (`.notify.is-cols` : « Téléphone », « Mail »), les interrupteurs en tête de la ligne, avant le nom, sous le nom de leur colonne (8.6.0 : ils étaient au bout) ; sur un téléphone, la ligne d’une sorte (`.notify-text`) et ses chiffres passent sous ses interrupteurs, sur toute la largeur (8.5.1).
 * Hors d’une page `.settings` (le formulaire de Selecta), on pose ces pièces dans un `<div class="settings">`.
-* Un chiffre et son unité dans un formulaire qui n’est pas une page de réglages (une carte `.card.is-form`), sans script : `<span class="field-with-unit"><input type="number" aria-describedby="u-calme"><span class="field-unit" id="u-calme">min</span></span>`, dans un `.field-group`. L’unité a l’allure de celle de `ds.fields`, et ne va jamais entre parenthèses dans l’étiquette. Sur une page de réglages, un chiffre est une ligne `.field` (plus bas).
+* Un chiffre et son unité dans un formulaire qui n’est pas une page de réglages (une carte `.card.is-form`), sans script : `<span class="field-with-unit"><input type="text" inputmode="numeric" aria-describedby="u-calme"><span class="field-unit" id="u-calme">min</span></span>`, dans un `.field-group`. L’unité a l’allure de celle de `ds.fields`, et ne va jamais entre parenthèses dans l’étiquette. Sur une page de réglages, un chiffre est une ligne `.field` (plus bas).
 * L’interrupteur (`label.switch`) a ses jetons dans chaque thème : en Vitrine, gris éteint, or allumé, son bouton blanc et carré.
 
 #### Une seule présentation (8.6.0)
@@ -137,7 +137,7 @@ Un chiffre, son unité et sa ligne « Par défaut … » (l’aide et l’unité
 <div class="group"><h3>Mails aux clients</h3>
   <div class="field"><label class="lab" for="remind">Relancer au bout de</label>
     <div class="help">Une relance par galerie. <span class="def">Par défaut 7 jours, entre 1 et 90 jours.</span></div>
-    <div class="inp"><input id="remind" name="remind" type="number" inputmode="numeric" min="1" max="90" step="1" value="7"><span class="unit">jours</span></div></div>
+    <div class="inp"><input id="remind" name="remind" type="text" inputmode="numeric" min="1" max="90" value="7"><span class="unit">jours</span></div></div>
 </div>
 ```
 
@@ -200,7 +200,7 @@ un groupe « Affichage » parmi les réglages de l’appli :
 <div class="group"><h3>Affichage</h3>
   <div class="field"><label class="lab" for="listRows">Lignes par liste</label>
     <div class="help">Avant « Tout voir ». Une liste seule sur sa carte en montre le double. <span class="def">Par défaut 5 lignes, entre 3 et 20 lignes.</span></div>
-    <div class="inp"><input id="listRows" name="listRows" type="number" inputmode="numeric" min="3" max="20" step="1" value="5"><span class="unit">lignes</span></div></div>
+    <div class="inp"><input id="listRows" name="listRows" type="text" inputmode="numeric" min="3" max="20" value="5"><span class="unit">lignes</span></div></div>
 </div>
 ```
 

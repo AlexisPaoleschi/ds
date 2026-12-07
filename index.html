@@ -27,6 +27,10 @@ document.addEventListener("DOMContentLoaded", () => {
     ds.password(id("demo-pw"), { toggle: $('[data-forms="show"]'), generate: $('[data-forms="gen"]') });
     ds.stepper($('[data-forms="sold"]'), { value: 4, max: 6, of: true, label: "Places vendues, Photographe 2:1",
       onChange: n => { $('[data-forms="sold-note"]').firstChild.textContent = n === 6 ? "Tout est vendu. " : ds.count(6 - n, "place reste", "places restent") + " à vendre. "; } });
+    // a figure read as people write it (8.23.0): « 1 250 », « 1250,5 », « 1,250.50 »; FCFA at its fixed rate
+    const euros = () => { const n = ds.parseNumber(id("demo-amount").value), fcfa = id("demo-cur").value === "FCFA";
+      $('[data-forms="euros"]').textContent = n == null ? "Le montant, puis sa devise" : Number.isNaN(n) ? "Un montant que ds ne sait pas lire" : "Soit " + ds.money(fcfa ? n / 655.957 : n); };
+    id("demo-amount").addEventListener("input", euros); id("demo-cur").addEventListener("change", euros); euros();
     ds.autosave(id("demo-note"), { note: $('[data-forms="note"]'), save: v => new Promise(ok => setTimeout(() => ok(v.trim()), 300)) });
     const scores = [1.4, 0.8, 1.1, 2.3];
     $('[data-rest="figures"]').innerHTML = "Visibilité médiane " + ds.number(ds.median(scores), 2) + ", moyenne " + ds.number(ds.mean(scores), 2) + ", d’un mois à l’autre " + ds.delta.html(12) + " et " + ds.delta.html(-3) + ".";
@@ -282,6 +286,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <dt><button class="btn is-danger" type="button">Supprimer</button></dt><dd>Supprimer, retirer, se déconnecter&nbsp;; on demande d’abord (ds.confirm).<code>.btn.is-danger</code></dd>
         <dt><button class="btn" type="button" disabled>Indisponible</button><button class="btn is-save" type="button" disabled>Enregistré</button></dt><dd>Rien à faire pour l’instant, ou c’est déjà fait.<code>disabled</code></dd>
         <dt><button class="btn is-icon" type="button" aria-label="Modifier"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg></button><button class="btn is-icon" type="button" aria-label="Recharger"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg></button></dt><dd>Une icône seule, carrée, avec son nom dans aria-label.<code>.btn.is-icon</code></dd>
+        <dt><button class="btn is-pill is-icon-phone" type="button" aria-label="Lier à cette opération"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg><span class="btn-words">Lier</span></button></dt><dd>Son mot sur un ordinateur, son icône seule sur un téléphone, où la ligne manque de place.<code>.btn.is-icon-phone</code> <code>.btn-words</code></dd>
         <dt><a class="btn is-pill" href="#"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Opérations</a><button class="btn is-pill" type="button"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg>Modifier</button><button class="btn is-pill is-danger" type="button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Supprimer</button></dt><dd>Plusieurs actions du même rang, chacune avec son icône&nbsp;: la barre de sélection, un voyage ouvert. En rouge avec <code>.is-danger</code>.<code>.btn.is-pill</code></dd>
         <dt><a class="btn is-save is-large" href="#">Réserver</a></dt><dd>Le gros bouton d’un site public&nbsp;; dans un outil, il garde la taille de tous.<code>.btn.is-large</code></dd>
         <dt><span class="note" style="margin: 0">sur la ligne du titre</span></dt><dd>Ce qui agit sur une carte se met dans son titre, à droite («&nbsp;Nouveau voyage&nbsp;» ci-dessus)&nbsp;: le titre reste à la même place.<code>.ct-tools</code></dd>
@@ -297,6 +302,7 @@ document.addEventListener("DOMContentLoaded", () => {
       </ul>
       <ul class="rows is-cards"><li class="is-link is-unread"><span class="row-title"><a href="#">Léa a travaillé sur «&nbsp;Mariage&nbsp;»</a><small>9 photos ajoutées · 2 notes</small><small>il y a 2 h</small></span></li></ul>
       <a class="go-link" href="#">Tout Patreon Alexis<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      <p class="acts"><button class="btn" type="button">Infos</button><button class="btn" type="button">Dupliquer</button><a class="out-link" href="https://www.notion.so" target="_blank" rel="noopener">Notion · fiche du workshop ↗</a></p>
       <p class="note"><button class="box" type="button" aria-pressed="false" aria-label="Cocher"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></button>
         <button class="box" type="button" aria-pressed="true" aria-label="Décocher"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></button> une case qu’un clic enregistre, et le <a class="link" href="#">lien dans le texte</a></p>
       <div class="tbl-wrap"><table class="tbl is-dense" data-tools="colgroups"><thead><tr class="is-group"><th></th><th class="tbl-colgroup-start" colspan="2">Dernière publication</th><th class="tbl-colgroup-start" colspan="2">Likes par post</th><th class="tbl-colgroup-start">Argent</th></tr><tr><th>Modèle</th><th class="tbl-colgroup-start">X</th><th>Bluesky</th><th class="tbl-colgroup-start">X</th><th>Bluesky</th><th class="tbl-colgroup-start">Ventes</th></tr></thead>
@@ -325,6 +331,11 @@ document.addEventListener("DOMContentLoaded", () => {
         <nav class="tabs" aria-label="Langue"><a href="#" aria-current="page">FR</a><a href="#">EN</a></nav>
         <div class="tabs" role="radiogroup" aria-label="Disposition par défaut"><label><input type="radio" class="visually-hidden" name="demo-lay" value="grid" checked>Grille</label><label><input type="radio" class="visually-hidden" name="demo-lay" value="masonry">Mosaïque</label></div>
       </div>
+      <!-- a view's tabs and what acts on the whole view, on one line (.tabs-line, 8.23.0) -->
+      <div class="tabs-line" style="margin-top: var(--s-14)" id="demo-tabs-line">
+        <div class="tabs" role="tablist" aria-label="Montrer"><button type="button" role="tab" aria-selected="true">Prévu</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Réel</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Comptes</button></div>
+        <div class="acts"><button class="btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg>Infos</button><button class="btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>Dupliquer</button><button class="btn is-danger" type="button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Supprimer</button></div>
+      </div>
     </div>
     <div class="card" id="forms-demo"><h3 class="ct">Formulaire</h3>
       <p class="spec-k">Un formulaire&nbsp;: ses groupes, une ligne de boutons, la ligne sous un champ, des cases, des choix, des champs côte à côte, deux dates, une unité, un compte <code>.card.is-form</code> <code>.field-group</code> <code>.field-row</code> <code>.field-note</code> <code>.checks</code> <code>.choices</code> <code>.field-duo</code> <code>.field-trio</code> <code>.field-pair</code> <code>.field-with-unit</code> <code>.stepper</code></p>
@@ -333,12 +344,14 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="field-row"><input id="demo-pw" type="password" autocomplete="new-password"><button class="btn is-act" type="button" data-forms="show">Afficher</button><button class="btn is-act" type="button" data-forms="gen">Générer</button></div>
           <small class="field-note">Tu le donnes toi-même&nbsp;; douze lettres au moins.</small></div>
         <div class="field-group"><label class="field-label" for="demo-note">Un mot sur cette galerie</label><textarea id="demo-note" rows="2" placeholder="Enregistré quand tu quittes le champ"></textarea><p class="field-note" data-forms="note">Enregistré automatiquement.</p></div>
-        <div class="field-group"><label class="field-label" for="demo-quiet">Fin d’une séance, après</label><span class="field-with-unit"><input id="demo-quiet" type="number" inputmode="numeric" min="5" max="1440" value="30" aria-describedby="demo-quiet-unit"><span class="field-unit" id="demo-quiet-unit">min sans rien faire</span></span><small class="field-note">L’unité après la case, sans script&nbsp;: une page faite par le serveur.</small></div>
+        <div class="field-group"><label class="field-label" for="demo-quiet">Fin d’une séance, après</label><span class="field-with-unit"><input id="demo-quiet" type="text" inputmode="numeric" min="5" max="1440" value="30" aria-describedby="demo-quiet-unit"><span class="field-unit" id="demo-quiet-unit">min sans rien faire</span></span><small class="field-note">L’unité après la case, sans script&nbsp;: une page faite par le serveur.</small></div>
         <div class="field-group"><span class="field-label">Places vendues, Photographe 2:1</span><span data-forms="sold"></span><small class="field-note" data-forms="sold-note">Entre 0 et 6&nbsp;: les flèches du clavier aussi, Début et Fin vont aux bouts. <code class="k">ds.stepper</code></small></div>
         <fieldset class="checks"><legend class="field-label">Prévenir</legend><label class="check"><input type="checkbox" checked> Quand une sélection est finie</label><p class="check-hint">Un mail, une fois par sélection.</p><label class="check"><input type="checkbox"> Chaque nouvelle note</label></fieldset>
         <div class="field-group"><span class="field-label is-required" id="demo-delivery">Livraison</span><div class="choices" role="radiogroup" aria-labelledby="demo-delivery"><label class="choice"><input type="radio" name="demo-delivery" value="online" checked> <span class="choice-title">En ligne</span> <span class="choice-text">Une galerie à partager</span></label><label class="choice"><input type="radio" name="demo-delivery" value="usb"> <span class="choice-title">Sur clé</span> <span class="choice-text">Envoyée par la poste</span></label><label class="choice"><input type="radio" name="demo-delivery" value="print" disabled> <span class="choice-title">Tirages</span> <span class="choice-text">Bientôt</span></label></div></div>
-        <div class="field-trio"><div class="field-group"><label class="field-label" for="demo-days">Jours</label><input id="demo-days" type="number" inputmode="numeric" value="5"></div><div class="field-group"><label class="field-label" for="demo-models">Modèles</label><input id="demo-models" type="number" inputmode="numeric" value="3"></div><div class="field-group"><label class="field-label" for="demo-pct">Acompte</label><input id="demo-pct" type="number" inputmode="numeric" value="30"></div></div>
-        <div class="field-duo is-amount"><div class="field-group"><label class="field-label" for="demo-amount">Montant</label><input id="demo-amount" type="text" inputmode="decimal" value="1 250"></div><div class="field-group"><label class="field-label" for="demo-cur">Devise</label><select id="demo-cur"><option>€</option><option>FCFA</option></select></div></div>
+        <div class="field-trio"><div class="field-group"><label class="field-label" for="demo-days">Jours</label><input id="demo-days" type="text" inputmode="numeric" min="1" value="5"></div><div class="field-group"><label class="field-label" for="demo-models">Modèles</label><input id="demo-models" type="text" inputmode="numeric" min="0" value="3"></div><div class="field-group"><label class="field-label" for="demo-pct">Acompte</label><input id="demo-pct" type="text" inputmode="numeric" min="0" max="100" value="30"></div></div>
+        <div class="field-stack" id="demo-stack"><div class="field-duo is-amount"><div class="field-group"><label class="field-label" for="demo-amount">Montant</label><input id="demo-amount" type="text" inputmode="decimal" value="1 250"></div><div class="field-group"><label class="field-label" for="demo-cur">Devise</label><select id="demo-cur"><option>€</option><option>FCFA</option></select></div></div>
+          <small class="field-note"><span data-forms="euros">Soit 1&nbsp;250&nbsp;€</span>. Des chiffres, une virgule ou un point&nbsp;: une lettre ne s’écrit pas, « 1,250.50 » se lit 1&nbsp;250,50 <code class="k">ds.parseNumber</code>. Sous le montant et sa devise, ses euros, aussi près qu’une ligne sous son champ <code class="k">.field-stack</code></small></div>
+        <div class="field-group"><label class="field-label" for="demo-tel">WhatsApp</label><input id="demo-tel" type="tel" autocomplete="off" placeholder="+221 77 123 45 67"><small class="field-note">Des chiffres, des espaces, un + au début&nbsp;: une lettre ne s’écrit pas, et ds.validate veut de 6 à 15 chiffres.</small></div>
         <div class="field-duo is-short"><div class="field-group"><label class="field-label" for="demo-day">Date</label><input id="demo-day" type="date" value="2026-12-06"></div><div class="field-group"><span class="field-label" id="demo-payer">Payé par</span><div class="choices is-short" role="radiogroup" aria-labelledby="demo-payer"><label class="choice"><input type="radio" name="demo-payer" value="alex" checked> <span class="choice-title">Alex</span></label><label class="choice"><input type="radio" name="demo-payer" value="kat"> <span class="choice-title">Kat</span></label></div></div></div>
         <p class="field-note">Trois champs côte à côte, l’un sous l’autre sur un téléphone&nbsp;; un montant et sa devise, une date et un choix de deux noms restent côte à côte.</p>
         <div class="field-pair"><label for="demo-from">du</label><input id="demo-from" type="date" value="2026-11-01"><label for="demo-to">au</label><input id="demo-to" type="date" value="2026-11-30"></div>
@@ -457,12 +470,25 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="tbl-wrap is-card"><table class="tbl is-cards">
         <thead><tr><th>Galerie</th><th class="tbl-wide">Date</th><th>Clients</th><th class="is-num">Photos</th></tr></thead>
         <tbody>
-          <tr class="is-link"><td class="tbl-main"><a class="row-link" href="#">Mariage Léa et Hugo</a><span class="tbl-phone">12/09/2026</span></td><td class="tbl-wide">12/09/2026</td><td data-label="Clients">2</td><td class="tbl-end is-num">412</td></tr>
+          <tr class="is-link"><td class="tbl-main"><a class="row-link" href="#">Mariage Léa et Hugo</a> <span class="tag is-faint">deux jours</span><span class="tbl-phone">12/09/2026</span></td><td class="tbl-wide">12/09/2026</td><td data-label="Clients">2</td><td class="tbl-end is-num">412</td></tr>
           <tr class="is-link is-busy"><td class="tbl-main"><a class="row-link" href="#">Portraits Anaïs</a><span class="tbl-phone">03/10/2026</span></td><td class="tbl-wide">03/10/2026</td><td data-label="Clients">1</td><td class="tbl-end is-num">58</td></tr>
-          <tr class="is-link"><td class="tbl-main"><a class="row-link" href="#">Baptême Jules</a><span class="tbl-phone">18/10/2026</span></td><td class="tbl-wide">18/10/2026</td><td data-label="Clients">3</td><td class="tbl-end is-num">186</td></tr>
+          <tr class="is-link"><td class="tbl-main"><a class="row-link" href="#">Baptême Jules</a><span class="tbl-phone">18/10/2026</span></td><td class="tbl-wide">18/10/2026</td><td data-label="Clients"></td><td class="tbl-end is-num">186</td></tr>
         </tbody>
       </table></div>
-      <p class="note">Une ligne s’ouvre d’un clic n’importe où, son lien gardant le texte de la ligne&nbsp;; la deuxième s’enregistre. Sur un téléphone, les lignes deviennent des cartes, sans le cadre. <code class="k">.row-link</code> <code class="k">.is-busy</code></p>
+      <p class="note">Une ligne s’ouvre d’un clic n’importe où, son lien gardant le texte de la ligne&nbsp;; la deuxième s’enregistre. Sur un téléphone, les lignes deviennent des cartes, sans le cadre, et une case vide n’y prend pas de ligne (la troisième n’a pas encore de client). <code class="k">.row-link</code> <code class="k">.is-busy</code></p>
+    </div>
+    <div class="card" data-tools="samecols"><h3 class="ct">Deux tableaux alignés</h3>
+      <p class="spec-k"><code>ds.sameCols(tables)</code></p>
+      <h4 class="sect">Entrées</h4>
+      <div class="tbl-wrap"><table class="tbl is-cards"><thead><tr><th>Client</th><th class="tbl-wide">Détail</th><th>Date</th><th>Compte</th><th class="is-num">Montant</th></tr></thead><tbody>
+        <tr><td class="tbl-main">Jeanne Exemple<span class="tbl-phone">Acompte</span></td><td class="is-quiet tbl-wide">Acompte</td><td data-label="Date">22 avril 2026</td><td data-label="Compte"><span class="who" style="--n: var(--c-bleu)">Hello bank</span></td><td class="is-num tbl-end">500€</td></tr>
+      </tbody></table></div>
+      <h4 class="sect">Sorties</h4>
+      <div class="tbl-wrap"><table class="tbl is-cards"><thead><tr><th>Sortie</th><th class="tbl-wide">Détail</th><th>Date</th><th>Compte</th><th class="is-num">Montant</th></tr></thead><tbody>
+        <tr><td class="tbl-main">Location du gîte<span class="tbl-phone">Hébergement › Location du gîte du lac</span></td><td class="is-quiet tbl-wide">Hébergement › Location du gîte du lac</td><td data-label="Date">1er février 2026</td><td data-label="Compte"><span class="who" style="--n: var(--c-violet)">Qonto</span></td><td class="is-num tbl-end">5 735,23€</td></tr>
+        <tr><td class="tbl-main">Taxi de la gare<span class="tbl-phone">Transport</span></td><td class="is-quiet tbl-wide">Transport</td><td data-label="Date">12 mai 2026</td><td data-label="Compte"></td><td class="is-num tbl-end">38€</td></tr>
+      </tbody></table></div>
+      <p class="note">Chaque colonne prend la largeur dont l’un des deux tableaux a le plus besoin, la même dans les deux. Sur un téléphone, les cartes restent des cartes.</p>
     </div>
     <div class="card"><h3 class="ct">Une liste dans sa fenêtre <button class="btn is-act ct-tools" type="button" data-studio="listopen">Voir ses posts</button></h3>
       <p class="spec-k"><code>.sheet.is-list</code></p>
@@ -621,6 +647,13 @@ document.addEventListener("DOMContentLoaded", () => {
         <ul class="rows"><li><span class="row-title">Pathé Bellecour</span><span class="row-value">Loisirs › Cinéma</span></li></ul>
       </details>
       </div>
+      <details class="fold is-ruled" open><summary>Déjà rangées<span class="fold-s">2 ajoutées · 1 ignorée</span></summary>
+        <ul class="rows is-sub">
+          <li><span class="row-mark is-good" title="Ajoutée"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span class="row-title">Pharmacie du lac<small>7 mai · Hello bank · Courses › Pharmacie</small></span><span class="row-value">−42,30€</span><button class="btn" type="button">Ouvrir</button></li>
+          <li class="is-done"><span class="row-mark is-faint" title="Ignorée"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></span><span class="row-title">Boulangerie du port<small>5 mai · Revolut · ignorée</small></span><span class="row-value">−12,80€</span><button class="btn" type="button">Valider</button></li>
+          <li><span class="row-mark is-good" title="Ajoutée"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span class="row-title">Taxi de la gare<small>7 avril · Qonto · Déplacements › Taxi</small></span><span class="row-value">−38€</span><button class="btn" type="button">Ouvrir</button></li>
+        </ul>
+      </details>
       <div class="row" style="margin-top: var(--s-12)">
         <form data-confirm="Supprimer ce client&nbsp;? Cette action est irréversible." data-confirm-ok="Supprimer" data-demo-form><button class="btn is-danger" type="submit">Supprimer un client</button></form>
         <button class="btn is-busy" type="button" disabled>Envoi…</button>
@@ -751,6 +784,8 @@ document.addEventListener("DOMContentLoaded", () => {
       <ul class="rows"><li><img class="row-thumb" alt="" src="demos/photos/venue-193.jpg"><span class="row-title">Loyer du studio<small>le 1er du mois</small></span><span class="row-value">800€<span class="row-sub">prélevé</span></span><span class="late-tag">en retard</span></li></ul>
       <p class="spec-k">Des cartes côte à côte <code>.grid-cards</code></p>
       <div class="grid-cards"><div class="card is-raised"><p class="note">Une carte</p></div><div class="card is-raised"><p class="note">et une deuxième</p></div></div>
+      <p class="spec-k">Jamais plus de trois par ligne, chacune plus large que son minimum <code>.grid-cards</code> avec <code>--grid-cols: 3</code></p>
+      <div class="grid-cards" id="demo-cols" style="--grid-min: 160px; --grid-cols: 3"><div class="card is-raised"><p class="note">Une</p></div><div class="card is-raised"><p class="note">deux</p></div><div class="card is-raised"><p class="note">trois</p></div><div class="card is-raised"><p class="note">la quatrième passe dessous</p></div></div>
       <p class="spec-k">Une couverture à déposer, puis la même sans photo pendant l’envoi <code>.dropzone.is-compact</code> <code>.photo-frame</code></p>
       <div class="dropzone is-compact"><p>Une couverture, à glisser ici</p><div class="dropzone-acts"><button class="btn is-save" type="button">Choisir</button></div></div>
       <div class="photo-frame" style="margin-top: var(--s-12)"><div class="photo-frame-empty"></div><div class="spinner is-medium on-photo"></div></div>

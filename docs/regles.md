@@ -181,6 +181,19 @@ Les mêmes règles pour toutes les listes des quatre applis (l’étude des list
 | un lien vers un onglet | « Voir le détail → », sous les « Tout voir », dans le même `.go-links` |
 | ce qui ne se coupe jamais | la liste entière elle-même, une liste qu’on vient d’ouvrir, une liste de travail, un ensemble qu’on tient à jour, un jour ou une période choisie : elle se pagine ou se cherche |
 
+## Un champ de chiffres
+
+Les mêmes règles dans toutes les applis et le site (l’étude des champs de chiffres du 7 décembre 2026, 8.23.0 :
+« 6kghghk » s’écrivait dans un champ de modèles).
+
+| Règle | Ce qu’elle dit |
+|:--|:--|
+| un champ texte, jamais `type="number"` | `type="text"` avec `inputmode="numeric"` pour un compte (des chiffres seuls), `inputmode="decimal"` pour un montant (une virgule ou un point), `type="tel"` pour un téléphone ; `type="number"` laisse passer « 1e3 », rend vide une lettre dans Firefox et change sous la molette |
+| il ne garde que ce qu’il peut tenir | `validate.js` le fait sur toutes les pages qui lient `ds.js` ou `ds-site.js` : une lettre tapée ou collée ne s’écrit pas, un moins seulement si `min` est négatif ou avec `data-signed` |
+| ses bornes sur le champ | `min` et `max` sur la balise : `ds.validate` dit « Entre 1 et 100 », « Au moins 1 », « Au plus 100 » sous lui ; un compte n’a pas de virgule ; un téléphone a de 6 à 15 chiffres |
+| lu par `ds.parseNumber` | jamais `parseFloat` ni `Number` sur ce qu’on a tapé : « 1 250,50 » et « 1,250.50 » sont le même montant |
+| le serveur refait le contrôle | il refuse ce qui n’est pas un nombre fini (« inf », « nan »), un compte qui n’est pas entier, ce qui sort des bornes, en nommant le champ (« Le nombre de modèles doit être un nombre entier ») ; il ne prend jamais pour zéro ce qu’il ne sait pas lire |
+
 ## Les tests des applis
 
 Chaque appli a un test qui échoue si une page écrit une couleur, une taille, un espace, un arrondi, une superposition,

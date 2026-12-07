@@ -373,7 +373,7 @@ async function tools(b, base) {
       for (const d of document.querySelectorAll('.field .def')) { const f = d.closest('.field'); if (x(d, 'right') > x(f, 'right') + 1 || x(d, 'left') < x(f, 'left') - 1) out.past.push(d.textContent.slice(0, 30)); }
       for (const g of document.querySelectorAll('.group')) {
         // the figures' boxes (a text or a choice a server writes stands in a column of its own, 8.6.0)
-        const fs = [...g.querySelectorAll(':scope > .field')].filter(f => f.querySelector('input[type=number]')); if (fs.length < 2) continue;
+        const fs = [...g.querySelectorAll(':scope > .field')].filter(f => f.querySelector('input[inputmode=numeric]')); if (fs.length < 2) continue;
         if (new Set(fs.map(f => x(f.querySelector('input'), 'left'))).size > 1) out.boxes.push(fs[0].querySelector('.lab').textContent);
         if (new Set(fs.filter(f => f.querySelector('.unit')).map(f => x(f.querySelector('.unit'), 'left'))).size > 1) out.units.push(fs[0].querySelector('.lab').textContent);
       }

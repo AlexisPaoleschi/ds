@@ -34,7 +34,7 @@ Sur iPhone et iPad, il ajoute `maximum-scale=1` à la balise viewport : toucher 
 | `kit.js` | `ds.text`, `ds.plural`, `ds.count`, `ds.list`, `ds.duration`, `ds.every`, `ds.since`, `ds.store`, `ds.poll`, `ds.onSeen`, `ds.boot` (`done({images, wait})` attend les photos du premier écran avant de s’en aller), `ds.ext`, `ds.delta` |
 | `build.js` | `ds.tile`, `ds.tiles`, `ds.card`, `ds.tabs`, `ds.meter`, `ds.legend`, `ds.median`, `ds.mean`, `ds.seeAll` (8.6.0), `ds.cut` et `ds.lists` (8.7.0) |
 | `forms.js` | `ds.rows`, `ds.password`, `ds.autosave`, `ds.stepper` |
-| `validate.js` | `ds.validate(form, {words})` : les contrôles d’un formulaire, dans les mots de la page plutôt que les bulles du navigateur (aussi dans `ds-site.js`) |
+| `validate.js` | `ds.validate(form, {words})` : les contrôles d’un formulaire, dans les mots de la page plutôt que les bulles du navigateur ; un champ de chiffres qui ne garde que ce qu’il peut tenir ; `ds.parseNumber` (aussi dans `ds-site.js`) |
 | `gestures.js` | `ds.undo`, `ds.optimistic`, `ds.copy`, `ds.openAll`, `ds.pop`, `ds.enter`, `ds.leave`, `ds.redraw`, `ds.keepPlace`, `ds.highlight`, `ds.suggest` |
 | `selection.js` | `ds.selection(holder, {bar, count, sum, onPick, cls})` : choisir des lignes ou des tuiles, par leur case `.sel-box` (`.sel-all` pour toutes) |
 | `images.js` | `ds.images.renew` : redemander l’adresse signée d’une image qui a expiré |
@@ -45,7 +45,8 @@ Sur iPhone et iPad, il ajoute `maximum-scale=1` à la balise viewport : toucher 
 Les plus utilisées :
 
 * `ds.toast({type, text, action, duration, key})` : la bulle, de type `good`, `info`, `busy` ou `bad`. Une même `key` la change au lieu d’en ajouter une.
-* `ds.confirm({title, text, ok, danger, value, placeholder, inputmode, autocomplete, maxlength, check})` répond par une promesse. Elle remplace `confirm()` et `prompt()`.
+* `ds.confirm({title, text, ok, danger, value, placeholder, inputmode, autocomplete, maxlength, wrong, check})` répond par une promesse. Elle remplace `confirm()` et `prompt()`.
+* `ds.parseNumber(texte)` lit un nombre comme on l’écrit (8.23.0) : « 1 250 », « 1250,5 », « 1,250.50 », « 1.250,50 », « −12 ». Il rend `null` pour un texte vide et `NaN` pour ce qu’il ne sait pas lire (« 1,2,3 », « 12abc », « 1.2.3 »).
 * `ds.number` et `ds.money` prennent `{decimals}`, `{min, max}` et `{signed}` ; `ds.percent(part, {decimals, signed})` écrit « 12 % » ; `ds.time(t, {pad})` « 9h05 ».
 * `ds.tabs(holder, items, {value, bar, scroll, cls, key, label, dots, onPick})` : des onglets, chaque élément `[clé, nom, icône]`. `dots: {clé: "2 posts sans modèle"}` met le point d’or sur l’onglet où quelque chose attend, ces mots au survol et dans son nom (8.16.0).
 * `ds.delta(n, {format, invert})` écrit un écart signé dans son ton : « +12 » en vert, « −3 » en rouge, « 0 » sans ton (8.6.0 : « ±0 », que l’étude des cases écarte).
@@ -54,7 +55,9 @@ Les plus utilisées :
 * `ds.stepper(holder, {value, min, max, of, label, less, more, onChange})` (8.18.0) : un compte entre `min` (0) et `max`, choisi avec − et +, « sur 6 » après lui avec `of: true` ; les flèches du clavier le bougent aussi, Début et Fin vont aux bouts. Il rend `{get(), set(n)}`.
 
 Tant que `ds.confirm` est ouverte, Tab tourne à l’intérieur et la page derrière ne répond plus (`inert`).
+Une fenêtre (`ds.confirm`, `ds.sheet`, la visionneuse, `ds.pop`) ne se ferme d’un clic autour d’elle que si l’appui et le relâché sont tous deux dehors (8.23.0) : un appui dedans relâché dehors la laisse ouverte. Elles le prennent de `ds._.aroundClick(el, autour, fermer)`.
 Avec `check: {label, checked}`, une case paraît sous le champ et la réponse est `{value, checked}`.
+Avec `wrong(texte)` (8.23.0), la fenêtre ne répond qu’à un texte juste : `wrong` rend ce qui ne va pas (« Un code de 4 à 8 chiffres »), ou rien. Les mots s’écrivent en rouge sous le champ, la fenêtre reste ouverte, et ils s’effacent dès que le texte change. Avec `inputmode: "numeric"`, le champ ne garde que des chiffres.
 
 ## Une liste coupée et sa liste entière (8.6.0)
 
@@ -288,6 +291,7 @@ Sans `ds.js`, la visionneuse n’a pas de bulle pour dire qu’une photo n’a p
 | `ds.photo(src)`, `ds.images(root)` | attendent des photos |
 | `ds.screens()` | fait défiler l’accueil écran par écran, avec ses points |
 | `ds.newsletter(form, {url, fields, check, sending, done})` | le formulaire de la newsletter : l’adresse vérifiée, le bouton occupé, les mots du serveur sous le champ |
-| `ds.validate(form, {words})` | les contrôles d’un formulaire : à l’envoi, chaque champ obligatoire vide, chaque adresse fausse, chaque case à cocher le dit en rouge sous lui, et rien ne part ; ensuite il se corrige à mesure qu’on tape. Les boutons radio d’un `.choices` sont un seul champ : une ligne sous les cases, tue dès qu’on en choisit une. Ses mots : le `data-error` du champ (ou du `.choices`), sinon ceux de ds |
+| `ds.validate(form, {words})` | les contrôles d’un formulaire : à l’envoi, chaque champ obligatoire vide, chaque adresse fausse, chaque case à cocher, chaque chiffre hors de ses règles le dit en rouge sous lui, et rien ne part ; ensuite il se corrige à mesure qu’on tape. Les boutons radio d’un `.choices` sont un seul champ : une ligne sous les cases, tue dès qu’on en choisit une. Ses mots : le `data-error` du champ (ou du `.choices`), sinon ceux de ds. Un champ requis rempli d’espaces est vide (8.23.0) |
+| `ds.parseNumber(texte)` | un nombre lu comme on l’écrit, `null` pour rien, `NaN` pour ce qu’il ne sait pas lire (voir plus haut) |
 
 Cachés, la barre et le menu fermé ne se laissent pas atteindre au clavier. Ouvrir le menu y mène le clavier ; Échap le ramène au bouton.

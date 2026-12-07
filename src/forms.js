@@ -14,7 +14,9 @@
    each offer): a count between min (0) and max chosen with − and +, the figure between them and « sur 6 » after it when
    of is true; a button greys at its end; the arrow keys move it too, Home and End go to its ends. label names the group
    for screen readers; less and more name the buttons (« Moins », « Plus »). onChange(n) after each move. Gives back
-   {get(), set(n)}; set does not call onChange. */
+   {get(), set(n)}; set does not call onChange. Its value and its max are whole: 2,5 places are 2 (8.23.0).
+   A field of figures (inputmode="numeric" or "decimal", type="tel") keeps only what it may hold: validate.js, in ds.js
+   and ds-site.js alike (8.23.0). */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._;
@@ -115,8 +117,8 @@
   function stepper(holder, o) {
     holder = _.find(holder);
     o = o || {};
-    var w = _.words(WORDS), h = ds.h, min = o.min == null ? 0 : o.min, max = o.max == null ? Infinity : o.max;
-    var n = Math.min(max, Math.max(min, o.value == null ? min : o.value));
+    var w = _.words(WORDS), h = ds.h, min = o.min == null ? 0 : Math.ceil(o.min), max = o.max == null ? Infinity : Math.floor(o.max);
+    var n = Math.min(max, Math.max(min, o.value == null ? min : Math.floor(o.value)));
     var less = h("button", { class: "btn is-icon", type: "button", "aria-label": o.less || w.less, title: o.less || w.less }, [ds.ico("minus")]);
     var more = h("button", { class: "btn is-icon", type: "button", "aria-label": o.more || w.more, title: o.more || w.more }, [ds.ico("plus")]);
     var figure = h("span", { class: "stepper-n" }), of = o.of && max !== Infinity ? h("span", { class: "stepper-of", text: w.of(max) }) : null;
@@ -146,7 +148,7 @@
     });
     show();
     if (holder) { holder.textContent = ""; holder.appendChild(box); }
-    return { el: box, get: function () { return n; }, set: function (to) { n = Math.min(max, Math.max(min, to)); show(); } };
+    return { el: box, get: function () { return n; }, set: function (to) { n = Math.min(max, Math.max(min, Math.floor(to))); show(); } };
   }
 
   ds.rows = rows; ds.password = password; ds.autosave = autosave; ds.stepper = stepper;

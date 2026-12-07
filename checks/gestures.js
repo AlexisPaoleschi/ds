@@ -100,7 +100,15 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await p.keyboard.press('Escape');
   r = await p.evaluate(() => [document.getElementById('bell-p').hidden, document.activeElement.id]);
   assert(same(r, [true, 'bell-b']), 'ds.pop: Échap le ferme et rend le focus au bouton', r);
-  await p.click('#bell-b'); await p.mouse.click(600, 600);
+  // 8.23.0: a press in the panel let go elsewhere, or elsewhere let go in it, is no click elsewhere
+  await p.click('#bell-b');
+  const inPanel = await p.locator('#bell-all').boundingBox(), slip = [];
+  for (const [a, b] of [[[inPanel.x + 4, inPanel.y + 4], [600, 600]], [[600, 600], [inPanel.x + 4, inPanel.y + 4]]]) {
+    await p.mouse.move(a[0], a[1]); await p.mouse.down(); await p.mouse.move(b[0], b[1], { steps: 4 }); await p.mouse.up();
+    slip.push(await p.evaluate(() => document.getElementById('bell-p').hidden));
+  }
+  assert(same(slip, [false, false]), 'ds.pop: un appui dans le panneau relâché ailleurs, ou ailleurs relâché dedans, le laisse ouvert', slip);
+  await p.mouse.click(600, 600);
   r = await p.evaluate(() => { ds.pop.count('#bell-n', 0); return [document.getElementById('bell-p').hidden, document.getElementById('bell-n').hidden]; });
   assert(same(r, [true, true]), 'ds.pop: un clic ailleurs le ferme ; à 0 le chiffre se cache', r);
 

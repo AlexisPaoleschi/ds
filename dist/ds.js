@@ -1,4 +1,4 @@
-/* ds 8.22.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.23.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The core every bundle of ds starts with (ds.js, ds-photo.js, ds-site.js): the small helpers its modules share, written
    once. A page that links several bundles keeps the first core, so that its listeners are wired once.
    Public: ds.h(tag, attrs, kids) builds a node: attrs.class, attrs.text, attrs.style, on… as real listeners (an inline
@@ -156,6 +156,21 @@
   function unlayer(l) { var i = layers.indexOf(l); if (i >= 0) layers.splice(i, 1); }
   function layer(l) { unlayer(l); layers.push(l); return l; }
   function top() { return layers[layers.length - 1] || null; }
+  // a window closes on a click on what lies around it (its veil) only when the press began there too: a press in the
+  // window let go outside it (a word selected in a field, a slip of the hand) is no click on the veil (7 December 2026:
+  // « il faudrait qu'il y ait un clic poussé et relevé en dehors pour que ça sorte »). around(target) says whether a
+  // target is the veil; close runs on such a click. A press outside let go inside is no click on the veil either: the
+  // browser gives such a click to what holds both, the veil. A click without a press (from a script) still closes.
+  function aroundClick(el, around, close) {
+    var down = null, up = null;
+    el.addEventListener("pointerdown", function (e) { down = e.target; up = null; }, true);
+    el.addEventListener("pointerup", function (e) { up = e.target; }, true);
+    el.addEventListener("click", function (e) {
+      var from = down, to = up;
+      down = up = null;
+      if (around(e.target) && (!from || around(from)) && (!to || around(to))) close(e);
+    });
+  }
   // Tab goes round inside the box, never to the page behind it
   function trap(e, box) {
     var list = focusables(box), at = document.activeElement;
@@ -206,7 +221,7 @@
   function today() { return day.today(); }
 
   ds._ = { english: english, words: words, table: table, el: el, find: find, read: read, write: write, reduced: reduced,
-    ms: ms, tone: tone, focusables: focusables, layer: layer, unlayer: unlayer, top: top, intl: intl, screenImages: screenImages };
+    ms: ms, tone: tone, focusables: focusables, layer: layer, unlayer: unlayer, top: top, aroundClick: aroundClick, intl: intl, screenImages: screenImages };
   ds.h = h;
   ds.esc = esc;
   ds.ico = ico;
@@ -329,9 +344,12 @@
     while (live.length > 3) live[0].close();
     return t.update(opts);
   }
-  // ds.confirm({title, text, ok, danger, value, placeholder, inputmode, autocomplete, maxlength, check}) asks in a window of
-  // the design system and answers with a promise:
+  // ds.confirm({title, text, ok, danger, value, placeholder, inputmode, autocomplete, maxlength, wrong, check}) asks in a
+  // window of the design system and answers with a promise:
   // false when cancelled, true when confirmed, or the typed text when the window has a field (value).
+  // inputmode "numeric" keeps digits alone in it, as in every field of figures (validate.js). wrong(text) (8.23.0) says
+  // what is wrong with the typed text (« Un code de 4 à 8 chiffres »), or nothing: the window stays open, the words in
+  // red under the field until it changes (Bank's code received by SMS: a code a bank refuses is never typed again).
   // check: a box under the field, or under the text ({label, checked}, Bank's « Seulement cette opération »); the answer
   // is then {value, checked}, value being the typed text (or true), and still false when cancelled.
   // A dangerous answer (danger) starts on « Annuler » (Cancel), so Enter never deletes by mistake.
@@ -342,7 +360,8 @@
       var veil = document.createElement("div"), field = opts.value != null, n = ++dialogs;
       veil.className = "dialog-veil";
       veil.innerHTML = '<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-t-' + n + '"><h2 class="dialog-t" id="dialog-t-' + n + '"></h2>' +
-        '<p class="dialog-text" id="dialog-text-' + n + '"></p>' + (field ? '<input class="dialog-in" type="text" aria-labelledby="dialog-t-' + n + '">' : "") +
+        '<p class="dialog-text" id="dialog-text-' + n + '"></p>' + (field ? '<input class="dialog-in" type="text" aria-labelledby="dialog-t-' + n + '">' +
+          '<small class="field-note is-bad" id="dialog-n-' + n + '" hidden></small>' : "") +
         (opts.check ? '<label class="dialog-check"><input type="checkbox"><span></span></label>' : "") +
         '<div class="dialog-b"><button type="button" class="btn dialog-no">' + words().cancel + '</button><button type="button" class="btn dialog-ok"></button></div></div>';
       var ok = veil.querySelector(".dialog-ok"), no = veil.querySelector(".dialog-no"), input = veil.querySelector(".dialog-in"), text = veil.querySelector(".dialog-text");
@@ -375,13 +394,26 @@
         if (before && before.focus) before.focus();
         done(answer);
       }
+      // the typed text, unless wrong says what is wrong with it: then the window stays, the words under the field
+      var note = veil.querySelector(".field-note");
+      function answer() {
+        var bad = input && opts.wrong ? opts.wrong(input.value) : "";
+        if (!bad) return end(said(input ? input.value : true));
+        note.textContent = bad;
+        note.hidden = false;
+        input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", note.id);
+        input.focus();
+      }
+      if (input) input.addEventListener("input", function () { note.hidden = true; input.removeAttribute("aria-invalid"); });
       // Enter in its field answers with the text
       function key(e) {
-        if (e.key === "Enter" && input && document.activeElement === input) { e.preventDefault(); end(said(input.value)); }
+        if (e.key === "Enter" && input && document.activeElement === input) { e.preventDefault(); answer(); }
       }
-      ok.onclick = function () { end(said(input ? input.value : true)); };
+      ok.onclick = answer;
       no.onclick = function () { end(false); };
-      veil.addEventListener("click", function (e) { if (e.target === veil) end(false); });
+      // around the question, a press and its release both outside it cancel it
+      _.aroundClick(veil, function (t) { return t === veil; }, function () { end(false); });
       document.addEventListener("keydown", key, true);
       // the page behind no longer answers, to a pointer, the keyboard or a screen reader; the bubbles still do
       [].forEach.call(document.body.children, function (x) {
@@ -1367,7 +1399,9 @@
    each offer): a count between min (0) and max chosen with − and +, the figure between them and « sur 6 » after it when
    of is true; a button greys at its end; the arrow keys move it too, Home and End go to its ends. label names the group
    for screen readers; less and more name the buttons (« Moins », « Plus »). onChange(n) after each move. Gives back
-   {get(), set(n)}; set does not call onChange. */
+   {get(), set(n)}; set does not call onChange. Its value and its max are whole: 2,5 places are 2 (8.23.0).
+   A field of figures (inputmode="numeric" or "decimal", type="tel") keeps only what it may hold: validate.js, in ds.js
+   and ds-site.js alike (8.23.0). */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._;
@@ -1468,8 +1502,8 @@
   function stepper(holder, o) {
     holder = _.find(holder);
     o = o || {};
-    var w = _.words(WORDS), h = ds.h, min = o.min == null ? 0 : o.min, max = o.max == null ? Infinity : o.max;
-    var n = Math.min(max, Math.max(min, o.value == null ? min : o.value));
+    var w = _.words(WORDS), h = ds.h, min = o.min == null ? 0 : Math.ceil(o.min), max = o.max == null ? Infinity : Math.floor(o.max);
+    var n = Math.min(max, Math.max(min, o.value == null ? min : Math.floor(o.value)));
     var less = h("button", { class: "btn is-icon", type: "button", "aria-label": o.less || w.less, title: o.less || w.less }, [ds.ico("minus")]);
     var more = h("button", { class: "btn is-icon", type: "button", "aria-label": o.more || w.more, title: o.more || w.more }, [ds.ico("plus")]);
     var figure = h("span", { class: "stepper-n" }), of = o.of && max !== Infinity ? h("span", { class: "stepper-of", text: w.of(max) }) : null;
@@ -1499,7 +1533,7 @@
     });
     show();
     if (holder) { holder.textContent = ""; holder.appendChild(box); }
-    return { el: box, get: function () { return n; }, set: function (to) { n = Math.min(max, Math.max(min, to)); show(); } };
+    return { el: box, get: function () { return n; }, set: function (to) { n = Math.min(max, Math.max(min, Math.floor(to))); show(); } };
   }
 
   ds.rows = rows; ds.password = password; ds.autosave = autosave; ds.stepper = stepper;
@@ -1516,17 +1550,110 @@
    all quiet again once one of them is chosen.
    Gives back {check(): true when all is right, saying what is not, reset(): every field quiet again}.
    A required field's label says so with a gold star: .field-label.is-required, or the words of a box,
-   <label class="check"><input required …> <span class="is-required">…</span></label>. */
+   <label class="check"><input required …> <span class="is-required">…</span></label>.
+
+   Figures (8.23.0, 7 December 2026: « 6kghghk » taken in a count of models; « il faut faire un contrôle global, sur toutes
+   les applis »). A field of figures is a text field (type="text", never type="number", whose text no script can read and
+   which lets « 1e3 » through) that says its keyboard:
+     inputmode="numeric": a whole number, a count or a code; digits alone;
+     inputmode="decimal": a sum, a share; digits, a comma or a point, the spaces between thousands;
+     type="tel": a phone number; digits, spaces, ( ) . - / and a + in front.
+   On every page, form or not, such a field keeps only that as it is typed or pasted, before the page's own listeners,
+   the cursor where it was; a minus in front only when its min is below zero or it says data-signed (− becomes -); at most
+   its maxlength, else 15 characters (24 for a phone): a paste of four hundred digits stops there.
+   ds.validate also reads its figure, with ds.parseNumber, against its min and its max (written on the field, as on a
+   number's, though the browser does not read them on a text): « Saisis un nombre. », « Saisis un nombre entier. »,
+   « Entre 1 et 90. », « Au moins 0. », « Au plus 100. »; and a phone's 6 to 15 digits. Its data-error says it otherwise.
+   The browser's own words for a type="number" left as it is (a bound, a step, a letter) give way to these as well.
+   ds.parseNumber(text): the number a person wrote, as a person writes it (« 1 900,50 », « 1900.5 », « −3 », « 1.234,56 »
+   and « 1,234.56 »: the last mark of two kinds is the decimal one, a mark repeated between groups of three is a
+   thousands' one); null when empty or spaces alone, NaN when it is no number. A server reads a figure the same way, and
+   refuses what is not finite, not whole where it must be, or out of its bounds, naming the field (docs/regles.md). */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._;
   if (ds.validate) return;
   var WORDS = _.table({
     fr: { missing: "Ce champ est à remplir.", email: "Saisis une adresse e-mail valide.", tick: "Coche cette case pour continuer.",
-          choose: "Choisis une option." },
+          choose: "Choisis une option.", number: "Saisis un nombre.", whole: "Saisis un nombre entier.",
+          between: function (a, b) { return "Entre " + a + " et " + b + "."; }, least: function (a) { return "Au moins " + a + "."; },
+          most: function (a) { return "Au plus " + a + "."; }, phone: "Saisis un numéro de 6 à 15 chiffres.",
+          format: "Ce n’est pas la forme attendue." },
     en: { missing: "Please fill in this field.", email: "Please enter a valid email address.", tick: "Please tick this box to continue.",
-          choose: "Please choose an option." }
+          choose: "Please choose an option.", number: "Please enter a number.", whole: "Please enter a whole number.",
+          between: function (a, b) { return "Between " + a + " and " + b + "."; }, least: function (a) { return "At least " + a + "."; },
+          most: function (a) { return "At most " + a + "."; }, phone: "Please enter a number of 6 to 15 digits.",
+          format: "Please match the expected format." }
   });
+  var SPACES = /[\s\u00a0\u202f]/g;
+
+  // the number a person wrote (« 1 900,50 », « −3 »); null when empty, NaN when it is none
+  function parseNumber(text) {
+    if (typeof text === "number") return isFinite(text) ? text : NaN;
+    var t = String(text == null ? "" : text).replace(SPACES, "").replace(/\u2212/g, "-");
+    if (t === "") return null;
+    var marks = t.replace(/[^.,]/g, ""), last = Math.max(t.lastIndexOf(","), t.lastIndexOf("."));
+    if (/,/.test(marks) && /\./.test(marks)) {
+      // two kinds: the last one is the decimal mark, the others the thousands'
+      t = t.slice(0, last).replace(/[.,]/g, "") + "." + t.slice(last + 1);
+    } else if (marks.length > 1) {
+      // one kind, repeated: between groups of three, it is the thousands' mark
+      if (!/^-?\d{1,3}([.,]\d{3})+$/.test(t)) return NaN;
+      t = t.replace(/[.,]/g, "");
+    } else {
+      t = t.replace(",", ".");
+    }
+    return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN;
+  }
+
+  // what kind of figures a field holds: "numeric", "decimal", "tel", or none (type="number" is the browser's own)
+  function figureKind(f) {
+    if (!f || f.tagName !== "INPUT") return null;
+    if (f.type === "tel") return "tel";
+    if (f.type !== "text" && f.type !== "search") return null;
+    var m = f.getAttribute("inputmode");
+    return m === "numeric" || m === "decimal" ? m : null;
+  }
+  function bound(f, name) { var v = f.getAttribute(name); return v == null || v === "" ? null : parseNumber(v); }
+  function signed(f) { return f.hasAttribute("data-signed") || bound(f, "min") < 0; }
+  // what a field of figures keeps of a text
+  function keep(f, kind, v) {
+    if (kind === "tel") v = v.replace(/[^\d\s\u00a0\u202f().\/+-]/g, "").replace(/(?!^)\+/g, "");
+    else {
+      v = v.replace(/\u2212/g, "-").replace(kind === "numeric" ? /[^\d-]/g : /[^\d.,\s\u00a0\u202f-]/g, "");
+      v = signed(f) ? v.replace(/(?!^)-/g, "") : v.replace(/-/g, "");
+    }
+    return v.slice(0, f.maxLength > 0 ? f.maxLength : kind === "tel" ? 24 : 15);
+  }
+  // as it is typed or pasted, before the page's listeners: only what it may hold, the cursor where it was
+  document.addEventListener("input", function (e) {
+    var f = e.target, kind = figureKind(f);
+    if (!kind) return;
+    var v = f.value, kept = keep(f, kind, v);
+    if (kept === v) return;
+    var at = f.selectionStart == null ? kept.length : Math.min(kept.length, keep(f, kind, v.slice(0, f.selectionStart)).length);
+    f.value = kept;
+    try { f.setSelectionRange(at, at); } catch (err) {}
+  }, true);
+
+  // the words for a figure out of its field's rules, or "" when it is right (an empty field is the required check's)
+  function figureWrong(f, w) {
+    var kind = figureKind(f), v = f.value;
+    if (f.type === "number" && f.validity && (f.validity.badInput || f.validity.rangeUnderflow || f.validity.rangeOverflow || f.validity.stepMismatch)) kind = "number";
+    if (!kind || v.trim() === "" && !(f.validity && f.validity.badInput)) return "";
+    if (kind === "tel") {
+      var digits = (v.match(/\d/g) || []).length;
+      return digits < 6 || digits > 15 ? w.phone : "";
+    }
+    var n = kind === "number" ? (f.validity.badInput ? NaN : Number(v)) : parseNumber(v), min = bound(f, "min"), max = bound(f, "max");
+    var say = function (x) { return ds.number ? ds.number(x) : String(x); };
+    if (n == null || isNaN(n)) return w.number;
+    if ((kind === "numeric" || kind === "number" && f.validity.stepMismatch) && n % 1) return w.whole;
+    if (min != null && max != null && (n < min || n > max)) return w.between(say(min), say(max));
+    if (min != null && n < min) return w.least(say(min));
+    if (max != null && n > max) return w.most(say(max));
+    return "";
+  }
   var FIELDS = "input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea";
   var count = 0;
 
@@ -1544,6 +1671,9 @@
       if (set && set.dataset.error) return set.dataset.error;
       if (v.valueMissing) return field.type === "checkbox" ? w.tick : field.type === "radio" || field.tagName === "SELECT" ? w.choose : w.missing;
       if (v.typeMismatch && field.type === "email") return w.email;
+      var figure = figureWrong(field, w);
+      if (figure) return figure;
+      if (v.patternMismatch || v.tooShort || v.tooLong) return field.title || w.format;
       return field.validationMessage || w.missing;
     }
     // the boxes a radio is chosen among, which speak as one field
@@ -1582,11 +1712,14 @@
     }
     function speak(field) {
       if (field.disabled || !field.willValidate) return true;
+      var w = Object.assign({}, _.words(WORDS), o.words || {}), own = null;
       // spaces alone do not fill a required field
       if (field.required && /^(text|email|tel|search|url|textarea)$/.test(field.type)) {
-        var w = Object.assign({}, _.words(WORDS), o.words || {});
-        field.setCustomValidity(field.value !== "" && field.value.trim() === "" ? field.dataset.error || w.missing : "");
+        own = field.value !== "" && field.value.trim() === "" ? field.dataset.error || w.missing : "";
       }
+      // a figure out of its field's rules (a text field: the browser reads none of them)
+      if (!own && figureKind(field)) own = figureWrong(field, w) ? field.dataset.error || figureWrong(field, w) : "";
+      if (own != null) field.setCustomValidity(own);
       if (field.checkValidity()) { quiet(field); return true; }
       var note = line(field);
       note.textContent = said(field);
@@ -1627,7 +1760,7 @@
     return form._dsValidate;
   }
 
-  ds.validate = validate;
+  ds.validate = validate; ds.parseNumber = parseNumber;
 })();
 /* Gestures the apps wrote each for itself (the audit of 23 November 2026), in ds.js so that every app has them.
    ds.undo({undo, redo, run, key}): taking back the page's changes and making them again. remember(step) keeps a change
@@ -1917,9 +2050,8 @@
     if (window.ResizeObserver) new ResizeObserver(fit).observe(panel);
     place();
     button.addEventListener("click", function () { if (isOpen()) close(); else open(); });
-    document.addEventListener("click", function (e) {
-      if (isOpen() && !panel.contains(e.target) && !button.contains(e.target)) close();
-    });
+    // a click elsewhere closes it, when the press began elsewhere too (ds._.aroundClick)
+    _.aroundClick(document, function (t) { return !panel.contains(t) && !button.contains(t); }, function () { close(); });
     return (panel._dsPop = { open: open, close: close, toggle: function () { if (isOpen()) close(); else open(); }, isOpen: isOpen });
   }
   pop.count = function (el, n) {
@@ -2285,8 +2417,10 @@
     };
     s.toggle = function (from) { return s.isOpen ? s.close() : s.open(from); };
     el.addEventListener("click", function (e) {
-      if (e.target === el || (e.target.closest && e.target.closest(".sheet-close, [data-sheet-close]"))) s.close();
+      if (e.target.closest && e.target.closest(".sheet-close, [data-sheet-close]")) s.close();
     });
+    // around the window, a press and its release both outside it close it
+    _.aroundClick(el, function (t) { return t === el; }, function () { s.close(); });
     return s;
   }
   var lists = 0;
@@ -2634,7 +2768,9 @@
     }
     var out = Object.keys(groups).map(function (g) {
       return h("div", { class: "group" }, [g ? h("h3", { text: g }) : null].concat(groups[g].map(function (f) {
-        var id = prefix + f.key, input = h("input", { id: id, type: "number", inputmode: "numeric", min: f.min, max: f.max, step: 1, value: f.value });
+        // a text field of digits (8.23.0): type="number" let « 1e3 » through, gave an empty value for letters in Firefox
+        // (nothing said, nothing saved) and changed under the mouse wheel; its min and max stay for the line under it
+        var id = prefix + f.key, input = h("input", { id: id, type: "text", inputmode: "numeric", autocomplete: "off", min: f.min, max: f.max, value: f.value });
         var unit = f.unit ? h("span", { class: "unit", text: unitOf(f, f.value) }) : null;
         inputs.push(input);
         function bad(v) { return v !== "" && (!/^-?\d+$/.test(v) || (f.min != null && +v < f.min) || (f.max != null && +v > f.max)); }

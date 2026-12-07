@@ -1,4 +1,4 @@
-/* ds 8.22.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.23.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -81,6 +81,10 @@
      unit), between (beside small text: a status, a message's action, a profile's link), medium (a button's, beside the
      text), large (a bar's tabs and icons, an event's facts) */
   --ico-s: 12px; --ico-sm: 14px; --ico-m: 16px; --ico-l: 20px;
+  /* the square of a grip that moves an item (ds.reorder): a little more than its icon, for the finger */
+  --grip: 26px;
+  /* the step between fields one under the other (.field-stack, and the two lines of a .field-duo on a phone) */
+  --field-gap: var(--s-14);
   /* the site's pictograms, larger than any icon and only three sizes: small (what a trip includes, the networks on a
      phone), medium (a place, the networks), large (a strong point, a contact, a place's pin, a signing up) */
   --picto-s: 24px; --picto-m: 32px; --picto-l: 48px;
@@ -605,7 +609,7 @@
   .field-row > :is(input, select, textarea) { flex: 1 1 12em; min-width: 0; }
   /* a figure and its unit after it, without script (8.5.0: Selecta's pages, which its server writes): « [30] min »,
      « [7] jours », « [ ] Go », the unit after the box and never in the label, as ds.fields writes it beside its field:
-     <span class="field-with-unit"><input type="number" aria-describedby="u-quiet"><span class="field-unit" id="u-quiet">min</span></span> */
+     <span class="field-with-unit"><input type="text" inputmode="numeric" aria-describedby="u-quiet"><span class="field-unit" id="u-quiet">min</span></span> */
   .field-with-unit { display: flex; align-items: center; gap: var(--s-8); min-width: 0; }
   .field-with-unit > input { flex: 0 1 8em; width: 8em; min-width: 0; text-align: right; }
   .field-unit { flex: none; color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
@@ -668,12 +672,20 @@
      phone. .is-amount: an amount and its currency, side by side on a phone too, the currency as wide as its longest
      choice and the amount all the rest; .is-short: two short fields (a date, a .choices.is-short of two names), side by
      side on a phone too */
-  .field-duo, .field-trio { display: grid; gap: var(--s-14) var(--s-10); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field-duo, .field-trio { display: grid; gap: var(--field-gap) var(--s-10); grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .field-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .field-duo.is-amount { grid-template-columns: minmax(0, 1fr) auto; }
   @media (max-width: 480px) {
     .field-duo:not(.is-amount, .is-short), .field-trio { grid-template-columns: minmax(0, 1fr); }
   }
+  /* fields one under the other (.field-stack: a window's form, 8.23.0), a field's step apart (--field-gap). A line under
+     the fields above it, out of their .field-group (an amount's euros under the amount and its currency), is theirs: as
+     close to them as a field's own line is to its box, not a whole step and its own margin further (7 December 2026: « il
+     y a trop d'espace en dessous du champ et la petite note »); while it says nothing, it takes no room (still heard once
+     it speaks: it is not hidden) */
+  .field-stack { display: grid; gap: var(--field-gap); }
+  .field-stack > .field-note { margin-top: calc(var(--s-6) - var(--field-gap)); }
+  .field-stack > .field-note:empty { position: absolute; margin: 0; }
   .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-12); margin-top: var(--space-lg); }
   .pager > :only-child { margin-left: auto; }
 /* The page of an app (Bank, Studio): its reset, its header and the loading in it, the first loading over the page, the
@@ -818,6 +830,9 @@
   .tag.is-mid { --a: var(--mid); }
   .tag.is-faint { --a: var(--faint); }
   .tag .ico { width: var(--ico-s); height: var(--ico-s); }
+  /* a tag after a name, in a table's name cell or a row's title (the workshop tool's « Accompagnant  hors photographes »):
+     set apart from its last word by more than a space (7 December 2026: « trop collé le badge au texte ») */
+  :is(.tbl-main, .row-title) > .tag { margin-inline-start: var(--s-6); }
   @media (hover: hover) { a.tag:hover { border-color: var(--a); } }
 /* buttons: one height, one font, one corner; only the colours tell them apart.
    grey to go somewhere, gold to act, filled gold to save, red to delete or sign out */
@@ -886,6 +901,15 @@
    up by what the line keeps under the capitals' middle, 0.06em (4.5.1 lifted the wheel by 0.1em, 0.5px too high),
    measured in Chromium on the showcase, Selecta's sign-in and the site */
   [data-theme="vitrine"] .btn.is-busy::after, [data-theme="vitrine"] .btn:not(.is-icon) > .ico { translate: 0 -0.06em; }
+/* a button with its icon and its words on a computer, its icon alone on a phone, square as .is-icon (.is-icon-phone,
+   8.23.0): its words in <span class="btn-words">, its aria-label saying them on a phone too (the workshop tool's « Lier »
+   beside an operation of Bank: « sur PC du texte, mais pas en mobile quand il y a pas de place ») */
+@media (max-width: 768px) {
+  .btn.is-icon-phone { flex: none; width: var(--btn-icon-h); height: var(--btn-icon-h); min-height: 0; padding: 0; }
+  .btn.is-icon-phone > .btn-words { display: none; }
+  .btn.is-icon-phone > .ico:first-child { margin-left: 0; }
+  [data-theme="vitrine"] .btn.is-icon-phone > .ico { translate: none; }
+}
 /* a button that stays pressed among others (a filter, « Afficher » on a password): filled with the strong gold, after
    every variant so that is-act does not cover it */
 .btn[aria-pressed="true"], [data-theme="vitrine"] .btn[aria-pressed="true"] { color: var(--on-accent); background: var(--accent-strong); border-color: var(--accent-strong); }
@@ -910,6 +934,14 @@
   .tabs.is-scroll > :is(button, a, label) { flex: none; white-space: nowrap; }
   @media (max-width: 1280px) { .tabs.is-scroll { --tab-px: var(--s-10); } }
   @media (hover: hover) { .tabs > :is(a, label):not([aria-current="page"]):not([aria-current="true"]):not(:has(input:checked)):hover { color: var(--accent-text); } }
+/* a view's tabs with what acts on the whole view on their right, on one line while they hold, the actions under the
+   tabs when they do not, sharing their row on a narrow phone (8.23.0, the workshop tool's analysis: Infos, Dupliquer,
+   Supprimer « sur la même ligne que Prévu, Réel et Comptes », 7 December 2026, they took a line for little):
+   <div class="tabs-line"><div class="tabs">…</div><div class="acts">…</div></div>, the tabs alone in a holder of theirs
+   when ds.tabs draws them */
+  .tabs-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-10) var(--s-16); min-width: 0; }
+  .tabs-line > .acts { margin: 0; }
+  @media (max-width: 480px) { .tabs-line > .acts { flex: 1 1 100%; } }
 /* a page's main views (Bank: Comptes, Opérations, Analyse, Voyages; Studio: Agenda, Analyse) in <div class="tabs is-bar">,
    each button holding <svg class="ico"> and <span class="tl">: in the header with their names on a computer; on a phone,
    a bar at the bottom within the thumb's reach, the icon above the name. A gold dot <i class="tabn"> says something waits
@@ -1055,6 +1087,9 @@
      chevron just after them, and a folded card hides them (its chevron back on the right) */
   .ct-tools :is(.tabs, .periodpick) { margin: 0; }
   .card.is-folded > .ct > .ct-tools { display: none; }
+  /* a figure, then its button (the workshop tool's planned costs: the total, then « Changer l’ordre »): side by side,
+     a button's gap apart, centred on the title's line */
+  .ct-tools:not(.periodnav):has(> .btn:last-child) { display: inline-flex; align-items: center; gap: var(--s-8); }
 /* a section that folds, its state kept by ds.fold: <details class="fold" data-fold="key"><summary>Courses
    <span class="fold-n">12</span></summary>…</details>; in a card, <details class="card fold"> with <summary class="ct">.
    Its chevron turns; a closed card's title takes no room below it. A card's title that folds its card itself, its state
@@ -1096,6 +1131,15 @@
   .folds > details.fold:first-child { border-top: none; }
   .folds > details.fold > summary { padding-block: var(--s-12); }
   details.fold .fold-n { font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); color: var(--faint); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
+  /* a fold at the foot of a block, set apart from what is above it (8.23.0, the workshop tool's « Déjà rangées » under
+     what is left to do): a hairline over it, its title in small capitals, then what it holds in words (.fold-s, « 3
+     ajoutées · 1 ignorée »): <details class="fold is-ruled"><summary>Déjà rangées<span class="fold-s">…</span></summary>
+     <ul class="rows is-sub">…; first in its block, no line over it */
+  details.fold.is-ruled { border-top: 1px solid var(--line); margin-top: var(--s-12); padding-top: var(--s-8); }
+  details.fold.is-ruled:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+  details.fold.is-ruled > summary { color: var(--dim); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
+  details.fold.is-ruled > summary + * { margin-top: var(--s-4); }
+  .fold-s { color: var(--faint); font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   details.card.fold:not([open]) > summary.ct { margin-bottom: 0; }
   /* a card folded by its title (ds.foldCard): only the title stays */
   .card.is-folded > :not(.ct) { display: none !important; }
@@ -1169,7 +1213,10 @@
   .sum-link.is-bad :is(b, small) { color: var(--bad); }
   @media (hover: hover) { a:is(.sum-head, .sum-line):hover > .sum-name { color: var(--accent); } .sum-link:hover :is(b, .ico) { color: var(--accent); } }
   .sum-link:focus-visible b { color: var(--accent); }
-  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-min, 320px), 100%), 1fr)); gap: var(--s-12); }
+  /* never more than --grid-cols cards a line, when it is set: each then takes its share of the width, larger than its
+     minimum (8.23.0, the workshop tool's analyses, 7 December 2026: « en mettre 3 par ligne … des cartes plus grandes ») */
+  .grid-cards { display: grid; gap: var(--s-12);
+    grid-template-columns: repeat(auto-fill, minmax(min(max(var(--grid-min, 320px), (100% - (var(--grid-cols, 99) - 1) * var(--s-12)) / var(--grid-cols, 99)), 100%), 1fr)); }
   /* a card's title, then its lines of details (a place, a date), each with its icon */
   .card-title { margin: 0 0 var(--card-gap); padding-block: var(--title-wrap-pad); color: var(--ink); font: var(--type-card-title-weight) var(--type-card-title-size)/var(--title-wrap-lh) var(--type-card-title-font);
     letter-spacing: var(--type-card-title-ls); text-transform: var(--type-card-title-case); }
@@ -1276,6 +1323,8 @@
   .dialog-t { margin: 0; font: var(--type-title-2-weight) var(--type-title-2-size)/var(--head-lh) var(--type-title-2-font); color: var(--ink); letter-spacing: var(--type-title-2-ls); text-transform: var(--type-title-2-case); }
   .dialog-text { margin: 0; font: var(--type-text-weight) var(--type-text-size)/var(--text-lh) var(--type-text-font); color: var(--dim); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .dialog-in { width: 100%; box-sizing: border-box; }
+  /* what is wrong with the typed text (ds.confirm's wrong, 8.23.0): close under the field, as in a form */
+  .dialog-in + .field-note { margin-top: calc(var(--s-6) - var(--s-12)); }
   /* a box under the field or the text (ds.confirm's check): what the answer is for */
   .dialog-check { display: flex; align-items: center; gap: var(--s-8); color: var(--dim); font: var(--type-text-weight) var(--type-text-size)/var(--lh-ui) var(--type-text-font); cursor: pointer; letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .dialog-check input { margin: 0; flex: none; }
@@ -1500,7 +1549,8 @@
   .sheet > .sheet-panel { width: 100%; height: 88vh; height: 88dvh; border-width: 1px 0 0; border-radius: var(--r-l) var(--r-l) 0 0;
     padding-right: calc(var(--sheet-pad) + var(--safe-right)); padding-bottom: calc(var(--sheet-pad) + var(--safe-bottom)); animation-name: sheet-up; }
   .sheet.is-fit > .sheet-panel { height: auto; max-height: 88vh; max-height: 88dvh; }
-  .sheet-acts > .btn { flex: 1 1 0; min-width: max-content; padding-inline: var(--s-8); }
+  /* an icon button among them (the workshop tool's « Dupliquer ») stays square */
+  .sheet-acts > .btn:not(.is-icon) { flex: 1 1 0; min-width: max-content; padding-inline: var(--s-8); }
   /* the buttons' room below them takes the iPhone's bar, as the window's padding does */
   .sheet:not(.is-list) > .sheet-panel > .sheet-acts { --sheet-acts-under: calc(var(--sheet-pad) + var(--safe-bottom)); }
   /* while a sheet is open, the finger scrolls the sheet and the page behind stays still; one left open in a hidden view
@@ -1818,6 +1868,8 @@
   .tbl.is-cards tr.tbl-group > td[colspan] { grid-column: main-start / end-end; grid-row: 1; }
   /* a cell named by its column: the name on the left, the value on the right */
   .tbl.is-cards td[data-label] { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-8); }
+  /* a cell with nothing in it takes no line, its label neither (8.23.0: the workshop tool's « Compte » left empty) */
+  .tbl.is-cards td[data-label]:empty { display: none; }
   .tbl.is-cards td[data-label]::before { content: attr(data-label); color: var(--faint);
     font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-ui) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   /* a card is lit whole, not cell by cell; in a .card, out to its edges (over its padding, --card-pad), so that the gold
@@ -1940,6 +1992,12 @@
   ul.rows.is-tree > li > ul.rows { flex-basis: 100%; margin-left: var(--s-16); }
   /* a row done (a task ticked, a bill paid) steps back, as a done line of the calendar */
   ul.rows li.is-done :is(.row-date, .row-title, .row-value) { color: var(--faint); }
+  /* a row's mark before its title (8.23.0, what was done with a line of Bank in the workshop tool): a small icon in a
+     tone, <span class="row-mark is-good"><svg class="ico">…i-check…</svg></span> added, .is-faint set aside */
+  .row-mark { display: inline-flex; flex: none; color: var(--dim); }
+  .row-mark .ico { width: var(--ico-sm); height: var(--ico-sm); }
+  .row-mark.is-good { color: var(--good); }
+  .row-mark.is-faint { color: var(--faint); }
   /* a row that opens something (a sheet, a trip): its title in gold under the pointer, as a link's */
   ul.rows li.is-link { cursor: pointer; }
   /* a card row that opens as a whole (a notification): its title's link covers the card, what else in it a click
@@ -2354,6 +2412,13 @@
 /* links at a block's foot, one under the other (8.6.0: Studio's « Tout voir, 70 posts », then « Voir le détail », ran
    into each other on a line): <div class="go-links"><button class="go-link">…</button><a class="go-link">…</a></div> */
   .go-links { display: flex; flex-direction: column; align-items: flex-start; margin-top: var(--s-6); }
+/* The way out to another site (8.23.0, the workshop tool's page in Notion): <a class="out-link" href target="_blank"
+   rel="noopener">Notion · fiche du workshop ↗</a>, its site, a middle dot, what it opens, then ↗ (→ for a page of the
+   app). The link of a settings page's connection (.conn a, « Render · variables ↗ »), outside it: in the accent, in the
+   strong role, underlined under the pointer. At the end of a row of actions (.acts) it goes to the right. */
+  :is(.out-link, :where(.settings) .conn a) { color: var(--accent-text); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--type-strong-font); text-decoration: none; white-space: nowrap; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
+  :is(.out-link, :where(.settings) .conn a):hover { text-decoration: underline; }
+  .acts > .out-link { margin-left: auto; }
 /* The photo grid, taken from Selecta's galleries (ds.photogrid, src/photogrid.js): a wall of photos, any element holding
    an image a tile (a link that opens the viewer, a figure…). ds.photogrid lays it out in masonry, columns of even height
    where each photo keeps its shape; without it, or with masonry: false, even rows of tiles cut to the same height.
@@ -2775,12 +2840,12 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .field .inp { align-items: center; display: flex; gap: var(--s-8); grid-column: 2; grid-row: 1 / span 2; }
   :where(.settings) .field input:where(:not([type=range], [type=checkbox], [type=radio])) { background: var(--panel-2); border-radius: var(--r-m); border: 1px solid var(--line-2); color: var(--ink); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--mono); padding: var(--s-8) var(--s-10); text-align: right; width: 84px; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   /* a figure's box keeps a small room on its sides in every theme (8.6.0: Vitrine's field room cut « 1000 » to « 100 ») */
-  :where(.settings) .field .inp > input[type=number] { padding-inline: var(--s-10); }
+  :where(.settings) .field .inp > input[inputmode=numeric] { padding-inline: var(--s-10); }
   :where(.settings) .field input.is-changed { border-color: var(--accent); }
   :where(.settings) .field input[aria-invalid="true"] { background: var(--bad-soft); border-color: var(--bad); }
   /* a figure without a unit keeps the unit's room, so that every box of a list stands in one column (7.7.3: Studio's
      « Vérifications ratées » stood further right than the boxes above it) */
-  :where(.settings) .field .inp:has(> input[type=number]):not(:has(> .unit))::after { content: ""; flex: none; width: 5.6em; font-size: var(--type-caption-size); }
+  :where(.settings) .field .inp:has(> input[inputmode=numeric]):not(:has(> .unit))::after { content: ""; flex: none; width: 5.6em; font-size: var(--type-caption-size); }
   /* a unit takes the room it needs (8.5.1): a short one's at least, a long one (« vérifications ratées d'affilée », « min
      sans rien faire ») on one line on a computer and on two at most on a phone; at 5.6em, it took three */
   :where(.settings) .field .unit { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); max-width: 14em; min-width: 5.6em; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); text-wrap: balance; }
@@ -2790,20 +2855,21 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .group:has(> .field) > :not(.field) { grid-column: 1 / -1; }
   :where(.settings) .group > .field { column-gap: inherit; grid-column: 1 / -1; grid-template-columns: subgrid; }
   :where(.settings) .group > .field > .inp { column-gap: inherit; display: grid; grid-column: 2 / -1; grid-template-columns: subgrid; }
-  :where(.settings) .group > .field > .inp > input[type=number] { margin-left: var(--s-6); }
+  :where(.settings) .group > .field > .inp > input[inputmode=numeric] { margin-left: var(--s-6); }
   /* the line under a field (« Par défaut 3 vérifications ratées d'affilée, entre 1 et 12 vérifications ratées
      d'affilée. ») starts a line of its own when it does not hold after the help, and wraps when it does not hold on one
      (8.5.1: it never wrapped, and ran past its card on a phone) */
   :where(.settings) .field .def { display: inline-block; text-wrap: pretty; }
   /* A setting written by the server (8.6.0: Selecta's pages, which have no script) is the same row as ds.fields': a
      .field in a .group, its label (label.lab), its help and its « Par défaut … » (.help, .def), its control (.inp). A
-     figure is written as ds.fields writes it, <input type="number"> and its .unit after it. A text (an address), a
+     figure is written as ds.fields writes it, <input type="text" inputmode="numeric"> and its .unit after it (a
+     type="number" with inputmode="numeric", as before 8.23.0, stands the same). A text (an address), a
      choice (a select) or a slider takes a column of 18em at the end of the row, its right edge with the units'; on a
      phone, it goes under its label, across the row, its help under it, as a long text (a textarea) always does. A
      refusal goes under the help (.field-note.is-bad: the box in red). docs/composants.md writes them. */
-  :where(.settings) .field:has(> .inp > :is(input:not([type=number]), select)) { column-gap: var(--s-14); grid-template-columns: minmax(0, 1fr) minmax(0, 18em); }
-  :where(.settings) .field:has(> .inp > :is(input:not([type=number]), select)) > .inp { display: flex; grid-column: 2; }
-  :where(.settings) .field .inp > :is(input:not([type=number]), select) { flex: 1 1 auto; font: var(--type-text-weight) var(--type-text-size)/var(--lh-tight) var(--type-text-font); letter-spacing: var(--type-text-ls); text-align: left; text-transform: var(--type-text-case); width: 100%; }
+  :where(.settings) .field:has(> .inp > :is(input:not([inputmode=numeric]), select)) { column-gap: var(--s-14); grid-template-columns: minmax(0, 1fr) minmax(0, 18em); }
+  :where(.settings) .field:has(> .inp > :is(input:not([inputmode=numeric]), select)) > .inp { display: flex; grid-column: 2; }
+  :where(.settings) .field .inp > :is(input:not([inputmode=numeric]), select) { flex: 1 1 auto; font: var(--type-text-weight) var(--type-text-size)/var(--lh-tight) var(--type-text-font); letter-spacing: var(--type-text-ls); text-align: left; text-transform: var(--type-text-case); width: 100%; }
   /* a long text (a textarea: a welcome word) under its label, across the row, its help under it, at any width */
   :where(.settings) .field:has(> .inp > textarea) { grid-template-columns: minmax(0, 1fr); }
   :where(.settings) .field:has(> .inp > textarea) > .inp { display: flex; grid-column: 1; grid-row: 2; }
@@ -2820,8 +2886,8 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .conn .det { color: var(--dim); font-size: var(--type-small-size); grid-column: 1; overflow-wrap: anywhere; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   /* what failed, in red, as a job's summary */
   :where(.settings) .conn .det.is-bad { color: var(--bad); }
-  :where(.settings) .conn a { color: var(--accent-text); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--type-strong-font); grid-column: 2; grid-row: 1 / span 2; text-decoration: none; white-space: nowrap; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
-  :where(.settings) .conn a:hover { text-decoration: underline; }
+  /* its link drawn as a way out (.out-link, backlink.css), on the right of its two lines */
+  :where(.settings) .conn a { grid-column: 2; grid-row: 1 / span 2; }
   /* a connection's actions (8.5.0): a button that runs here (« Réessayer », « Demander le code »), or several side by side */
   :where(.settings) .conn > :is(.btn, .conn-acts) { grid-column: 2; grid-row: 1 / span 2; }
   :where(.settings) .conn-acts { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-6) var(--s-14); justify-content: flex-end; }
@@ -2955,14 +3021,14 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .field { align-items: start; }
   :where(.settings) .field .help { grid-column: 1 / -1; }
   :where(.settings) .field .inp { gap: var(--s-6); grid-row: 1; }
-  :where(.settings) .field input:where([type=number]) { width: 72px; }
+  :where(.settings) .field input:where([inputmode=numeric]) { width: 72px; }
   /* a text or a choice under its label, across the row, its help under it (8.6.0) */
-  :where(.settings) .field:has(> .inp > :is(input:not([type=number]), select)) { grid-template-columns: minmax(0, 1fr); }
-  :where(.settings) .field:has(> .inp > :is(input:not([type=number]), select)) > .inp { grid-column: 1; grid-row: 2; }
+  :where(.settings) .field:has(> .inp > :is(input:not([inputmode=numeric]), select)) { grid-template-columns: minmax(0, 1fr); }
+  :where(.settings) .field:has(> .inp > :is(input:not([inputmode=numeric]), select)) > .inp { grid-column: 1; grid-row: 2; }
   :where(.settings) .field > .field-note { grid-column: 1 / -1; }
   /* on a phone, the box as far from its label as before, and a long unit on two lines at most (8.5.1) */
   :where(.settings) .group:has(> .field) { column-gap: var(--s-6); }
-  :where(.settings) .group > .field > .inp > input[type=number] { margin-left: var(--s-8); }
+  :where(.settings) .group > .field > .inp > input[inputmode=numeric] { margin-left: var(--s-8); }
   :where(.settings) .field .unit { max-width: 7.5em; }
   :where(.settings) .conn .det { grid-column: 1 / -1; }
   :where(.settings) .conn a, :where(.settings) .conn > :is(.btn, .conn-acts) { grid-row: 1; }

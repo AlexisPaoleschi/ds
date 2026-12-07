@@ -5,6 +5,8 @@
   .dialog-t { margin: 0; font: var(--type-title-2-weight) var(--type-title-2-size)/var(--head-lh) var(--type-title-2-font); color: var(--ink); letter-spacing: var(--type-title-2-ls); text-transform: var(--type-title-2-case); }
   .dialog-text { margin: 0; font: var(--type-text-weight) var(--type-text-size)/var(--text-lh) var(--type-text-font); color: var(--dim); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .dialog-in { width: 100%; box-sizing: border-box; }
+  /* what is wrong with the typed text (ds.confirm's wrong, 8.23.0): close under the field, as in a form */
+  .dialog-in + .field-note { margin-top: calc(var(--s-6) - var(--s-12)); }
   /* a box under the field or the text (ds.confirm's check): what the answer is for */
   .dialog-check { display: flex; align-items: center; gap: var(--s-8); color: var(--dim); font: var(--type-text-weight) var(--type-text-size)/var(--lh-ui) var(--type-text-font); cursor: pointer; letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .dialog-check input { margin: 0; flex: none; }

@@ -39,7 +39,7 @@ function layout() {
   const written = document.getElementById('written'), group = written.querySelector('.group'), g = r(group);
   const number = written.querySelector('.field'), lab0 = r(number.querySelector('.lab'));
   // a figure: its label, then its box, then its unit (on one line); its help under its label
-  out.numbers = [...document.querySelectorAll('.set-fields .field')].filter(f => f.querySelector('input[type=number]')).every(f => {
+  out.numbers = [...document.querySelectorAll('.set-fields .field')].filter(f => f.querySelector('input[inputmode=numeric]')).every(f => {
     const l = r(f.querySelector('.lab')), i = r(f.querySelector('input')), u = f.querySelector('.unit'), h = r(f.querySelector('.help'));
     return l.left < i.left && (!u || i.right <= r(u).left) && h.top >= l.bottom - 1 && Math.abs(l.left - lab0.left) < 1;
   });

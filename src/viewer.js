@@ -91,9 +91,10 @@
       if (t.closest(".viewer-close")) shut(c);
       else if (t.closest(".viewer-prev")) { c.peekWait = false; show(c, c.at - 1); }
       else if (t.closest(".viewer-next")) { c.peekWait = false; show(c, c.at + 1); }
-      // the stage covers the veil around the photo: a click there is a click on the veil
-      else if (t === c.veil || t === c.stage) shut(c);
     });
+    // the stage covers the veil around the photo: a click there is a click on the veil, which closes it when the press
+    // began there too
+    _.aroundClick(el, function (t) { return t === c.veil || t === c.stage; }, function () { if (c.isOpen) shut(c); });
     swipes(c);
     return c;
   }

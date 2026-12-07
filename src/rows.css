@@ -107,6 +107,12 @@
   ul.rows.is-tree > li > ul.rows { flex-basis: 100%; margin-left: var(--s-16); }
   /* a row done (a task ticked, a bill paid) steps back, as a done line of the calendar */
   ul.rows li.is-done :is(.row-date, .row-title, .row-value) { color: var(--faint); }
+  /* a row's mark before its title (8.23.0, what was done with a line of Bank in the workshop tool): a small icon in a
+     tone, <span class="row-mark is-good"><svg class="ico">…i-check…</svg></span> added, .is-faint set aside */
+  .row-mark { display: inline-flex; flex: none; color: var(--dim); }
+  .row-mark .ico { width: var(--ico-sm); height: var(--ico-sm); }
+  .row-mark.is-good { color: var(--good); }
+  .row-mark.is-faint { color: var(--faint); }
   /* a row that opens something (a sheet, a trip): its title in gold under the pointer, as a link's */
   ul.rows li.is-link { cursor: pointer; }
   /* a card row that opens as a whole (a notification): its title's link covers the card, what else in it a click

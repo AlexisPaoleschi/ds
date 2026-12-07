@@ -45,4 +45,7 @@
   .tag.is-mid { --a: var(--mid); }
   .tag.is-faint { --a: var(--faint); }
   .tag .ico { width: var(--ico-s); height: var(--ico-s); }
+  /* a tag after a name, in a table's name cell or a row's title (the workshop tool's « Accompagnant  hors photographes »):
+     set apart from its last word by more than a space (7 December 2026: « trop collé le badge au texte ») */
+  :is(.tbl-main, .row-title) > .tag { margin-inline-start: var(--s-6); }
   @media (hover: hover) { a.tag:hover { border-color: var(--a); } }

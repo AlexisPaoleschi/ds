@@ -86,7 +86,8 @@
   .sheet > .sheet-panel { width: 100%; height: 88vh; height: 88dvh; border-width: 1px 0 0; border-radius: var(--r-l) var(--r-l) 0 0;
     padding-right: calc(var(--sheet-pad) + var(--safe-right)); padding-bottom: calc(var(--sheet-pad) + var(--safe-bottom)); animation-name: sheet-up; }
   .sheet.is-fit > .sheet-panel { height: auto; max-height: 88vh; max-height: 88dvh; }
-  .sheet-acts > .btn { flex: 1 1 0; min-width: max-content; padding-inline: var(--s-8); }
+  /* an icon button among them (the workshop tool's « Dupliquer ») stays square */
+  .sheet-acts > .btn:not(.is-icon) { flex: 1 1 0; min-width: max-content; padding-inline: var(--s-8); }
   /* the buttons' room below them takes the iPhone's bar, as the window's padding does */
   .sheet:not(.is-list) > .sheet-panel > .sheet-acts { --sheet-acts-under: calc(var(--sheet-pad) + var(--safe-bottom)); }
   /* while a sheet is open, the finger scrolls the sheet and the page behind stays still; one left open in a hidden view

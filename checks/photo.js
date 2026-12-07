@@ -158,6 +158,14 @@ function stylesheets() {
   const photoBox = await p.locator('.viewer-stage img:not(.viewer-peek)').boundingBox();
   await p.mouse.click(photoBox.x + photoBox.width / 2, photoBox.y + photoBox.height / 2);
   const onPhoto = await p.evaluate(() => !document.querySelector('.viewer').hidden);
+  // 8.23.0: a press on the photo let go on the veil is no click on the veil: the viewer stays
+  await p.mouse.move(photoBox.x + photoBox.width / 2, photoBox.y + photoBox.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(640, 18, { steps: 4 });
+  await p.mouse.up();
+  await p.waitForTimeout(100);
+  const slipped = await p.evaluate(() => !document.querySelector('.viewer').hidden);
+  assert(slipped, 'un appui sur la photo relâché sur le voile ne ferme pas la visionneuse');
   await p.click('.viewer-close');
   assert(byVeil && onPhoto && await p.evaluate(() => document.querySelector('.viewer').hidden && document.querySelectorAll('.viewer').length === 1),
     'un clic à côté de la photo (le voile) ferme, un clic sur la photo non, la croix ferme ; une seule visionneuse dans la page');

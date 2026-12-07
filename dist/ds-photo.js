@@ -1,4 +1,4 @@
-/* ds 8.22.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.23.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The core every bundle of ds starts with (ds.js, ds-photo.js, ds-site.js): the small helpers its modules share, written
    once. A page that links several bundles keeps the first core, so that its listeners are wired once.
    Public: ds.h(tag, attrs, kids) builds a node: attrs.class, attrs.text, attrs.style, on… as real listeners (an inline
@@ -156,6 +156,21 @@
   function unlayer(l) { var i = layers.indexOf(l); if (i >= 0) layers.splice(i, 1); }
   function layer(l) { unlayer(l); layers.push(l); return l; }
   function top() { return layers[layers.length - 1] || null; }
+  // a window closes on a click on what lies around it (its veil) only when the press began there too: a press in the
+  // window let go outside it (a word selected in a field, a slip of the hand) is no click on the veil (7 December 2026:
+  // « il faudrait qu'il y ait un clic poussé et relevé en dehors pour que ça sorte »). around(target) says whether a
+  // target is the veil; close runs on such a click. A press outside let go inside is no click on the veil either: the
+  // browser gives such a click to what holds both, the veil. A click without a press (from a script) still closes.
+  function aroundClick(el, around, close) {
+    var down = null, up = null;
+    el.addEventListener("pointerdown", function (e) { down = e.target; up = null; }, true);
+    el.addEventListener("pointerup", function (e) { up = e.target; }, true);
+    el.addEventListener("click", function (e) {
+      var from = down, to = up;
+      down = up = null;
+      if (around(e.target) && (!from || around(from)) && (!to || around(to))) close(e);
+    });
+  }
   // Tab goes round inside the box, never to the page behind it
   function trap(e, box) {
     var list = focusables(box), at = document.activeElement;
@@ -206,7 +221,7 @@
   function today() { return day.today(); }
 
   ds._ = { english: english, words: words, table: table, el: el, find: find, read: read, write: write, reduced: reduced,
-    ms: ms, tone: tone, focusables: focusables, layer: layer, unlayer: unlayer, top: top, intl: intl, screenImages: screenImages };
+    ms: ms, tone: tone, focusables: focusables, layer: layer, unlayer: unlayer, top: top, aroundClick: aroundClick, intl: intl, screenImages: screenImages };
   ds.h = h;
   ds.esc = esc;
   ds.ico = ico;
@@ -307,9 +322,10 @@
       if (t.closest(".viewer-close")) shut(c);
       else if (t.closest(".viewer-prev")) { c.peekWait = false; show(c, c.at - 1); }
       else if (t.closest(".viewer-next")) { c.peekWait = false; show(c, c.at + 1); }
-      // the stage covers the veil around the photo: a click there is a click on the veil
-      else if (t === c.veil || t === c.stage) shut(c);
     });
+    // the stage covers the veil around the photo: a click there is a click on the veil, which closes it when the press
+    // began there too
+    _.aroundClick(el, function (t) { return t === c.veil || t === c.stage; }, function () { if (c.isOpen) shut(c); });
     swipes(c);
     return c;
   }

@@ -1,4 +1,4 @@
-/* ds 8.22.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.23.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -946,6 +946,7 @@
    Returns {by, up, set(by, up)}; called again on the same table it gives the same, so a page that draws its table anew
    (Studio) calls it again on the new one and finds its choice under key, and the new table's box keeps the place it
    was scrolled to sideways (a wide table, « ça me remet à gauche », 23 November 2026) and its title the focus.
+   ds.sameCols(tables): tables one under the other whose columns line up (see below).
    ds.selection, which picks rows, is in ds.js (selection.js) since 4.21.0: tiles of photos use it too. */
 (function () {
   "use strict";
@@ -1077,8 +1078,65 @@
     return s;
   }
 
+  /* ds.sameCols(tables) (8.23.0): tables one under the other with the same columns (the workshop tool's entrées and
+     sorties) take the same widths, so that their columns line up: each column as wide as the table that needs it widest
+     draws it, as a share of the width, the same in each. tables: a selector or a list of tables. A table drawn as
+     cards (a phone) keeps its cards, and the widths come once it is a table again; tables drawn while the page is still
+     hidden (behind its first loader) take them once they are shown; a page that draws its tables anew calls it again. */
+  var same = null, waiting = null;
+  // tables not laid out yet (no width at all): their widths are taken once they have one, if nothing came since
+  function later(tables) {
+    if (waiting) { waiting.disconnect(); waiting = null; }
+    if (!window.ResizeObserver) return;
+    waiting = new ResizeObserver(function () {
+      if (same !== tables || !tables.every(function (t) { return t.isConnected; })) { waiting.disconnect(); waiting = null; return; }
+      if (!tables[0].offsetWidth) return;
+      waiting.disconnect();
+      waiting = null;
+      sameCols(tables);
+    });
+    tables.forEach(function (t) { waiting.observe(t); });
+  }
+  function sameCols(list) {
+    var tables = [].slice.call(typeof list === "string" ? document.querySelectorAll(list) : list || []).map(find).filter(Boolean);
+    same = tables;
+    tables.forEach(function (t) {
+      var g = t.querySelector(":scope > colgroup[data-same]");
+      if (g) g.remove();
+      t.style.tableLayout = "";
+    });
+    var heads = tables.map(function (t) { var r = t.tHead && t.tHead.rows[t.tHead.rows.length - 1]; return r ? [].slice.call(r.cells) : []; });
+    var n = heads.length ? heads[0].length : 0;
+    if (waiting) { waiting.disconnect(); waiting = null; }
+    if (tables.length < 2 || !n || heads.some(function (h) { return h.length !== n; })) return;
+    if (!tables[0].offsetWidth) return later(tables);
+    // two tables at least, the same number of columns, and drawn as tables (a phone's cards hide their titles)
+    if (heads.some(function (h) { return !h[0].offsetWidth; })) return;
+    var widths = [];
+    for (var i = 0; i < n; i++) widths.push(Math.max.apply(null, heads.map(function (h) { return h[i].getBoundingClientRect().width; })));
+    var sum = widths.reduce(function (a, b) { return a + b; }, 0);
+    tables.forEach(function (t) {
+      var g = document.createElement("colgroup");
+      g.setAttribute("data-same", "");
+      widths.forEach(function (w) {
+        var c = document.createElement("col");
+        c.style.width = (w / sum * 100).toFixed(3) + "%";
+        g.appendChild(c);
+      });
+      t.insertBefore(g, t.firstChild);
+      t.style.tableLayout = "fixed";
+    });
+  }
+  // from a phone's cards back to tables (a phone turned, a window widened): the widths are taken then
+  if (window.matchMedia) {
+    var wide = window.matchMedia("(min-width: 769px)");
+    var follow = function () { if (wide.matches && same && same.length && same.every(function (t) { return t.isConnected && !t.querySelector(":scope > colgroup[data-same]"); })) sameCols(same); };
+    if (wide.addEventListener) wide.addEventListener("change", follow);
+  }
+
   window.ds = window.ds || {};
   window.ds.sortable = sortable;
+  window.ds.sameCols = sameCols;
 })();
 /* Calendar, taken from Studio's agenda: ds.calendar(holder, opts) draws the period head (the month's name, which opens a
    month picker, ds.datePick on months; the views; ‹ Aujourd’hui ›) and under it one of three views: a month of day
@@ -2252,7 +2310,8 @@
    With the mouse or a finger, the item follows the pointer and the others make room for it; near the top or the
    bottom of the screen the page scrolls along. With the keyboard, ↑ and ↓ on a grip move its item by one.
    A list inside an item (the accounts of a bank) is a list of its own: call ds.reorder on it too; each grip moves the
-   item of its own list only. onEnd(items, item) once an item has landed somewhere else: the items in their new order
+   item of its own list only, the nearest list around it whose handle it is (a category's grip may sit in the head of
+   its lines when they have a grip of another kind). onEnd(items, item) once an item has landed somewhere else: the items in their new order
    (read their data-key), and the one that moved. Returns {items()}; called again on the same list it gives the same. */
 (function () {
   "use strict";
@@ -2287,14 +2346,20 @@
     r.items = function () { return [].filter.call(list.children, isItem); };
     function next(it) { var c = it.nextElementSibling; while (c && !isItem(c)) c = c.nextElementSibling; return c; }
     function prev(it) { var c = it.previousElementSibling; while (c && !isItem(c)) c = c.previousElementSibling; return c; }
-    // a grip of this list, not of a list inside one of its items
+    // a grip of this list, not of a list inside one of its items; the nearest list around a grip that has grips of its
+    // kind is its own (a category's grip in the head of its lines, which are a list of their own with another grip)
+    function owner(h) {
+      var l = h.closest("[data-reorder]");
+      while (l && l !== list && !(l._dsReorder && h.matches(l._dsReorder.o.handle || ".grip"))) l = l.parentNode && l.parentNode.closest("[data-reorder]");
+      return l;
+    }
     function grip(target) {
       var h = target.closest && target.closest(handle());
-      return h && h.closest("[data-reorder]") === list ? h : null;
+      return h && owner(h) === list ? h : null;
     }
     function itemOf(h) { var c = h; while (c && c.parentNode !== list) c = c.parentNode; return isItem(c) ? c : null; }
     function name() {
-      list.querySelectorAll(handle()).forEach(function (h) { if (h.closest("[data-reorder]") === list && !h.hasAttribute("aria-label")) h.setAttribute("aria-label", words().move); });
+      list.querySelectorAll(handle()).forEach(function (h) { if (owner(h) === list && !h.hasAttribute("aria-label")) h.setAttribute("aria-label", words().move); });
     }
     function done(it) { if (r.o.onEnd) r.o.onEnd(r.items(), it); }
     // where the dragged item should be: under the pointer, within the list; the neighbours it passed go the other way

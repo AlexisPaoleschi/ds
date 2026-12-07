@@ -426,6 +426,45 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const code = await p.evaluate(() => { ds.confirm({ title: 'Code reçu par SMS', value: '', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6 });
     const i = document.querySelector('.dialog-in'), out = [i.inputMode, i.getAttribute('autocomplete'), i.maxLength]; document.querySelector('.dialog-no').click(); return out; });
   assert(JSON.stringify(code) === '["numeric","one-time-code",6]', 'ds.confirm : un champ pour un code, clavier de chiffres, code proposé par le téléphone');
+  // a field of figures (8.23.0): what it keeps of what is typed or pasted, how a figure is read, what ds.validate says
+  const typedFigures = await p.evaluate(() => {
+    const typed = (attrs, text) => { const i = document.createElement('input'); Object.entries(attrs).forEach(([k, v]) => i.setAttribute(k, v)); document.body.append(i);
+      i.value = text; i.dispatchEvent(new Event('input', { bubbles: true })); const v = i.value; i.remove(); return v; };
+    const num = { type: 'text', inputmode: 'numeric' };
+    const keep = [typed(num, '6kghghk'), typed(num, '-12'), typed({ ...num, min: '-5' }, '-1-2'), typed({ type: 'text', inputmode: 'decimal' }, '1 250,5€'),
+      typed({ type: 'text', inputmode: 'decimal' }, '−3,2'), typed({ type: 'tel' }, '+221 77 abc 12+3'), typed(num, '1'.repeat(40)).length, typed({ ...num, maxlength: '6' }, '12345678'), typed({ type: 'text' }, 'abc')];
+    const parse = ['1 250', '1250,5', '1,250.50', '1.250,50', '−12', '', '  ', '1,2,3', '12abc', '1.2.3', '1,25', '1.000', '.5']
+      .map(ds.parseNumber).map(x => x === null ? 'null' : Number.isNaN(x) ? 'NaN' : x);
+    const f = document.createElement('form');
+    f.innerHTML = '<div class="field-group"><input name="a" type="text" inputmode="numeric" min="1" max="100"></div><div class="field-group"><input name="b" type="text" inputmode="decimal" min="0"></div>' +
+      '<div class="field-group"><input name="c" type="tel"></div><div class="field-group"><input name="d" required></div><div class="field-group"><input name="e" type="text" inputmode="numeric" max="5" data-error="Cinq au plus."></div>';
+    document.body.append(f); const v = ds.validate(f);
+    const words = values => { Object.entries(values).forEach(([k, x]) => { f.elements[k].value = x; }); v.check();
+      return [...f.querySelectorAll('.field-group')].map(g => (g.querySelector('.field-note.is-bad') || {}).textContent || ''); };
+    const said = [words({ a: '150', b: '1,2,3', c: '12 34', d: '   ', e: '9' }), words({ a: '0', b: '12,5', c: '+33 6 12 34 56 78', d: 'x', e: '3' }), words({ a: '1', b: '', c: '', d: 'x', e: '' })];
+    f.remove();
+    return { keep, parse, said };
+  });
+  assert(JSON.stringify(typedFigures.keep) === JSON.stringify(['6', '12', '-12', '1 250,5', '3,2', '+221 77  123', 15, '123456', 'abc']),
+    'un champ de chiffres ne garde que ce qu’il peut tenir : chiffres, moins si min < 0, virgule, téléphone, 15 au plus ' + JSON.stringify(typedFigures.keep));
+  assert(JSON.stringify(typedFigures.parse) === JSON.stringify([1250, 1250.5, 1250.5, 1250.5, -12, 'null', 'null', 'NaN', 'NaN', 'NaN', 1.25, 1, 0.5]),
+    'ds.parseNumber lit un nombre comme on l’écrit ' + JSON.stringify(typedFigures.parse));
+  assert(JSON.stringify(typedFigures.said) === JSON.stringify([['Entre 1 et 100.', 'Saisis un nombre.', 'Saisis un numéro de 6 à 15 chiffres.', 'Ce champ est à remplir.', 'Cinq au plus.'],
+    ['Entre 1 et 100.', '', '', '', ''], ['', '', '', '', '']]), 'ds.validate dit ce qui ne va pas dans un chiffre, sous lui ' + JSON.stringify(typedFigures.said));
+  // a window that refuses a wrong text (8.23.0): its words under the field, gone as it changes; a right one answers
+  const refused = await p.evaluate(async () => {
+    let answer = 'none';
+    ds.confirm({ title: 'Code reçu par SMS', value: '', inputmode: 'numeric', wrong: t => /^\d{4,8}$/.test(t) ? '' : 'Un code de 4 à 8 chiffres' }).then(a => { answer = a; });
+    const i = document.querySelector('.dialog-in'), n = document.querySelector('.dialog .field-note'), out = [];
+    i.value = '12'; document.querySelector('.dialog-ok').click(); await new Promise(ok => setTimeout(ok, 30));
+    out.push(!!document.querySelector('.dialog'), n.hidden, n.textContent, i.getAttribute('aria-invalid'));
+    i.value = '12a'; i.dispatchEvent(new Event('input', { bubbles: true })); out.push(i.value, n.hidden);
+    i.value = '123456'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await new Promise(ok => setTimeout(ok, 60));
+    out.push(answer);
+    return out;
+  });
+  assert(JSON.stringify(refused) === JSON.stringify([true, false, 'Un code de 4 à 8 chiffres', 'true', '12', true, '123456']),
+    'ds.confirm {wrong} : la fenêtre reste ouverte, les mots sous le champ jusqu’à ce qu’il change ' + JSON.stringify(refused));
   // short figures, nodes, logos
   const bits = await p.evaluate(() => {
     const out = [ds.compact(9850), ds.compact(57900), ds.compact(578000), ds.compact(1240000), ds.compact(-57900)];
@@ -711,6 +750,47 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(layers.sheetTab && layers.windowTop && layers.windowTab && layers.order.join(',') === 'window,sheet' && layers.empty,
     'les couches : Échap ferme la fenêtre posée sur la fiche, puis la fiche ; Tab reste dans chacune ' + JSON.stringify(layers));
+
+  // 8.23.0: a window closes on a click around it only when the press began there too; a press inside let go outside
+  // (a word selected in a field, a slip of the hand) leaves it open
+  await p.evaluate(() => {
+    const el = document.createElement('div');
+    el.className = 'sheet'; el.id = 'around'; el.hidden = true;
+    el.innerHTML = '<div class="sheet-panel" role="dialog" aria-modal="true"><button class="sheet-close">×</button><p>Fiche</p><input id="around-in" value="Un mot à choisir"></div>';
+    document.body.append(el);
+    window.aroundSheet = ds.sheet(el);
+    window.aroundSheet.open();
+  });
+  await p.waitForTimeout(400);
+  const drag = async (from, to) => { await p.mouse.move(from.x, from.y); await p.mouse.down(); await p.mouse.move(to.x, to.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(50); };
+  const box = async sel => { const b = await p.locator(sel).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, left: b.x, top: b.y, right: b.x + b.width, bottom: b.y + b.height }; };
+  const outside = async sel => { const b = await box(sel), v = p.viewportSize();
+    return b.left > 40 ? { x: 20, y: 20 } : b.right < v.width - 40 ? { x: v.width - 20, y: 20 } : { x: v.width / 2, y: b.top > 40 ? 20 : v.height - 20 }; };
+  const around = { sheet: [] , dialog: [] };
+  const field = await box('#around-in'), off = await outside('#around .sheet-panel');
+  await drag(field, off);
+  around.sheet.push(await p.evaluate(() => window.aroundSheet.isOpen));
+  await drag(off, field);
+  around.sheet.push(await p.evaluate(() => window.aroundSheet.isOpen));
+  await drag(off, off);
+  around.sheet.push(await p.evaluate(() => window.aroundSheet.isOpen));
+  await p.evaluate(() => { window.aroundSheet.open(); });
+  await p.waitForTimeout(400);
+  await p.click('#around .sheet-close');
+  around.sheet.push(await p.evaluate(() => window.aroundSheet.isOpen));
+  await p.evaluate(() => { document.getElementById('around').remove(); window.aroundAnswer = undefined;
+    ds.confirm({ title: 'Nom', value: 'Le G5' }).then(a => { window.aroundAnswer = a; }); });
+  await p.waitForTimeout(300);
+  const dfield = await box('.dialog-in'), doff = await outside('.dialog');
+  await drag(dfield, doff);
+  around.dialog.push(await p.evaluate(() => !!document.querySelector('.dialog') && window.aroundAnswer === undefined));
+  await drag(doff, dfield);
+  around.dialog.push(await p.evaluate(() => !!document.querySelector('.dialog') && window.aroundAnswer === undefined));
+  await drag(doff, doff);
+  await p.waitForTimeout(300);
+  around.dialog.push(await p.evaluate(() => window.aroundAnswer));
+  assert(around.sheet.join() === 'true,true,false,false' && around.dialog.join() === 'true,true,false',
+    'une fenêtre ne se ferme d’un clic autour d’elle que si l’appui et le relâché sont dehors : un appui dedans relâché dehors, ou dehors relâché dedans, la laisse ouverte (fiche et question), la croix ferme ' + JSON.stringify(around));
 
   // ds 2.40: a card folded by its title, a tile that opens, figures that fit, the tag, the header's square buttons,
   // tabs that are links or radio buttons, the tables' sort menu

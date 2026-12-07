@@ -113,9 +113,12 @@
     while (live.length > 3) live[0].close();
     return t.update(opts);
   }
-  // ds.confirm({title, text, ok, danger, value, placeholder, inputmode, autocomplete, maxlength, check}) asks in a window of
-  // the design system and answers with a promise:
+  // ds.confirm({title, text, ok, danger, value, placeholder, inputmode, autocomplete, maxlength, wrong, check}) asks in a
+  // window of the design system and answers with a promise:
   // false when cancelled, true when confirmed, or the typed text when the window has a field (value).
+  // inputmode "numeric" keeps digits alone in it, as in every field of figures (validate.js). wrong(text) (8.23.0) says
+  // what is wrong with the typed text (« Un code de 4 à 8 chiffres »), or nothing: the window stays open, the words in
+  // red under the field until it changes (Bank's code received by SMS: a code a bank refuses is never typed again).
   // check: a box under the field, or under the text ({label, checked}, Bank's « Seulement cette opération »); the answer
   // is then {value, checked}, value being the typed text (or true), and still false when cancelled.
   // A dangerous answer (danger) starts on « Annuler » (Cancel), so Enter never deletes by mistake.
@@ -126,7 +129,8 @@
       var veil = document.createElement("div"), field = opts.value != null, n = ++dialogs;
       veil.className = "dialog-veil";
       veil.innerHTML = '<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-t-' + n + '"><h2 class="dialog-t" id="dialog-t-' + n + '"></h2>' +
-        '<p class="dialog-text" id="dialog-text-' + n + '"></p>' + (field ? '<input class="dialog-in" type="text" aria-labelledby="dialog-t-' + n + '">' : "") +
+        '<p class="dialog-text" id="dialog-text-' + n + '"></p>' + (field ? '<input class="dialog-in" type="text" aria-labelledby="dialog-t-' + n + '">' +
+          '<small class="field-note is-bad" id="dialog-n-' + n + '" hidden></small>' : "") +
         (opts.check ? '<label class="dialog-check"><input type="checkbox"><span></span></label>' : "") +
         '<div class="dialog-b"><button type="button" class="btn dialog-no">' + words().cancel + '</button><button type="button" class="btn dialog-ok"></button></div></div>';
       var ok = veil.querySelector(".dialog-ok"), no = veil.querySelector(".dialog-no"), input = veil.querySelector(".dialog-in"), text = veil.querySelector(".dialog-text");
@@ -159,13 +163,26 @@
         if (before && before.focus) before.focus();
         done(answer);
       }
+      // the typed text, unless wrong says what is wrong with it: then the window stays, the words under the field
+      var note = veil.querySelector(".field-note");
+      function answer() {
+        var bad = input && opts.wrong ? opts.wrong(input.value) : "";
+        if (!bad) return end(said(input ? input.value : true));
+        note.textContent = bad;
+        note.hidden = false;
+        input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", note.id);
+        input.focus();
+      }
+      if (input) input.addEventListener("input", function () { note.hidden = true; input.removeAttribute("aria-invalid"); });
       // Enter in its field answers with the text
       function key(e) {
-        if (e.key === "Enter" && input && document.activeElement === input) { e.preventDefault(); end(said(input.value)); }
+        if (e.key === "Enter" && input && document.activeElement === input) { e.preventDefault(); answer(); }
       }
-      ok.onclick = function () { end(said(input ? input.value : true)); };
+      ok.onclick = answer;
       no.onclick = function () { end(false); };
-      veil.addEventListener("click", function (e) { if (e.target === veil) end(false); });
+      // around the question, a press and its release both outside it cancel it
+      _.aroundClick(veil, function (t) { return t === veil; }, function () { end(false); });
       document.addEventListener("keydown", key, true);
       // the page behind no longer answers, to a pointer, the keyboard or a screen reader; the bubbles still do
       [].forEach.call(document.body.children, function (x) {

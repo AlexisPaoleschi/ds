@@ -152,6 +152,8 @@
   .tbl.is-cards tr.tbl-group > td[colspan] { grid-column: main-start / end-end; grid-row: 1; }
   /* a cell named by its column: the name on the left, the value on the right */
   .tbl.is-cards td[data-label] { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-8); }
+  /* a cell with nothing in it takes no line, its label neither (8.23.0: the workshop tool's « Compte » left empty) */
+  .tbl.is-cards td[data-label]:empty { display: none; }
   .tbl.is-cards td[data-label]::before { content: attr(data-label); color: var(--faint);
     font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-ui) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   /* a card is lit whole, not cell by cell; in a .card, out to its edges (over its padding, --card-pad), so that the gold

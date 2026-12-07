@@ -59,12 +59,12 @@
   :where(.settings) .field .inp { align-items: center; display: flex; gap: var(--s-8); grid-column: 2; grid-row: 1 / span 2; }
   :where(.settings) .field input:where(:not([type=range], [type=checkbox], [type=radio])) { background: var(--panel-2); border-radius: var(--r-m); border: 1px solid var(--line-2); color: var(--ink); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--mono); padding: var(--s-8) var(--s-10); text-align: right; width: 84px; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   /* a figure's box keeps a small room on its sides in every theme (8.6.0: Vitrine's field room cut « 1000 » to « 100 ») */
-  :where(.settings) .field .inp > input[type=number] { padding-inline: var(--s-10); }
+  :where(.settings) .field .inp > input[inputmode=numeric] { padding-inline: var(--s-10); }
   :where(.settings) .field input.is-changed { border-color: var(--accent); }
   :where(.settings) .field input[aria-invalid="true"] { background: var(--bad-soft); border-color: var(--bad); }
   /* a figure without a unit keeps the unit's room, so that every box of a list stands in one column (7.7.3: Studio's
      « Vérifications ratées » stood further right than the boxes above it) */
-  :where(.settings) .field .inp:has(> input[type=number]):not(:has(> .unit))::after { content: ""; flex: none; width: 5.6em; font-size: var(--type-caption-size); }
+  :where(.settings) .field .inp:has(> input[inputmode=numeric]):not(:has(> .unit))::after { content: ""; flex: none; width: 5.6em; font-size: var(--type-caption-size); }
   /* a unit takes the room it needs (8.5.1): a short one's at least, a long one (« vérifications ratées d'affilée », « min
      sans rien faire ») on one line on a computer and on two at most on a phone; at 5.6em, it took three */
   :where(.settings) .field .unit { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); max-width: 14em; min-width: 5.6em; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); text-wrap: balance; }
@@ -74,20 +74,21 @@
   :where(.settings) .group:has(> .field) > :not(.field) { grid-column: 1 / -1; }
   :where(.settings) .group > .field { column-gap: inherit; grid-column: 1 / -1; grid-template-columns: subgrid; }
   :where(.settings) .group > .field > .inp { column-gap: inherit; display: grid; grid-column: 2 / -1; grid-template-columns: subgrid; }
-  :where(.settings) .group > .field > .inp > input[type=number] { margin-left: var(--s-6); }
+  :where(.settings) .group > .field > .inp > input[inputmode=numeric] { margin-left: var(--s-6); }
   /* the line under a field (« Par défaut 3 vérifications ratées d'affilée, entre 1 et 12 vérifications ratées
      d'affilée. ») starts a line of its own when it does not hold after the help, and wraps when it does not hold on one
      (8.5.1: it never wrapped, and ran past its card on a phone) */
   :where(.settings) .field .def { display: inline-block; text-wrap: pretty; }
   /* A setting written by the server (8.6.0: Selecta's pages, which have no script) is the same row as ds.fields': a
      .field in a .group, its label (label.lab), its help and its « Par défaut … » (.help, .def), its control (.inp). A
-     figure is written as ds.fields writes it, <input type="number"> and its .unit after it. A text (an address), a
+     figure is written as ds.fields writes it, <input type="text" inputmode="numeric"> and its .unit after it (a
+     type="number" with inputmode="numeric", as before 8.23.0, stands the same). A text (an address), a
      choice (a select) or a slider takes a column of 18em at the end of the row, its right edge with the units'; on a
      phone, it goes under its label, across the row, its help under it, as a long text (a textarea) always does. A
      refusal goes under the help (.field-note.is-bad: the box in red). docs/composants.md writes them. */
-  :where(.settings) .field:has(> .inp > :is(input:not([type=number]), select)) { column-gap: var(--s-14); grid-template-columns: minmax(0, 1fr) minmax(0, 18em); }
-  :where(.settings) .field:has(> .inp > :is(input:not([type=number]), select)) > .inp { display: flex; grid-column: 2; }
-  :where(.settings) .field .inp > :is(input:not([type=number]), select) { flex: 1 1 auto; font: var(--type-text-weight) var(--type-text-size)/var(--lh-tight) var(--type-text-font); letter-spacing: var(--type-text-ls); text-align: left; text-transform: var(--type-text-case); width: 100%; }
+  :where(.settings) .field:has(> .inp > :is(input:not([inputmode=numeric]), select)) { column-gap: var(--s-14); grid-template-columns: minmax(0, 1fr) minmax(0, 18em); }
+  :where(.settings) .field:has(> .inp > :is(input:not([inputmode=numeric]), select)) > .inp { display: flex; grid-column: 2; }
+  :where(.settings) .field .inp > :is(input:not([inputmode=numeric]), select) { flex: 1 1 auto; font: var(--type-text-weight) var(--type-text-size)/var(--lh-tight) var(--type-text-font); letter-spacing: var(--type-text-ls); text-align: left; text-transform: var(--type-text-case); width: 100%; }
   /* a long text (a textarea: a welcome word) under its label, across the row, its help under it, at any width */
   :where(.settings) .field:has(> .inp > textarea) { grid-template-columns: minmax(0, 1fr); }
   :where(.settings) .field:has(> .inp > textarea) > .inp { display: flex; grid-column: 1; grid-row: 2; }
@@ -104,8 +105,8 @@
   :where(.settings) .conn .det { color: var(--dim); font-size: var(--type-small-size); grid-column: 1; overflow-wrap: anywhere; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   /* what failed, in red, as a job's summary */
   :where(.settings) .conn .det.is-bad { color: var(--bad); }
-  :where(.settings) .conn a { color: var(--accent-text); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--type-strong-font); grid-column: 2; grid-row: 1 / span 2; text-decoration: none; white-space: nowrap; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
-  :where(.settings) .conn a:hover { text-decoration: underline; }
+  /* its link drawn as a way out (.out-link, backlink.css), on the right of its two lines */
+  :where(.settings) .conn a { grid-column: 2; grid-row: 1 / span 2; }
   /* a connection's actions (8.5.0): a button that runs here (« Réessayer », « Demander le code »), or several side by side */
   :where(.settings) .conn > :is(.btn, .conn-acts) { grid-column: 2; grid-row: 1 / span 2; }
   :where(.settings) .conn-acts { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-6) var(--s-14); justify-content: flex-end; }
@@ -239,14 +240,14 @@
   :where(.settings) .field { align-items: start; }
   :where(.settings) .field .help { grid-column: 1 / -1; }
   :where(.settings) .field .inp { gap: var(--s-6); grid-row: 1; }
-  :where(.settings) .field input:where([type=number]) { width: 72px; }
+  :where(.settings) .field input:where([inputmode=numeric]) { width: 72px; }
   /* a text or a choice under its label, across the row, its help under it (8.6.0) */
-  :where(.settings) .field:has(> .inp > :is(input:not([type=number]), select)) { grid-template-columns: minmax(0, 1fr); }
-  :where(.settings) .field:has(> .inp > :is(input:not([type=number]), select)) > .inp { grid-column: 1; grid-row: 2; }
+  :where(.settings) .field:has(> .inp > :is(input:not([inputmode=numeric]), select)) { grid-template-columns: minmax(0, 1fr); }
+  :where(.settings) .field:has(> .inp > :is(input:not([inputmode=numeric]), select)) > .inp { grid-column: 1; grid-row: 2; }
   :where(.settings) .field > .field-note { grid-column: 1 / -1; }
   /* on a phone, the box as far from its label as before, and a long unit on two lines at most (8.5.1) */
   :where(.settings) .group:has(> .field) { column-gap: var(--s-6); }
-  :where(.settings) .group > .field > .inp > input[type=number] { margin-left: var(--s-8); }
+  :where(.settings) .group > .field > .inp > input[inputmode=numeric] { margin-left: var(--s-8); }
   :where(.settings) .field .unit { max-width: 7.5em; }
   :where(.settings) .conn .det { grid-column: 1 / -1; }
   :where(.settings) .conn a, :where(.settings) .conn > :is(.btn, .conn-acts) { grid-row: 1; }

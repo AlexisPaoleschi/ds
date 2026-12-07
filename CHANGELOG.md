@@ -1,5 +1,41 @@
 # Changelog
 
+## 8.23.0 · 7 décembre 2026
+
+Des pièces demandées sur l'outil des workshops, pour toutes les applis.
+
+- Un lien vers un autre site (`.out-link`) : le lien doré d'une connexion des réglages (« Render · variables ↗ »), hors des réglages. Son site, un point médian, ce qu'il ouvre, puis ↗, dans le rôle du texte fort, souligné sous le pointeur. À la fin d'une rangée d'actions (`.acts`), il se met à droite. Les réglages le dessinent toujours de la même façon : leur règle ne garde que sa place dans la ligne.
+- Un pli posé au pied d'un bloc (`details.fold.is-ruled`) : un trait au-dessus, son titre en petites capitales, puis ce qu'il contient en mots (`.fold-s`, « 3 ajoutées · 1 ignorée »). Premier dans son bloc, il n'a pas de trait.
+- La marque d'une ligne (`.row-mark`) : une petite icône avant son titre, dans un ton (`.is-good`, `.is-faint`).
+- Des tableaux l'un sous l'autre aux mêmes colonnes (`ds.sameCols(tables)`) prennent les mêmes largeurs : chaque colonne aussi large que le tableau qui en a le plus besoin la dessine, la même part dans chacun. Sur un téléphone, les cartes restent des cartes. Des tableaux dessinés pendant que la page est encore cachée (derrière son premier chargement) prennent leurs largeurs dès qu'ils se montrent.
+- Une poignée (`ds.reorder`) appartient à la liste la plus proche autour d'elle qui a des poignées de sa sorte : une catégorie peut avoir la sienne dans la tête de ses lignes, quand ses lignes ont une poignée d'une autre sorte. Avant, la poignée de la catégorie était prise pour celle de la liste de ses lignes, et ne bougeait rien.
+- Sur un téléphone, une case vide d'un tableau en cartes (`.tbl.is-cards td[data-label]:empty`) ne prend plus de ligne : son nom de colonne n'y reste plus seul.
+- Un chiffre puis son bouton dans les outils d'un titre de carte (`.ct-tools`) se tiennent côte à côte, à l'écart d'un bouton, centrés sur la ligne du titre : le bouton ne colle plus au chiffre.
+- Une poignée devant le nom d'un groupe de tableau (`.tbl-group-head .grip`) ne prend pas plus de hauteur que la ligne du nom : la rangée garde sa hauteur pendant qu'on change l'ordre, et le nom reste à la hauteur de la somme du groupe. Le carré d'une poignée a son jeton, `--grip` (26px, comme avant).
+- Sur un téléphone, un bouton icône parmi les boutons d'une fiche (`.sheet-acts > .btn.is-icon`) reste carré au lieu de prendre sa part de la largeur.
+- Une fenêtre ne se ferme d'un clic autour d'elle que si l'appui et le relâché sont tous deux dehors : une fiche (`ds.sheet`), une question (`ds.confirm`), la visionneuse et le panneau sous un bouton (`ds.pop`). Un appui dedans relâché dehors (un mot choisi dans un champ, la main qui glisse), ou dehors relâché dedans, la laisse ouverte. Avant, le navigateur donnait ce clic au voile, qui fermait la fenêtre. Les fenêtres le prennent d'une seule aide, `ds._.aroundClick`.
+- Des champs l'un sous l'autre (`.field-stack`) se tiennent à un pas, `--field-gap` (14px, celui des deux lignes d'un `.field-duo` sur un téléphone), et la ligne sous un champ (`.field-note`) y reste à 6px de son champ, comme hors de la pile. Vide, elle ne prend aucune place.
+- Un champ de chiffres ne garde que ce qu'il peut tenir, sur toutes les pages qui lient `ds.js` ou `ds-site.js` (« 6kghghk » s'écrivait dans un champ de modèles) : `inputmode="numeric"` des chiffres seuls, `inputmode="decimal"` des chiffres, une virgule, un point et des espaces, `type="tel"` des chiffres, des espaces, ( ) . / - et un + au début ; un moins seulement si son `min` est négatif ou avec `data-signed`. Une lettre tapée ou collée ne s'écrit pas, le curseur reste où il était, et 15 caractères au plus sans `maxlength` (24 pour un téléphone).
+- `ds.validate` dit ce qui ne va pas dans un champ de chiffres, en rouge sous lui : « Saisis un nombre. » pour ce qu'il ne sait pas lire, « Saisis un nombre entier. », « Entre 1 et 100. », « Au moins 0. », « Au plus 100. » d'après son `min` et son `max`, de 6 à 15 chiffres pour un téléphone ; un `pattern` dit le `title` du champ. Un champ requis rempli d'espaces seules est vide.
+- `ds.parseNumber(texte)` lit un nombre comme on l'écrit : « 1 250 », « 1250,5 », « 1,250.50 », « 1.250,50 », « −12 » ; `null` pour rien, `NaN` pour ce qu'il ne sait pas lire (« 1,2,3 », « 12abc »).
+- Un chiffre des réglages (`ds.fields`) est un champ texte de chiffres (`inputmode="numeric"`), plus un `type="number"` : celui-ci laissait passer « 1e3 », rendait vide une lettre dans Firefox (rien dit, rien enregistré) et changeait sous la molette. Les règles des réglages le prennent par `inputmode`, et un `type="number"` écrit par un serveur garde son allure.
+- Un compteur (`ds.stepper`) a une valeur et des bornes entières : 2,5 places sont 2.
+- La fenêtre qui demande un texte (`ds.confirm` avec `value`) prend `wrong(texte)`, qui dit ce qui ne va pas : elle reste ouverte, les mots en rouge sous le champ, effacés dès qu'il change (le code reçu par SMS de Bank). Son champ `inputmode: "numeric"` n'y garde que des chiffres.
+- Un bouton qui montre son mot sur un ordinateur et son icône seule sur un téléphone (`.btn.is-icon-phone`, ses mots dans `.btn-words`), carré comme `.btn.is-icon` quand la ligne manque de place.
+- Une étiquette après un nom, dans la case du nom d'un tableau ou le titre d'une ligne (`:is(.tbl-main, .row-title) > .tag`), s'écarte de son dernier mot de 6px de plus qu'une espace.
+- Des cartes côte à côte (`.grid-cards`) n'en mettent jamais plus de `--grid-cols` par ligne, quand il est posé : chacune prend alors sa part de la largeur, plus large que son minimum. Sans lui, rien ne change.
+- Les onglets d'une vue et ce qui agit sur toute la vue se tiennent sur une ligne (`.tabs-line`) : les onglets à gauche, les boutons à droite, sous les onglets quand ils ne tiennent plus à côté, et partageant leur rangée sur un petit téléphone.
+- La vitrine montre le lien au bout d'une rangée de boutons, le pli « Déjà rangées » sous les règles, une galerie sans client dans le tableau en cartes, deux tableaux alignés, un montant et sa ligne dans une pile de champs, les euros d'un montant lus par `ds.parseNumber`, un téléphone, des chiffres de formulaire en champ texte, le bouton « Lier », une étiquette après le nom d'une ligne, et trois cartes au plus par ligne.
+
+Ce que chaque appli change en prenant la version :
+
+- L'outil des workshops : le lien Notion d'une analyse sort du tableau des infos et va au bout de ses boutons ; « Déjà rangées » prend le pli et les marques ; un compte qu'on ne connaît pas laisse sa case vide sans ligne sur un téléphone ; les entrées et les sorties ont leurs colonnes alignées ; les catégories et les lignes du prévu se réordonnent à la poignée, sans que leurs rangées bougent ; une entrée ou une sortie se duplique depuis sa fiche ; les champs d'une fiche prennent la pile ; les analyses se tiennent à trois par ligne ; les boutons d'une analyse (Infos, Dupliquer, Supprimer) passent sur la ligne de ses onglets.
+- L'outil des workshops, aussi : « Lier » écrit son mot sur un ordinateur ; ses champs de chiffres (jours, modèles, places, acompte, prix, montants) refusent les lettres et disent leurs bornes, et le serveur refait ces contrôles.
+- Bank : le code reçu par SMS ne garde que des chiffres, huit au plus, et la fenêtre refuse un code de moins de quatre chiffres sans l'envoyer à la banque.
+- Selecta : les chiffres des réglages et du formulaire d'une galerie deviennent des champs texte de chiffres, et le serveur nomme celui qui ne va pas ; le téléphone d'un client ne garde que ce qu'un numéro peut tenir.
+- Le site : les champs WhatsApp des formulaires ne gardent que ce qu'un numéro peut tenir, et le serveur refuse un numéro sans 6 à 15 chiffres.
+- Studio : rien à changer. Le lien d'une connexion garde son allure, et ses fenêtres ne se ferment plus sur un appui commencé dedans.
+
 ## 8.22.0 · 6 décembre 2026
 
 Les boutons d'une fenêtre restent collés en bas, demandé sur l'outil des workshops, pour toutes les applis.

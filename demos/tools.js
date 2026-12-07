@@ -122,6 +122,9 @@
     });
   });
 
+  /* two tables one under the other whose columns line up (8.23.0): the entrées and the sorties of a workshop */
+  each("samecols", function (box) { ds.sameCols(box.querySelectorAll("table")); });
+
   /* the logos with their initial */
   each("avatars", function (row) {
     ["BoursoBank", "Revolut", "Fortuneo", "Hello bank!"].forEach(function (name) { row.append(ds.avatar(null, { name: name })); });

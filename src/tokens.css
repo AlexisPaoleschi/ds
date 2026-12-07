@@ -64,6 +64,10 @@
      unit), between (beside small text: a status, a message's action, a profile's link), medium (a button's, beside the
      text), large (a bar's tabs and icons, an event's facts) */
   --ico-s: 12px; --ico-sm: 14px; --ico-m: 16px; --ico-l: 20px;
+  /* the square of a grip that moves an item (ds.reorder): a little more than its icon, for the finger */
+  --grip: 26px;
+  /* the step between fields one under the other (.field-stack, and the two lines of a .field-duo on a phone) */
+  --field-gap: var(--s-14);
   /* the site's pictograms, larger than any icon and only three sizes: small (what a trip includes, the networks on a
      phone), medium (a place, the networks), large (a strong point, a contact, a place's pin, a signing up) */
   --picto-s: 24px; --picto-m: 32px; --picto-l: 48px;

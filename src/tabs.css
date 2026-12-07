@@ -19,6 +19,14 @@
   .tabs.is-scroll > :is(button, a, label) { flex: none; white-space: nowrap; }
   @media (max-width: 1280px) { .tabs.is-scroll { --tab-px: var(--s-10); } }
   @media (hover: hover) { .tabs > :is(a, label):not([aria-current="page"]):not([aria-current="true"]):not(:has(input:checked)):hover { color: var(--accent-text); } }
+/* a view's tabs with what acts on the whole view on their right, on one line while they hold, the actions under the
+   tabs when they do not, sharing their row on a narrow phone (8.23.0, the workshop tool's analysis: Infos, Dupliquer,
+   Supprimer « sur la même ligne que Prévu, Réel et Comptes », 7 December 2026, they took a line for little):
+   <div class="tabs-line"><div class="tabs">…</div><div class="acts">…</div></div>, the tabs alone in a holder of theirs
+   when ds.tabs draws them */
+  .tabs-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-10) var(--s-16); min-width: 0; }
+  .tabs-line > .acts { margin: 0; }
+  @media (max-width: 480px) { .tabs-line > .acts { flex: 1 1 100%; } }
 /* a page's main views (Bank: Comptes, Opérations, Analyse, Voyages; Studio: Agenda, Analyse) in <div class="tabs is-bar">,
    each button holding <svg class="ico"> and <span class="tl">: in the header with their names on a computer; on a phone,
    a bar at the bottom within the thumb's reach, the icon above the name. A gold dot <i class="tabn"> says something waits
