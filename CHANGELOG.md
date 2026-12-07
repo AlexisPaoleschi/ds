@@ -1,5 +1,14 @@
 # Changelog
 
+## 8.25.0 · 7 décembre 2026
+
+Une demande de l'outil des workshops, pour toutes les applis.
+
+- Les boutons d'une fenêtre (`.sheet-acts`) gardent à gauche ce qu'on met avant une suppression : « Dupliquer » puis « Supprimer », dans l'ordre d'une carte et des outils d'une page, la suppression en dernier, « Annuler » et « Enregistrer » à droite. Avant, seule une suppression mise en premier allait à gauche : il fallait l'écrire avant « Dupliquer ».
+- Une suppression qui finit la ligne, la réponse d'une question, reste à droite comme avant.
+
+Ce que chaque appli change en prenant la version : rien ; une fenêtre qui met « Dupliquer » avant « Supprimer » les a tous les deux à gauche.
+
 ## 8.24.1 · 7 décembre 2026
 
 Une correction demandée sur l'outil des workshops, pour toutes les applis.

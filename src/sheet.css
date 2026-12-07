@@ -55,10 +55,12 @@
   /* its actions, on one line while they hold on it, then on two: a word is never cut; on a phone they share the width.
      At the bottom right, as the buttons of a question (.dialog-b) and of the settings' bar, « Enregistrer » last, in the
      corner (« je préférais qu'ils soient en bas à droite », 6 December 2026); a deletion put first stays alone on the
-     left, away from them (Bank's trip: « Supprimer le voyage » … « Enregistrer ») */
+     left, away from them (Bank's trip: « Supprimer le voyage » … « Enregistrer »), and so do the buttons put before it:
+     « Dupliquer » then « Supprimer », in the order of a card and of a page's tools, the deletion last (8.25.0: « est-ce
+     qu'on peut être un peu cohérent ? »). A deletion that ends the line is a question's answer and stays on the right */
   .sheet-acts { --btn-px: var(--sheet-acts-btn-px);display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-8); margin-top: var(--s-14); }
   .sheet-acts > .btn { max-width: 100%; }
-  .sheet-acts > .btn.is-danger:first-child { margin-right: auto; }
+  .sheet-acts > .btn.is-danger:is(:first-child, :not(:last-child)) { margin-right: auto; }
   /* in its window, the buttons stay at the bottom: the room a short form leaves goes above them, never under them (« s'il
      y a un espace, il faut qu'il soit au-dessus des boutons », 6 December 2026), and while a long form scrolls they stay
      in sight at the bottom, the form fading out under them. The window is then a column, as a list's window: its cross
