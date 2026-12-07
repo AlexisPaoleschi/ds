@@ -443,7 +443,13 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
       return [...f.querySelectorAll('.field-group')].map(g => (g.querySelector('.field-note.is-bad') || {}).textContent || ''); };
     const said = [words({ a: '150', b: '1,2,3', c: '12 34', d: '   ', e: '9' }), words({ a: '0', b: '12,5', c: '+33 6 12 34 56 78', d: 'x', e: '3' }), words({ a: '1', b: '', c: '', d: 'x', e: '' })];
     f.remove();
-    return { keep, parse, said };
+    // the words go under a figure and its unit, not between them (8.23.1)
+    const u = document.createElement('form');
+    u.innerHTML = '<div class="field-group"><label class="field-label" for="u-n">Modèles</label><span class="field-with-unit"><input id="u-n" name="n" type="text" inputmode="numeric" min="0"><span class="field-unit">modèles</span></span></div>';
+    document.body.append(u); u.elements.n.value = '-'; ds.validate(u).check();
+    const under = [u.querySelector('.field-with-unit .field-note') ? 'between' : 'under', (u.querySelector('.field-group > .field-note.is-bad') || {}).textContent || ''];
+    u.remove();
+    return { keep, parse, said, under };
   });
   assert(JSON.stringify(typedFigures.keep) === JSON.stringify(['6', '12', '-12', '1 250,5', '3,2', '+221 77  123', 15, '123456', 'abc']),
     'un champ de chiffres ne garde que ce qu’il peut tenir : chiffres, moins si min < 0, virgule, téléphone, 15 au plus ' + JSON.stringify(typedFigures.keep));
@@ -451,6 +457,8 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     'ds.parseNumber lit un nombre comme on l’écrit ' + JSON.stringify(typedFigures.parse));
   assert(JSON.stringify(typedFigures.said) === JSON.stringify([['Entre 1 et 100.', 'Saisis un nombre.', 'Saisis un numéro de 6 à 15 chiffres.', 'Ce champ est à remplir.', 'Cinq au plus.'],
     ['Entre 1 et 100.', '', '', '', ''], ['', '', '', '', '']]), 'ds.validate dit ce qui ne va pas dans un chiffre, sous lui ' + JSON.stringify(typedFigures.said));
+  assert(JSON.stringify(typedFigures.under) === JSON.stringify(['under', 'Saisis un nombre.']),
+    'ds.validate écrit sous un chiffre et son unité, pas entre les deux ' + JSON.stringify(typedFigures.under));
   // a window that refuses a wrong text (8.23.0): its words under the field, gone as it changes; a right one answers
   const refused = await p.evaluate(async () => {
     let answer = 'none';

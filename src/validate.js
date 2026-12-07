@@ -153,7 +153,8 @@
       if (!note) {
         note = _.el("p", "field-note");
         note.setAttribute("data-validate", "");
-        (set || box || field).after(note);
+        // at the foot of its group, under a figure and its unit (.field-with-unit) rather than between them (8.23.1)
+        if (group) group.append(note); else (set || box || field).after(note);
       }
       if (!note.id) note.id = "ds-check-" + (++count);
       note._dsWas = { text: note.textContent, cls: note.className };

@@ -1,4 +1,4 @@
-/* ds 8.23.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.23.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The core every bundle of ds starts with (ds.js, ds-photo.js, ds-site.js): the small helpers its modules share, written
    once. A page that links several bundles keeps the first core, so that its listeners are wired once.
    Public: ds.h(tag, attrs, kids) builds a node: attrs.class, attrs.text, attrs.style, on… as real listeners (an inline
@@ -754,7 +754,8 @@
       if (!note) {
         note = _.el("p", "field-note");
         note.setAttribute("data-validate", "");
-        (set || box || field).after(note);
+        // at the foot of its group, under a figure and its unit (.field-with-unit) rather than between them (8.23.1)
+        if (group) group.append(note); else (set || box || field).after(note);
       }
       if (!note.id) note.id = "ds-check-" + (++count);
       note._dsWas = { text: note.textContent, cls: note.className };

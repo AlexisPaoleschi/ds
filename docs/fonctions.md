@@ -291,7 +291,7 @@ Sans `ds.js`, la visionneuse n’a pas de bulle pour dire qu’une photo n’a p
 | `ds.photo(src)`, `ds.images(root)` | attendent des photos |
 | `ds.screens()` | fait défiler l’accueil écran par écran, avec ses points |
 | `ds.newsletter(form, {url, fields, check, sending, done})` | le formulaire de la newsletter : l’adresse vérifiée, le bouton occupé, les mots du serveur sous le champ |
-| `ds.validate(form, {words})` | les contrôles d’un formulaire : à l’envoi, chaque champ obligatoire vide, chaque adresse fausse, chaque case à cocher, chaque chiffre hors de ses règles le dit en rouge sous lui, et rien ne part ; ensuite il se corrige à mesure qu’on tape. Les boutons radio d’un `.choices` sont un seul champ : une ligne sous les cases, tue dès qu’on en choisit une. Ses mots : le `data-error` du champ (ou du `.choices`), sinon ceux de ds. Un champ requis rempli d’espaces est vide (8.23.0) |
+| `ds.validate(form, {words})` | les contrôles d’un formulaire : à l’envoi, chaque champ obligatoire vide, chaque adresse fausse, chaque case à cocher, chaque chiffre hors de ses règles le dit en rouge sous lui (au pied de son `.field-group` : sous un chiffre et son unité, 8.23.1), et rien ne part ; ensuite il se corrige à mesure qu’on tape. Les boutons radio d’un `.choices` sont un seul champ : une ligne sous les cases, tue dès qu’on en choisit une. Ses mots : le `data-error` du champ (ou du `.choices`), sinon ceux de ds. Un champ requis rempli d’espaces est vide (8.23.0) |
 | `ds.parseNumber(texte)` | un nombre lu comme on l’écrit, `null` pour rien, `NaN` pour ce qu’il ne sait pas lire (voir plus haut) |
 
 Cachés, la barre et le menu fermé ne se laissent pas atteindre au clavier. Ouvrir le menu y mène le clavier ; Échap le ramène au bouton.

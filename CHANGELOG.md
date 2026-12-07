@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.23.1 · 7 décembre 2026
+
+- `ds.validate` écrit ce qui ne va pas au pied du groupe d'un champ (`.field-group`) quand celui-ci n'a pas encore de ligne : sous un chiffre et son unité (`.field-with-unit`), plus entre les deux. Une case et des choix gardent la leur sous eux.
+
+Ce que chaque appli change en prenant la version : rien.
+
 ## 8.23.0 · 7 décembre 2026
 
 Des pièces demandées sur l'outil des workshops, pour toutes les applis.
