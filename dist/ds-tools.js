@@ -1,4 +1,4 @@
-/* ds 8.26.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.27.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -1501,7 +1501,7 @@
      seven, one in two up to two years, beyond that each year at its first point (« 2024 »), one in two beyond ten.
      formatDay(x) writes a point's date in the bubble (a day by default).
    ds.chart.bars(holder, rows, {color, average, unit, short, value, onPick, top}): bars on a round scale (0, 500, 1 000…),
-     the figure on each bar, a dashed line at the average. top (8.1.0): a value the scale must reach, to share one scale
+     the figure on each bar, a dashed line at the average, its value at the line's end (8.27.0: « moy. 2,9k€ »). top (8.1.0): a value the scale must reach, to share one scale
      between charts shown side by side (Studio's two Patreon accounts: give each the larger of their tallest bars). rows: [{key, label, value, parts: [{value, color}], live,
      title}]: parts stack their colours in the bar; live hatches a period still running; a "2026-11" key is named by its
      month. onPick(key) makes the bars buttons, value the one lit.
@@ -1536,7 +1536,7 @@
   // a figure and its word, agreeing (« 1 barre », « 0 jour », « 0 days »): ds.count, from ds.js, which this file follows
   function count(n, one, many) { return window.ds.count(n, one, many); }
   var WORDS = _.table({
-    fr: { none: "rien", one: "1", at: " à ", many: function (n) { return n + " et plus"; }, live: "en cours",
+    fr: { none: "rien", one: "1", at: " à ", many: function (n) { return n + " et plus"; }, live: "en cours", avg: "moy.",
           line: function (a) { return "Courbe du " + a.from + " au " + a.to + " : de " + a.first + " à " + a.last + ", au plus haut " + a.hi + ", au plus bas " + a.lo + "."; },
           lines: function (a) { return count(a.n, "courbe") + " du " + a.from + " au " + a.to + ", au " + a.to + " : " + a.lasts + "."; },
           off: "masqué", hide: function (x) { return "Masquer " + x; }, show: function (x) { return "Afficher " + x; },
@@ -1545,7 +1545,7 @@
           heat: function (a) { return "Du " + a.from + " au " + a.to + " : " + count(a.days, "jour") + " avec au moins " + a.one + (a.many ? ", dont " + a.many + " avec " + a.two + " et plus" : "") + (a.best ? " ; le plus chargé, le " + a.best + " (" + a.bestN + ")" : "") + "."; },
           spark: function (a) { return count(a.n, "valeur") + ", de " + a.lo + " à " + a.hi + ", la dernière " + a.last + "."; },
           donut: function (a) { return "Total " + a.total + " en " + count(a.n, "part") + " : " + a.parts + "."; } },
-    en: { none: "none", one: "1", at: " at ", many: function (n) { return n + " or more"; }, live: "running",
+    en: { none: "none", one: "1", at: " at ", many: function (n) { return n + " or more"; }, live: "running", avg: "avg.",
           line: function (a) { return "Curve from " + a.from + " to " + a.to + ": from " + a.first + " to " + a.last + ", highest " + a.hi + ", lowest " + a.lo + "."; },
           lines: function (a) { return count(a.n, "curve") + " from " + a.from + " to " + a.to + ", on " + a.to + ": " + a.lasts + "."; },
           off: "hidden", hide: function (x) { return "Hide " + x; }, show: function (x) { return "Show " + x; },
@@ -1854,10 +1854,16 @@
     });
     box.append(axis, grid);
     if (avg != null) {
-      var a = el("div", "chart-bars-avg"), ai = el("i");
+      // its value at the end of the line (8.27.0): « moy. » over the figure, in a gutter on the right as wide as the
+      // longer of the two, clear of the bars and their figures
+      var a = el("div", "chart-bars-avg"), ai = el("i"), at = el("span"), aw = words().avg, av = say(avg);
       a.setAttribute("aria-hidden", "true");
       ai.style.bottom = pc(avg);
-      a.append(ai);
+      at.style.bottom = pc(avg);
+      at.append(el("span", "", aw), el("span", "", av));
+      a.append(ai, at);
+      box.classList.add("has-avg");
+      box.style.setProperty("--avc", String(Math.max(aw.length, av.length)));
       box.append(a);
     }
     // a column's bars side by side, one per series; their figures stacked over the tallest, in each series' colour

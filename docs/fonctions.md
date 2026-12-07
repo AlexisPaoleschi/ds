@@ -267,6 +267,7 @@ Il se lie après `ds.js`, dont il prend la bulle, le serveur et le noyau.
 * `ds.chart.lines` prend des points de jours, de semaines ou de mois (8.11.0) : chaque mois est marqué à son premier point, un sur deux au-delà de sept, et au-delà de deux ans chaque année (« 2024 »), une sur deux au-delà de dix. `formatDay(x)` écrit la date d’un point dans la bulle (« novembre 2026 » pour un mois).
 * `bars` et `donut` prennent `value` et `onPick` ; `heat` et `spark` prennent `tip` ; `bars` avec `pairs` dessine des barres en paires.
 * `lines` (8.2.0) dessine plusieurs courbes sur une échelle qui les suit, la dernière valeur de chacune à droite, et une légende qui allume ou éteint chaque courbe (`keys`, `onToggle`). La colonne des dernières valeurs a la largeur de la plus longue (8.12.1).
+* `bars` avec `average` écrit la valeur de la moyenne au bout de sa ligne pointillée (8.27.0) : « moy. » au-dessus du chiffre (« 2,9k€ », comme l'échelle), à droite des barres, la ligne pointant entre les deux. Les barres laissent la place qu'il faut.
 * `bars` prend `top` (8.1.0) : la valeur que son échelle doit atteindre. Deux graphiques côte à côte qui reçoivent le même `top` (le plus haut des deux) ont la même échelle, et leurs barres se comparent.
 * `ds.calendar` avec `ready` garde le mois affiché tant que l’appli lit encore les jours demandés.
 

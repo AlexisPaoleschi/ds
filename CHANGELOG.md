@@ -1,5 +1,14 @@
 # Changelog
 
+## 8.27.0 · 7 décembre 2026
+
+Une demande de Studio, pour toutes les applis.
+
+- Les barres (`ds.chart.bars`) avec une moyenne écrivent sa valeur au bout de sa ligne pointillée : « moy. » au-dessus du chiffre (« 2,9k€ », comme l'échelle), à droite de la dernière barre, la ligne pointant entre les deux. Avant, la ligne n'avait pas de valeur : on ne savait ce qu'elle valait qu'en la lisant ailleurs.
+- La place prise à droite est celle du plus long des deux, et les lignes de l'échelle s'arrêtent où s'arrêtent les barres. Des barres sans moyenne ne changent pas.
+
+Ce que chaque appli change en prenant la version : rien ; ses barres avec une moyenne sont un peu moins larges.
+
 ## 8.26.0 · 7 décembre 2026
 
 Une demande de l'outil des workshops, pour toutes les applis.

@@ -1,4 +1,4 @@
-/* ds 8.26.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.27.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The period header, the same in Bank's operations and Studio's calendar: a big title that opens a picker,
    and the arrows (and « Aujourd'hui ») on the right; on a phone the arrows go under the title. */
   .periodhead { position: relative; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s-14); margin-bottom: var(--s-14); }
@@ -410,6 +410,11 @@
   .chart-bars-grid, .chart-bars-avg { left: calc(var(--axc, 4) * 1ch + var(--s-6)); right: 0; }
   .chart-bars-grid i, .chart-bars-avg i { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--line-2); }
   .chart-bars-avg i { border-top-color: var(--dim); opacity: .8; }
+  /* the average's value at the end of its line (8.27.0): « moy. » over the figure, the line pointing between them, in a
+     gutter on the right as wide as the longer of the two (--avc characters); the scale's lines stop where the bars do */
+  .chart-bars.has-avg { padding-right: calc(var(--avc) * 1ch + var(--s-6)); }
+  .chart-bars.has-avg .chart-bars-grid, .chart-bars.has-avg .chart-bars-avg { right: calc(var(--avc) * 1ch + var(--s-6)); }
+  .chart-bars-avg > span { position: absolute; left: calc(100% + var(--s-6)); display: flex; flex-direction: column; color: var(--dim); white-space: nowrap; transform: translateY(50%); }
   .chart-bars-cols { position: relative; display: grid; grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)); }
   /* a column keeps its share of the chart: its figure and its name may overflow it, its bar never */
   .chart-bar { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--bars-h) auto; gap: var(--s-6); justify-items: center; min-width: 0;

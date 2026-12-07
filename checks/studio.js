@@ -197,14 +197,18 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     const cols = [...document.querySelectorAll('#bars .chart-bar')], avg = document.querySelector('#bars .chart-bars-avg i');
     return { n: cols.length, buttons: cols.every(c => c.tagName === 'BUTTON'), ticks: [...document.querySelectorAll('#bars .chart-bars-axis span')].map(s => s.textContent), avg: avg.style.bottom,
       on: document.querySelector('#bars .chart-bar.is-on').title, live: document.querySelectorAll('#bars .chart-bar.is-live').length, parts: document.querySelectorAll('#bars .chart-bar-stack i').length,
-      fig: cols[0].querySelector('.chart-bar-v').textContent, h: cols[11].querySelector('.chart-bar-fill').style.height, labels: cols.map(c => c.querySelector('.chart-bar-l').textContent), dense: bars.classList.contains('is-dense') };
+      fig: cols[0].querySelector('.chart-bar-v').textContent, h: cols[11].querySelector('.chart-bar-fill').style.height, labels: cols.map(c => c.querySelector('.chart-bar-l').textContent), dense: bars.classList.contains('is-dense'),
+      // the average's value at the end of its line, beyond the last bar and within the chart (8.27.0)
+      avgv: [...document.querySelectorAll('#bars .chart-bars-avg > span > span')].map(s => s.textContent).join(' '),
+      avgClear: (() => { const v = document.querySelector('#bars .chart-bars-avg > span').getBoundingClientRect(), last = cols[11].getBoundingClientRect(), box = bars.getBoundingClientRect(), line = avg.getBoundingClientRect();
+        return v.left >= last.right && v.right <= box.right + 0.5 && v.top < line.top && v.bottom > line.top && line.right <= last.right + 0.5; })() };
   });
   console.log('      ' + JSON.stringify(br));
   await p.locator('#bars .chart-bar').nth(3).click();
   const br2 = await p.evaluate(() => [picked, document.querySelectorAll('#bars .chart-bar.is-on').length, document.querySelector('#bars .chart-bar.is-on').getAttribute('aria-pressed')]);
   assert(br.n === 12 && br.buttons && JSON.stringify(br.ticks) === '["0","500€","1k€","1,5k€","2k€"]' && br.avg === '60%' && br.live === 1 && br.parts === 24 && br.fig === '1k' && br.h === '77.5%'
-    && br.labels[0] === 'déc' && br.labels[1] === 'janv 26' && br.labels[2] === 'févr' && !br.dense && br.on === 'nov · 1,6k€ (en cours)'
-    && JSON.stringify(br2) === '[["2026-03"],1,"true"]', 'les barres : une par mois sur une échelle ronde, la moyenne, les parts, le mois en cours hachuré ; un clic en choisit une');
+    && br.labels[0] === 'déc' && br.labels[1] === 'janv 26' && br.labels[2] === 'févr' && !br.dense && br.on === 'nov · 1,6k€ (en cours)' && br.avgv === 'moy. 1,2k€' && br.avgClear
+    && JSON.stringify(br2) === '[["2026-03"],1,"true"]', 'les barres : une par mois sur une échelle ronde, la moyenne et sa valeur au bout de sa ligne, les parts, le mois en cours hachuré ; un clic en choisit une');
   const long = await p.evaluate(() => ({ n: barsLong.querySelectorAll('.chart-bar').length, dense: barsLong.classList.contains('is-dense'), divs: barsLong.querySelectorAll('div.chart-bar').length,
     labels: [...barsLong.querySelectorAll('.chart-bar-l')].map(l => l.textContent).filter(Boolean) }));
   assert(long.n === 30 && long.dense && long.divs === 30 && JSON.stringify(long.labels) === '["2025","2026"]', 'trente mois : serrés, les chiffres au survol, seules les années nommées, sans clic sans pick');
