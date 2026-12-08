@@ -93,3 +93,8 @@
   .phone-break { display: block; }
   .phone-break > .sep { display: none; }
 }
+/* a piece for a phone only (.phone-only), or for every screen but a phone (.phone-hidden) (8.28.0): the same tools
+   drawn twice, each where it fits (the workshop tool's analysis: its buttons with their words on the tabs' line on a
+   computer, their icons in the cover's corner on a phone); the other is out of sight and out of reach, as [hidden] */
+@media (min-width: 769px) { .phone-only { display: none !important; } }
+@media (max-width: 768px) { .phone-hidden { display: none !important; } }

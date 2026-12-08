@@ -52,6 +52,19 @@
      only its own room, else it sat a notch lower in a hero under the app's bar (the workshop tool on an iPhone: 59px
      down a 220px hero) */
   :root:not([data-theme="vitrine"]) .hero > .back-link { top: var(--s-24); }
+  /* a page's tools over a hero (.page-tools, heads.css, 8.28.0): in its top right corner, the way back's mirror, framed
+     as it is over a photo (white whatever the theme, a soft gold edge, over a blur), each square as high as the way
+     back, its icon the size of its arrow; Supprimer (.is-danger) keeps a red that reads on the white */
+  .hero > .page-tools { position: absolute; z-index: var(--z-raise); top: max(var(--s-24), var(--safe-top)); right: max(var(--s-24), var(--safe-right)); }
+  :root:not([data-theme="vitrine"]) .hero > .page-tools { top: var(--s-24); }
+  .hero > .page-tools > .btn { --btn-icon-h: calc(var(--ico-sm) + 2 * var(--s-10) + 2px); color: var(--coal-900); background: var(--overlay-white-strong);
+    border: 1px solid color-mix(in srgb, var(--gold-500) 20%, transparent); box-shadow: var(--photo-shadow); -webkit-backdrop-filter: blur(var(--blur-s)); backdrop-filter: blur(var(--blur-s)); }
+  .hero > .page-tools > .btn.is-danger { color: var(--wine-600); }
+  .hero > .page-tools > .btn > .ico { width: var(--ico-sm); height: var(--ico-sm); stroke-width: 2; }
+  @media (hover: hover) {
+    .hero > .page-tools > .btn:hover { color: var(--white); background: var(--accent); border-color: var(--accent); }
+    .hero > .page-tools > .btn.is-danger:hover { background: var(--wine-600); border-color: var(--wine-600); }
+  }
 
   /* an event page: the screen’s height, its name, the place, the date, then its button */
   .hero.is-full { --hero-h: 100vh; --hero-pad: 0px; --hero-side: 0px; --hero-in-max: var(--read-xl); --hero-in-pad: var(--s-20);
@@ -98,8 +111,12 @@
   .hero { --hero-h: 300px; --hero-pad: var(--s-80); --hero-pad-end: var(--s-48); --hero-side: var(--s-16); }
   .hero.is-full { --hero-h: 100vh; --hero-pad: 0px; --hero-pad-end: 0px; --hero-side: 0px; }
   .hero.is-short { --hero-h: 220px; --hero-pad: var(--s-20); --hero-pad-end: var(--s-20); --hero-side: var(--s-16); }
+  /* the way back is lower on a phone (backlink.css): its tools follow */
+  .hero > .page-tools > .btn { --btn-icon-h: calc(var(--ico-sm) + 2 * var(--s-8) + 2px); }
   .hero > .back-link { top: max(var(--s-16), var(--safe-top)); left: max(var(--s-16), var(--safe-left)); }
   :root:not([data-theme="vitrine"]) .hero > .back-link { top: var(--s-16); }
+  .hero > .page-tools { top: max(var(--s-16), var(--safe-top)); right: max(var(--s-16), var(--safe-right)); }
+  :root:not([data-theme="vitrine"]) .hero > .page-tools { top: var(--s-16); }
 }
 @media (prefers-reduced-motion: reduce) {
   video.hero-img { display: none; }

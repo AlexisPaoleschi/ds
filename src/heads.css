@@ -14,3 +14,10 @@
   .page-head > .eyebrow { flex: 0 0 100%; margin: 0 0 calc(-1 * var(--s-8)); }
   /* on a phone, the page's actions take the whole line under its title, their buttons sharing it (8.18.1) */
   @media (max-width: 480px) { .page-head > .acts { flex: 1 1 100%; } }
+  /* a page's tools as icons alone (8.28.0, the workshop tool's analysis on a phone: Infos, Dupliquer, Supprimer « qu'une
+     icône et tout en haut à droite », 8 December 2026): <div class="page-tools"> with its .btn.is-icon, each saying its
+     name in aria-label and title. In a page's head, on the right of its title and on the title's line, even on a phone
+     (a long title goes on two lines instead); over a hero, in its top right corner (hero.css) */
+  .page-tools { display: flex; flex: none; gap: var(--s-8); }
+  .page-head > .page-tools { margin-left: auto; }
+  .page-head:has(> .page-tools):not(:has(> .eyebrow)) { flex-wrap: nowrap; }

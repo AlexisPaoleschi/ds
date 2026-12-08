@@ -1,4 +1,4 @@
-/* ds 8.27.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.28.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -579,6 +579,13 @@
   .page-head > .eyebrow { flex: 0 0 100%; margin: 0 0 calc(-1 * var(--s-8)); }
   /* on a phone, the page's actions take the whole line under its title, their buttons sharing it (8.18.1) */
   @media (max-width: 480px) { .page-head > .acts { flex: 1 1 100%; } }
+  /* a page's tools as icons alone (8.28.0, the workshop tool's analysis on a phone: Infos, Dupliquer, Supprimer « qu'une
+     icône et tout en haut à droite », 8 December 2026): <div class="page-tools"> with its .btn.is-icon, each saying its
+     name in aria-label and title. In a page's head, on the right of its title and on the title's line, even on a phone
+     (a long title goes on two lines instead); over a hero, in its top right corner (hero.css) */
+  .page-tools { display: flex; flex: none; gap: var(--s-8); }
+  .page-head > .page-tools { margin-left: auto; }
+  .page-head:has(> .page-tools):not(:has(> .eyebrow)) { flex-wrap: nowrap; }
 /* A form's pieces outside a settings page (Selecta's admin, a sign-in): a field with its label above and its line under
    it (.field-group: .field-label, the control, .field-note); a card holding a form at reading width (.card.is-form); a
    field and its buttons on one line, in a column on a phone (.field-row); fields side by side (.field-duo, .field-trio,
@@ -783,6 +790,11 @@
   .phone-break { display: block; }
   .phone-break > .sep { display: none; }
 }
+/* a piece for a phone only (.phone-only), or for every screen but a phone (.phone-hidden) (8.28.0): the same tools
+   drawn twice, each where it fits (the workshop tool's analysis: its buttons with their words on the tabs' line on a
+   computer, their icons in the cover's corner on a phone); the other is out of sight and out of reach, as [hidden] */
+@media (min-width: 769px) { .phone-only { display: none !important; } }
+@media (max-width: 768px) { .phone-hidden { display: none !important; } }
 /* The small marks, each drawn once.
    The swatch: the small square of an item's colour (--n), a bank, a category, an agenda, a network: .swatch, and the same
    square wherever ds shows one (a filter's, the calendar's .cal-mark, a chart's key, a tile's title, a picker's
@@ -2286,6 +2298,19 @@
      only its own room, else it sat a notch lower in a hero under the app's bar (the workshop tool on an iPhone: 59px
      down a 220px hero) */
   :root:not([data-theme="vitrine"]) .hero > .back-link { top: var(--s-24); }
+  /* a page's tools over a hero (.page-tools, heads.css, 8.28.0): in its top right corner, the way back's mirror, framed
+     as it is over a photo (white whatever the theme, a soft gold edge, over a blur), each square as high as the way
+     back, its icon the size of its arrow; Supprimer (.is-danger) keeps a red that reads on the white */
+  .hero > .page-tools { position: absolute; z-index: var(--z-raise); top: max(var(--s-24), var(--safe-top)); right: max(var(--s-24), var(--safe-right)); }
+  :root:not([data-theme="vitrine"]) .hero > .page-tools { top: var(--s-24); }
+  .hero > .page-tools > .btn { --btn-icon-h: calc(var(--ico-sm) + 2 * var(--s-10) + 2px); color: var(--coal-900); background: var(--overlay-white-strong);
+    border: 1px solid color-mix(in srgb, var(--gold-500) 20%, transparent); box-shadow: var(--photo-shadow); -webkit-backdrop-filter: blur(var(--blur-s)); backdrop-filter: blur(var(--blur-s)); }
+  .hero > .page-tools > .btn.is-danger { color: var(--wine-600); }
+  .hero > .page-tools > .btn > .ico { width: var(--ico-sm); height: var(--ico-sm); stroke-width: 2; }
+  @media (hover: hover) {
+    .hero > .page-tools > .btn:hover { color: var(--white); background: var(--accent); border-color: var(--accent); }
+    .hero > .page-tools > .btn.is-danger:hover { background: var(--wine-600); border-color: var(--wine-600); }
+  }
 
   /* an event page: the screen’s height, its name, the place, the date, then its button */
   .hero.is-full { --hero-h: 100vh; --hero-pad: 0px; --hero-side: 0px; --hero-in-max: var(--read-xl); --hero-in-pad: var(--s-20);
@@ -2332,8 +2357,12 @@
   .hero { --hero-h: 300px; --hero-pad: var(--s-80); --hero-pad-end: var(--s-48); --hero-side: var(--s-16); }
   .hero.is-full { --hero-h: 100vh; --hero-pad: 0px; --hero-pad-end: 0px; --hero-side: 0px; }
   .hero.is-short { --hero-h: 220px; --hero-pad: var(--s-20); --hero-pad-end: var(--s-20); --hero-side: var(--s-16); }
+  /* the way back is lower on a phone (backlink.css): its tools follow */
+  .hero > .page-tools > .btn { --btn-icon-h: calc(var(--ico-sm) + 2 * var(--s-8) + 2px); }
   .hero > .back-link { top: max(var(--s-16), var(--safe-top)); left: max(var(--s-16), var(--safe-left)); }
   :root:not([data-theme="vitrine"]) .hero > .back-link { top: var(--s-16); }
+  .hero > .page-tools { top: max(var(--s-16), var(--safe-top)); right: max(var(--s-16), var(--safe-right)); }
+  :root:not([data-theme="vitrine"]) .hero > .page-tools { top: var(--s-16); }
 }
 @media (prefers-reduced-motion: reduce) {
   video.hero-img { display: none; }

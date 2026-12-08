@@ -71,9 +71,10 @@ function look() {
       }
       // every field, menu and button: one height, the selection bar's and the side panel's too (4.0.0: no small button
       // any more); only the site's large call to act (.is-large), a field inside a menu and the period's menu on a phone
-      // (a gold word on its card's title line, no box, 7.7.0) stand apart
+      // (a gold word on its card's title line, no box, 7.7.0) stand apart, and a page's tools over a hero, as high as the
+      // way back in the other corner (8.28.0)
       if (el.matches('.btn:not(.is-large), .pill:not(.periodpick-list), input:not([type=checkbox]):not([type=radio]):not([type=range]), select:not(.pill select):not(.is-select select)')
-        && !el.closest('.hero-acts, .cal-head, .search-field, .topbar.is-site')) R.controls.push(Math.round(r.height));
+        && !el.closest('.hero-acts, .hero > .page-tools, .cal-head, .search-field, .topbar.is-site')) R.controls.push(Math.round(r.height));
       // and one font for the buttons (the button role; a menu's words are small text, checks/roles.js); a button of one icon, square
       if (el.matches('.btn:not(.is-large)') && !el.closest('.topbar.is-site')) R.fonts.push(`${c.fontSize} ${c.fontWeight}`);
       if (el.matches('.btn.is-icon') && Math.abs(r.width - r.height) > 1 && !el.closest('.cal-head')) R.square.push(Math.round(r.width) + 'x' + Math.round(r.height));
@@ -332,6 +333,22 @@ async function tools(b, base) {
       assert(R.bar, `${name}, ${theme} : la barre du site garde son nom, ses liens et son bouton à part`);
       assert(!R.cut.length, `${name}, ${theme} : aucun bouton de fiche ou de fenêtre coupé ` + JSON.stringify(R.cut));
     }
+    // a page's tools (8.28.0): over a hero, in its top right corner, square, as high and as low as the way back in its
+    // top left one, as far from the edge; in a page's head, on the right of its title, on the title's line, a phone too;
+    // a piece for a phone only seen on a phone, its twin for wider screens seen on a computer
+    const pt = await p.evaluate(() => ['atelier', 'vitrine'].map(t => {
+      const q = s => document.querySelector(s), r = s => q(s).getBoundingClientRect(), seen = s => q(s).offsetParent !== null;
+      const hero = r('#demo-hero-tools-' + t), back = r('#demo-hero-tools-' + t + ' > .back-link'),
+        btns = [...document.querySelectorAll('#demo-hero-tools-' + t + ' > .page-tools > .btn')].map(b => b.getBoundingClientRect());
+      const head = r('#demo-page-tools-' + t), title = r('#demo-page-tools-' + t + ' .title-1'), tools = r('#demo-page-tools-' + t + ' > .page-tools');
+      return { theme: t, top: [...new Set(btns.map(b => Math.round(b.top - back.top)))], high: [...new Set(btns.map(b => Math.round(b.height - back.height)))],
+        square: btns.every(b => Math.abs(b.width - b.height) < 1), edge: Math.round((hero.right - btns[btns.length - 1].right) - (back.left - hero.left)),
+        line: tools.top < title.bottom && tools.bottom > title.top, right: Math.round(head.right - tools.right),
+        phone: [seen('#demo-phone-only-' + t + ' > .phone-only'), seen('#demo-phone-only-' + t + ' > .phone-hidden')] };
+    }));
+    const onPhone = name === 'téléphone';
+    for (const x of pt) assert(x.top.join() === '0' && x.high.join() === '0' && x.square && x.edge === 0 && x.line && x.right === 0 && x.phone.join() === String([onPhone, !onPhone]),
+      `${name}, ${x.theme} : les outils d’une page en icônes, dans le coin d’une couverture face au retour (même hauteur, même écart au bord) et sur la ligne de son titre ; ${onPhone ? 'la pièce du téléphone montrée, sa jumelle cachée' : 'la pièce du téléphone cachée, sa jumelle montrée'} ` + JSON.stringify(x));
     if (name === 'téléphone') {
       for (const page of ['/index.html?theme=both', '/site.html']) {
         if (page !== '/index.html?theme=both') { await p.goto(base + page); await p.waitForLoadState('networkidle'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800); }

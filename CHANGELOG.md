@@ -1,5 +1,16 @@
 # Changelog
 
+## 8.28.0 · 8 décembre 2026
+
+Une demande de l'outil des workshops, pour toutes les applis.
+
+- Les outils d'une page en icônes seules (`.page-tools`, des `.btn.is-icon`) : sur une couverture, dans son coin en haut à droite, face au lien retour, à la même hauteur, aussi hauts que lui et blancs sur la photo comme lui ; la suppression garde son rouge. Avant, une couverture n'avait de place que pour son lien retour.
+- Sans couverture, dans la tête de la page (`.page-head > .page-tools`), à droite du titre et sur sa ligne, même sur un téléphone : un long titre passe plutôt sur deux lignes.
+- Une pièce pour un téléphone seulement (`.phone-only`) ou pour tout écran plus large (`.phone-hidden`) : les mêmes outils dessinés deux fois, chacun où il tient.
+- La vitrine les montre : la couverture courte avec son retour et ses outils, une tête de page avec ses outils, et la bascule d'un lien.
+
+Ce que chaque appli change en prenant la version : rien.
+
 ## 8.27.0 · 7 décembre 2026
 
 Une demande de Studio, pour toutes les applis.
