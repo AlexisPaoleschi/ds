@@ -280,7 +280,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <div data-icons></div>
     </div>
     <h2 class="cat" data-cat="boutons">Boutons et liens</h2>
-    <div class="card"><h3 class="ct">Boutons <button class="btn is-act ct-tools" type="button">Nouveau voyage</button></h3>
+    <div class="card"><h3 class="ct">Boutons <button class="go-link ct-tools" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Nouveau voyage</button></h3>
       <dl class="spec">
         <dt><a class="btn" href="#">Voir les opérations</a></dt><dd>Aller ailleurs&nbsp;: une autre page, une liste.<code>.btn</code></dd>
         <dt><button class="btn is-act" type="button">Modifier</button></dt><dd>Agir sur ce qu’on voit, sans quitter la page.<code>.btn.is-act</code></dd>
@@ -292,7 +292,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <dt id="demo-phone-only"><a class="out-link phone-only" href="https://www.notion.so" target="_blank" rel="noopener">Notion ↗</a><a class="out-link phone-hidden" href="https://www.notion.so" target="_blank" rel="noopener">Notion · fiche du workshop ↗</a></dt><dd>La même pièce dessinée deux fois, chacune là où elle tient&nbsp;: l’une pour un téléphone seulement, l’autre pour tout écran plus large.<code>.phone-only</code> <code>.phone-hidden</code></dd>
         <dt><a class="btn is-pill" href="#"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Opérations</a><button class="btn is-pill" type="button"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg>Modifier</button><button class="btn is-pill is-danger" type="button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Supprimer</button></dt><dd>Plusieurs actions du même rang, chacune avec son icône&nbsp;: la barre de sélection, un voyage ouvert. En rouge avec <code>.is-danger</code>.<code>.btn.is-pill</code></dd>
         <dt><a class="btn is-save is-large" href="#">Réserver</a></dt><dd>Le gros bouton d’un site public&nbsp;; dans un outil, il garde la taille de tous.<code>.btn.is-large</code></dd>
-        <dt><span class="note" style="margin: 0">sur la ligne du titre</span></dt><dd>Ce qui agit sur une carte se met dans son titre, à droite («&nbsp;Nouveau voyage&nbsp;» ci-dessus)&nbsp;: le titre reste à la même place.<code>.ct-tools</code></dd>
+        <dt><span class="note" style="margin: 0">sur la ligne du titre</span></dt><dd>Ce qui agit sur une carte va dans son titre, à droite, bouton ou lien («&nbsp;+&nbsp;Nouveau voyage&nbsp;»)&nbsp;: le titre ne bouge pas.<code>.ct-tools</code></dd>
       </dl>
     </div>
     <div class="card"><h3 class="ct">Lignes, liens et cases</h3>

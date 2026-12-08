@@ -39,6 +39,12 @@
      chevron just after them, and a folded card hides them (its chevron back on the right) */
   .ct-tools :is(.tabs, .periodpick) { margin: 0; }
   .card.is-folded > .ct > .ct-tools { display: none; }
+  /* a button or a link that is the title's tool itself keeps the hand under the pointer (8.31.0: the arrow was left by
+     the line above, meant for the room around a period list or tabs) */
+  .ct > :is(button, a).ct-tools, h4.sect > :is(button, a).ct-tools { cursor: pointer; }
+  /* a link on the title's line rather than a button (.go-link.ct-tools, « + Nouveau voyage », 8.31.0): as high as a
+     button, so that the title stands where it would with one and a finger finds it on a phone */
+  .ct > .go-link.ct-tools, h4.sect > .go-link.ct-tools { min-height: var(--control-h); padding-block: 0; }
   /* a figure, then its button (the workshop tool's planned costs: the total, then « Changer l’ordre »): side by side,
      a button's gap apart, centred on the title's line */
   .ct-tools:not(.periodnav):has(> .btn:last-child) { display: inline-flex; align-items: center; gap: var(--s-8); }

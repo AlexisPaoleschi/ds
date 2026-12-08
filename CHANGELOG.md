@@ -1,5 +1,16 @@
 # Changelog
 
+## 8.31.0 · 8 décembre 2026
+
+Le bouton « Nouveau voyage » de Bank devient un lien doré, sans cadre.
+
+- Un lien peut être l'outil du titre d'une carte, à la place d'un bouton : `<button class="go-link ct-tools">`, son icône devant ses mots (« + Nouveau voyage »). Il est aussi haut qu'un bouton (`--control-h`) : le titre reste à sa place, et le doigt le trouve sur un téléphone.
+- Sous le pointeur, seule la flèche d'un `.go-link` avance (« Tout voir → ») ; le « + » d'un lien qui agit reste en place.
+- Un bouton ou un lien qui est lui-même l'outil d'un titre (`.ct > .ct-tools`) montre la main sous le pointeur, et non plus la flèche.
+- La vitrine montre le lien dans le titre de la carte « Boutons ». `checks/showcase.js` vérifie sa hauteur, la main, et le « + » immobile.
+
+Ce que chaque appli change en prenant la version : rien ; un bouton dans le titre d'une carte montre la main sous le pointeur, sur un ordinateur.
+
 ## 8.30.3 · 8 décembre 2026
 
 La suite de 8.30.2, vue sur un iPhone dans Bank et Studio.

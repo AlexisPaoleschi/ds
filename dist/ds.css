@@ -1,4 +1,4 @@
-/* ds 8.30.3 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.31.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -1110,6 +1110,12 @@
      chevron just after them, and a folded card hides them (its chevron back on the right) */
   .ct-tools :is(.tabs, .periodpick) { margin: 0; }
   .card.is-folded > .ct > .ct-tools { display: none; }
+  /* a button or a link that is the title's tool itself keeps the hand under the pointer (8.31.0: the arrow was left by
+     the line above, meant for the room around a period list or tabs) */
+  .ct > :is(button, a).ct-tools, h4.sect > :is(button, a).ct-tools { cursor: pointer; }
+  /* a link on the title's line rather than a button (.go-link.ct-tools, « + Nouveau voyage », 8.31.0): as high as a
+     button, so that the title stands where it would with one and a finger finds it on a phone */
+  .ct > .go-link.ct-tools, h4.sect > .go-link.ct-tools { min-height: var(--control-h); padding-block: 0; }
   /* a figure, then its button (the workshop tool's planned costs: the total, then « Changer l’ordre »): side by side,
      a button's gap apart, centred on the title's line */
   .ct-tools:not(.periodnav):has(> .btn:last-child) { display: inline-flex; align-items: center; gap: var(--s-8); }
@@ -2477,11 +2483,12 @@
 /* The way there, « Tout Patreon Alexis → », under a block that has more elsewhere: <a class="go-link"> (or a button),
    its words then the sprite's arrow, <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>. In the
    accent, its arrow stepping on under the pointer; in Vitrine in the site's small capitals (Studio's « Voir le détail »,
-   Selecta's « Toute l'activité »). */
+   Selecta's « Toute l'activité »). An action written the same way, without a button's frame, has its icon before its
+   words (« + Nouveau voyage » on Bank's trips card, 8.31.0): only the arrow steps on, its « + » stays put. */
   .go-link { display: inline-flex; align-items: center; gap: var(--s-6); margin: 0; padding: var(--s-6) 0; background: none; border: 0; cursor: pointer;
     color: var(--accent-text); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); text-decoration: none; white-space: nowrap; letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .go-link .ico { width: var(--ico-sm); height: var(--ico-sm); transition: transform var(--t-fast) ease; }
-  @media (hover: hover) { .go-link:hover .ico { transform: translateX(var(--s-4)); } }
+  @media (hover: hover) { .go-link:hover .ico:has(> use[href$="#i-arrow-right"]) { transform: translateX(var(--s-4)); } }
 /* links at a block's foot, one under the other (8.6.0: Studio's « Tout voir, 70 posts », then « Voir le détail », ran
    into each other on a line): <div class="go-links"><button class="go-link">…</button><a class="go-link">…</a></div> */
   .go-links { display: flex; flex-direction: column; align-items: flex-start; margin-top: var(--s-6); }

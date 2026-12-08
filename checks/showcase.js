@@ -201,6 +201,19 @@ async function tools(b, base) {
       const tools = t.querySelectorAll(':scope > :is(.ct-tools, .periodpick)'), was = words(); tools.forEach(x => { x.style.display = 'none'; }); const now = words(); tools.forEach(x => { x.style.display = ''; });
       return { t: t.textContent.trim().slice(0, 24), d: Math.round((was - now) * 10) / 10 }; }));
     assert(moved.length >= 8 && moved.every(m => Math.abs(m.d) <= 0.5), `${opts.viewport.width}px, le titre d’une carte reste à sa place avec ses outils ou sans (${moved.length} titres) ` + JSON.stringify(moved.filter(m => Math.abs(m.d) > 0.5)));
+    // a button or a link that is a card title's tool keeps the hand under the pointer, and a link there (« + Nouveau
+    // voyage », .go-link.ct-tools, 8.31.0) is as high as a button of its theme; on a computer, under the pointer, its
+    // « + » stays put while the arrow of a link « Tout voir → » steps on
+    const tl = await q.evaluate(() => [...document.querySelectorAll('.ct > :is(button, a).ct-tools')].filter(x => x.getBoundingClientRect().height).map(x => [x.className,
+      x.classList.contains('go-link') ? Math.round(x.getBoundingClientRect().height - parseFloat(getComputedStyle(x).getPropertyValue('--control-h'))) : 0, getComputedStyle(x).cursor]));
+    assert(tl.filter(x => x[0].includes('go-link')).length >= 2 && tl.every(x => x[1] === 0 && x[2] === 'pointer'),
+      `${opts.viewport.width}px, un bouton ou un lien dans le titre d’une carte, la main sous le pointeur, le lien aussi haut qu’un bouton ` + JSON.stringify(tl.filter(x => x[1] || x[2] !== 'pointer')));
+    if (!opts.hasTouch) {
+      const steps = async sel => { const l = q.locator(sel + ' >> visible=true').first(); await l.hover(); await q.waitForTimeout(300);
+        return l.evaluate(x => getComputedStyle(x.querySelector('.ico')).transform); };
+      const plus = await steps('.ct > .go-link.ct-tools'), arrow = await steps('.go-link:has(use[href$="#i-arrow-right"])');
+      assert(plus === 'none' && arrow !== 'none', 'page vitrine, sous le pointeur la flèche d’un lien avance, le « + » d’un lien dans un titre reste en place ' + JSON.stringify([plus, arrow]));
+    }
     if (opts.hasTouch) {
       const cap = await q.evaluate(() => [...document.querySelectorAll('.photogrid > .has-tools')].filter(t => t.querySelector(':scope > .tile-caption') && t.querySelector(':scope > .tile-acts'))
         .map(t => Math.round(t.querySelector(':scope > .tile-acts').getBoundingClientRect().top - t.querySelector(':scope > .tile-caption').getBoundingClientRect().bottom)));
