@@ -1,4 +1,4 @@
-/* ds 8.30.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.30.2 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -132,9 +132,9 @@
   /* the tab bar at the bottom of a phone (the views of Bank and Studio), and the passing messages above it, as wide
      as each other; read by fixed elements, so 100% is the screen's width */
   --tabbar-w: min(calc(100% - 40px), 420px);
-  /* its height, and its foot: low like a phone's own bar, 12px into the home bar's room on an iPhone (22px from the
-     screen's edge), 10px from the edge on a phone without one (8.30.0) */
-  --tabbar-h: 58px; --tabbar-bottom: max(var(--s-10), calc(var(--safe-bottom) - var(--s-12)));
+  /* its height, and its foot: on an iPhone, at the top of its home bar's room (34px from the screen's edge), 14px from
+     the edge on a phone without one (8.30.0, a little higher since 8.30.2) */
+  --tabbar-h: 58px; --tabbar-bottom: max(var(--s-14), var(--safe-bottom));
   --font-urbanist: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -968,11 +968,12 @@
   .tabs.is-bar button .ico { display: none; }
   .tabs .tabn { --pip-size: 6px; display: inline-block; margin-left: var(--s-6); vertical-align: middle; }
 @media (max-width: 768px) {
-  /* a capsule, low at the foot of the screen like a phone's own bar, the open view a capsule inside it (8.30.0) */
+  /* a bar at the foot of the screen, its corners and the open view's as little rounded as a button's (8.30.0, its
+     corners back to a button's since 8.30.2) */
   header.top .tabs.is-bar, .tabs.is-bar { position: fixed; z-index: var(--z-bar); left: 50%; transform: translateX(-50%); bottom: var(--tabbar-bottom);
-    width: var(--tabbar-w); height: var(--tabbar-h); justify-content: space-between; gap: var(--s-4); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--tabbar-h);
+    width: var(--tabbar-w); height: var(--tabbar-h); justify-content: space-between; gap: var(--s-4); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-m);
     background: color-mix(in srgb, var(--panel) 84%, transparent); -webkit-backdrop-filter: blur(var(--blur-l)); backdrop-filter: blur(var(--blur-l)); box-shadow: var(--shadow-sheet); }
-  header.top .tabs.is-bar button, .tabs.is-bar button { flex: 1; flex-direction: column; justify-content: center; gap: var(--s-2); height: 100%; padding: 0; border-radius: var(--tabbar-h); }
+  header.top .tabs.is-bar button, .tabs.is-bar button { flex: 1; flex-direction: column; justify-content: center; gap: var(--s-2); height: 100%; padding: 0; border-radius: var(--r-m); }
   .tabs.is-bar button .ico { display: block; width: var(--ico-l); height: var(--ico-l); }
   /* under its icon, a tab's word is a caption, as a phone's tab bar writes it: no capitals, no spacing (5.0.0); the foot
      of the g of « Voyages » whole, even when a word too long is shortened (8.30.0) */

@@ -1,5 +1,14 @@
 # Changelog
 
+## 8.30.2 · 8 décembre 2026
+
+La suite de 8.30.0, vue sur un iPhone.
+
+- La barre des vues sur un téléphone (`.tabs.is-bar`) reprend ses coins d'avant 8.30.0, ceux d'un bouton (`--r-m`), et la vue ouverte aussi : ce n'est plus une capsule.
+- Elle remonte : à 34 px du bord sur un iPhone, juste au-dessus de la place de sa barre d'accueil (22 px en 8.30.0, 48 px avant), et à 14 px sans elle, comme avant 8.30.0 (`--tabbar-bottom`). Elle garde sa hauteur de 58 px et les noms des vues ; la bulle reste 12 px au-dessus.
+
+Ce que chaque appli change en prenant la version : rien ; sur un téléphone, sa barre en bas a ses coins d'avant et remonte un peu.
+
 ## 8.30.1 · 8 décembre 2026
 
 La suite de 8.30.0, vue dans Bank et Studio.

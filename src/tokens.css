@@ -115,9 +115,9 @@
   /* the tab bar at the bottom of a phone (the views of Bank and Studio), and the passing messages above it, as wide
      as each other; read by fixed elements, so 100% is the screen's width */
   --tabbar-w: min(calc(100% - 40px), 420px);
-  /* its height, and its foot: low like a phone's own bar, 12px into the home bar's room on an iPhone (22px from the
-     screen's edge), 10px from the edge on a phone without one (8.30.0) */
-  --tabbar-h: 58px; --tabbar-bottom: max(var(--s-10), calc(var(--safe-bottom) - var(--s-12)));
+  /* its height, and its foot: on an iPhone, at the top of its home bar's room (34px from the screen's edge), 14px from
+     the edge on a phone without one (8.30.0, a little higher since 8.30.2) */
+  --tabbar-h: 58px; --tabbar-bottom: max(var(--s-14), var(--safe-bottom));
   --font-urbanist: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 

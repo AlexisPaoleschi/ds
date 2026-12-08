@@ -95,23 +95,23 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const dot2 = await p.evaluate(() => document.querySelectorAll('[data-drawer-toggle] .filter-pip').length);
   await p.evaluate(() => { side.set(!side.open); side.mark(false); });
   assert(dot1 === 1 && dot2 === 1 && await p.evaluate(() => !document.querySelector('[data-drawer-toggle] .filter-pip')), 'le point d’or du tiroir : mis, gardé quand il s’ouvre, ôté');
-  // the main views on a phone: a bar at the bottom, the icon above the name, the dot on the icon's corner; a capsule low
-  // like a phone's own bar, 10px from the edge without a home bar, the open view a capsule inside it (8.30.0)
+  // the main views on a phone: a bar at the bottom, the icon above the name, the dot on the icon's corner; 14px from the
+  // edge without a home bar, its corners and the open view's a button's (8.30.0, 8.30.2)
   const bar = await p.evaluate(() => { const t = document.querySelector('.tabs.is-bar'), r = t.getBoundingClientRect(), ico = t.querySelector('.ico'), dot = t.querySelector('.tabn'),
       on = t.querySelector('[aria-selected="true"]'), ro = on.getBoundingClientRect();
     return { fixed: getComputedStyle(t).position, bottom: Math.round(innerHeight - r.bottom), h: Math.round(r.height), ico: getComputedStyle(ico).display, dot: getComputedStyle(dot).position,
-      round: parseFloat(getComputedStyle(t).borderTopLeftRadius) >= r.height / 2 && parseFloat(getComputedStyle(on).borderTopLeftRadius) >= ro.height / 2,
+      round: getComputedStyle(t).borderTopLeftRadius === '6px' && getComputedStyle(on).borderTopLeftRadius === '6px',
       inside: Math.round(r.bottom - ro.bottom) }; });
-  assert(bar.fixed === 'fixed' && bar.bottom === 10 && bar.h === 58 && bar.ico === 'block' && bar.dot === 'absolute' && bar.round && bar.inside === 5,
-    'sur téléphone, les vues en capsule basse, icône au-dessus du nom, la vue ouverte en capsule dedans ' + JSON.stringify(bar));
-  // on an iPhone, its home bar's 34px: the bar 22px from the edge, the passing messages above it, the page's foot clear of it
+  assert(bar.fixed === 'fixed' && bar.bottom === 14 && bar.h === 58 && bar.ico === 'block' && bar.dot === 'absolute' && bar.round && bar.inside === 5,
+    'sur téléphone, les vues en bas, icône au-dessus du nom, les coins d’un bouton ' + JSON.stringify(bar));
+  // on an iPhone, its home bar's 34px: the bar 34px from the edge, the passing messages above it, the page's foot clear of it
   await p.addStyleTag({ content: ':root { --safe-bottom: 34px; }' });
   const low = await p.evaluate(() => { const r = document.querySelector('.tabs.is-bar').getBoundingClientRect();
     ds.toast({ type: 'info', text: 'Bonjour' }); const m = document.querySelector('.toasts').getBoundingClientRect();
     return { bottom: Math.round(innerHeight - r.bottom), gap: Math.round(r.top - m.bottom), room: parseFloat(getComputedStyle(document.body).paddingBottom) - (innerHeight - r.top) }; });
   await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
   await p.addStyleTag({ content: ':root { --safe-bottom: 0px; }' });
-  assert(low.bottom === 22 && low.gap === 12 && low.room >= 24, 'avec la barre d’accueil d’un iPhone : la barre à 22px du bord, le message 12px au-dessus, le bas de la page dégagé ' + JSON.stringify(low));
+  assert(low.bottom === 34 && low.gap === 12 && low.room >= 24, 'avec la barre d’accueil d’un iPhone : la barre à 34px du bord, le message 12px au-dessus, le bas de la page dégagé ' + JSON.stringify(low));
   // a tap on the view already shown brings the page back to its top; a tap on another one leaves the page to the app
   await p.evaluate(() => { document.body.style.minHeight = '4000px'; window.scrollTo(0, 1500); });
   await p.waitForTimeout(100);

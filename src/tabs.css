@@ -35,11 +35,12 @@
   .tabs.is-bar button .ico { display: none; }
   .tabs .tabn { --pip-size: 6px; display: inline-block; margin-left: var(--s-6); vertical-align: middle; }
 @media (max-width: 768px) {
-  /* a capsule, low at the foot of the screen like a phone's own bar, the open view a capsule inside it (8.30.0) */
+  /* a bar at the foot of the screen, its corners and the open view's as little rounded as a button's (8.30.0, its
+     corners back to a button's since 8.30.2) */
   header.top .tabs.is-bar, .tabs.is-bar { position: fixed; z-index: var(--z-bar); left: 50%; transform: translateX(-50%); bottom: var(--tabbar-bottom);
-    width: var(--tabbar-w); height: var(--tabbar-h); justify-content: space-between; gap: var(--s-4); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--tabbar-h);
+    width: var(--tabbar-w); height: var(--tabbar-h); justify-content: space-between; gap: var(--s-4); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-m);
     background: color-mix(in srgb, var(--panel) 84%, transparent); -webkit-backdrop-filter: blur(var(--blur-l)); backdrop-filter: blur(var(--blur-l)); box-shadow: var(--shadow-sheet); }
-  header.top .tabs.is-bar button, .tabs.is-bar button { flex: 1; flex-direction: column; justify-content: center; gap: var(--s-2); height: 100%; padding: 0; border-radius: var(--tabbar-h); }
+  header.top .tabs.is-bar button, .tabs.is-bar button { flex: 1; flex-direction: column; justify-content: center; gap: var(--s-2); height: 100%; padding: 0; border-radius: var(--r-m); }
   .tabs.is-bar button .ico { display: block; width: var(--ico-l); height: var(--ico-l); }
   /* under its icon, a tab's word is a caption, as a phone's tab bar writes it: no capitals, no spacing (5.0.0); the foot
      of the g of « Voyages » whole, even when a word too long is shortened (8.30.0) */
