@@ -66,7 +66,7 @@
   html { min-height: calc(100% + var(--safe-top)); }
 @media (max-width: 768px) {
     /* the room the bar of tabs takes at the foot of a phone page, only on a page that has one (not the site's, nor Selecta's) */
-    body:not(.settings):has(.tabs.is-bar) { padding-bottom: calc(90px + var(--safe-bottom)); }
+    body:not(.settings):has(.tabs.is-bar) { padding-bottom: calc(var(--tabbar-bottom) + var(--tabbar-h) + var(--s-24)); }
 }
 @media (max-width: 480px) {
    header.top { gap: var(--s-6); }

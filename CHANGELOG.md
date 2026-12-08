@@ -1,5 +1,16 @@
 # Changelog
 
+## 8.30.0 · 8 décembre 2026
+
+Une demande de Bank, pour toutes les applis.
+
+- Plus aucune lettre coupée par sa boîte : une ligne raccourcie de « … » coupait au bord de sa boîte, et un interligne de 1 (ou même de 1,3) rognait le pied d'un g ou d'un p et l'accent d'un É, comme le g de « Voyages » sous son icône dans la barre de Bank. Elle garde maintenant un peu de place au-dessus et au-dessous de ses lettres (`--glyph-room`), donnée dans sa boîte et reprise au dehors : rien ne bouge.
+- Les lignes qui en avaient besoin : le nom d'une vue dans la barre en bas, la valeur d'une pilule, le mot d'un bouton de la barre de sélection, le chiffre d'une petite case compacte, la ligne sous le nom d'une ligne jugée (`ul.rows.is-scored`) et les exemples des rôles de la vitrine.
+- Sur un téléphone, la barre des vues (`.tabs.is-bar`) devient une capsule basse, comme la barre d'un téléphone : 58 px de haut (`--tabbar-h`), à 22 px du bord sur un iPhone (12 px dans la place de la barre d'accueil) et à 10 px sans elle (`--tabbar-bottom`), la vue ouverte en capsule dedans, les noms des vues gardés. La bulle se pose 12 px au-dessus, et la page garde sa place en bas.
+- Une nouvelle vérification, `checks/letters.js`, écrit « Égypte » dans chaque ligne raccourcie de la vitrine et dans les cinq vues de la barre de Bank, et compare leur dessin tel quel et coupé une demi-ligne plus loin.
+
+Ce que chaque appli change en prenant la version : rien ; sur un téléphone, sa barre en bas est une capsule plus basse.
+
 ## 8.29.0 · 8 décembre 2026
 
 Deux demandes de l'outil des workshops sur un téléphone, pour toutes les applis.

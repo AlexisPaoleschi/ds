@@ -37,7 +37,7 @@
   .tiles.is-compact { background: none; border: 0; border-radius: 0; gap: var(--s-8); margin-top: 0; overflow: visible; }
   .tiles.is-compact .tile { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-m); padding: var(--s-10) var(--s-12); }
   .tiles.is-compact .tile dt { display: block; margin-bottom: var(--s-6); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); color: var(--faint); }
-  .tiles.is-compact .tile dd { font: var(--type-title-3-weight) var(--type-title-3-size)/var(--title-lh) var(--type-title-3-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
+  .tiles.is-compact .tile dd { padding-block: var(--glyph-room); margin-block: calc(-1 * var(--glyph-room)); font: var(--type-title-3-weight) var(--type-title-3-size)/var(--title-lh) var(--type-title-3-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
   /* in Vitrine, the site's small cards keep a tile's figure; in Atelier a small tile's figure is a block's title */
   [data-theme="vitrine"] .tiles.is-compact .tile dd { font: var(--type-figure-weight) var(--type-figure-size)/var(--title-lh) var(--type-figure-font); letter-spacing: var(--type-figure-ls); text-transform: var(--type-figure-case); }
   /* the line that compares wraps in a small tile (8.6.0: it took the figure's single line, and « +142,80€ par rapport à la

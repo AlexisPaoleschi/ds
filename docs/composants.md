@@ -36,7 +36,7 @@ et restent gris sans s’allumer quand ils n’ont rien à faire (`disabled`).
 * `is-select` est un `<label>` qui ouvre une liste : le menu natif, posé dessus et invisible, s’ouvre là où on touche.
 * `is-large` est le gros bouton d’un site public, 63px en Vitrine.
 * En Atelier, au survol et à l’appui, un bouton a son icône ou son texte et son bord en or. Sans bord (une croix de bulle), il prend un bord doré tracé à l’intérieur.
-* Une vue de `.tabs.is-bar` : `<svg class="ico">`, `<span class="tab-label">` et le point d’or `<i class="tabn">`. Dans l’en-tête sur ordinateur, en barre en bas sur téléphone.
+* Une vue de `.tabs.is-bar` : `<svg class="ico">`, `<span class="tab-label">` et le point d’or `<i class="tabn">`. Dans l’en-tête sur ordinateur ; sur téléphone, une capsule en bas de l’écran, basse comme la barre du téléphone (`--tabbar-h`, `--tabbar-bottom`, 8.30.0).
 * Un onglet peut être un lien (la langue de la page en `aria-current`) ou un bouton radio dans un `<label>`.
 
 ## Les surfaces
@@ -46,7 +46,7 @@ et restent gris sans s’allumer quand ils n’ont rien à faire (`disabled`).
 | `card.css` | `.card`, son filet doré `.is-ruled`, sa couleur `.is-tinted`, la carte qu’on clique `.is-link`, son titre `.ct`, `.card-title` (un lien dedans garde l’allure du titre), `.card-meta`, la carte pliée `.is-folded`, des outils de son titre pour un téléphone seulement (`.ct-tools.phone-only`, 8.29.0), la photo de couverture (`.has-cover`, `.card-cover`, `.card-body`), le pied d'une carte (`.card-foot` : ses petits outils à gauche, son `.go-link` « Ouvrir → » à droite, en bas d'une carte à couverture, 8.18.0), `.is-small`, `.grid-cards` (chacune au moins `--grid-min`, jamais plus de `--grid-cols` par ligne quand il est posé, 8.23.0) |
 | `avatar.css` | le logo à initiale (`ds.avatar`) et ce que l’adresse désigne (`ds.seek`) |
 | `msg.css` | le message durable, avec son icône, son ton et son action ; un tableau ou une liste juste dessous en reste séparé (8.21.0) ; ses boutons dessous, en `.acts` (8.29.0) |
-| `toast.css` | la bulle, en bas à droite ; au-dessus de la barre d’onglets sur téléphone, de sa largeur (`--tabbar-w`) |
+| `toast.css` | la bulle, en bas à droite ; au-dessus de la barre d’onglets sur téléphone, de sa largeur (`--tabbar-w`), 12px au-dessus d’elle |
 | `dialog.css` | la fenêtre qui demande avant une action sans retour, ou un court texte (`ds.confirm`) |
 | `sheet.css` | la fiche (`.sheet`, `.sheet-panel`, `.sheet-close`, `.sheet-sub`, `.sheet-t`, `.sheet-fig`, `.sheet-acts`) : au milieu sur ordinateur, du bas sur téléphone ; la fiche d’une liste entière (`.sheet.is-list`, `.sheet-head`, `.sheet-list`), que `ds.listSheet` fait et remplit (8.6.0) ; le petit formulaire, aussi haut que ce qu’il montre (`.sheet.is-fit`, 8.19.0) ; ses boutons en bas à droite, une suppression à gauche, seule ou après « Dupliquer » (8.21.0, 8.25.0), collés en bas de la fenêtre, le vide au-dessus d’eux, et en vue pendant qu’un long formulaire défile (8.22.0) |
 | `pop.css` | le panneau sous un bouton de la barre du haut (`.pop`, `.pop-panel`, `.pop-head`, `.pop-foot`, `.pop-count`) ; son pied, « Tout voir, 37 notifications → » et la flèche de la planche, seulement quand le panneau n’en montre qu’une partie (8.7.0) ; il descend jusqu’au bas de l’écran (moins `--pop-gap`), ses lignes entières quand l’écran les tient, sinon sa liste défile, coupée au milieu d’une ligne sous un fondu (`.has-more-below`, `.has-more-above`, posés par `ds.pop`), et des lignes `ul.rows` y gardent sa marge (8.7.1) |

@@ -46,6 +46,9 @@
      (their titles, Selecta's text), the site's notes (1.6) and its running text (2). Sizes, weights and letter spacings
      are the text roles' (below, 5.0.0) */
   --lh-tight: 1; --lh-ui: 1.3; --lh-text: 1.5;
+  /* a line cut short with « … » clips at its box: the room it keeps above and below its letters, so that the accent of
+     an É and the foot of a g or a p stay whole; given inside the box and taken back outside it, nothing moves (8.30.0) */
+  --glyph-room: .25em;
   --lh-loose: 1.8;
   --lh-relaxed: 1.6; --lh-airy: 2;
   /* space: one scale for paddings, margins and gaps */
@@ -112,6 +115,9 @@
   /* the tab bar at the bottom of a phone (the views of Bank and Studio), and the passing messages above it, as wide
      as each other; read by fixed elements, so 100% is the screen's width */
   --tabbar-w: min(calc(100% - 40px), 420px);
+  /* its height, and its foot: low like a phone's own bar, 12px into the home bar's room on an iPhone (22px from the
+     screen's edge), 10px from the edge on a phone without one (8.30.0) */
+  --tabbar-h: 58px; --tabbar-bottom: max(var(--s-10), calc(var(--safe-bottom) - var(--s-12)));
   --font-urbanist: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 

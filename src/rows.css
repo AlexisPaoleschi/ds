@@ -167,6 +167,8 @@
   ul.rows.is-scored > li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s-14); }
   ul.rows.is-scored > li:has(> .row-thumb) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
   ul.rows.is-scored .row-title > :is(a, span), ul.rows.is-scored .row-title small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* the line under the name, cut short on a computer: the accent of its É whole, the same 2px under the name (8.30.0) */
+  ul.rows.is-scored .row-title small { padding-block: var(--glyph-room); margin: calc(var(--s-2) - var(--glyph-room)) 0 calc(-1 * var(--glyph-room)); }
   .row-figs { display: grid; gap: var(--s-2); justify-items: end; min-width: 0; text-align: right; }
   .row-figs .figs { justify-content: flex-end; }
   .row-figs .row-value { display: inline-flex; align-items: center; gap: var(--s-4); min-width: 0; margin: 0; }

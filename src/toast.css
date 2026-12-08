@@ -27,6 +27,6 @@
   @media (prefers-reduced-motion: reduce) { .toast, .toast.is-leaving { animation: none; transition: none; transform: none; } }
 @media (max-width: 768px) {
     /* as wide as the tab bar under them, and centred like it */
-    .toasts { left: 0; right: 0; margin-inline: auto; width: var(--tabbar-w); align-items: stretch; bottom: calc(var(--safe-bottom) + var(--s-48) + var(--s-48)); }
+    .toasts { left: 0; right: 0; margin-inline: auto; width: var(--tabbar-w); align-items: stretch; bottom: calc(var(--tabbar-bottom) + var(--tabbar-h) + var(--s-12)); }
     .toast { max-width: none; }
 }
