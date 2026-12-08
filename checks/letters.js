@@ -75,6 +75,8 @@ async function cut(page, loc) {
       await page.goto(base + p, { waitUntil: 'load' });
       await page.waitForTimeout(500);
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }' });
+      // a row's second lines cut short as an app does (Bank's bills and trip lists, Studio's days of stories) (8.30.1)
+      await page.addStyleTag({ content: 'ul.rows .row-title small, ul.rows .row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }' });
       // the check itself sees a cut: a line of height 1 clipped at its box
       if (p === PAGES[0] && w === 375) {
         await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', '<p id="letters-self" style="display: block; width: 200px; margin: 40px; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Égypte</p>'));

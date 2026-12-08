@@ -1,4 +1,4 @@
-/* ds 8.30.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.30.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -1971,8 +1971,11 @@
   ul.rows.is-sub .row-title { color: var(--dim); font-size: var(--type-small-size); font-weight: var(--type-strong-weight); font-family: var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   /* a row being saved steps back until it is (--o-busy), as a table's */
   ul.rows > li.is-busy { opacity: var(--o-busy); transition: opacity var(--t-fast) ease; }
-  /* a row's second line, under its title: a detail, smaller and faint */
-  .row-title small { color: var(--faint); display: block; font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); margin-top: var(--s-2); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  /* a row's second line, under its title: a detail, smaller and faint; the room of its letters kept, so that an app
+     that cuts it short with « … » keeps the accent of its É whole, the same 2px under the title (8.30.1) */
+  .row-title small { color: var(--faint); display: block; font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); padding-block: var(--glyph-room); margin: calc(var(--s-2) - var(--glyph-room)) 0 calc(-1 * var(--glyph-room)); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  /* two of them in a row: their two margins taken back meet as one, the second takes back both (still 2px apart) */
+  .row-title small + small { margin-top: calc(var(--s-2) - 2 * var(--glyph-room)); }
   /* the words as a bank or a server wrote them, under a row's name, in the fixed-width font (an operation's label) */
   .row-label { color: var(--faint); display: block; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); margin-top: var(--s-2); overflow-wrap: anywhere; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   /* a note under a row, in gold italics (one's own words on an operation) */
@@ -2097,9 +2100,9 @@
    Léa</small></span><span class="row-figs"><span class="figs">…</span></span><span class="verdict is-tall">…</span></li></ul> */
   ul.rows.is-scored > li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s-14); }
   ul.rows.is-scored > li:has(> .row-thumb) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  /* the name and the line under it, cut short on a computer: the accent of its É whole, the same 2px under the name, as
+     every row's second line (8.30.0, kept by .row-title small since 8.30.1) */
   ul.rows.is-scored .row-title > :is(a, span), ul.rows.is-scored .row-title small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* the line under the name, cut short on a computer: the accent of its É whole, the same 2px under the name (8.30.0) */
-  ul.rows.is-scored .row-title small { padding-block: var(--glyph-room); margin: calc(var(--s-2) - var(--glyph-room)) 0 calc(-1 * var(--glyph-room)); }
   .row-figs { display: grid; gap: var(--s-2); justify-items: end; min-width: 0; text-align: right; }
   .row-figs .figs { justify-content: flex-end; }
   .row-figs .row-value { display: inline-flex; align-items: center; gap: var(--s-4); min-width: 0; margin: 0; }

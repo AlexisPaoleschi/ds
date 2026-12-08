@@ -1,5 +1,14 @@
 # Changelog
 
+## 8.30.1 · 8 décembre 2026
+
+La suite de 8.30.0, vue dans Bank et Studio.
+
+- La petite ligne sous le nom d'une ligne (`.row-title small`) garde la place de ses lettres : une appli qui la raccourcit de « … » (les factures et la liste d'un voyage dans Bank, les jours de stories dans Studio) ne rogne plus l'accent d'un É. Rien ne bouge : la place est donnée dans sa boîte et reprise au dehors, et deux petites lignes de suite restent à 2 px l'une de l'autre.
+- `checks/letters.js` raccourcit aussi ces petites lignes et les mots d'une banque sous un nom (`.row-label`), comme le font les applis.
+
+Ce que chaque appli change en prenant la version : rien.
+
 ## 8.30.0 · 8 décembre 2026
 
 Une demande de Bank, pour toutes les applis.
