@@ -125,6 +125,9 @@
   /* two tables one under the other whose columns line up (8.23.0): the entrées and the sorties of a workshop */
   each("samecols", function (box) { ds.sameCols(box.querySelectorAll("table")); });
 
+  /* a table sorted by its column titles on a computer, by the menu in its card's title on a phone (8.29.0) */
+  each("sortmenu", function (card) { ds.sortable(card.querySelector("table"), { by: "date", up: true, menu: card.querySelector(".tbl-sortmenu select") }); });
+
   /* the logos with their initial */
   each("avatars", function (row) {
     ["BoursoBank", "Revolut", "Fortuneo", "Hello bank!"].forEach(function (name) { row.append(ds.avatar(null, { name: name })); });

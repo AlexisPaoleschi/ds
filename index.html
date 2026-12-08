@@ -493,6 +493,14 @@ document.addEventListener("DOMContentLoaded", () => {
       </tbody></table></div>
       <p class="note">Chaque colonne prend la largeur dont l’un des deux tableaux a le plus besoin, la même dans les deux. Sur un téléphone, les cartes restent des cartes.</p>
     </div>
+    <div class="card" data-tools="sortmenu"><h3 class="ct">Entrées<span class="ct-tools phone-only"><label class="pill tbl-sortmenu"><span class="pill-value"></span><select aria-label="Trier par"><option value="date|1">Anciennes d’abord</option><option value="date|0">Récentes d’abord</option><option value="amount|0">Grosses d’abord</option><option value="client|1">Par client</option></select></label></span></h3>
+      <p class="spec-k">Un tableau qui se trie sur un téléphone, par le menu dans le titre de sa carte&nbsp;; sur un ordinateur, par les titres de ses colonnes, le titre de la carte à sa place sans outils <code>.ct-tools.phone-only</code> <code>.tbl-sortmenu</code></p>
+      <div class="tbl-wrap"><table class="tbl is-cards"><thead><tr><th><button class="sort" type="button" data-sort="client">Client</button></th><th class="tbl-wide"><button class="sort" type="button" data-sort="date">Date</button></th><th class="tbl-wide"><button class="sort" type="button" data-sort="by">Reçu par</button></th><th class="tbl-wide"><button class="sort" type="button" data-sort="account">Compte</button></th><th class="is-num"><button class="sort" type="button" data-sort="amount">Montant</button></th></tr></thead><tbody>
+        <tr><td class="tbl-main">Jeanne Exemple<span class="tbl-phone">12/03/26 · Alex · <span class="tint" style="--n: var(--c-violet)">Qonto</span> · Acompte</span></td><td class="tbl-wide" data-value="2026-03-12">12 mars 2026</td><td class="tbl-wide">Alex</td><td class="tbl-wide"><span class="who" style="--n: var(--c-violet)">Qonto</span></td><td class="is-num tbl-end">400€</td></tr>
+        <tr><td class="tbl-main">Paul Modèle<span class="tbl-phone">20/03/26 · Alex · <span class="tint" style="--n: var(--c-ciel)">Revolut</span> · Acompte</span></td><td class="tbl-wide" data-value="2026-03-20">20 mars 2026</td><td class="tbl-wide">Alex</td><td class="tbl-wide"><span class="who" style="--n: var(--c-ciel)">Revolut</span></td><td class="is-num tbl-end">300€</td></tr>
+        <tr><td class="tbl-main">Jeanne Exemple<span class="tbl-phone">01/05/26 · Kat · <span class="tint" style="--n: var(--c-ambre)">Liquide</span> · Solde</span></td><td class="tbl-wide" data-value="2026-05-01">1er mai 2026</td><td class="tbl-wide">Kat</td><td class="tbl-wide"><span class="who" style="--n: var(--c-ambre)">Liquide</span></td><td class="is-num tbl-end">1 200€</td></tr>
+      </tbody></table></div>
+    </div>
     <div class="card"><h3 class="ct">Une liste dans sa fenêtre <button class="btn is-act ct-tools" type="button" data-studio="listopen">Voir ses posts</button></h3>
       <p class="spec-k"><code>.sheet.is-list</code></p>
       <p class="note">La fenêtre garde sa hauteur d’un réseau à l’autre, 24 posts ou un seul&nbsp;: son haut reste en place, seule la liste défile.</p>
@@ -605,11 +613,12 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="msg is-bad"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><span class="txt"><b>BoursoBank n’a pas répondu.</b> <small>Nouvel essai dans 10 minutes.</small></span></div>
     <div class="card"><h3 class="ct">Le partage</h3>
       <div class="msg" role="status"><svg class="ico" aria-hidden="true"><use href="#i-transfer"/></svg><div class="txt"><b>Kat doit 412,50€ à Alex</b><small>Ce qui reste (3 180€) se partage en deux&nbsp;: 1 590€ chacun.</small></div></div>
+      <div class="acts"><button class="btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Noter le transfert</button></div>
       <div class="tbl-wrap"><table class="tbl is-cards"><thead><tr><th></th><th class="is-num">A reçu</th><th class="is-num">A payé</th><th class="is-num">Détient</th></tr></thead><tbody>
         <tr><td class="tbl-main">Alex</td><td class="is-num" data-label="A reçu">4 200€</td><td class="is-num" data-label="A payé">2 897,50€</td><td class="is-num tbl-end">1 302,50€</td></tr>
         <tr><td class="tbl-main">Kat</td><td class="is-num" data-label="A reçu">2 950€</td><td class="is-num" data-label="A payé">1 072,50€</td><td class="is-num tbl-end">1 877,50€</td></tr>
       </tbody></table></div>
-      <p class="spec-k">Un tableau ou une liste juste sous un message en garde un peu d’air <code>.msg + .tbl-wrap</code></p></div>
+      <p class="spec-k">Ce qu’on en fait, en boutons sous le message plutôt qu’à côté de ses mots, puis le tableau, qui garde son air <code>.msg + .acts</code> <code>.msg + .tbl-wrap</code></p></div>
     <p class="spec-k">Les bulles qui passent&nbsp;: en cours, réussie avec «&nbsp;Annuler&nbsp;», en échec avec «&nbsp;Réessayer&nbsp;» <code>ds.toast</code></p>
     <div class="toasts">
       <div class="toast is-busy" role="status"><span class="mark" aria-hidden="true"></span><span class="txt">Lecture des banques… 4/7</span><button type="button" class="toast-close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>

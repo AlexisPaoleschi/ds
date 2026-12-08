@@ -1,5 +1,15 @@
 # Changelog
 
+## 8.29.0 · 8 décembre 2026
+
+Deux demandes de l'outil des workshops sur un téléphone, pour toutes les applis.
+
+- Ce qu'on fait d'un message, en boutons de la page juste dessous (`.msg + .acts`), plutôt que son petit bouton `.act` à côté de ses mots, qui les écrasait : 12 px d'air entre le message et ses boutons, puis le tableau ou la liste avec le même air que sous un message.
+- Des outils pour un téléphone seulement dans le titre d'une carte (`.ct-tools.phone-only`, comme le menu qui trie un tableau, `.tbl-sortmenu`) : sur un téléphone ils ont leur place comme tout outil ; sur un ordinateur, où les titres des colonnes trient, le titre de la carte garde la place d'un titre sans outils.
+- La vitrine les montre : « Le partage » avec son bouton sous le message, et un tableau d'entrées qui se trie par le menu de son titre sur un téléphone.
+
+Ce que chaque appli change en prenant la version : rien.
+
 ## 8.28.0 · 8 décembre 2026
 
 Une demande de l'outil des workshops, pour toutes les applis.

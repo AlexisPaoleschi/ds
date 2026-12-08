@@ -349,6 +349,18 @@ async function tools(b, base) {
     const onPhone = name === 'téléphone';
     for (const x of pt) assert(x.top.join() === '0' && x.high.join() === '0' && x.square && x.edge === 0 && x.line && x.right === 0 && x.phone.join() === String([onPhone, !onPhone]),
       `${name}, ${x.theme} : les outils d’une page en icônes, dans le coin d’une couverture face au retour (même hauteur, même écart au bord) et sur la ligne de son titre ; ${onPhone ? 'la pièce du téléphone montrée, sa jumelle cachée' : 'la pièce du téléphone cachée, sa jumelle montrée'} ` + JSON.stringify(x));
+    // what to do about a message, as buttons under it (8.29.0): 12px under the message, the table 16px under them; a
+    // card title's tools for a phone only (the table's sort menu): seen and given their room on a phone, hidden on a
+    // computer, where the title keeps the room of a title without tools
+    const mo = await p.evaluate(() => [...document.querySelectorAll('.theme')].map(th => {
+      const acts = th.querySelector('.card > .msg + .acts'), msg = acts.previousElementSibling, tbl = acts.nextElementSibling;
+      const card = th.querySelector('[data-tools="sortmenu"]'), ct = card.querySelector(':scope > .ct'), plain = acts.closest('.card').querySelector(':scope > .ct');
+      const r = e => e.getBoundingClientRect(), mb = e => parseFloat(getComputedStyle(e).marginBottom);
+      return { theme: th.dataset.theme, under: Math.round(r(acts).top - r(msg).bottom), table: Math.round(r(tbl).top - r(acts).bottom),
+        menu: card.querySelector('.tbl-sortmenu').offsetParent !== null, room: Math.round(mb(ct) - mb(plain)) };
+    }));
+    for (const x of mo) assert(x.under === 12 && x.table === 16 && x.menu === onPhone && (onPhone ? x.room > 0 : x.room === 0),
+      `${name}, ${x.theme} : les boutons d’un message 12 px sous lui, le tableau 16 px sous eux ; le menu de tri dans le titre d’une carte ${onPhone ? 'montré, avec sa place' : 'caché, le titre à la place d’un titre sans outils'} ` + JSON.stringify(x));
     if (name === 'téléphone') {
       for (const page of ['/index.html?theme=both', '/site.html']) {
         if (page !== '/index.html?theme=both') { await p.goto(base + page); await p.waitForLoadState('networkidle'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800); }
