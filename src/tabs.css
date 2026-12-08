@@ -46,9 +46,8 @@
      of the g of « Voyages » whole, even when a word too long is shortened (8.30.0) */
   .tabs.is-bar button .tab-label { display: block; padding-block: var(--glyph-room); margin-block: calc(-1 * var(--glyph-room)); line-height: var(--lh-tight); font-family: var(--type-caption-font); font-size: var(--type-caption-size); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .tabs.is-bar .tabn { position: absolute; top: var(--s-4); left: calc(50% + var(--s-8)); margin: 0; }
-  /* five views or more (Bank, with its Placements): the bar, and the passing messages above it, take the screen's width
-     less 8px a side, and its buttons sit closer, so that every name holds; on the narrowest phones a name is shortened */
-  :root:has(.tabs.is-bar > button:nth-of-type(5)) { --tabbar-w: min(calc(100% - var(--s-16)), 480px); }
+  /* five views or more (Bank, with its Placements): its buttons sit closer, so that every name holds; on the narrowest
+     phones a name is shortened (the bar takes the screen's width less 8px a side with any number of views since 8.30.3) */
   .tabs.is-bar:has(> button:nth-of-type(5)) { gap: var(--s-2); }
   .tabs.is-bar:has(> button:nth-of-type(5)) button { flex: 1 1 auto; min-width: 0; }
   .tabs.is-bar:has(> button:nth-of-type(5)) .tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

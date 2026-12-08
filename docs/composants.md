@@ -36,7 +36,7 @@ et restent gris sans s’allumer quand ils n’ont rien à faire (`disabled`).
 * `is-select` est un `<label>` qui ouvre une liste : le menu natif, posé dessus et invisible, s’ouvre là où on touche.
 * `is-large` est le gros bouton d’un site public, 63px en Vitrine.
 * En Atelier, au survol et à l’appui, un bouton a son icône ou son texte et son bord en or. Sans bord (une croix de bulle), il prend un bord doré tracé à l’intérieur.
-* Une vue de `.tabs.is-bar` : `<svg class="ico">`, `<span class="tab-label">` et le point d’or `<i class="tabn">`. Dans l’en-tête sur ordinateur ; sur téléphone, une barre en bas de l’écran, aux coins d’un bouton, posée sur la place de la barre d’accueil d’un iPhone (`--tabbar-h`, `--tabbar-bottom`, 8.30.0 et 8.30.2).
+* Une vue de `.tabs.is-bar` : `<svg class="ico">`, `<span class="tab-label">` et le point d’or `<i class="tabn">`. Dans l’en-tête sur ordinateur ; sur téléphone, une barre en bas de l’écran, à 8px des bords quel que soit le nombre de vues (`--tabbar-w`, 8.30.3), aux coins d’un bouton, posée sur la place de la barre d’accueil d’un iPhone (`--tabbar-h`, `--tabbar-bottom`, 8.30.0 et 8.30.2).
 * Un onglet peut être un lien (la langue de la page en `aria-current`) ou un bouton radio dans un `<label>`.
 
 ## Les surfaces

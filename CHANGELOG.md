@@ -1,5 +1,14 @@
 # Changelog
 
+## 8.30.3 · 8 décembre 2026
+
+La suite de 8.30.2, vue sur un iPhone dans Bank et Studio.
+
+- La barre des vues sur un téléphone (`.tabs.is-bar`) est à 8 px des bords de l'écran quel que soit son nombre de vues (`--tabbar-w`, 480 px au plus) : elle est à la même place dans toutes les applis. Jusqu'ici seule une barre de cinq vues (Bank) s'élargissait ainsi, celle de Studio et de l'outil des workshops restait à 20 px des bords (420 px au plus).
+- La bulle au-dessus d'elle prend la même largeur, sur toutes les pages d'un téléphone.
+
+Ce que chaque appli change en prenant la version : rien ; sur un téléphone, la barre de deux ou trois vues s'élargit jusqu'à 8 px des bords, comme celle de Bank, et la bulle aussi.
+
 ## 8.30.2 · 8 décembre 2026
 
 La suite de 8.30.0, vue sur un iPhone.

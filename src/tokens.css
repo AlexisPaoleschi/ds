@@ -113,8 +113,9 @@
      photo, the light round behind a thumbnail's cross on a phone, the dark at the foot of a tile under its caption */
   --upload-meter-w: 120px; --photo-frame-h: 220px; --tile-act-w: 170px; --pick-ring: 1px; --thumb-x-r: 11px; --caption-veil: color-mix(in srgb, var(--black) 82%, transparent);
   /* the tab bar at the bottom of a phone (the views of Bank and Studio), and the passing messages above it, as wide
-     as each other; read by fixed elements, so 100% is the screen's width */
-  --tabbar-w: min(calc(100% - 40px), 420px);
+     as each other; read by fixed elements, so 100% is the screen's width: 8px from each edge, whatever the number of
+     views, so that the bar stands in the same place in every app (8.30.3) */
+  --tabbar-w: min(calc(100% - var(--s-16)), 480px);
   /* its height, and its foot: on an iPhone, at the top of its home bar's room (34px from the screen's edge), 14px from
      the edge on a phone without one (8.30.0, a little higher since 8.30.2) */
   --tabbar-h: 58px; --tabbar-bottom: max(var(--s-14), var(--safe-bottom));

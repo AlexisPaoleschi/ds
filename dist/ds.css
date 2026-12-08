@@ -1,4 +1,4 @@
-/* ds 8.30.2 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.30.3 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -130,8 +130,9 @@
      photo, the light round behind a thumbnail's cross on a phone, the dark at the foot of a tile under its caption */
   --upload-meter-w: 120px; --photo-frame-h: 220px; --tile-act-w: 170px; --pick-ring: 1px; --thumb-x-r: 11px; --caption-veil: color-mix(in srgb, var(--black) 82%, transparent);
   /* the tab bar at the bottom of a phone (the views of Bank and Studio), and the passing messages above it, as wide
-     as each other; read by fixed elements, so 100% is the screen's width */
-  --tabbar-w: min(calc(100% - 40px), 420px);
+     as each other; read by fixed elements, so 100% is the screen's width: 8px from each edge, whatever the number of
+     views, so that the bar stands in the same place in every app (8.30.3) */
+  --tabbar-w: min(calc(100% - var(--s-16)), 480px);
   /* its height, and its foot: on an iPhone, at the top of its home bar's room (34px from the screen's edge), 14px from
      the edge on a phone without one (8.30.0, a little higher since 8.30.2) */
   --tabbar-h: 58px; --tabbar-bottom: max(var(--s-14), var(--safe-bottom));
@@ -979,9 +980,8 @@
      of the g of « Voyages » whole, even when a word too long is shortened (8.30.0) */
   .tabs.is-bar button .tab-label { display: block; padding-block: var(--glyph-room); margin-block: calc(-1 * var(--glyph-room)); line-height: var(--lh-tight); font-family: var(--type-caption-font); font-size: var(--type-caption-size); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .tabs.is-bar .tabn { position: absolute; top: var(--s-4); left: calc(50% + var(--s-8)); margin: 0; }
-  /* five views or more (Bank, with its Placements): the bar, and the passing messages above it, take the screen's width
-     less 8px a side, and its buttons sit closer, so that every name holds; on the narrowest phones a name is shortened */
-  :root:has(.tabs.is-bar > button:nth-of-type(5)) { --tabbar-w: min(calc(100% - var(--s-16)), 480px); }
+  /* five views or more (Bank, with its Placements): its buttons sit closer, so that every name holds; on the narrowest
+     phones a name is shortened (the bar takes the screen's width less 8px a side with any number of views since 8.30.3) */
   .tabs.is-bar:has(> button:nth-of-type(5)) { gap: var(--s-2); }
   .tabs.is-bar:has(> button:nth-of-type(5)) button { flex: 1 1 auto; min-width: 0; }
   .tabs.is-bar:has(> button:nth-of-type(5)) .tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
