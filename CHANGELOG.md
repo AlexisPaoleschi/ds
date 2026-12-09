@@ -1,5 +1,15 @@
 # Changelog
 
+## 8.32.0 · 10 décembre 2026
+
+Une synchro qui fait plusieurs choses ne répète plus son rythme : chaque ligne dit le sien, et a son réglage.
+
+- `ds.jobs` : une synchro qui a des lignes (`parts`) n'a plus de ligne de rythme sous son nom (« Toutes les 5 min · dernier passage… ») ; chaque ligne dit son rythme et ses heures. Son `when` n'est pas dessiné. Une synchro sans lignes garde la sienne.
+- Un réglage peut nommer sa ligne (`part` : la clé de la ligne) : il se range sous son nom, comme la carte l'écrit, dans l'ordre que l'appli donne. Le premier réglage d'une ligne est son rythme, « Toutes les [20] min ».
+- La vitrine des réglages montre Patreon et Réseaux ainsi ; `checks/behaviours.js` vérifie qu'il n'y a pas de ligne de rythme et que les réglages sont sous leur ligne.
+
+Ce que chaque appli change en prenant la version : une synchro à plusieurs lignes donne à chacune sa clé (`key`) et son rythme, et à chaque réglage sa ligne (`part`) ; son `when` peut partir.
+
 ## 8.31.0 · 8 décembre 2026
 
 Le bouton « Nouveau voyage » de Bank devient un lien doré, sans cadre.

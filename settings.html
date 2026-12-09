@@ -139,24 +139,32 @@ document.addEventListener("DOMContentLoaded", function () {
   /* ---------- 1. the syncs: each with its lines, its switch, « Réglages » (its own figures, the technical ones under
      « Avancé »), « Journal » and « Lancer » ---------- */
   ds.jobs(document.getElementById("jobs"), [
-    // the job's name alone; its rhythm starts its words, each line has its own rhythm and its own switch
-    { key: "demo-patreon", label: "Patreon", state: false, when: "Toutes les 5 min · dernier passage il y a 3 min · prochain dans 2 min",
+    /* the job's name alone. A job of several lines (8.32.0) has no rhythm line: each line says its rhythm, its times
+       and has its switch; its settings stand under their line's name (part), its rhythm first */
+    { key: "demo-patreon", label: "Patreon", state: false,
       summary: "Compte principal ✖, second compte ✓ · 0 écriture Notion", bad: true,
-      parts: [{ name: "Posts", every: "toutes les 5 min", when: "dernière lecture il y a 3 min · prochaine dans 2 min", state: true, on: true, toggle: function () { return wait(400); } },
-        { name: "Membres", every: "toutes les heures", when: "dernière lecture il y a 12 min · prochaine dans 48 min", state: true, on: true, toggle: function () { return wait(400); } },
-        { name: "Revenus, ventes et boutique", every: "toutes les 24 h", when: "compte principal\u00a0: non lus à 6h05, revenus (session expirée) · nouvel essai dans 52 min", state: false, on: true, toggle: function () { return wait(400); } },
-        { name: "Chiffres des posts", every: "toutes les 24 h", when: "en pause", state: null, on: false, toggle: function () { return wait(400); } }],
-      settings: [{ key: "posts-every", label: "Posts relus toutes les", value: 5, default: 5, min: 5, max: 240, unit: "min" },
-        { key: "members-every", label: "Membres relus toutes les", value: 60, default: 60, min: 15, max: 1440, unit: "min" },
-        { key: "figures-days", label: "Chiffres relus pour les posts de moins de", help: "Chaque post lu compte dans le quota de l’API.", value: 30, default: 30, min: 1, max: 365, unit: ["jour", "jours"] }],
+      parts: [{ key: "posts", name: "Posts", every: "toutes les 5 min", when: "dernière lecture il y a 3 min · prochaine dans 2 min", state: true, on: true, toggle: function () { return wait(400); } },
+        { key: "members", name: "Membres", every: "toutes les heures", when: "dernière lecture il y a 12 min · prochaine dans 48 min", state: true, on: true, toggle: function () { return wait(400); } },
+        { key: "exports", name: "Exports vers Notion", every: "toutes les 4 h et après chaque vente", when: "compte principal\u00a0: non lus à 6h05, revenus (session expirée) · nouvel essai dans 52 min", state: false, on: true, toggle: function () { return wait(400); } },
+        { key: "figures", name: "Chiffres des posts", every: "toutes les 4 h", when: "en pause", state: null, on: false, toggle: function () { return wait(400); } }],
+      settings: [{ part: "posts", key: "posts-every", label: "Toutes les", value: 5, default: 5, min: 5, max: 240, unit: "min" },
+        { part: "members", key: "members-every", label: "Toutes les", help: "Patreon signale aussi chaque nouveau membre tout de suite.", value: 60, default: 60, min: 15, max: 1440, unit: "min" },
+        { part: "exports", key: "exports-every", label: "Toutes les", help: "Relus aussi juste après une nouvelle vente.", value: 4, default: 24, min: 1, max: 168, unit: "h" },
+        { part: "figures", key: "figures-every", label: "Toutes les", value: 4, default: 24, min: 1, max: 168, unit: "h" },
+        { part: "figures", key: "figures-days", label: "Pour les posts de moins de", help: "Chaque post lu compte dans le quota de l’API.", value: 30, default: 30, min: 1, max: 365, unit: ["jour", "jours"] }],
       advanced: [{ key: "notion-writes", label: "Écritures Notion au plus par passage", help: "Au-delà, la suite attend le passage suivant.", value: 700, default: 700, min: 50, max: 5000, unit: ["écriture", "écritures"] },
         { key: "text-days", label: "Texte des posts relu sur", value: 31, default: 31, min: 1, max: 90, unit: ["jour", "jours"] }],
       save: function () { return wait(600); },
       run: function () { return wait(1200); }, own: ds.switch({ label: "Patreon", on: true, text: "En marche" }, function () { return wait(400); }) },
-    { key: "demo-socials", label: "Réseaux", state: "run", when: "Toutes les 20 min · passage en cours depuis 2 min", running: true,
+    { key: "demo-socials", label: "Réseaux", state: "run", running: true,
       parts: ["Instagram", "X", "Bluesky"].map(function (n, i) {
-        return { name: n, every: "toutes les 20 min", when: i === 1 ? "en pause" : "dernière lecture il y a 22 min", state: i === 1 ? null : true, on: i !== 1, toggle: function () { return wait(400); } };
-      }), own: ds.switch({ label: "Réseaux", on: true, text: "En marche" }, function () { return wait(400); }) },
+        return { key: n.toLowerCase(), name: n, every: "toutes les 20 min", when: i === 1 ? "en pause" : i === 0 ? "en cours" : "dernière lecture il y a 22 min · prochaine dans un instant",
+                 state: i === 1 ? null : i === 0 ? "run" : true, on: i !== 1, toggle: function () { return wait(400); } };
+      }),
+      settings: ["Instagram", "X", "Bluesky"].map(function (n) {
+        return { part: n.toLowerCase(), key: n.toLowerCase() + "-every", label: "Toutes les", value: 20, default: 20, min: 5, max: 240, unit: "min" };
+      }),
+      save: function () { return wait(600); }, own: ds.switch({ label: "Réseaux", on: true, text: "En marche" }, function () { return wait(400); }) },
     { key: "demo-notion", label: "Notion", state: false, when: "Toutes les 5 min · dernier passage il y a 3 min", summary: "Notion ne répond pas", bad: true,
       // a long unit beside a short one (8.5.1): the unit's column widens for both, their boxes in one column
       settings: [{ key: "notion-every", label: "Passage toutes les", value: 5, default: 5, min: 1, max: 60, unit: "min" },

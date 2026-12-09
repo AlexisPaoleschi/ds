@@ -1,4 +1,4 @@
-/* ds 8.31.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.32.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The tools' behaviours, Bank's and Studio's only, in dist/ds-tools.js, which a page links after ds.js (it uses its
    ds.toast and ds.api, and the core's helpers): ds.drawer(holder, {onChange}) runs a page's filters drawer;
    ds.status(holder, {…}) draws the state of its sources; ds.jobs(holder, jobs) draws the syncs of a settings page;
@@ -164,7 +164,10 @@
      fields under the job, as « Journal » opens its lines, with « Enregistrer » and what is typed told beside it; saved,
      the figures stay and « Enregistré. » says so, refused, the server's words in red. While something is typed, the
      fields stay as typed when the jobs are drawn again; otherwise they take the new figures given. A job without them
-     is drawn as before. The focus stays on the button or the field it was on when the jobs are drawn again. */
+     is drawn as before. The focus stays on the button or the field it was on when the jobs are drawn again.
+     A job of several lines (8.32.0, parts) has no rhythm line of its own: each line says its rhythm and its times, and
+     its when is not drawn. A field may name its line (part: the line's key), under whose name it then stands, the
+     line's rhythm first by the app's order (« Instagram » : « Toutes les [20] min », then its other figures). */
   var logs = {};
   function logState(key) { return logs[key] || (logs[key] = { open: false, lines: [], last: 0, top: 0, list: null, loaded: false, busy: false, runs: {} }); }
   var SHOW_KEY = "ds-journal-show";
@@ -310,6 +313,12 @@
   var sets = {};
   function setState(key) { return sets[key] || (sets[key] = { open: false, form: null, sig: null, said: null, more: false }); }
   function fieldsSig(j) { return JSON.stringify([j.settings || [], j.advanced || []]); }
+  // a field that names its line (8.32.0, part: the line's key) stands under that line's name, as the card writes it
+  function underLines(fields, parts) {
+    var names = {};
+    (parts || []).forEach(function (p) { if (p.key) names[p.key] = p.name; });
+    return (fields || []).map(function (f) { return f.part && names[f.part] ? Object.assign({}, f, { group: names[f.part] }) : f; });
+  }
   function settingsForm(j, w) {
     var ss = setState(j.key), sig = fieldsSig(j);
     // the form as it was: while something is typed, or while the figures given are the same
@@ -333,14 +342,14 @@
       msg.textContent = s ? s.text : bad ? w.wrong : n ? w.edited(n) : "";
     }
     var prefix = "job-" + j.key + "-";
-    lists.push(window.ds.fields(main, j.settings || [], { prefix: prefix, onChange: function () { if (lists.length) tell(); } }));
+    lists.push(window.ds.fields(main, underLines(j.settings, j.parts), { prefix: prefix, onChange: function () { if (lists.length) tell(); } }));
     form.append(main);
     if (j.advanced && j.advanced.length) {
       var more = tag("details", "fold job-settings-more"), box = tag("div", "job-settings-fields");
       more.open = ss.more;
       more.addEventListener("toggle", function () { ss.more = more.open; });
       more.append(tag("summary", "", w.advanced), box);
-      lists.push(window.ds.fields(box, j.advanced, { prefix: prefix, onChange: function () { if (lists.length > 1) tell(); } }));
+      lists.push(window.ds.fields(box, underLines(j.advanced, j.parts), { prefix: prefix, onChange: function () { if (lists.length > 1) tell(); } }));
       form.append(more);
     }
     form.append(el("div", "job-settings-bar", [msg, save]));
@@ -447,10 +456,12 @@
         });
         panel = el("div", "logbox", [el("div", "loghead", [live, pick, link]), lines]);
       }
-      // its dot says the job's state in its colour; a screen reader hears it in words
+      // its dot says the job's state in its colour; a screen reader hears it in words. A job of several lines has no
+      // rhythm line (8.32.0): each of its lines says its own
+      var several = !!(j.parts && j.parts.length);
       var block = el("div", "job", [
         el("div", "name", [jobDot(j.state, w), j.label]),
-        tag("div", "when", j.when || ""),
+        several ? null : tag("div", "when", j.when || ""),
         j.summary ? tag("div", "job-sum" + (j.bad ? " is-bad" : ""), j.summary) : null,
         j.parts && j.parts.length ? el("ul", "job-parts", j.parts.map(function (p) { return jobPart(p, w); })) : null,
         el("div", "acts", [j.own || null, el("div", "btns", [setBtn, jl, go])]),

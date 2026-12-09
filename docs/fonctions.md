@@ -162,6 +162,7 @@ techniques, repliés sous « Avancé ») et `save(edited)` (son enregistrement, 
 * Enregistré, les chiffres restent et « Enregistré. » le dit ; refusé, les mots du serveur en rouge.
 * La page qui redessine ses synchros (toutes les 30 s, à chaque passage) garde ce qui est tapé, et le focus où il était ; sans rien de tapé, les champs prennent les nouveaux chiffres donnés.
 * Une synchro sans eux ne change pas. Les `id` des champs sont `job-<key>-<champ>`.
+* Un champ peut nommer sa ligne (8.32.0, `part` : la `key` d'une ligne de `parts`) : il se range sous le nom de cette ligne, écrit comme sur la carte, dans l'ordre donné. Le premier champ d'une ligne est son rythme, « Toutes les [20] min » ; puis ses autres chiffres. Un champ sans `part` reste sans titre, en tête.
 
 ```js
 ds.jobs("#jobs", [{ key: "notion", label: "Notion", state: true, when: "Toutes les 5 min · dernier passage il y a 3 min",
@@ -259,7 +260,7 @@ Il se lie après `ds.js`, dont il prend la bulle, le serveur et le noyau.
 * `ds.busy` : `start(text, {key})`, `pct(p)`, `say(word)`, `done()`, `done(false)` (s’arrête sans rien dire, la page est passée ailleurs), `fail(word)` (le chargement a échoué : « Échec » en rouge quatre secondes). Un lecteur d’écran entend les mots de `start`, puis « Chargement terminé » ou le mot de l’échec.
 * `ds.jobs` dessine des boutons de ds, `[data-job="settings"]` (8.5.0), `[data-job="journal"]` et `[data-job="run"]`, et le point `.sync-dot` dans son ton. Redessinées, ses synchros gardent le focus où il était.
 * Son journal (8.4.0) lit des lignes en morceaux (`t`, `level`, `text`, `where`, `took`, `run`, `pass`, `by`) et les montre en passages repliables, le plus récent en haut, avec le choix « Tout », « Soucis », « Détail » : voir [Les journaux](journaux.md).
-* Le titre d'une synchro est son nom seul ; son rythme ouvre la ligne dessous (« Toutes les 5 min · dernier passage il y a 3 min · prochain dans 2 min »).
+* Le titre d'une synchro est son nom seul ; son rythme ouvre la ligne dessous (« Toutes les 5 min · dernier passage il y a 3 min · prochain dans 2 min »). Une synchro qui a des lignes (`parts`) n'en a pas (8.32.0) : chaque ligne dit son rythme et ses heures, et son `when` n'est pas dessiné.
 * Une synchro qui fait plusieurs choses les montre avec `parts` (7.9.0) : une ligne chacune (`ul.job-parts`), son point, son nom et son rythme (`.job-part-name`, `.job-part-every`), puis quand elle est passée et repasse (`.job-part-when`), en rouge quand son `state` est `false`.
 * Une ligne qui se met en pause a son interrupteur en tête, contre son nom (`on` et `toggle(on)`, qui rend une promesse, 8.0.0 ; en tête depuis 8.0.1) ; arrêtée, elle est grise (`li.is-off`) et son point se dit « en pause ». La rangée d'interrupteurs à part (`subs`) n'existe plus depuis 8.0.0 : chaque interrupteur est en tête de sa ligne.
 * `ds.chart.line` prend `format`, `formatDay`, `floor` (une échelle jusqu’à 0) et `ref` (un niveau à sa vraie hauteur).

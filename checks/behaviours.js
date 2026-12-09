@@ -344,6 +344,27 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
       kept: ['10', 'job-kb-notion-every'], saved: ['[{"every":"10"}]', 'Enregistré.', 'msg is-good', false, true], again: [true, 'Enregistré.', '10'],
       refused: ['Refusé par le serveur', 'msg is-bad', false], closed: true }),
     'ds.jobs, les réglages d’une synchro : « Réglages » avant « Journal », ouverts sous elle, gardés et le focus aussi quand on redessine, enregistrés par la synchro ' + JSON.stringify(sj));
+  // a job of several lines (8.32.0): no rhythm line of its own, each line saying its own; its settings under their
+  // line's name (part), in the app's order; a job of one line keeps its rhythm line
+  const lj = await p.evaluate(async () => {
+    const box = document.createElement('div'); box.className = 'settings'; document.body.append(box);
+    ds.jobs(box, [{ key: 'kb-nets', label: 'Réseaux', state: true, when: 'Toutes les 20 min', save: () => Promise.resolve(),
+        parts: [{ key: 'ig', name: 'Instagram', every: 'toutes les 20 min', when: 'dernière lecture il y a 3 min', state: true },
+          { key: 'x', name: 'X', every: 'toutes les heures', when: 'dernière lecture il y a 12 min', state: true }],
+        settings: [{ part: 'ig', key: 'ig-every', label: 'Toutes les', value: 20, default: 20, min: 5, max: 240, unit: 'min' },
+          { part: 'ig', key: 'ig-days', label: 'Vues relues pour les posts de moins de', value: 30, default: 30, min: 1, max: 365, unit: ['jour', 'jours'] },
+          { part: 'x', key: 'x-every', label: 'Toutes les', value: 60, default: 20, min: 5, max: 240, unit: 'min' }] },
+      { key: 'kb-one', label: 'Notion', state: true, when: 'Toutes les 5 min' }]);
+    box.querySelector('#job-kb-nets [data-job="settings"]').click();
+    await new Promise(ok => setTimeout(ok, 40));
+    const out = { when: box.querySelectorAll('#job-kb-nets .when').length, one: box.querySelector('#job-kb-one .when').textContent,
+      lines: [...box.querySelectorAll('#job-kb-nets .job-part-name')].map(x => x.textContent),
+      groups: [...box.querySelectorAll('#job-kb-nets-settings .group')].map(g => [g.querySelector('h3').textContent].concat([...g.querySelectorAll('label')].map(l => l.textContent)).join(' / ')) };
+    box.remove(); return out;
+  });
+  assert(JSON.stringify(lj) === JSON.stringify({ when: 0, one: 'Toutes les 5 min', lines: ['Instagram · toutes les 20 min', 'X · toutes les heures'],
+      groups: ['Instagram / Toutes les / Vues relues pour les posts de moins de', 'X / Toutes les'] }),
+    'ds.jobs, une synchro de plusieurs lignes : pas de ligne de rythme, chaque ligne dit le sien, ses réglages sous le nom de leur ligne ' + JSON.stringify(lj));
   // ds 2.19: the server's calls
   await p.setViewportSize({ width: 375, height: 812 });
   const calls = await p.evaluate(async () => {
