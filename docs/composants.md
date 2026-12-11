@@ -112,6 +112,7 @@ puis une petite ligne pour la période ou le détail. Le chiffre tient sur une l
 Ses cartes vont dans l’ordre commun (voir [Règles](regles.md#une-page-de-réglages)) : Synchros, les réglages de l’appli,
 Notifications, Connexions, Compte. `settings.html` la montre en entier.
 
+* La barre de liens vers les cartes (`nav.jump`, ses liens `.btn.is-pill`) ne se montre que sur un téléphone, sur une seule ligne qui défile, dans toutes les applis : une page ne la fait jamais passer à la ligne (Bank le faisait jusqu'au 11 décembre 2026).
 * Une ligne `.outrow` finit par son bouton (« Se déconnecter », `.btn.is-danger`), qui reste à droite quand la ligne passe à la ligne ; jusqu'à 480px, ses boutons prennent toute la ligne, comme ceux du test (8.14.2).
 * Les réglages d’une synchro s’ouvrent sous elle, dans la même boîte que son journal ; les réglages techniques sous « Avancé ». `ds.jobs` les dessine (voir [Fonctions](fonctions.md#une-page-de-réglages)).
 * Une synchro à plusieurs lignes n’a pas de ligne de rythme : chaque ligne dit le sien, et ses réglages se rangent sous le nom de leur ligne, son rythme en premier (8.32.0).
