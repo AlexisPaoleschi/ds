@@ -48,4 +48,10 @@
   /* a tag after a name, in a table's name cell or a row's title (the workshop tool's « Accompagnant  hors photographes »):
      set apart from its last word by more than a space (7 December 2026: « trop collé le badge au texte ») */
   :is(.tbl-main, .row-title) > .tag { margin-inline-start: var(--s-6); }
+  /* a row's tags kept together (.row-tags, 8.34.0): after the name on a computer, set apart from it as a single tag, and
+     going under it all together when they do not fit beside it, never one alone; on a phone always on their own line under
+     the name (12 December 2026: « sur mobile, toujours les mettre sur une ligne en dessous »)
+     <span class="row-title"><a>Claire</a><span class="row-tags"><span class="tag">modèle</span>…</span><small>…</small></span> */
+  .row-tags { display: inline-flex; flex-wrap: wrap; gap: var(--s-4); margin-inline-start: var(--s-6); vertical-align: baseline; }
+  @media (max-width: 768px) { .row-tags { display: flex; margin: var(--s-4) 0 0; } }
   @media (hover: hover) { a.tag:hover { border-color: var(--a); } }

@@ -1,4 +1,4 @@
-/* ds 8.33.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.34.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The fonts of both themes, served with the design system's copy (fonts/ next to ds-X.Y.Z.css): no page asks
    Google Fonts for them. Made by scripts/fonts.py; a browser downloads only the faces a page uses. */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -852,6 +852,12 @@
   /* a tag after a name, in a table's name cell or a row's title (the workshop tool's « Accompagnant  hors photographes »):
      set apart from its last word by more than a space (7 December 2026: « trop collé le badge au texte ») */
   :is(.tbl-main, .row-title) > .tag { margin-inline-start: var(--s-6); }
+  /* a row's tags kept together (.row-tags, 8.34.0): after the name on a computer, set apart from it as a single tag, and
+     going under it all together when they do not fit beside it, never one alone; on a phone always on their own line under
+     the name (12 December 2026: « sur mobile, toujours les mettre sur une ligne en dessous »)
+     <span class="row-title"><a>Claire</a><span class="row-tags"><span class="tag">modèle</span>…</span><small>…</small></span> */
+  .row-tags { display: inline-flex; flex-wrap: wrap; gap: var(--s-4); margin-inline-start: var(--s-6); vertical-align: baseline; }
+  @media (max-width: 768px) { .row-tags { display: flex; margin: var(--s-4) 0 0; } }
   @media (hover: hover) { a.tag:hover { border-color: var(--a); } }
 /* buttons: one height, one font, one corner; only the colours tell them apart.
    grey to go somewhere, gold to act, filled gold to save, red to delete or sign out */

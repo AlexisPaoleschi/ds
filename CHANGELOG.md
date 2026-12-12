@@ -1,5 +1,15 @@
 # Changelog
 
+## 8.34.0 · 12 décembre 2026
+
+Les étiquettes d'une ligne restent ensemble, sous le nom sur un téléphone, et une date lointaine se dit en mois.
+
+- `.row-tags` : les étiquettes d'une ligne dans une seule boîte, après le nom (`.row-title > a`). Sur un ordinateur, elles suivent le nom et passent dessous toutes ensemble quand elles ne tiennent pas à côté, jamais une seule ; sur un téléphone, elles sont toujours sur leur propre ligne sous le nom (« sur mobile, toujours les mettre sur une ligne en dessous »).
+- `ds.date(t, "relative")` : en jours jusqu'à deux mois, puis en mois et en ans comme `ds.duration` : « il y a 7 mois » plutôt que « il y a 228 jours », « dans 3 mois », « il y a 1 an et 3 mois ». Une échéance dans 45 jours le dit toujours.
+- La vitrine des listes montre deux fiches avec leurs étiquettes ; `checks/showcase.js` vérifie leur place sur un ordinateur et sur un téléphone, `checks/kit.js` les dates lointaines.
+
+Ce que chaque appli change en prenant la version : une ligne qui montre des étiquettes après son nom les met dans `<span class="row-tags">` pour qu'elles passent sous le nom sur un téléphone ; une date relative lointaine se lit en mois sans rien changer.
+
 ## 8.33.0 · 12 décembre 2026
 
 Une ligne d'une liste simple s'ouvre en entier par le lien de son nom, comme une ligne en cartes.

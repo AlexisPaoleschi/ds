@@ -39,8 +39,10 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   r = await p.evaluate(() => { const t = ds.day.today(); return [ds.date(t, 'relative'), ds.date(ds.day.add(t, 1), 'relative'), ds.date(ds.day.add(t, -1), 'relative'),
     ds.date(ds.day.add(t, 5), 'relative'), ds.date(ds.day.add(t, -12), 'relative'), ds.date(t, 'heading'), ds.date(ds.day.add(t, -1), 'heading'),
-    ds.date('2020-11-06', 'heading'), ds.date('2026-11-09', 'long')]; });
-  assert(same(r, ['aujourd’hui', 'demain', 'hier', 'dans 5 jours', 'il y a 12 jours', 'Aujourd’hui', 'Hier', 'Vendredi 6 novembre 2020', '9 novembre 2026']),
+    ds.date('2020-11-06', 'heading'), ds.date('2026-11-09', 'long'), ds.date(ds.day.add(t, -60), 'relative'), ds.date(ds.day.add(t, -228), 'relative'),
+    ds.date(ds.day.add(t, -456), 'relative'), ds.date(ds.day.add(t, 45), 'relative'), ds.date(ds.day.add(t, 92), 'relative')]; });
+  assert(same(r, ['aujourd’hui', 'demain', 'hier', 'dans 5 jours', 'il y a 12 jours', 'Aujourd’hui', 'Hier', 'Vendredi 6 novembre 2020', '9 novembre 2026',
+    'il y a 60 jours', 'il y a 7 mois', 'il y a 1 an et 3 mois', 'dans 45 jours', 'dans 3 mois']),
     'ds.date relative and heading, Paris days in New York', r);
 
   r = await p.evaluate(() => [ds.day.addMonths('2026-11', 1), ds.day.addMonths('2026-01', -1), ds.day.addMonths('2026-01-31', 1), ds.day.addMonths('2024-01-31', 1),

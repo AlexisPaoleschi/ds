@@ -81,13 +81,16 @@
 
   // two more styles for ds.date: a distance in days, and a day over its rows
   var dateText = ds.date;
+  /* past two months, in months, then in years and months as ds.duration says them (8.34.0: « il y a 7 mois » rather than
+     « il y a 228 jours »); up to two months still in days, so that a bill due in 45 days says so */
   function relative(k) {
     var n = ds.day.diff(ds.day.today(), k), en = english();
     if (n === 0) return en ? "today" : "aujourd’hui";
     if (n === 1) return en ? "tomorrow" : "demain";
     if (n === -1) return en ? "yesterday" : "hier";
-    if (n > 1) return en ? "in " + n + " days" : "dans " + n + " jours";
-    return en ? -n + " days ago" : "il y a " + -n + " jours";
+    var far = Math.abs(n) > 60, span = far ? duration(Math.abs(n)) : null;
+    if (n > 1) return far ? (en ? "in " : "dans ") + span : en ? "in " + n + " days" : "dans " + n + " jours";
+    return far ? (en ? span + " ago" : "il y a " + span) : en ? -n + " days ago" : "il y a " + -n + " jours";
   }
   function heading(k) {
     var now = ds.day.today(), en = english();

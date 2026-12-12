@@ -225,6 +225,15 @@ async function tools(b, base) {
         end: at(ib.left - 12, r.top + r.height / 2) === name, icon: icon.contains(mid(icon)) }; }));
     assert(whole.length === 4 && whole.every(w => w.line === 'none' && w.tag && w.small && w.end && w.icon),
       `${opts.viewport.width}px, une ligne qui s’ouvre en entier par le lien de son nom, son icône à part ` + JSON.stringify(whole));
+    // a row's tags kept together (.row-tags, 8.34.0): beside the name on a computer, on their own line under it on a phone,
+    // all on one line there, never one alone
+    const tags = await q.evaluate(() => [...document.querySelectorAll('ul.rows[data-whole] .row-title > .row-tags')].filter(t => t.getBoundingClientRect().height).map(t => {
+      const n = t.parentElement.querySelector(':scope > a').getBoundingClientRect(), ts = [...t.children].map(x => x.getBoundingClientRect());
+      return { under: ts[0].top >= n.bottom - 1, oneLine: ts.every(b => Math.abs(b.top - ts[0].top) < 2) }; }));
+    const phone = opts.viewport.width <= 768;
+    // (on a computer, in the vitrine's narrow column, Camille's two tags do not fit beside her name: they go under it together)
+    assert(tags.length === 4 && tags.every(t => t.oneLine) && (phone ? tags.every(t => t.under) : tags.filter(t => !t.under).length === 2),
+      `${opts.viewport.width}px, les étiquettes d’une ligne ${phone ? 'sous son nom' : 'à côté de son nom'}, ensemble ` + JSON.stringify(tags));
     if (opts.hasTouch) {
       const cap = await q.evaluate(() => [...document.querySelectorAll('.photogrid > .has-tools')].filter(t => t.querySelector(':scope > .tile-caption') && t.querySelector(':scope > .tile-acts'))
         .map(t => Math.round(t.querySelector(':scope > .tile-acts').getBoundingClientRect().top - t.querySelector(':scope > .tile-caption').getBoundingClientRect().bottom)));
