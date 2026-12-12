@@ -1,5 +1,14 @@
 # Changelog
 
+## 8.35.0 · 12 décembre 2026
+
+Un second niveau d'onglets, sous les onglets d'une vue, plus léger qu'eux.
+
+- `ds.tabs(…, {sub: true})` dessine `.tabs.is-sub` : sans boîte autour, chaque onglet en petit texte dans son propre cadre, celui qui est choisi aux couleurs d'une chose choisie (`--chosen-bg`, `--chosen-line`, `--chosen-ink`). Il garde le point d'or (`dots`) et défile sur une ligne avec `scroll`. Les deux niveaux ne se lisent jamais comme une seule rangée (l'analyse de Studio : Alexis, puis Patreon, X, Bluesky, Instagram, Modèles).
+- La vitrine montre le second niveau sous les onglets de « Des pièces que ds construit » ; `checks/showcase.js` vérifie, sur un ordinateur et sur un téléphone, qu'il n'a pas de boîte, que ses onglets sont encadrés, que le choisi se distingue et qu'il tient sur une ligne.
+
+Ce que chaque appli change en prenant la version : rien ; une vue qui range ses onglets sur deux niveaux passe `sub: true` au second.
+
 ## 8.34.0 · 12 décembre 2026
 
 Les étiquettes d'une ligne restent ensemble, sous le nom sur un téléphone, et une date lointaine se dit en mois.

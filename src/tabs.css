@@ -19,6 +19,15 @@
   .tabs.is-scroll > :is(button, a, label) { flex: none; white-space: nowrap; }
   @media (max-width: 1280px) { .tabs.is-scroll { --tab-px: var(--s-10); } }
   @media (hover: hover) { .tabs > :is(a, label):not([aria-current="page"]):not([aria-current="true"]):not(:has(input:checked)):hover { color: var(--accent-text); } }
+/* .tabs.is-sub (ds.tabs {sub: true}): a second level of tabs under a view's (Studio's analysis: Alexis, then Patreon, X,
+   Bluesky, Instagram, Modèles), lighter than the first so that the two never read as one row: no box around them, each
+   word a small text in its own frame, the chosen one on the colours of a chosen thing (8.35.0) */
+  .tabs.is-sub { background: none; border: 0; padding: 0; gap: var(--s-6); }
+  .tabs.is-sub button { min-height: var(--s-24); font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font);
+    letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); color: var(--faint); border: 1px solid var(--line); border-radius: var(--r-m);
+    padding: var(--s-6) var(--s-12); }
+  .tabs.is-sub button[aria-selected="true"] { background: var(--chosen-bg); border-color: var(--chosen-line); color: var(--chosen-ink); }
+  @media (hover: hover) { .tabs.is-sub button[aria-selected="false"]:hover { color: var(--ink); border-color: var(--line-2); } }
 /* a view's tabs with what acts on the whole view on their right, on one line while they hold, the actions under the
    tabs when they do not, sharing their row on a narrow phone (8.23.0, the workshop tool's analysis: Infos, Dupliquer,
    Supprimer « sur la même ligne que Prévu, Réel et Comptes », 7 December 2026, they took a line for little):

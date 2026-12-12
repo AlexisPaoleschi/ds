@@ -1,4 +1,4 @@
-/* ds 8.34.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 8.35.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /* The core every bundle of ds starts with (ds.js, ds-photo.js, ds-site.js): the small helpers its modules share, written
    once. A page that links several bundles keeps the first core, so that its listeners are wired once.
    Public: ds.h(tag, attrs, kids) builds a node: attrs.class, attrs.text, attrs.style, on… as real listeners (an inline
@@ -1273,7 +1273,8 @@
     holder = _.find(holder);
     // drawn again in the same holder, the same tab list (its keys and its focus stay)
     var memo = o.key || holder, nav = holder && (holder.classList.contains("tabs") ? holder : holder.querySelector(":scope > .tabs")) || h("div", {});
-    nav.className = "tabs" + (o.bar ? " is-bar" : "") + (o.scroll ? " is-scroll" : "") + (o.cls ? " " + o.cls : "");
+    // o.sub: a second level under a view's tabs (.tabs.is-sub, 8.35.0)
+    nav.className = "tabs" + (o.bar ? " is-bar" : "") + (o.sub ? " is-sub" : "") + (o.scroll ? " is-scroll" : "") + (o.cls ? " " + o.cls : "");
     nav.setAttribute("role", "tablist");
     if (o.label) nav.setAttribute("aria-label", o.label);
     nav.textContent = "";

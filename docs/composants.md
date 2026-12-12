@@ -26,7 +26,7 @@ et restent gris sans s’allumer quand ils n’ont rien à faire (`disabled`).
 |:--|:--|
 | `marks.css` | le carré de couleur (`.swatch`, `--swatch-size`, `.is-open` pour le vide), le point d’or (`.pip`) et le rouge, quand quelque chose ne va pas (`.pip.is-bad`), chacun avec ses mots en `title` et `aria-label`, la roue (`.spinner`, `--spin-size`, `--spin-time`), l’étiquette (`.tag`) ; les étiquettes d’une ligne gardées ensemble après son nom (`.row-tags`), sur leur propre ligne sous le nom sur un téléphone (8.34.0) |
 | `buttons.css` | `.btn` et `is-act`, `is-save`, `is-danger`, `is-icon` (carré, `--btn-icon-h`), `is-icon-phone` (son mot dans `.btn-words` sur un ordinateur, son icône seule et carrée sur un téléphone, 8.23.0), `is-select`, `is-large`, `is-busy` |
-| `tabs.css` | les onglets ; les vues d’une appli (`.tabs.is-bar`) ; `.tabs.is-icons`, des icônes seules ; les onglets d’une vue et ce qui agit sur elle, sur une ligne (`.tabs-line`, 8.23.0) |
+| `tabs.css` | les onglets ; les vues d’une appli (`.tabs.is-bar`) ; un second niveau sous les onglets d’une vue, plus léger (`.tabs.is-sub`, 8.35.0) ; `.tabs.is-icons`, des icônes seules ; les onglets d’une vue et ce qui agit sur elle, sur une ligne (`.tabs-line`, 8.23.0) |
 | `pick.css` | la pilule (`.pill`, `.pill-value`, `.pills`), le sélecteur avec recherche, le bouton pointillé qui ajoute (`.add-btn`), allumé tant que ce qu'il met en marche l'est (`[aria-pressed="true"]`) |
 | `chosen.css` | l’or d’un choix fait, le même partout (`--chosen-ink`, `--chosen-bg`, `--chosen-line`) ; l’onglet choisi a le sien, `--tab-on-bg` |
 

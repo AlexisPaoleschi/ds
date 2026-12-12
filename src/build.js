@@ -72,7 +72,8 @@
     holder = _.find(holder);
     // drawn again in the same holder, the same tab list (its keys and its focus stay)
     var memo = o.key || holder, nav = holder && (holder.classList.contains("tabs") ? holder : holder.querySelector(":scope > .tabs")) || h("div", {});
-    nav.className = "tabs" + (o.bar ? " is-bar" : "") + (o.scroll ? " is-scroll" : "") + (o.cls ? " " + o.cls : "");
+    // o.sub: a second level under a view's tabs (.tabs.is-sub, 8.35.0)
+    nav.className = "tabs" + (o.bar ? " is-bar" : "") + (o.sub ? " is-sub" : "") + (o.scroll ? " is-scroll" : "") + (o.cls ? " " + o.cls : "");
     nav.setAttribute("role", "tablist");
     if (o.label) nav.setAttribute("aria-label", o.label);
     nav.textContent = "";

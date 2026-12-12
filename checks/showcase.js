@@ -234,6 +234,17 @@ async function tools(b, base) {
     // (on a computer, in the vitrine's narrow column, Camille's two tags do not fit beside her name: they go under it together)
     assert(tags.length === 4 && tags.every(t => t.oneLine) && (phone ? tags.every(t => t.under) : tags.filter(t => !t.under).length === 2),
       `${opts.viewport.width}px, les étiquettes d’une ligne ${phone ? 'sous son nom' : 'à côté de son nom'}, ensemble ` + JSON.stringify(tags));
+    // a second level of tabs (.tabs.is-sub, 8.35.0): no box of its own, each tab framed, the chosen one on a chosen
+    // thing's colours, lighter than the tabs above it, on one line that scrolls on a phone
+    const subs = await q.evaluate(() => [...document.querySelectorAll('[data-build="subtabs"] > .tabs.is-sub')].map(t => {
+      const cs = getComputedStyle(t), on = t.querySelector('[aria-selected="true"]'), off = t.querySelector('[aria-selected="false"]'),
+        top = getComputedStyle(t.parentElement.previousElementSibling.querySelector('.tabs'));
+      const bs = [...t.querySelectorAll('button')].map(b => b.getBoundingClientRect());
+      return { box: cs.borderTopWidth === '0px' && cs.backgroundColor === 'rgba(0, 0, 0, 0)', framed: getComputedStyle(off).borderTopWidth === '1px',
+        chosen: getComputedStyle(on).backgroundColor !== getComputedStyle(off).backgroundColor, lighter: top.backgroundColor !== cs.backgroundColor,
+        oneLine: bs.every(b => Math.abs(b.top - bs[0].top) < 2), dot: !!t.querySelector('.tabn') }; }));
+    assert(subs.length === 2 && subs.every(x => x.box && x.framed && x.chosen && x.lighter && x.oneLine && x.dot),
+      `${opts.viewport.width}px, le second niveau d’onglets, plus léger que le premier ` + JSON.stringify(subs));
     if (opts.hasTouch) {
       const cap = await q.evaluate(() => [...document.querySelectorAll('.photogrid > .has-tools')].filter(t => t.querySelector(':scope > .tile-caption') && t.querySelector(':scope > .tile-acts'))
         .map(t => Math.round(t.querySelector(':scope > .tile-acts').getBoundingClientRect().top - t.querySelector(':scope > .tile-caption').getBoundingClientRect().bottom)));
