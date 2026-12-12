@@ -214,6 +214,17 @@ async function tools(b, base) {
       const plus = await steps('.ct > .go-link.ct-tools'), arrow = await steps('.go-link:has(use[href$="#i-arrow-right"])');
       assert(plus === 'none' && arrow !== 'none', 'page vitrine, sous le pointeur la flèche d’un lien avance, le « + » d’un lien dans un titre reste en place ' + JSON.stringify([plus, arrow]));
     }
+    // a plain row that opens as a whole (8.33.0, « quand on clique sur la ligne, ce soit comme si on avait cliqué sur
+    // le nom »): its name in the row's ink, not underlined; a touch on its tag, its second line or its empty end lands on
+    // the name's link, one on its icon on the icon
+    const whole = await q.evaluate(() => [...document.querySelectorAll('ul.rows[data-whole] > li.is-link')].filter(li => li.getBoundingClientRect().height).map(li => {
+      li.scrollIntoView({ block: 'center' });
+      const name = li.querySelector('.row-title > a'), at = (x, y) => document.elementFromPoint(x, y), r = li.getBoundingClientRect(), mid = el => { const b = el.getBoundingClientRect(); return at(b.left + b.width / 2, b.top + b.height / 2); };
+      const icon = li.querySelector(':scope > .icon-link'), ib = icon.getBoundingClientRect();
+      return { line: getComputedStyle(name).textDecorationLine, tag: mid(li.querySelector('.tag')) === name, small: mid(li.querySelector('small')) === name,
+        end: at(ib.left - 12, r.top + r.height / 2) === name, icon: icon.contains(mid(icon)) }; }));
+    assert(whole.length === 4 && whole.every(w => w.line === 'none' && w.tag && w.small && w.end && w.icon),
+      `${opts.viewport.width}px, une ligne qui s’ouvre en entier par le lien de son nom, son icône à part ` + JSON.stringify(whole));
     if (opts.hasTouch) {
       const cap = await q.evaluate(() => [...document.querySelectorAll('.photogrid > .has-tools')].filter(t => t.querySelector(':scope > .tile-caption') && t.querySelector(':scope > .tile-acts'))
         .map(t => Math.round(t.querySelector(':scope > .tile-acts').getBoundingClientRect().top - t.querySelector(':scope > .tile-caption').getBoundingClientRect().bottom)));

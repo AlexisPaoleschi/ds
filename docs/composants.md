@@ -83,6 +83,7 @@ puis une petite ligne pour la période ou le détail. Le chiffre tient sur une l
 * Le chiffre d’une case tient sur une ligne, jamais coupé au milieu (« 57 / 900 »). Trop long, ds le rapetisse jusqu’à 11px, jamais en dessous, puis le passe à la ligne, dans toutes les cases depuis 8.7.2 (`ds.fitFigures` ; `.tiles.is-shrink` ne change plus rien).
 * Sur un téléphone, deux cases par rangée : la dernière seule prend toute la rangée (8.7.2).
 * Les règles du tableau sont dans `ds.css`, pour les listes de Selecta ; son tri et son choix restent dans `ds-tools.js`.
+* Une ligne qui s'ouvre (`ul.rows > li.is-link`) et dont le nom est un lien (`.row-title > a`) s'ouvre en entier par ce lien : un clic n'importe où sur elle est un clic sur le nom, une autre icône, un bouton ou un pli restent au-dessus. Le nom garde l'encre de la ligne, sans trait dessous. En cartes (`.is-cards`) depuis toujours, dans une liste simple depuis 8.33.0 ; une étiquette se pose juste après le nom (`.row-title > .tag`).
 
 ## Les pièces publiques et les pages
 

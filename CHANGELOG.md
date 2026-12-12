@@ -1,5 +1,14 @@
 # Changelog
 
+## 8.33.0 · 12 décembre 2026
+
+Une ligne d'une liste simple s'ouvre en entier par le lien de son nom, comme une ligne en cartes.
+
+- `ul.rows > li.is-link` dont le nom est un lien (`.row-title > a`) : le lien couvre la ligne, un clic ou un toucher n'importe où sur elle (son étiquette, sa seconde ligne, son bout vide) est un clic sur le nom ; une autre icône, un bouton ou un pli restent au-dessus. C'était déjà ainsi pour une ligne en cartes (`.is-cards`).
+- La vitrine des listes montre deux fiches ainsi ; `checks/showcase.js` vérifie, sur un ordinateur et sur un téléphone, qu'un toucher sur l'étiquette, la seconde ligne ou le bout vide tombe sur le nom, et sur l'icône sur l'icône.
+
+Ce que chaque appli change en prenant la version : rien ; une ligne qui s'ouvre et dont le nom est un lien (l'Annuaire de Studio, les dépenses de l'outil des workshops) s'ouvre par ce lien partout sur elle.
+
 ## 8.32.0 · 10 décembre 2026
 
 Une synchro qui fait plusieurs choses ne répète plus son rythme : chaque ligne dit le sien, et a son réglage.
