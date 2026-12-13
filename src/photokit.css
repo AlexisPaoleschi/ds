@@ -137,6 +137,11 @@
   .viewer-sites, .viewer-acts { display: flex; gap: var(--s-12); margin: calc(-1 * var(--s-4)); padding: var(--s-4); overflow-x: auto; overscroll-behavior-x: contain;
     scrollbar-width: none; scroll-padding-inline: var(--links-fade); }
   .viewer-sites > *, .viewer-acts > * { flex: none; }
+  /* no action: the end link at the right of the posts' line, which scrolls in the room left, rather than alone on a line
+     left empty (Studio, 9.0.6) */
+  .viewer-links:has(> .viewer-sites + .viewer-acts > .is-end:first-child) { flex-direction: row; }
+  .viewer-links:has(> .viewer-sites + .viewer-acts > .is-end:first-child) > .viewer-sites { flex: 1; }
+  .viewer-links:has(> .viewer-sites + .viewer-acts > .is-end:first-child) > .viewer-acts { flex: none; }
   :is(.viewer-sites, .viewer-acts)::-webkit-scrollbar { display: none; }
   .viewer-links .viewer-site-logo { display: block; }
   .viewer-links .go-link:has(> .viewer-site-logo) { position: relative; }

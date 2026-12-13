@@ -619,8 +619,9 @@ function stylesheets() {
     const out = {}, links = ['X · 10 juil.', 'Instagram · 9 juil.', 'Bluesky · 9 juil.'].map((t, k) => ({ href: 'https://example.com/c/' + k, out: true, text: t })).concat({ href: '#chiffres', text: 'Ses chiffres (3)' });
     const v = ds.viewer(null, [{ src: '/photo/31.svg?w=1200&h=800', caption: 'Une ligne' },
       { src: '/photo/32.svg?w=800&h=1200', caption: 'Trois posts', links, actions: [{ text: 'Ne plus signaler' }, { text: 'C’est voulu' }] },
-      { src: '/photo/37.svg?w=1200&h=800', caption: 'Quatre posts', links: links.slice(0, 3).concat({ href: 'https://example.com/c/3', out: true, text: 'Patreon · 3 mars' }, { href: '#chiffres', text: 'Ses chiffres (4)', end: true }), actions: [{ text: 'Ne plus signaler' }] }]);
-    await ready(); out.one = gap(); v.next(); await ready(); out.links = gap(); v.prev(); await ready(); out.back = gap(); v.next(); await ready(); v.next(); await ready(); out.end = gap(); v.close();
+      { src: '/photo/37.svg?w=1200&h=800', caption: 'Quatre posts', links: links.slice(0, 3).concat({ href: 'https://example.com/c/3', out: true, text: 'Patreon · 3 mars' }, { href: '#chiffres', text: 'Ses chiffres (4)', end: true }), actions: [{ text: 'Ne plus signaler' }] },
+      { src: '/photo/36.svg?w=800&h=1200', caption: 'Deux posts', links: [['patreon', '8 mai'], ['xlogo', '11 déc.']].map(([icon, text], k) => ({ href: 'https://example.com/d/' + k, out: true, icon, text })).concat({ href: '#chiffres', text: 'Ses chiffres (2)', end: true }) }]);
+    await ready(); out.one = gap(); v.next(); await ready(); out.links = gap(); v.prev(); await ready(); out.back = gap(); v.next(); await ready(); v.next(); await ready(); out.end = gap(); v.next(); await ready(); out.alone = gap(); v.close();
     const el = document.createElement('div');
     el.className = 'viewer';
     el.hidden = true;
@@ -646,7 +647,26 @@ function stylesheets() {
       ds.viewer.close();
       return out;
     };
-    return { end: await look(true), plain: await look(undefined) };
+    // no action: the end link at the right of the posts' line, which scrolls in the room left (Studio, 9.0.6)
+    const alone = async (n, end) => {
+      const sites = [['patreon', '8 mai'], ['xlogo', '11 déc.'], ['bsky', '12 avr.'], ['ig', '9 juil.'], ['threads', '2 sept.']].slice(0, n).map(([icon, text], k) => ({ href: 'https://example.com/a/' + k, out: true, icon, text }));
+      ds.viewer(null, [{ src: '/photo/38.svg?w=1200&h=800', caption: n + ' posts', links: sites.concat({ href: '#chiffres', text: 'Ses chiffres (' + n + ')', end }) }, { src: '/photo/39.svg?w=800&h=1200' }]);
+      await document.fonts.ready;
+      const frames = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      await frames();
+      const v = document.querySelector('.viewer.is-open'), r = e => e.getBoundingClientRect(), links = v.querySelector('.viewer-links'), box = r(links);
+      const all = [...links.querySelectorAll('a, button')], fig = all.find(x => /Ses chiffres/.test(x.textContent)), row = links.querySelector('.viewer-sites'), last = all.filter(x => x.target).pop();
+      const pad = parseFloat(getComputedStyle(row).paddingRight) || 0, more = () => ['left', 'right'].map(k => row.classList.contains('has-more-' + k)).join();
+      const out = { lines: new Set(all.map(x => Math.round(r(x).top))).size, top: Math.round(r(fig).top - r(all[0]).top), right: Math.round(box.right - r(fig).right),
+        left: Math.round(r(all[0]).left - box.left), room: Math.round(r(fig).left - (r(row).right - pad)), more: more() };
+      row.scrollLeft = row.scrollWidth;
+      await frames();
+      out.scrolled = more();
+      out.last = Math.round(r(row).right - pad - r(last).right);
+      ds.viewer.close();
+      return out;
+    };
+    return { end: await look(true), plain: await look(undefined), two: await alone(2, true), five: await alone(5, true), bare: await alone(2, undefined) };
   });
   // « Retirer » in the middle of each tile was in the way of the finger that opens it (Studio, 9.0.5): a cross in the
   // corner that never opens the viewer; where the photo was posted as logos, no text, no veil, opening it as the rest
@@ -825,10 +845,16 @@ function stylesheets() {
     'à 390px, un lien end: true au bord droit de la seconde ligne, les actions à gauche ; sans lui, rien ne bouge ' + JSON.stringify(cp));
   assert(cd.end.order === cp.end.order && cd.end.lines === 1 && cd.end.same && cd.end.right === 0 && cd.end.after === 12 && cd.end.apart > 12 && cd.plain.lines === 1 && cd.plain.after > 12,
     'à 1280px, un lien end: true dans le coin en bas à droite, sur la ligne des posts et de l’action qui les suit ; sans lui, rien ne bouge ' + JSON.stringify(cd));
+  assert(cp.two.lines === 1 && cp.two.top === 0 && cp.two.right === 0 && cp.two.left === 0 && cp.two.room === 12
+    && cp.five.lines === 1 && cp.five.top === 0 && cp.five.right === 0 && cp.five.left === 0 && cp.five.room === 12 && cp.five.more === 'false,true' && cp.five.scrolled === 'true,false' && cp.five.last === 0
+    && cp.bare.lines === 2,
+    'à 390px, sans action, le lien end: true au bord droit de la ligne des posts, qui défilent dans la place qui reste avec leurs fondus ; sans lui, deux lignes comme avant (Studio, 9.0.6) ' + JSON.stringify([cp.two, cp.five, cp.bare]));
+  assert(cd.two.lines === 1 && cd.two.right === 0 && cd.five.lines === 1 && cd.five.right === 0 && cd.bare.lines === 1,
+    'à 1280px, sans action, rien ne change : une ligne, le lien end: true dans le coin ' + JSON.stringify([cd.two, cd.five, cd.bare]));
   assert(CO.every(c => c.end.titles === 'Le post 1,Le post 2,Le post 3,Le post 4'), 'ds.viewer : le title d’un lien s’affiche sous le pointeur (9.0.5) ' + JSON.stringify(CO.map(c => c.end.titles)));
-  assert(SC.every(d => ['one', 'links', 'back', 'end', 'five', 'fiveNext'].every(k => Math.abs(d[k].prev) <= 1 && Math.abs(d[k].next) <= 1)) && SC.every(d => d.five.bar >= d.one.bar + 50)
-    && SC[0].links.bar > SC[0].one.bar && SC[0].links.photo < SC[0].one.photo,
-    'ds.viewer, à 390px et à 1280px : les flèches au milieu de la photo et non de l’écran, sous une barre d’une ligne, de liens et d’actions (un lien au bout aussi), ou de cinq lignes ; elles la suivent quand elle change ' + JSON.stringify(SC));
+  assert(SC.every(d => ['one', 'links', 'back', 'end', 'alone', 'five', 'fiveNext'].every(k => Math.abs(d[k].prev) <= 1 && Math.abs(d[k].next) <= 1)) && SC.every(d => d.five.bar >= d.one.bar + 50)
+    && SC[0].links.bar > SC[0].one.bar && SC[0].links.photo < SC[0].one.photo && SC[0].alone.bar < SC[0].end.bar,
+    'ds.viewer, à 390px et à 1280px : les flèches au milieu de la photo et non de l’écran, sous une barre d’une ligne, de liens et d’actions (un lien au bout aussi, avec ou sans action), ou de cinq lignes ; elles la suivent quand elle change ; sans action, la barre a une ligne de moins à 390px ' + JSON.stringify(SC));
   assert(SB.every(d => d.placeholder && d.open.length === 1 && d.next.length === 1 && d.next[0] === d.open[0] && d.tall.length === 1),
     'ds.viewer, à 390px et à 1280px : la vignette en attendant tient la boîte de la photo, qui ne bouge pas quand la grande arrive, lente ; la suivante, de même forme, à la même place malgré sa longue légende et sans liens ; une photo haute ne bouge pas non plus ' + JSON.stringify(SB));
   assert(SD.every(d => d.inside && d.apart && d.photos === 1 && d.tall === 1 && d.font && d.texts === '12 déc. | 1er sept. | 24 août/2025 | 1er nov./2024 | 12 sept. | 21 juil./2025 | 1er févr./2024'),

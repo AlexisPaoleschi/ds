@@ -1,5 +1,26 @@
 # Changelog
 
+## 9.0.6 · 13 décembre 2026
+
+La barre de la visionneuse sur un téléphone, demandée par Alexis.
+
+- Sur un téléphone, un lien `end: true` sans action ni autre page à côté de lui (« Ses chiffres (2) → » sous deux posts) était seul au bord droit d'une seconde ligne, et la laissait vide à sa gauche. Il est désormais au bord droit de la ligne des posts : les posts à gauche, qui défilent de côté dans la place qui reste quand ils ne la tiennent pas, avec leurs fondus ; le lien fixe, toujours entier. La barre perd une ligne (111px de haut au lieu de 163 à 390px), et la photo gagne 52px de place, toujours au milieu des flèches.
+  - À 390px en Atelier, deux posts datés « 8 mai » et « 11 déc. » et « Ses chiffres (2) → » demandent 396px pour 358 : la seconde pastille passe en partie sous le fondu, et défile.
+  - Avec une action (« Ne plus signaler ») ou une page, rien ne change : les posts sur la première ligne, les actions à gauche de la seconde et le lien à son bord droit, comme en 9.0.5.
+  - Sur un ordinateur, et dans une visionneuse sans lien `end`, rien ne change.
+- La vitrine met « Ses chiffres » au bout de la barre sur la photo postée trois fois, qui n'a pas d'action.
+- `checks/photo.js` mesure, à 390px, sans action, avec deux puis cinq posts : le lien au bord droit de la ligne des posts, à la même hauteur, une seule ligne de liens, 12px entre lui et les posts ; avec cinq, les posts qui défilent et se fondent du côté où il en reste, le dernier entier une fois au bout. Avec une action ou sans lien `end`, deux lignes comme avant ; à 1280px, une ligne. Les flèches restent au milieu de la photo sous cette barre plus basse. Ces mesures échouent avec 9.0.5.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 9.0.6 …`.
+
+**Studio**
+- Rien à changer : ses liens « Ses chiffres » ont déjà `end: true` (9.0.5). Une photo sans « Ne plus signaler » a désormais une ligne de moins sur un téléphone.
+
+**Selecta**, **Bank**, **l'outil des workshops**, **le site**
+- Rien à changer.
+
 ## 9.0.5 · 13 décembre 2026
 
 La barre de la visionneuse, les photos qu'elle montrait à la taille de leur vignette, et les cases d'une grille de photos, demandés par Alexis.

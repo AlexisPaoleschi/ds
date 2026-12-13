@@ -95,10 +95,10 @@
       }
       if (i === 5) {
         it.caption = "Saly, le soir · trois fois";
-        // on a phone each post's logo stands for its site's name
+        // on a phone each post's logo stands for its site's name; with no action, its figures on the posts' line
         it.links = [{ href: "https://example.com/x/saly-6", out: true, icon: "i-xlogo", label: "X", text: "12 juil." },
           { href: "https://example.com/ig/saly-6", out: true, icon: "i-ig", label: "Instagram", text: "11 juil." },
-          { href: "https://example.com/bsky/saly-6", out: true, icon: "i-bsky", label: "Bluesky", text: "11 juil." }, { href: "#posts-demo-" + theme, text: "Ses chiffres" }];
+          { href: "https://example.com/bsky/saly-6", out: true, icon: "i-bsky", label: "Bluesky", text: "11 juil." }, { href: "#posts-demo-" + theme, text: "Ses chiffres", end: true }];
       }
       return i === 3 ? function () { return new Promise(function (ok) { setTimeout(function () { ok(it); }, 1000); }); } : it;
     });
