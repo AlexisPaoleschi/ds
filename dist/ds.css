@@ -2598,6 +2598,8 @@
 /* links at a block's foot, one under the other (8.6.0: Studio's « Tout voir, 70 posts », then « Voir le détail », ran
    into each other on a line): <div class="go-links"><button class="go-link">…</button><a class="go-link">…</a></div> */
   .go-links { display: flex; flex-direction: column; align-items: flex-start; margin-top: var(--s-6); }
+  /* under a centred line, centred too (9.0.0: Bank's « 3 opérations à classer → » under the month's line) */
+  .go-links.is-center { align-items: center; text-align: center; }
 /* The way out to another site (8.23.0, the workshop tool's page in Notion): <a class="out-link" href target="_blank"
    rel="noopener">Notion · fiche du workshop ↗</a>, its site, a middle dot, what it opens, then ↗ (→ for a page of the
    app). The link of a settings page's connection (.conn a, « Render · variables ↗ »), outside it: in the accent, in the
