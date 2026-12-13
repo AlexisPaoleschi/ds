@@ -412,5 +412,23 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     'ds.notifications: the phone, a line per kind with its level and its switch, a threshold, the last sent, the test; two columns', r);
 
   assert(errors.length === 0, 'no error in the page', errors);
+
+  // a wide table's names kept in sight (.tbl.is-held, 9.0.0), on the showcase on a phone: scrolled sideways, its first
+  // column stays at the left on the card's ground, the others pass under it
+  const hp = await b.newPage({ viewport: { width: 375, height: 800 }, isMobile: true, hasTouch: true });
+  await hp.goto(base + '/index.html');
+  r = await hp.evaluate(() => {
+    const t = document.querySelector('[data-studio="held"]'), wrap = t.parentNode, card = t.closest('.card');
+    const cells = () => [...t.querySelectorAll('tbody tr:first-child > td')].slice(0, 2).map(c => Math.round(c.getBoundingClientRect().left));
+    t.scrollIntoView();
+    const before = cells(), wide = wrap.scrollWidth > wrap.clientWidth;
+    wrap.scrollLeft = 120;
+    const after = cells(), name = t.querySelector('tbody td:first-child'), head = t.querySelector('thead th:first-child');
+    const hit = document.elementFromPoint(name.getBoundingClientRect().left + 4, name.getBoundingClientRect().top + 4);
+    return { wide, held: after[0] === before[0], moved: before[1] - after[1], ground: getComputedStyle(name).backgroundColor === getComputedStyle(card).backgroundColor,
+      head: getComputedStyle(head).position, top: name.contains(hit) || hit === name };
+  });
+  assert(r.wide && r.held && r.moved === 120 && r.ground && r.head === 'sticky' && r.top, '.tbl.is-held: on a phone, the names stay at the left on the card’s ground while the figures scroll under them', r);
+  await hp.close();
   await b.close(); server.close();
 })();

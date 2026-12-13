@@ -1885,6 +1885,12 @@
   /* a cell's note under its figure, in the same mono as its figure (« 3j » over « prévu 28 nov. ») */
   .tbl.is-dense small.cell-note { font-family: var(--mono); }
   .tbl.is-dense td.tbl-name { color: var(--ink); font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  /* the names kept in sight while a wide table scrolls sideways (9.0.0, Studio's people on a phone): its first column held
+     on the left, on the card's ground, so that the figures pass under it */
+  .tbl.is-held:not(.is-cards) tr > :first-child { position: sticky; left: 0; z-index: var(--z-raise); background: var(--card-bg); }
+  .tbl-wrap.is-card .tbl.is-held:not(.is-cards) th:first-child { background: var(--band); }
+  @media (hover: hover) { .tbl.is-held:not(.is-cards) tbody tr:not(.tbl-group):hover > :first-child { background: linear-gradient(var(--row-lit), var(--row-lit)), var(--card-bg); } }
+  .tbl.is-held:not(.is-cards) tbody tr.is-selected > :first-child { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--card-bg); }
   /* money in and money out, what is fresh and what is late */
   .tbl .is-good { color: var(--good); }
   .tbl .is-bad { color: var(--bad); }
