@@ -41,10 +41,32 @@
     }).join("");
     // a showcase column is narrower than a page: a smaller first size keeps two columns on a phone
     ds.photogrid(grid, { sizes: [120, 140, 190, 240, 300], size: 120, key: "ds-demo-zoom-" + theme, slider: col.querySelector('[data-photo="zoom"]') });
-    var seen = col.querySelector('[data-photo="seen"]'), items = [0, 1, 2, 3, 4, 5].map(function (i) {
+    var seen = col.querySelector('[data-photo="seen"]');
+    // the app saves, then tells the viewer what changed on the photo it shows
+    function wanted(base) {
+      return { text: "C’est voulu", icon: "check", onClick: function (i, it, v) {
+        seen.textContent = "Doublon voulu, photo " + (i + 1) + ".";
+        v.update({ caption: base + " · voulu", actions: [{ text: "Plus voulu", icon: "undo", onClick: function (j) {
+          seen.textContent = "Doublon plus voulu, photo " + (j + 1) + ".";
+          v.update({ caption: base, actions: [wanted(base)] });
+        } }] });
+      } };
+    }
+    var items = [0, 1, 2, 3, 4, 5].map(function (i) {
       var it = { src: scene(20 + i, 1500, i % 3 === 1 ? 2000 : 1000), alt: "Sénégal 2027, photo " + (i + 1), caption: i % 2 ? "" : "Saly, la lagune · jour " + (i / 2 + 1) };
       if (i === 0) it.links = [{ href: "https://example.com/p/saly-1", out: true }, { href: "#photokit-demo-" + theme, text: "Recevoir des photos" }];
       if (i === 2) it.link = { href: "https://example.com/p/saly-3" };
+      // a duplicate: the same photo posted twice, its figures, and the action that says it is wanted
+      if (i === 4) {
+        it.links = [{ href: "https://example.com/x/saly-5", out: true, text: "X · 10 juil." }, { href: "https://example.com/ig/saly-5", out: true, text: "Instagram · 9 juil." },
+          { href: "#posts-demo-" + theme, text: "Ses chiffres" }];
+        it.actions = [wanted(it.caption)];
+      }
+      if (i === 5) {
+        it.caption = "Saly, le soir · trois fois";
+        it.links = [{ href: "https://example.com/x/saly-6", out: true, text: "X · 12 juil." }, { href: "https://example.com/ig/saly-6", out: true, text: "Instagram · 11 juil." },
+          { href: "https://example.com/bsky/saly-6", out: true, text: "Bluesky · 11 juil." }, { href: "#posts-demo-" + theme, text: "Ses chiffres" }];
+      }
       return i === 3 ? function () { return new Promise(function (ok) { setTimeout(function () { ok(it); }, 1000); }); } : it;
     });
     var POSTS = [["Le col au matin, dans la brume avant le lever du soleil", "25 nov. · Léa Martin", 5, false, [2314, 79, 55, 14600], 2.1],

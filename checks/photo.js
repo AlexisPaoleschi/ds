@@ -332,8 +332,8 @@ function stylesheets() {
 
   const show = await ctx2();
   async function ctx2() { const c = await b.newContext({ viewport: { width: 1280, height: 900 } }); const pg = await c.newPage(); watch(pg);
-    await pg.goto(base + '/index.html?theme=both'); await pg.waitForFunction(() => document.querySelector('.thumb-strip')); return pg; }
-  const st = await show.evaluate(() => { const s = document.querySelector('.thumb-strip'), li = [...s.children], r = e => e.getBoundingClientRect();
+    await pg.goto(base + '/index.html?theme=both'); await pg.waitForFunction(() => document.querySelector('[data-photo="strip"] .thumb-strip')); return pg; }
+  const st = await show.evaluate(() => { const s = document.querySelector('[data-photo="strip"] .thumb-strip'), li = [...s.children], r = e => e.getBoundingClientRect();
     const ph = li[1].querySelector('.thumb-strip-photo'), tone = el => getComputedStyle(el.querySelector('.thumb-strip-photo'), '::after').backgroundColor;
     return { n: li.length, ratio: Math.round(r(ph).height / r(ph).width * 100) / 100, fig: li[1].querySelector('.thumb-strip-fig').textContent,
       best: li[1].classList.contains('is-best') && getComputedStyle(ph).borderColor === getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || getComputedStyle(ph).boxShadow !== 'none',
@@ -343,10 +343,10 @@ function stylesheets() {
     const t = [...ul.querySelectorAll('.thumb-strip > li')]; const out = { tops: t.map(x => Math.round(x.getBoundingClientRect().top)), rules: t.map(x => getComputedStyle(x).borderTopWidth) };
     ul.remove(); return out; });
   assert(new Set(inRow.tops).size === 1 && inRow.rules.every(w => w === '0px'), 'ds.viewer.strip dans une ligne de liste : ses vignettes côte à côte, au même haut, sans trait ' + JSON.stringify(inRow));
-  const lk = () => show.evaluate(() => { const v = document.querySelector('.viewer.is-open'), l = v && v.querySelector('.viewer-links'), n = v && v.querySelector('.viewer-name'), mid = e => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; };
-    return v ? { hidden: l.hidden, count: v.querySelector('.viewer-count').textContent, line: Math.abs(mid(l) - mid(n)) < 8,
-      a: [...l.children].map(a => [a.className, a.textContent, a.getAttribute('href'), a.target, a.rel, (a.querySelector('svg.ico use') || { getAttribute: () => null }).getAttribute('href')]),
-      look: [...l.children].map(a => { const s = getComputedStyle(a), i = a.querySelector('svg.ico'); return [s.color, s.font, s.textTransform, s.letterSpacing, s.textShadow, i && getComputedStyle(i).width].join(' | '); }) } : null; });
+  const lk = () => show.evaluate(() => { const v = document.querySelector('.viewer.is-open'), l = v && v.querySelector('.viewer-links'), n = v && v.querySelector('.viewer-name');
+    return v ? { hidden: l.hidden, count: v.querySelector('.viewer-count').textContent, under: l.getBoundingClientRect().top >= n.getBoundingClientRect().bottom, bar: Math.round(v.querySelector('.viewer-bar').getBoundingClientRect().height),
+      a: [...l.querySelectorAll('a, button')].map(a => [a.className, a.textContent, a.getAttribute('href'), a.target, a.rel, (a.querySelector('svg.ico use') || { getAttribute: () => null }).getAttribute('href')]),
+      look: [...l.querySelectorAll('a, button')].map(a => { const s = getComputedStyle(a), i = a.querySelector('svg.ico'); return [s.color, s.font, s.textTransform, s.letterSpacing, i && getComputedStyle(i).width].join(' | '); }) } : null; });
   await show.click('#theme-atelier [data-photo="open"]');
   await show.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-links a'));
   const L1 = await lk();
@@ -358,13 +358,13 @@ function stylesheets() {
   await show.keyboard.press('ArrowLeft');
   const L4 = await lk();
   await show.keyboard.press('ArrowLeft');
-  assert(JSON.stringify(L1.a) === JSON.stringify([['go-link', 'Voir le post', 'https://example.com/p/saly-1', '_blank', 'noopener', '#i-external'], ['go-link', 'Recevoir des photos', '#photokit-demo-atelier', '', '', '#i-arrow-right']]) && L1.line && !L1.hidden,
-    'ds.viewer : le lien du post (nouvel onglet) et une page de l’appli après la légende, sur sa ligne ' + JSON.stringify(L1));
-  // « Les deux liens ne se ressemblent pas » (Studio, 9.0.1)
-  assert(L1.look.length === 2 && L1.look[0] === L1.look[1] && /^rgb\(255, 255, 255\) /.test(L1.look[0]) && !/ \| none \| /.test(L1.look[0]),
-    'ds.viewer : ses deux liens dessinés pareil, même rôle, en blanc sur la photo, avec leur ombre et chacun sa flèche ' + JSON.stringify(L1.look));
-  assert(L2.hidden && !L2.a.length && L3.a.length === 1 && L3.a[0][2] === 'https://example.com/p/saly-3' && L3.a[0][1] === 'Voir le post' && L4.count === '2 / 6',
-    'ds.viewer : les liens changent avec la photo, cachés sans lien ; link seul est le post ; depuis un lien, ← tourne encore la photo ' + JSON.stringify([L2, L3, L4.count]));
+  assert(JSON.stringify(L1.a) === JSON.stringify([['go-link', 'Voir le post', 'https://example.com/p/saly-1', '_blank', 'noopener', '#i-external'], ['go-link', 'Recevoir des photos', '#photokit-demo-atelier', '', '', '#i-arrow-right']]) && L1.under && !L1.hidden,
+    'ds.viewer : le lien du post (nouvel onglet) et une page de l’appli sur leur ligne, sous la légende ' + JSON.stringify(L1));
+  // « Les deux liens ne se ressemblent pas » (Studio, 9.0.1) ; en or, comme tout go-link (9.0.2)
+  assert(L1.look.length === 2 && L1.look[0] === L1.look[1] && /^rgb\(201, 169, 97\) /.test(L1.look[0]) && !/ \| null$/.test(L1.look[0]),
+    'ds.viewer : ses deux liens du même rôle, en or, chacun sa flèche ' + JSON.stringify(L1.look));
+  assert(!L2.hidden && !L2.a.length && L2.bar === L1.bar && L3.a.length === 1 && L3.a[0][2] === 'https://example.com/p/saly-3' && L3.a[0][1] === 'Voir le post' && L4.count === '2 / 6',
+    'ds.viewer : les liens changent avec la photo ; sans lien, leur ligne reste vide et la barre garde sa hauteur ; link seul est le post ; depuis un lien, ← tourne encore la photo ' + JSON.stringify([L1.bar, L2, L3, L4.count]));
   await show.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-links .go-link:not([target])'));
   await show.click('.viewer.is-open .viewer-links .go-link:not([target])');
   await show.waitForFunction(() => !document.querySelector('.viewer.is-open'), null, { timeout: 3000 }).catch(() => {}); await still(show);
@@ -386,8 +386,54 @@ function stylesheets() {
   await show.keyboard.press('Escape');
   const L8 = await show.evaluate(() => { ds.viewer(null, [{ src: '/photo/8.svg?w=600&h=400', links: [{ href: 'http://example.com/p', out: true }, { href: 'javascript:alert(1)' }, { href: 'https://a.example/1', out: true }, { href: '/b' }, { href: '/c' }] }]);
     const a = [...document.querySelectorAll('.viewer.is-open .viewer-links a')].map(x => x.getAttribute('href')); ds.viewer.close(); return a; });
-  assert(L6.a[0][2] === 'https://example.com/p/aube' && L7.a[0][2] === 'https://example.com/p/post-1' && JSON.stringify(L8) === JSON.stringify(['https://a.example/1', '/b']),
-    'ds.viewer : les liens d’une grille (data-links) et d’un post (ds.viewer.thumb) ; deux au plus, le post seulement en https, aucun javascript: ' + JSON.stringify([L6.a, L7.a, L8]));
+  assert(L6.a[0][2] === 'https://example.com/p/aube' && L7.a[0][2] === 'https://example.com/p/post-1' && JSON.stringify(L8) === JSON.stringify(['https://a.example/1', '/b', '/c']),
+    'ds.viewer : les liens d’une grille (data-links) et d’un post (ds.viewer.thumb) ; tous gardés (9.0.2), le post seulement en https, aucun javascript: ' + JSON.stringify([L6.a, L7.a, L8]));
+  // the bottom of 9.0.2: the count facing the cross, a post's other sites framed in gold, an action that leaves the viewer open
+  for (const th of ['atelier', 'vitrine']) {
+    await show.click(`#theme-${th} [data-photo="open"]`);
+    await show.waitForFunction(() => document.querySelector('.viewer.is-open'));
+    for (let k = 0; k < 4; k++) await show.keyboard.press('ArrowRight');
+    await show.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-links button.go-link'));
+    const act = () => show.evaluate(th => { const v = document.querySelector('.viewer.is-open');
+      return v ? { count: v.querySelector('.viewer-count').textContent, caption: v.querySelector('.viewer-name').textContent, hash: location.hash,
+        acts: [...v.querySelectorAll('.viewer-links button.go-link')].map(b => [b.type, b.textContent, (b.querySelector('svg.ico use') || { getAttribute: () => null }).getAttribute('href')]),
+        links: v.querySelectorAll('.viewer-links a').length, focus: v.contains(document.activeElement) ? document.activeElement.tagName : 'out',
+        said: document.querySelector(`#theme-${th} [data-photo="seen"]`).textContent } : { closed: true }; }, th);
+    const A0 = await act();
+    await show.click('.viewer.is-open .viewer-links button.go-link');
+    const A1 = await act();
+    await show.keyboard.press('ArrowRight');
+    await show.keyboard.press('ArrowLeft');
+    await show.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-links button.go-link'));
+    const A2 = await act();
+    await show.click('.viewer.is-open .viewer-links button.go-link');
+    const A3 = await act();
+    assert(A0.count === '5 / 6' && JSON.stringify(A0.acts) === '[["button","C’est voulu","#i-check"]]' && A0.links === 3
+      && A1.count === '5 / 6' && A1.hash === A0.hash && A1.caption === A0.caption + ' · voulu' && JSON.stringify(A1.acts) === '[["button","Plus voulu","#i-undo"]]' && A1.links === 3 && A1.focus === 'BUTTON' && A1.said === 'Doublon voulu, photo 5.'
+      && A2.caption === A1.caption && A2.acts[0][1] === 'Plus voulu' && A3.caption === A0.caption && A3.acts[0][1] === 'C’est voulu',
+      `ds.viewer (${th}) : une action est un bouton doré qui ne ferme rien ni ne change de page ; l’appli met à jour la légende et les actions de la photo (update), gardées en revenant dessus, le curseur sur le bouton ` + JSON.stringify([A0, A1, A2, A3]));
+    await show.keyboard.press('ArrowRight');
+    await show.waitForFunction(() => document.querySelectorAll('.viewer.is-open .viewer-links > a[target]').length === 3);
+    await still(show);
+    const D = await show.evaluate(() => {
+      const v = document.querySelector('.viewer.is-open'), r = e => e.getBoundingClientRect(), x = r(v.querySelector('.viewer-close')), c = r(v.querySelector('.viewer-count')), i = r(v.querySelector('.viewer-stage img:not(.viewer-peek)'));
+      const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+      const lum = ([R, G, B]) => [R, G, B].map(u => { u /= 255; return u <= 0.03928 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4); }).reduce((t, u, k) => t + u * [0.2126, 0.7152, 0.0722][k], 0);
+      const ratio = (f, g) => { const [h, l] = [lum(f), lum(g)].sort((m, n) => n - m); return (h + 0.05) / (l + 0.05); };
+      // the page's ground under the veil: the lightest the bar's can be, its own shade only darkens it
+      const probe = document.createElement('div'); probe.style.background = 'var(--bg)'; v.appendChild(probe);
+      const page = rgb(getComputedStyle(probe).backgroundColor); probe.remove();
+      const veil = rgb(getComputedStyle(v.querySelector('.viewer-veil')).backgroundColor), a = veil.length > 3 ? veil[3] : 1, ground = [0, 1, 2].map(k => veil[k] * a + page[k] * (1 - a));
+      const links = [...v.querySelectorAll('.viewer-links a, .viewer-links button')], site = v.querySelector('.viewer-links > a[target]');
+      return { count: v.querySelector('.viewer-count').textContent, line: Math.abs(c.top - x.top) < 1 && Math.abs(c.height - x.height) < 1, left: Math.round(c.left), above: c.bottom <= i.top,
+        sites: [...v.querySelectorAll('.viewer-links > a[target]')].map(a => a.textContent).join(' | '), kinds: links.map(a => a.tagName + (a.target ? '↗' : '')).join(' '),
+        frame: getComputedStyle(site).borderTopColor === getComputedStyle(site).color && getComputedStyle(site).borderTopStyle === 'solid', high: links.every(a => r(a).height >= 44),
+        gold: Math.round(ratio(rgb(getComputedStyle(links[0]).color), ground) * 10) / 10, white: getComputedStyle(v.querySelector('.viewer-name')).color === 'rgb(255, 255, 255)', ground: ground.map(Math.round).join(',') };
+    });
+    assert(D.count === '6 / 6' && D.line && D.left === 24 && D.above && D.sites === 'X · 12 juil. | Instagram · 11 juil. | Bluesky · 11 juil.' && D.kinds === 'A↗ A↗ A↗ A' && D.frame && D.high && D.gold >= 4.5 && D.white,
+      `ds.viewer (${th}) : le compteur en haut à gauche, sur la ligne de la croix et aussi haut qu’elle, au-dessus d’une photo large ; les posts en pastilles bordées d’or, hautes d’un doigt ; l’or lisible sur le voile, la légende blanche ` + JSON.stringify(D));
+    await show.keyboard.press('Escape');
+  }
   // « Pk ça clignote » (Studio, 7.5.1)
   const again = await show.evaluate(async () => {
     const src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="gray"/></svg>');
@@ -412,7 +458,7 @@ function stylesheets() {
   assert(wide.length === 6 && wide.every(x => x.figsTop < x.nameBottom && x.lines === 1)
     && narrow.every(x => x.figsTop >= x.nameBottom && x.figsLeft === x.nameLeft && Math.abs(x.verdictTop - x.nameTop) <= 1 && x.lines <= 2) && narrow[0].lines === 2 && narrow[0].cut,
     'ul.rows.is-scored : sur un ordinateur une ligne ; sur un téléphone le nom à côté des photos (deux lignes au plus), les chiffres dessous, le verdict à droite, pour chaque ligne ' + JSON.stringify({ wide, narrow }));
-  await show.locator('.thumb-strip > li').nth(2).locator('button').click();
+  await show.locator('[data-photo="strip"] .thumb-strip > li').nth(2).locator('button').click();
   await show.waitForFunction(() => document.querySelector('.viewer.is-open'), null, { timeout: 3000 }).catch(() => {}); await still(show);
   const stOpen = await show.evaluate(() => { const v = document.querySelector('.viewer.is-open'); return v && v.querySelector('.viewer-count').textContent; });
   assert(st.n === 4 && Math.abs(st.ratio - 1.78) < 0.03 && st.fig.replace(/\s/g, '') === '1433' && st.best && new Set(st.tones).size === 3 && st.tones[0] === st.tones[3] && st.empty === 'SPAN' && st.video && stOpen === '3 / 3',
@@ -483,14 +529,97 @@ function stylesheets() {
   const pl2 = await cnt();
   await q.evaluate(() => ds.viewer.close());
   assert(pl.under && pl.inside && pl.side && pl2 === '2 / 2', 'sur téléphone, les liens d’une photo passent sous sa légende, côte à côte, dans l’écran ; le doigt tourne encore la photo ' + JSON.stringify([pl, pl2]));
-  await q.evaluate(() => ds.viewer(null, Array.apply(null, Array(60)).map((_, k) => ({ src: '/photo/7.svg?w=1000&h=2400', caption: 'FULL SERIES – Volcano with Les petits regards (60 photos)' })), { start: 11 }));
+  await q.evaluate(() => ds.viewer(null, Array.apply(null, Array(60)).map((_, k) => ({ src: '/photo/7.svg?w=1000&h=2400', caption: 'FULL SERIES – Volcano with Les petits regards and the whole crew at dawn (60 photos)' })), { start: 11 }));
   await still(q);
   const tall = await q.evaluate(() => { const x = document.querySelector('.viewer-close').getBoundingClientRect(), i = document.querySelector('.viewer-stage img:not(.viewer-peek)').getBoundingClientRect(),
-    c = document.querySelector('.viewer-count').getBoundingClientRect(), n = document.querySelector('.viewer-name'), cut = n.scrollWidth > n.clientWidth; ds.viewer.close();
-    return { cross: Math.round(x.bottom), top: Math.round(i.top), bottom: Math.round(i.bottom), count: Math.round(c.top), right: Math.round(c.right), screen: innerWidth, cut: cut }; });
-  assert(tall.cross <= tall.top && tall.bottom <= tall.count && tall.right <= tall.screen - 16 && tall.cut,
-    'sur téléphone, une photo haute commence sous la croix et finit au-dessus du compteur ; un long titre est coupé, le compteur reste entier ' + JSON.stringify(tall));
+    c = document.querySelector('.viewer-count').getBoundingClientRect(), n = document.querySelector('.viewer-name'), cut = n.scrollWidth > n.clientWidth, top = n.getBoundingClientRect().top; ds.viewer.close();
+    return { cross: Math.round(x.bottom), top: Math.round(i.top), bottom: Math.round(i.bottom), count: Math.round(c.bottom), name: Math.round(top), cut: cut }; });
+  assert(tall.cross <= tall.top && tall.count <= tall.top && tall.name - tall.bottom >= 40 && tall.cut,
+    'sur téléphone, une photo haute commence sous la croix et le compteur, et finit 40px au moins au-dessus de sa légende ; un long titre est coupé ' + JSON.stringify(tall));
   await phone.close();
+
+  // « 1er nov24 août 2025juil. 202… » (Studio, 9.0.2): dates of this year and of others under a strip's photos
+  const dates = page => page.evaluate(() => {
+    const days = ['2026-12-12', '2026-09-01', '2025-08-24', '2024-11-01', '2026-09-12', '2025-07-21', '2024-02-01'];
+    const s = ds.viewer.strip(days.map((d, k) => ({ thumb: '/photo/' + (60 + k) + '.svg?w=90&h=160', date: d })).concat([{ thumb: '/photo/69.svg?w=90&h=160', figure: '12 sept. 2024' }]));
+    s.style.maxWidth = innerWidth - 32 + 'px'; document.body.prepend(s);
+    const li = [...s.children], r = e => e.getBoundingClientRect();
+    const lines = f => { const g = document.createRange(); g.selectNodeContents(f); return [...g.getClientRects()]; };
+    const inside = li.every(l => { const b = r(l); return lines(l.querySelector('.thumb-strip-fig')).every(x => x.left >= b.left - 0.5 && x.right <= b.right + 0.5); });
+    const out = { inside, apart: li.every((l, k) => !k || r(li[k - 1].querySelector('.thumb-strip-fig')).right <= r(l.querySelector('.thumb-strip-fig')).left),
+      texts: li.slice(0, 7).map(l => [...l.querySelector('.thumb-strip-fig').children].map(x => x.textContent).join('/')).join(' | '),
+      photos: new Set(li.map(l => Math.round(r(l.querySelector('.thumb-strip-photo')).height))).size, tall: new Set(li.map(l => Math.round(r(l).height))).size,
+      font: getComputedStyle(li[0].querySelector('.thumb-strip-fig')).fontFamily === getComputedStyle(document.documentElement).getPropertyValue('--body').trim() || getComputedStyle(li[0].querySelector('.thumb-strip-fig')).fontFamily.indexOf('Mono') < 0 };
+    s.remove(); return out;
+  });
+  // « ça bouge sous mes yeux dans la visionneuse » (Studio, 9.0.2): the photo's box, from its thumbnail to the photo come late, then the next one
+  const steady = page => page.evaluate(async () => {
+    const img = () => document.querySelector('.viewer.is-open .viewer-stage img:not(.viewer-peek)'), boxes = [];
+    let on = true, phase = 'open';
+    const tick = () => { const i = img(); if (i && i.getAttribute('src') && !i.classList.contains('is-loading')) { const q = i.getBoundingClientRect(); boxes.push([phase, i.classList.contains('is-placeholder'), [q.left, q.top, q.width, q.height].map(Math.round).join(',')]); } if (on) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    const shown = n => new Promise(ok => { const t = setInterval(() => { const i = img(); if (i && !i.classList.contains('is-loading') && !i.classList.contains('is-placeholder') && (i.getAttribute('src') || '').includes('/photo/' + n + '.svg?w=1')) { clearInterval(t); setTimeout(ok, 150); } }, 20); });
+    const v = ds.viewer(null, [{ src: '/photo/81.svg?w=1500&h=1000&ms=700', thumb: '/photo/81.svg?w=150&h=100', caption: 'Une photo', links: [{ href: 'https://example.com/x/1', out: true, text: 'X · 10 juil.' }] },
+      { src: '/photo/82.svg?w=1500&h=1000&ms=300', thumb: '/photo/82.svg?w=150&h=100', caption: 'Une légende bien plus longue que la largeur de l’écran, qui ne passe pas sur deux lignes et ne pousse pas la photo' },
+      { src: '/photo/83.svg?w=1000&h=1500&ms=300' }]);
+    await shown(81); phase = 'next'; v.next(); await shown(82); phase = 'tall'; v.next(); await shown(83); on = false; v.close();
+    const by = k => [...new Set(boxes.filter(b => b[0] === k).map(b => b[2]))];
+    return { placeholder: boxes.some(b => b[0] === 'open' && b[1]), open: by('open'), next: by('next'), tall: by('tall') };
+  });
+  // « à 390px avec trois ou quatre liens » (9.0.2), under an iPhone's notch and bar
+  const p390 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const m = await p390.newPage();
+  watch(m);
+  await m.goto(base + '/checks/photo.html');
+  await m.waitForFunction(() => window.pg && window.bound);
+  const X = { href: 'https://example.com/x/1', out: true, text: 'X · 10 juil.' }, IG = { href: 'https://example.com/ig/1', out: true, text: 'Instagram · 9 juil.' },
+    BS = { href: 'https://example.com/bs/1', out: true, text: 'Bluesky · 9 juil.' }, FIG = { href: '#chiffres', text: 'Ses chiffres' };
+  const bottom = async (links, actions, safe) => {
+    await m.evaluate(([links, actions, safe]) => {
+      window.acted = [];
+      const v = document.querySelector('body > .viewer');
+      if (v) v.style.cssText = safe ? '--safe-top: 47px; --safe-bottom: 34px;' : '';
+      ds.viewer(null, [{ src: '/photo/7.svg?w=1200&h=800', caption: 'Le col au matin, dans la brume avant le lever du soleil', links,
+        actions: actions.map(t => ({ text: t, icon: 'check', onClick: (i, it, h) => acted.push([i, it.caption, typeof h.update]) })) }, { src: '/photo/9.svg?w=800&h=1200' }]);
+    }, [links, actions, safe]);
+    await still(m);
+    return m.evaluate(() => {
+      const v = document.querySelector('.viewer.is-open'), r = e => e.getBoundingClientRect(), bar = r(v.querySelector('.viewer-bar')), n = r(v.querySelector('.viewer-name'));
+      const items = [...v.querySelectorAll('.viewer-links a, .viewer-links button')].map(r), x = r(v.querySelector('.viewer-close')), c = r(v.querySelector('.viewer-count'));
+      const i = r(v.querySelector('.viewer-stage img:not(.viewer-peek)')), pad = parseFloat(getComputedStyle(v.querySelector('.viewer-bar')).paddingBottom);
+      const apart = items.every((a, k) => items.every((b, j) => j <= k || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top));
+      return { lines: new Set(items.map(a => Math.round(a.top))).size, inside: items.every(a => a.left >= 16 && a.right <= innerWidth - 16), apart, wide: document.documentElement.scrollWidth <= innerWidth,
+        high: Math.min(...items.map(a => Math.round(a.height))), under: items.every(a => a.top >= n.bottom), full: Math.round(n.width) === Math.round(bar.width) - 32,
+        count: { line: Math.abs(c.top - x.top) < 1 && Math.abs(c.height - x.height) < 1, top: Math.round(c.top), left: Math.round(c.left), above: c.bottom <= i.top }, pad: Math.round(pad) };
+    });
+  };
+  const SD = [await dates(m)];
+  const SB = [await steady(m)];
+  const W4 = await bottom([X, IG, BS, FIG], [], false);
+  const W3 = await bottom([X, IG, FIG], ['C’est voulu'], false);
+  await m.tap('.viewer.is-open .viewer-links button.go-link');
+  const tapped = await m.evaluate(() => ({ open: !!document.querySelector('.viewer.is-open'), hash: location.hash, acted: window.acted }));
+  const W1 = await bottom([IG], [], true);
+  await m.evaluate(() => ds.viewer.close());
+  assert(W4.lines === 2 && W4.inside && W4.apart && W4.wide && W4.under && W4.full && W3.lines === 2 && W3.inside && W3.apart && W3.wide,
+    'à 390px, quatre liens, ou trois et une action, passent sur une deuxième ligne sous la légende, qui a toute la largeur ; rien ne déborde ni ne se chevauche ' + JSON.stringify([W4, W3]));
+  assert(W4.high >= 44 && W3.high >= 44 && W1.high >= 44, 'à 390px, les pastilles, les liens et l’action hauts d’un doigt (44px) ' + JSON.stringify([W4.high, W3.high, W1.high]));
+  assert(W4.count.line && W4.count.left === 16 && W4.count.top === 16 && W4.count.above && W1.count.line && W1.count.top === 16 + 47 && W1.count.above && W1.pad === W4.pad + 34,
+    'à 390px, le compteur en haut à gauche face à la croix, au-dessus de la photo, sous l’encoche ; la barre au-dessus de celle de l’iPhone ' + JSON.stringify([W4.count, W1.count, W4.pad, W1.pad]));
+  assert(tapped.open && tapped.hash === '' && JSON.stringify(tapped.acted) === JSON.stringify([[0, 'Le col au matin, dans la brume avant le lever du soleil', 'function']]),
+    'à 390px, le doigt sur une action la lance (onClick(i, item, handle)) sans fermer la visionneuse ' + JSON.stringify(tapped));
+  await p390.close();
+  const dctx = await b.newContext({ viewport: { width: 1280, height: 900 } }), dp = await dctx.newPage();
+  watch(dp);
+  await dp.goto(base + '/checks/photo.html');
+  await dp.waitForFunction(() => window.pg && window.bound);
+  SD.push(await dates(dp));
+  SB.push(await steady(dp));
+  await dctx.close();
+  assert(SB.every(d => d.placeholder && d.open.length === 1 && d.next.length === 1 && d.next[0] === d.open[0] && d.tall.length === 1),
+    'ds.viewer, à 390px et à 1280px : la vignette en attendant tient la boîte de la photo, qui ne bouge pas quand la grande arrive, lente ; la suivante, de même forme, à la même place malgré sa longue légende et sans liens ; une photo haute ne bouge pas non plus ' + JSON.stringify(SB));
+  assert(SD.every(d => d.inside && d.apart && d.photos === 1 && d.tall === 1 && d.font && d.texts === '12 déc. | 1er sept. | 24 août/2025 | 1er nov./2024 | 12 sept. | 21 juil./2025 | 1er févr./2024'),
+    'ds.viewer.strip, à 390px et à 1280px : une date d’une autre année a son année sur sa propre ligne, dans les lettres de la légende ; aucune date, ni un chiffre écrit en entier, ne dépasse sa vignette ni ne touche sa voisine ; vignettes et cases de même hauteur ' + JSON.stringify(SD));
 
   const rctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const r = await rctx.newPage();

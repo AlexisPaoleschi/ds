@@ -1,5 +1,57 @@
 # Changelog
 
+## 9.0.2 · 13 décembre 2026
+
+Les défauts de 9.0.1 que Studio a trouvés en la prenant, et la barre du bas de la visionneuse revue avec Alexis.
+
+- Un titre souligné (`h4.sect.is-ruled`) qui suit une pièce (des cases, une note, des onglets…) prend le pas d'une carte, `--card-flow` (12px) ; il n'avait aucune marge et se collait aux cases, son bouton posé sur elles. 12px plutôt que les 16px d'un titre simple : sa boîte a déjà la hauteur d'un bouton (`--control-h`), qui laisse de l'air au-dessus de ses mots, et à 16px ses mots seraient plus loin des cases que ceux d'un titre simple ; c'est aussi l'écart de son bouton, comme celui de tous les boutons d'une carte. Sous un titre de carte ou de fiche, il n'a toujours aucune marge à lui. La vitrine le montre dans « Lignes, liens et cases ».
+- Une fiche qui a ses boutons en bas (`.sheet-acts`) est une colonne, où les marges s'additionnent au lieu de se confondre : les étiquettes y étaient à 14px du nom au lieu de 8, et toute pièce sous le nom, sous un titre de section, sous un grand chiffre (`.sheet-fig`) ou sous une tête de période était plus loin que dans une fiche sans boutons (sous le nom 18px au lieu de 12, sous un grand chiffre jusqu'à 28px au lieu de 16). La fiche à boutons est désormais espacée comme l'autre. Une ligne `.card-meta` (une ligne de carte) et un `<p>` sans classe, avec les marges du navigateur, n'y sont pas repris. La vitrine montre une fiche de l'annuaire avec ses boutons (« Une fiche et ses boutons »).
+- Dans une longue fiche à boutons, une pièce qui défile de côté n'avait aucune hauteur minimale dans la colonne : la rangée des posts de Studio (`.thumb-strip`) y était écrasée jusqu'à sa barre de défilement (4px), et des onglets qui défilent, des cases ou un tableau dans son `.tbl-wrap` rapetissaient aussi. Les pièces d'une fiche à boutons gardent désormais leur hauteur, et c'est la fiche qui défile, ses boutons toujours en bas. La vitrine met « Dans Studio » (sept vignettes) et six derniers posts dans « Une fiche et ses boutons ».
+- Une date d'une autre année sous une vignette de `ds.viewer.strip` (« 24 août 2025 », en chiffres) était plus large que la vignette et passait sur les dates voisines. Une vignette prend désormais sa date, `date` (un jour `AAAA-MM-JJ` ou une `Date`), que `ds.date` écrit : le jour et le mois sur une ligne, dans les lettres de la légende, plus étroites que les chiffres (« 1er sept. » tient en 48px sous une vignette de 56), et l'année, quand ce n'est pas celle-ci, sur sa propre ligne dessous ; les vignettes restent de même hauteur. Un chiffre (`figure`) plus large que sa vignette passe à la ligne à ses espaces au lieu de déborder. La vitrine le montre dans la fiche « Dans Studio ».
+- Les lignes d'une liste à lettres (`ds.alphabet`) s'arrêtaient aux lettres : à 0px d'elles sur un ordinateur (Annuaire de Studio), à 7px sur un téléphone, leurs traits et leurs icônes au bout (Instagram, X, Patreon) à quelques pixels des lettres. La liste leur laisse désormais 12px (`--s-12`) de plus, sur un ordinateur comme sur un téléphone. Les lettres ne changent pas : 24px de large, 18px de haut chacune (elles n'ont jamais eu 44px : 27 lettres n'y tiendraient pas sur un téléphone ; la colonne est une glissière, où le doigt prend la lettre sous lui). La vitrine met les icônes de chaque personne au bout de ses lignes ; `checks/gestures.js` mesure l'écart entre le bout des lignes, et de leurs icônes, et le bord des lettres, à 375, 390 et 1280px.
+- Le pied d'une liste ou d'une grille : sa note à gauche (« 8 000 photos pas encore analysées »), ses boutons à droite (« Voir 120 de plus »), sur une même ligne, en mettant la note dans les boutons : `<div class="acts"><p class="note">…</p><button class="btn" type="button">…</button></div>`. La note d'abord, dans son rôle habituel (petit texte, sans sa marge) ; les boutons poussés à droite, le pas d'une carte au-dessus comme tout `.acts`. Sur une ligne tant que tout tient, sinon la note passe au-dessus et les boutons restent à droite, à leur largeur, sur un téléphone aussi. Sans note, `.acts` ne change pas (mesuré contre 9.0.1, à 1280 et 390px). La vitrine le montre sous la grille de photos.
+- `checks/kit.js` mesure l'écart d'un titre souligné après des cases, une note et des onglets, compare chaque paire de pièces dans une fiche avec et sans boutons, dans les deux thèmes, et vérifie qu'une longue fiche à boutons défile sans écraser aucune de ses pièces (une rangée de vignettes, des onglets qui défilent, un choix de période, des cases, un tableau), et que le pied d'une liste a sa note à gauche et son bouton à droite sans se chevaucher, sur une ligne ou la note au-dessus, et des boutons sans note placés comme en 9.0.1, à 1280px et à 390px.
+
+La visionneuse :
+
+- Le compteur (« 3 / 33 ») monte en haut à gauche, face à la croix, sur sa ligne et aussi haut qu'elle (40px sur un téléphone, 44 sur un ordinateur), sous l'encoche de l'iPhone. Sur un ordinateur, la bande au-dessus de la photo grandit à la hauteur de la croix (76px au lieu de 48), pour qu'il ne couvre jamais une photo large. Une barre d'appli qui le pose elle-même dans `.viewer-tools` (Selecta) le garde là.
+- La légende prend toute la largeur du bas ; les liens ont leur propre ligne sous elle, qui passe à la ligne quand ils ne tiennent pas. Plus de plafond : `ds.viewer` gardait deux liens au plus depuis 9.0.0, et un doublon de Studio (deux posts et « Ses chiffres ») perdait le troisième.
+- Les liens sont en or, comme tout `.go-link` (blancs avec une ombre en 9.0.1) ; la légende reste blanche. Sur le voile, l'or a un contraste de 9,2:1 dans le thème sombre et de 7,8:1 en Vitrine.
+- Un lien vers un autre site (`out: true`) devient une pastille bordée d'or, avec son texte (« X · 10 juil. ») et la flèche de `i-external`, haute de 44px pour le doigt ; ces pastilles viennent en tête de la ligne, côte à côte. Un lien de l'appli (« Ses chiffres → ») reste un lien doré avec sa flèche, haut de 44px lui aussi.
+- Une photo peut porter des actions, `actions: [{text, icon, onClick}]` : des `button.go-link` dorés après les liens, qui ne ferment pas la visionneuse et ne changent pas de page. `onClick(i, item, handle)` ; l'appli redessine ensuite la légende, les liens et les actions de la photo montrée avec `handle.update({caption, links, actions})`, ou `ds.viewer.update({…})` pour la visionneuse ouverte, et la photo les garde quand on revient sur elle. `ds.viewer.thumb` et `ds.viewer.strip` passent les actions de leurs photos.
+- Plus d'air : 24px entre la photo et la barre sur un téléphone (16 avant), 12px entre la légende et les liens (6 avant), et des liens sur une ligne de 44px.
+- Dès qu'une photo de la série a une légende, ou des liens, leur ligne reste pour toutes, vide au besoin : la photo ne change plus de taille d'une photo à l'autre. Sans légende ni lien, il n'y a plus de barre (le compteur n'y est plus).
+- En attendant la grande photo, la vignette s'affichait à sa propre taille (150×100px au milieu de l'écran), puis la grande photo prenait d'un coup toute la boîte (922×615px à 1280px). La vignette tient désormais dès l'ouverture la boîte d'une photo de son format, que la grande photo reprend à la même place. Une vignette d'un autre format que la grande photo, ou une grande photo plus petite que l'écran, change encore de taille quand elle arrive.
+- La vitrine : la visionneuse ouvre un doublon à deux posts avec « Ses chiffres » et « C'est voulu », qui devient « Plus voulu » (cinquième photo), et une photo publiée trois fois, à quatre liens (sixième).
+- `checks/photo.js` vérifie la place du compteur (sur un ordinateur et à 390px, sous une encoche), le passage à la ligne de quatre liens, ou de trois et d'une action, à 390px sans débordement, la hauteur des pastilles, des liens et des actions, le contraste de l'or sur le voile dans les deux thèmes, qu'une action, au clic comme au doigt, ne ferme pas la visionneuse et que `update` redessine la photo ; à 390px et à 1280px, que la photo garde la boîte de sa vignette quand la grande arrive, lente, et d'une photo à l'autre, et qu'aucune date d'une rangée de vignettes ne dépasse sa vignette ni ne touche sa voisine.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 9.0.2 …`.
+
+**Studio**
+- Retirer `.card > .tiles + h4.sect.is-ruled { margin-top: var(--card-flow); }` et son commentaire (« a ruled heading has no margin… ») : le design system donne les mêmes 12px.
+- Retirer `.ann-sheet .sheet-t:has(+ .pills) { margin-bottom: 0; }` et son commentaire (« a fiche's panel is a column… ») : elle ne sert plus (gardée, les rôles resteraient à 8px).
+- Un titre souligné qui suit une pièce a désormais 12px au-dessus de lui partout : sous la note d'une carte (« Derniers posts »), sous « Sa fiche » et sous les onglets dans la fenêtre des posts.
+- La visionneuse : rien à retirer, la page ne retouche pas sa barre. Tous les liens passés à `ds.viewer.thumb` et `ds.viewer.strip` sont désormais gardés (« Ses chiffres » d'un doublon compris). « C'est voulu » se passe sur chaque photo du doublon : `actions: [{text: "C’est voulu", icon: "check", onClick: function (i, item, v) { … v.update({caption, actions}); }}]`, où `v.update` redessine la photo montrée une fois l'enregistrement fait.
+- La rangée des posts d'une fiche (« Les posts de … ») : passer la date au lieu du chiffre, `date: x.date` à la place de `figure: day` dans `annPhotos` (`static/index.html`, vers la ligne 3970) ; `day` reste pour `label` et `caption`. Gardé tel quel, `figure: day` ne déborde plus, mais une date d'une autre année y passe à la ligne en chiffres, plus larges, sur deux ou trois lignes (« 1er sept. 2024 »). Dans une longue fiche à boutons, la rangée n'est plus écrasée : rien à changer pour cela.
+- L'Annuaire : rien à changer, ses lignes s'arrêtent seules à 12px des lettres.
+- Le pied de la grille des aperçus (`static/index.html`, vers la ligne 3364) : un seul `.acts` qui tient la note `later` (« 8 000 photos pas encore analysées ») puis le bouton « Voir 120 de plus », au lieu du `.acts` puis du `p.note` dessous : `<div class="acts"><p class="note">…</p><button class="btn" type="button">…</button></div>`. La note d'abord ; seule, quand il n'y a plus rien à voir, elle reste à gauche.
+
+**Bank**
+- Rien à retirer. Le titre souligné de la fenêtre d'un voyage (`#tr-sum`) reste à 12px sous le formulaire : sa marge se confond avec celle de `.tr-form`.
+- La capture du relais (une seule photo, sa légende) : rien à changer ; sur un téléphone, 8px d'air de plus sous la photo.
+
+**Outil des workshops**
+- Rien à changer : ses fiches à boutons (un formulaire sous le nom) gardent leurs écarts ; il n'ouvre pas la visionneuse.
+
+**Selecta**
+- Monter le compteur en haut à gauche, face à la croix, comme partout ailleurs : sortir `<span class="viewer-count" id="lightbox-position">` de `.viewer-tools` (`templates/client/gallery.html`) et le poser directement dans `.viewer`. La visionneuse le place alors face à la croix et agrandit seule la bande au-dessus de la photo ; laissé dans `.viewer-tools`, il resterait dans la barre.
+- Sur un téléphone, 8px d'air de plus entre la photo et la barre.
+
+**Le site**
+- Rien à changer.
+
 ## 9.0.1 · 13 décembre 2026
 
 Une correction : neuf défauts de 9.0.0 que les applis ont trouvés en la prenant.

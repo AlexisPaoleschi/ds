@@ -201,7 +201,88 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       box.textContent = ''; return out; });
     assert(r.flow === 12 && r.cal === 12 && same(r.card, [12, 12]) && same(r.list, [12, 12, 12]) && r.ruled === 0 && r.sect === 6 && same(r.tags, [8, 8]),
       theme + ': a period head one step over what follows it, out of a card too (Studio’s calendar) and never two in a card; a list sheet’s head and list spaced as a panel, none under a ruled heading; a sheet’s tags 8px under its title', r);
+    // « le titre souligné collé aux cases », « les rôles à 14px du nom dans une fiche à boutons » (Studio, 9.0.2)
+    r = await p.evaluate(() => { const box = document.getElementById('build');
+      const tiles = '<dl class="tiles"><div class="tile"><dt>Vues</dt><dd>840</dd></div></dl>', ruled = '<h4 class="sect is-ruled">Derniers posts</h4>', rows = '<ul class="rows"><li>Un</li></ul>';
+      box.innerHTML = '<div class="card" id="rl1"><h3 class="ct">Patreon</h3>' + tiles + ruled + rows + '</div><div class="card" id="rl2"><h3 class="ct">Patreon</h3>' + ruled + rows + '</div>'
+        + '<div class="card" id="rl3"><h3 class="ct">Patreon</h3><p class="note">Une note.</p>' + ruled + rows + '</div>'
+        + '<div class="sheet is-list" id="rl4"><div class="sheet-panel"><div class="sheet-head"><h2 class="sheet-t">Irina</h2><div class="tabs"><button type="button">Tous</button></div>' + ruled + '</div><div class="sheet-list">' + rows + '</div></div></div>';
+      const gap = (a, b) => Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom), h = id => document.querySelector('#' + id + ' h4');
+      const out = { tiles: gap(h('rl1').previousElementSibling, h('rl1')), title: getComputedStyle(h('rl2')).marginTop, note: gap(h('rl3').previousElementSibling, h('rl3')),
+        tabs: gap(h('rl4').previousElementSibling, h('rl4')), rows: gap(h('rl1'), h('rl1').nextElementSibling) };
+      // every pair of pieces, in a window with buttons at its foot (a column) and in one without
+      const P = { t: '<h2 class="sheet-t">Irina</h2>', fig: '<p class="sheet-fig">1 240€</p>', pills: '<span class="pills"><span class="tag">modèle</span></span>', note: '<p class="note">France</p>',
+        h4: '<h4 class="sect">Réseaux</h4>', ruled, rows, tiles, msg: '<div class="msg"><span class="txt">Un mot.</span></div>', acts: '<div class="acts"><button class="btn" type="button">Faire</button></div>',
+        period: '<div class="periodhead"><div class="periodleft"><button class="periodtitle" type="button"><h3>Novembre</h3></button></div></div>', tabs: '<div class="tabs"><button type="button">Tous</button></div>',
+        facts: '<dl class="facts"><div><dt>Ville</dt><dd>Lyon</dd></div></dl>', links: '<div class="go-links"><a class="go-link" href="#">Sa fiche</a></div>', empty: '<p class="empty-note">Rien.</p>',
+        field: '<div class="field-group"><label class="field-label">Nom</label><input type="text"></div>', form: '<form class="field-stack"><div class="field-group"><label class="field-label">Nom</label><input type="text"></div></form>',
+        checks: '<fieldset class="checks"><legend>Choix</legend><label class="check"><input type="checkbox">Un</label></fieldset>', fold: '<details class="fold"><summary>Plus</summary>x</details>' };
+      const pair = (acts, a, c) => { const el = document.createElement('div'); el.className = 'sheet';
+        el.innerHTML = '<div class="sheet-panel"><button class="sheet-close" type="button" aria-label="Fermer"></button><p class="sheet-sub">Annuaire</p>' + P[a] + P[c] + (acts ? '<div class="sheet-acts"><button class="btn" type="button">OK</button></div>' : '') + '</div>';
+        box.append(el); const k = el.querySelector('.sheet-panel').children, g = k[3].getBoundingClientRect().top - k[2].getBoundingClientRect().bottom; el.remove(); return Math.round(g * 10) / 10; };
+      const odd = [];
+      for (const a of Object.keys(P)) for (const c of Object.keys(P)) { if (c === 't' || (a === 'h4' && c === 'ruled')) continue; const x = pair(false, a, c), y = pair(true, a, c); if (Math.abs(x - y) > 0.5) odd.push(a + '→' + c + ' ' + x + '/' + y); }
+      out.tags = pair(true, 't', 'pills'); out.odd = odd; out.flow = parseFloat(getComputedStyle(box).getPropertyValue('--card-flow'));
+      box.textContent = ''; return out; });
+    assert(r.flow === 12 && r.tiles === 12 && r.title === '0px' && r.note === 12 && r.tabs === 12 && r.rows === 0,
+      theme + ': a ruled heading one step under the piece before it (tiles, a note, tabs), no margin of its own under a title, its list right under it', r);
+    assert(r.tags === 8 && !r.odd.length, theme + ': a window with buttons at its foot spaces its pieces as one without, its tags 8px under its title', r);
   }
+  // « le strip de Dans Studio écrasé jusqu'à sa barre de défilement » (Studio, 9.0.2): a long window with buttons scrolls, none of its pieces shrinks
+  const long = async page => page.evaluate(() => {
+    const box = document.getElementById('build'), tabs = n => '<div class="tabs is-scroll">' + Array.from({ length: n }, (_, k) => '<button type="button">Onglet ' + (k + 1) + '</button>').join('') + '</div>';
+    const strip = '<ol class="thumb-strip">' + Array.from({ length: 9 }, (_, k) => '<li><button class="thumb-strip-photo" type="button"></button><span class="thumb-strip-fig">' + (k + 1) + ' déc.</span></li>').join('') + '</ol>';
+    const rows = '<ul class="rows">' + Array.from({ length: 14 }, (_, k) => '<li><span class="row-title">Post ' + (k + 1) + '</span></li>').join('') + '</ul>';
+    const table = '<div class="tbl-wrap"><table class="tbl"><thead><tr>' + Array.from({ length: 9 }, (_, k) => '<th>Colonne ' + k + '</th>').join('') + '</tr></thead><tbody><tr>' + Array.from({ length: 9 }, (_, k) => '<td>Valeur ' + k + '</td>').join('') + '</tr></tbody></table></div>';
+    const el = document.createElement('div'); el.className = 'sheet';
+    el.innerHTML = '<div class="sheet-panel"><button class="sheet-close" type="button" aria-label="Fermer"></button><p class="sheet-sub">Annuaire</p><h2 class="sheet-t">Irina</h2>'
+      + '<h4 class="sect">Dans Studio</h4>' + strip + tabs(12) + '<div class="periodpick is-tabs">' + tabs(8) + '</div>' + '<dl class="tiles"><div class="tile"><dt>Vues</dt><dd>840</dd></div></dl>' + table
+      + '<h4 class="sect">Derniers posts</h4>' + rows + '<div class="sheet-acts"><button class="btn" type="button">Fermer</button></div></div>';
+    box.append(el);
+    const panel = el.querySelector('.sheet-panel'), kids = [...panel.children].filter(k => !k.matches('.sheet-close, .sheet-acts'));
+    const flex = kids.map(k => Math.round(k.getBoundingClientRect().height));
+    panel.style.display = 'block';
+    const block = kids.map(k => Math.round(k.getBoundingClientRect().height));
+    panel.style.display = '';
+    const s = panel.querySelector('.thumb-strip'), li = s.querySelector('li');
+    const out = { column: getComputedStyle(panel).flexDirection, squeezed: kids.filter((k, i) => flex[i] < block[i]).map((k, i) => k.className || k.tagName), strip: Math.round(s.getBoundingClientRect().height), tile: Math.round(li.getBoundingClientRect().height),
+      long: panel.scrollHeight > panel.clientHeight + 100 };
+    panel.scrollTop = 200; out.scrolls = panel.scrollTop > 0;
+    el.remove(); return out;
+  });
+  const lw = await long(p), lp = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await lp.goto(base + '/checks/kit.html');
+  const ln = await long(lp); await lp.close();
+  assert([lw, ln].every(r => r.column === 'column' && !r.squeezed.length && r.tile > 0 && r.strip >= r.tile && r.long && r.scrolls),
+    'a long window with buttons at its foot scrolls, its strip of posts at full height and none of its pieces squeezed (the strip, tabs, a period picker, tiles, a table), at 1280px and at 390px', [lw, ln]);
+  // « à gauche une note, à droite ses boutons, sur une même ligne » (Alexis, 9.0.2): a list's foot
+  const foot = async page => page.evaluate(() => {
+    const box = document.getElementById('build'), card = document.createElement('div'), ref = document.createElement('p');
+    const acts = (id, note) => '<div class="acts" id="f-' + id + '">' + (note ? '<p class="note">' + note + '</p>' : '') + '<button class="btn" type="button">Voir 120 de plus</button></div>';
+    card.className = 'card';
+    card.innerHTML = '<h3 class="ct">Photos</h3><ul class="rows"><li><span class="row-title">Une photo</span></li></ul>' + acts('short', 'Encore 8 000')
+      + acts('mid', '8 000 photos pas encore analysées') + acts('long', '8 000 photos pas encore analysées, que la synchro de cette nuit reprendra une à une')
+      + '<div class="acts" id="f-none"><button class="btn" type="button">Annuler</button><button class="btn is-save" type="button">Enregistrer</button></div>';
+    ref.className = 'note'; ref.textContent = 'Une note';
+    box.append(card, ref);
+    const r = x => x.getBoundingClientRect(), look = getComputedStyle(ref), out = {};
+    ['short', 'mid', 'long'].forEach(id => {
+      const a = card.querySelector('#f-' + id), n = a.querySelector('.note'), A = r(a), N = r(n), B = r(a.querySelector('.btn')), st = getComputedStyle(n);
+      out[id] = { line: N.bottom > B.top && B.bottom > N.top, above: N.bottom <= B.top, apart: N.right <= B.left || N.bottom <= B.top, left: Math.round(N.left - A.left), right: Math.round(A.right - B.right),
+        flow: Math.round(parseFloat(getComputedStyle(a).marginTop)), role: ['fontSize', 'fontWeight', 'lineHeight', 'color', 'fontFamily'].every(k => st[k] === look[k]) };
+    });
+    const a = card.querySelector('#f-none'), A = r(a), [b1, b2] = [...a.children].map(r);
+    out.none = { left: Math.round(b1.left - A.left), gap: Math.round(b2.left - b1.right), right: Math.round(A.right - b2.right), same: Math.round(b1.width) === Math.round(b2.width) };
+    card.remove(); ref.remove(); return out;
+  });
+  const fw = await foot(p), fp = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await fp.goto(base + '/checks/kit.html');
+  const fn = await foot(fp); await fp.close();
+  assert([fw, fn].every(f => ['short', 'mid', 'long'].every(k => f[k].apart && f[k].left === 0 && f[k].right === 0 && f[k].flow === 12 && f[k].role && (f[k].line || f[k].above)))
+    && fw.short.line && fw.mid.line && fw.long.line && fn.short.line && fn.long.above,
+    'a list\'s foot: its note at the left in a note\'s letters, its button at the right, a card\'s step above; on one line while they fit, else the note above, at 1280px and at 390px', [fw, fn]);
+  assert(fw.none.left === 0 && fw.none.gap === 8 && fw.none.right > 100 && fn.none.left === 0 && fn.none.gap === 6 && fn.none.right === 0 && fn.none.same,
+    'buttons without a note as in 9.0.1: at their own width from the left at 1280px, sharing the row at 390px', [fw.none, fn.none]);
   await p.evaluate(() => { document.documentElement.dataset.theme = 'vitrine'; });
 
   r = await p.evaluate(() => {

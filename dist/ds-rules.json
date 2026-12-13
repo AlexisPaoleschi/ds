@@ -1,5 +1,5 @@
 {
- "version": "9.0.1",
+ "version": "9.0.2",
  "widths": [
   480,
   768,
@@ -54,6 +54,7 @@
   "--accent-soft",
   "--accent-strong",
   "--accent-text",
+  "--alphabet-gap",
   "--alphabet-top",
   "--arrow",
   "--aside-w",
@@ -759,6 +760,7 @@
   "is-compact",
   "is-cont",
   "is-danger",
+  "is-date",
   "is-days",
   "is-dense",
   "is-done",

@@ -275,6 +275,7 @@ document.addEventListener("DOMContentLoaded", () => {
       </dl>
     </div>
     <div class="card"><h3 class="ct">Lignes, liens et cases</h3>
+      <dl class="tiles is-cols" style="--tile-cols: 3; --tile-cols-phone: 3"><div class="tile"><dt>Posts</dt><dd>28</dd></div><div class="tile"><dt>Likes</dt><dd>840</dd></div><div class="tile"><dt>Réponses</dt><dd>63</dd></div></dl>
       <h4 class="sect is-ruled">Derniers posts</h4>
       <ul class="rows">
         <li><span class="row-title"><a href="#">Irina au studio</a><small>9 nov. · avec <a class="link" href="#">Léa</a></small></span>
@@ -505,6 +506,24 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="sheet-acts"><button class="btn" type="button" data-studio="fitclose">Dupliquer</button><button class="btn is-danger" type="button" data-studio="fitclose">Supprimer</button><button class="btn" type="button" data-studio="fitclose">Annuler</button><button class="btn is-save" type="button" data-studio="fitclose">Enregistrer</button></div>
       </div></div>
     </div>
+    <div class="card"><h3 class="ct">Une fiche et ses boutons <button class="btn is-act ct-tools" type="button" data-studio="ficheopen">Ouvrir la fiche</button></h3>
+      <p class="spec-k"><code>.sheet</code> <code>.pills</code> <code>.sheet-acts</code></p>
+      <p class="note">Une fiche dont les boutons restent en bas garde les écarts d’une fiche sans boutons&nbsp;: ses étiquettes tout près du nom, sa note, ses sections et leurs listes. Plus longue que la fenêtre, elle défile, et rien ne s’y écrase&nbsp;: ni la rangée de posts de «&nbsp;Dans Studio&nbsp;», ni les autres pièces. Sous chaque post, sa date, l’année d’une autre année sur sa propre ligne <code class="k">date</code>.</p>
+      <div class="sheet" data-studio="fichesheet" hidden><div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Irina"><button class="sheet-close" type="button" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+        <p class="sheet-sub">Annuaire</p><h2 class="sheet-t">Irina</h2>
+        <span class="pills"><span class="tag" style="--a: var(--c-bleu)">modèle</span><span class="tag" style="--a: var(--c-vert)">modèle workshop</span><span class="tag is-faint">confirmée</span></span>
+        <p class="note">France · autres noms&nbsp;: Irina K.</p>
+        <h4 class="sect">Réseaux</h4>
+        <ul class="rows"><li><span class="row-title">Instagram<small>@irina.exemple</small></span></li><li><span class="row-title">Patreon<small>Sa collection</small></span></li></ul>
+        <h4 class="sect">Pratique</h4>
+        <dl class="facts"><div><dt>Ville</dt><dd>Lyon</dd></div><div><dt>Disponible</dt><dd>en semaine</dd></div></dl>
+        <h4 class="sect">Dans Studio</h4>
+        <div data-studio="fichestrip"></div>
+        <h4 class="sect">Derniers posts</h4>
+        <ul class="rows"><li><span class="row-date">12 déc.</span><span class="row-title">Le col au matin</span></li><li><span class="row-date">9 déc.</span><span class="row-title">Making-of à Saly</span></li><li><span class="row-date">2 déc.</span><span class="row-title">Brume dans la vallée</span></li><li><span class="row-date">28 nov.</span><span class="row-title">L’heure dorée</span></li><li><span class="row-date">21 nov.</span><span class="row-title">Retour au village</span></li><li><span class="row-date">14 nov.</span><span class="row-title">Annonce du workshop</span></li></ul>
+        <div class="sheet-acts"><button class="btn" type="button" data-sheet-close>Fermer</button><button class="btn is-save" type="button" data-sheet-close>Modifier</button></div>
+      </div></div>
+    </div>
     <div class="card demo-flow" id="build-demo"><h3 class="ct">Des pièces que ds construit</h3>
       <p class="note">Les onglets (le point d’or sur celui où quelque chose attend, <code class="k">dots</code>) et leur second niveau, plus léger (<code class="k">sub</code>), les cases, les chiffres en ligne, la barre et sa légende, que chaque appli écrivait à la main. <code class="k">ds.card</code><code class="k">ds.tile</code><code class="k">ds.tiles</code><code class="k">ds.tabs</code><code class="k">ds.meter</code><code class="k">ds.legend</code></p>
       <div data-build="tabs"></div>
@@ -684,10 +703,10 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <h2 class="cat" data-cat="photos">Photos et couvertures</h2>
     <div class="card"><h3 class="ct">Visionneuse <button class="btn is-act ct-tools" type="button" data-photo="open">Ouvrir</button></h3>
-      <p class="row-place" style="margin: 0">La croix, le voile ou Échap la ferment&nbsp;; les flèches, ← → ou le doigt tournent les photos, tirée vers le bas elle se ferme. Les deux voisines se chargent d’avance&nbsp;; la quatrième se fait attendre, pour voir la roue. Après la légende, deux liens au plus, dessinés pareil, chacun avec sa flèche&nbsp;: le post, dans un nouvel onglet, et une page de l’appli, qui ferme la visionneuse avant d’y aller&nbsp;; sous la légende sur un téléphone. <code class="k">ds.viewer</code> <code class="k">links</code> <code class="k">.viewer-links</code></p>
+      <p class="row-place" style="margin: 0">La croix, le voile ou Échap la ferment&nbsp;; les flèches, ← → ou le doigt tournent les photos, tirée vers le bas elle se ferme. Les deux voisines se chargent d’avance&nbsp;; la quatrième se fait attendre, pour voir la roue. Le compteur en haut à gauche, face à la croix&nbsp;; la légende sur toute la largeur du bas, et sous elle la ligne des liens, en or, qui passe à la ligne quand ils ne tiennent pas&nbsp;: le post sur un autre site, en pastille bordée (nouvel onglet), deux ou trois pour un doublon&nbsp;; une page de l’appli, qui ferme la visionneuse avant d’y aller&nbsp;; une action, «&nbsp;C’est voulu&nbsp;» sur la cinquième, qui ne ferme rien et à laquelle l’appli répond par <code class="k">update</code>. <code class="k">ds.viewer</code> <code class="k">links</code> <code class="k">actions</code> <code class="k">.viewer-links</code></p>
       <p class="row-place" style="margin: var(--s-8) 0 0; color: var(--accent-text)" data-photo="seen">Aucune photo montrée.</p>
     </div>
-    <div class="card"><h3 class="ct">Photos d’un post</h3>
+    <div class="card" id="posts-demo"><h3 class="ct">Photos d’un post</h3>
       <p class="spec-k"><code>ds.viewer.thumb</code></p>
       <p class="row-place" style="margin: 0 0 var(--s-12)">Au début de la ligne d’un post&nbsp;: sa première photo, combien il en a, la marque d’une vidéo&nbsp;; un clic les ouvre toutes dans la visionneuse. Un post sans photo garde un carré vide, pour que les lignes restent alignées. Plus petite dans un classement. <code class="k">.rank.has-thumb</code></p>
       <p class="row-place" style="margin: 0 0 var(--s-12)">Une ligne jugée&nbsp;: ses photos, son nom et sa date, ses chiffres, son verdict <code class="k">ul.rows.is-scored</code> <code class="k">.row-figs</code>. Sur un ordinateur tout tient sur une ligne&nbsp;; sur un téléphone, le nom prend la place à côté des photos, sur deux lignes au plus, et les chiffres passent dessous, pour chaque ligne.</p>
@@ -708,6 +727,8 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="row" style="justify-content: space-between; margin-bottom: var(--s-12)"><span class="row-place">En colonnes de même hauteur&nbsp;; un clic ouvre la visionneuse, la première avec le lien de son post. <code class="k">data-viewer</code> <code class="k">data-links</code></span>
         <label class="photogrid-zoom"><svg class="ico" aria-hidden="true"><use href="#i-zoom-out"/></svg><input type="range" class="zoom-slider" data-photo="zoom" aria-label="Taille des photos"><svg class="ico" aria-hidden="true"><use href="#i-zoom-in"/></svg></label></div>
       <div class="photogrid" data-photo="grid" data-viewer data-viewer-label="Photos de démonstration"></div>
+      <div class="acts"><p class="note">8&nbsp;000 photos pas encore analysées</p><button class="btn" type="button">Voir 120 de plus</button></div>
+      <p class="note">Au pied de la grille, sa note à gauche et ses boutons à droite, sur une ligne tant qu’ils tiennent, sinon la note au-dessus. <code class="k">.acts &gt; .note</code></p>
     </div>
     <div class="card" id="photokit-demo"><h3 class="ct">Recevoir des photos</h3>
       <p class="spec-k">Le dépôt, la liste des envois, la grille d’où l’on choisit <code>.dropzone</code> <code>.upload-list</code> <code>ds.selection</code></p>
@@ -907,7 +928,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <tbody><tr><td class="tbl-name">Irina</td><td>2j</td><td>40j</td><td>5j</td><td class="is-faint">—</td><td>1 104</td><td>495</td><td>120€</td><td>2 310</td></tr><tr><td class="tbl-name">Léa</td><td>12j</td><td class="is-faint">—</td><td>3j</td><td>8j</td><td>445</td><td class="is-faint">—</td><td class="is-faint">—</td><td>1 080</td></tr><tr><td class="tbl-name">Ksenia</td><td>1j</td><td>6j</td><td>1j</td><td>2j</td><td>2 870</td><td>1 210</td><td>640€</td><td>5 920</td></tr><tr><td class="tbl-name">Awa</td><td>30j</td><td>45j</td><td class="is-faint">—</td><td class="is-faint">—</td><td>210</td><td>96</td><td class="is-faint">—</td><td>430</td></tr></tbody></table></div></div>
     <div class="card"><h3 class="ct">Annuaire</h3>
       <p class="spec-k">Une longue liste par lettre <code>ds.alphabet</code> <code>.alphabet</code> <code>.alphabet-letter</code> <code>.alphabet-head</code> <code>.alphabet-shown</code> <code>.has-alphabet</code></p>
-      <p class="note">Ses lettres à droite de l’écran, comme les contacts d’un téléphone&nbsp;: les toucher ou y glisser le pouce mène à la lettre, montrée en grand le temps du geste&nbsp;; la lettre de chaque groupe reste en haut tant qu’il défile. Peu de lignes, après une recherche, et lettres comme en-têtes s’en vont.</p>
+      <p class="note">Ses lettres à droite de l’écran, comme les contacts d’un téléphone&nbsp;: les toucher ou y glisser le pouce mène à la lettre, montrée en grand le temps du geste&nbsp;; la lettre de chaque groupe reste en haut tant qu’il défile. Les lignes s’arrêtent à 12px des lettres, leurs traits et leurs icônes au bout. Peu de lignes, après une recherche, et lettres comme en-têtes s’en vont.</p>
       <span class="search-field"><input type="search" data-studio="annq" aria-label="Chercher un nom" placeholder="Chercher un nom"></span>
       <ul class="rows" data-studio="annuaire"></ul></div>
     <div class="card"><h3 class="ct">Soldes</h3>

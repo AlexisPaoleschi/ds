@@ -15,7 +15,7 @@
   ul.rows.has-alphabet > li { scroll-margin-top: calc(var(--alphabet-top) + var(--alphabet-head-h, 0px)); }
   ul.rows > li.alphabet-head:focus-visible { outline-offset: calc(-1 * var(--focus-offset)); }
   ul.rows.has-alphabet { padding-right: var(--alphabet-room, 0px); }
-  .alphabet { position: fixed; z-index: var(--z-edge); top: calc(var(--alphabet-top) + var(--s-12)); bottom: calc(max(var(--alphabet-bottom, 0px), var(--safe-bottom)) + var(--s-12));
+  .alphabet { --alphabet-gap: var(--s-12); position: fixed; z-index: var(--z-edge); top: calc(var(--alphabet-top) + var(--s-12)); bottom: calc(max(var(--alphabet-bottom, 0px), var(--safe-bottom)) + var(--s-12));
     right: var(--alphabet-right, max(var(--s-2), var(--safe-right))); display: flex; flex-direction: column; justify-content: center; width: var(--s-24);
     touch-action: none; user-select: none; -webkit-user-select: none; }
   .alphabet[hidden], .alphabet-shown[hidden] { display: none; }
@@ -77,8 +77,11 @@
     z-index: var(--z-raise); width: var(--ico-l); height: var(--ico-l); color: var(--white); filter: drop-shadow(0 0 var(--s-2) var(--overlay-black-strong)); }
   .thumb-strip-photo.is-empty::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E");
     width: var(--ico-m); height: var(--ico-m); }
-  .thumb-strip-fig { display: flex; align-items: center; justify-content: center; gap: var(--s-4); color: var(--ink); white-space: nowrap;
+  /* a figure wider than its photo breaks at its spaces rather than run over its neighbours' */
+  .thumb-strip-fig { display: flex; align-items: center; justify-content: center; gap: var(--s-4); color: var(--ink); text-align: center;
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); letter-spacing: var(--type-caption-ls); }
+  /* a date in the caption's own letters, narrower than the figures': « 1er sept. » fits the photo, its year under it */
+  .thumb-strip-fig.is-date { flex-direction: column; gap: 0; font-family: var(--type-caption-font); white-space: nowrap; }
   .thumb-strip-fig .ico { width: var(--ico-s); height: var(--ico-s); color: var(--faint); }
   .thumb-strip > .is-best > .thumb-strip-fig { color: var(--accent-text); }
   .row-thumb.is-video::after { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4v16l13-8z'/%3E%3C/svg%3E");

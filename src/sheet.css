@@ -49,7 +49,19 @@
   /* the room a short form leaves goes above the buttons (« s'il y a un espace, il faut qu'il soit au-dessus des boutons
      », 6 December 2026) */
   .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) { display: flex; flex-direction: column; }
+  /* its pieces keep their height and the panel scrolls: one that scrolls sideways has no least height in a column, and
+     Studio's strip of posts was squeezed to its scrollbar in a long fiche (9.0.2) */
+  .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > * { flex-shrink: 0; }
   .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > .sheet-close { flex: none; align-self: flex-end; margin-bottom: calc(-1 * (var(--btn-icon-h) + var(--sheet-x-at))); }
+  /* a column, where margins add up instead of merging: the merge done here, so that a window with buttons is spaced as
+     one without (Studio's roles stood 14px from the name, 9.0.2). Under a title or a heading, their 6px as a floor that a
+     piece's own step overrides (none of size zero but these); under a figure or a period head, theirs alone */
+  .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > :is(.sheet-t, h4.sect:not(.is-ruled)) { margin-bottom: 0; }
+  :where(.sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > :is(.sheet-t, h4.sect:not(.is-ruled))) + * { margin-top: var(--s-6); }
+  .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > .sheet-t + h4.sect,
+  .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > :is(.sheet-t, h4.sect:not(.is-ruled)) + .checks { margin-top: var(--s-6); }
+  .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > :is(.sheet-fig, .periodhead:not(:has(+ h4.sect))) + * { margin-top: 0; }
+  .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > .periodhead:has(+ h4.sect) { margin-bottom: 0; }
   /* a browser holds a stuck box inside the window's padding: stuck one padding lower */
   .sheet:not(.is-list) > .sheet-panel > .sheet-acts { --sheet-acts-under: var(--sheet-pad); flex: none; position: sticky; bottom: calc(-1 * var(--sheet-acts-under)); z-index: var(--z-raise);
     margin-top: auto; margin-bottom: calc(-1 * var(--sheet-acts-under)); padding: var(--s-14) 0 var(--sheet-acts-under);

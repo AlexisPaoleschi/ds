@@ -18,6 +18,10 @@
   /* none as the first piece of its block, under a title or nothing: first-of-type counted the h4s alone, and stuck one
      to the tiles before it (9.0.1) */
   h4.sect:is(:first-child, :is(h1, h2, h3, .ct, .card-title, .sheet-t, .sheet-sub, .sheet-close) + *) { margin-top: 0; }
+  /* a ruled one after a piece takes the step between pieces: its box already holds its words' air (--control-h), so that
+     16px would part it more than a plain one; at none, its button sat on the tiles (9.0.2) */
+  :where(.card:not(.is-form, .is-bar), .sheet-panel:not(.sheet.is-list > *), .sheet.is-list > .sheet-panel > :is(.sheet-head, .sheet-list)) > :where(:not([hidden], .sheet-close, .sheet, dialog, .toast, .viewer))
+    ~ h4.sect.is-ruled:where(:not([hidden], h4.sect + *, :is(h1, h2, h3, .ct, .card-title, .sheet-t, .sheet-sub, .sheet-close) + *)) { margin-top: var(--card-flow); }
   .empty-note { color: var(--dim); }
   li.empty-note { list-style: none; padding: var(--s-12) var(--s-2); }
   .empty-note.is-box { background: var(--panel); border: 1px dashed var(--line); border-radius: var(--r-l); color: var(--faint); font-size: var(--type-small-size); padding: var(--s-32) var(--s-16); text-align: center; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
@@ -78,9 +82,13 @@
 /* a button never narrower than its words: in a row as wide as what it holds (a page's head), they were squeezed and
    their words ran out */
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8); }
+/* a list's foot on one line: Studio's « Voir 120 de plus » sat over its note (9.0.2) */
+  .acts > .note { flex: 1 1 auto; min-width: 0; margin: 0; }
+  .acts > .note + * { margin-left: auto; }
 @media (max-width: 480px) {
   .acts { gap: var(--s-6); }
   .acts > .btn { flex: 1 1 0; min-width: max-content; gap: var(--s-4); padding-inline: var(--s-4); }
+  .acts:has(> .note) > .btn { flex: none; padding-inline: var(--btn-px); }
 }
   .card.is-bar { --card-shadow: var(--shadow-soft); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-12) var(--space-md); }
   @media (max-width: 768px) { .card.is-bar { flex-direction: column; align-items: stretch; } }

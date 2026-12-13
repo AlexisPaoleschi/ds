@@ -1,4 +1,4 @@
-/* The count sits in the bar, so that it never covers the photo. Over a photo, it looks the same in both themes. */
+/* The count faces the cross, in the band kept above the photo, so that it never covers it. Over a photo, it looks the same in both themes. */
   /* the stage's padding and the next photo's box alike, so that both are at the same height while a finger drags */
   .viewer { --viewer-gap: var(--s-24); --viewer-btn: var(--touch-target); --viewer-side: calc(var(--viewer-btn) + 2 * var(--viewer-gap));
     --viewer-top: var(--s-48); --viewer-bottom: var(--s-48);
@@ -19,18 +19,23 @@
   .viewer-prev, .viewer-next { top: 50%; transform: translateY(-50%); }
   .viewer-prev { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 19-7-7 7-7M19 12H5'/%3E%3C/svg%3E"); left: calc(var(--viewer-gap) + var(--safe-left)); }
   .viewer-next { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5l7 7-7 7'/%3E%3C/svg%3E"); right: calc(var(--viewer-gap) + var(--safe-right)); }
-  .viewer-count { position: absolute; z-index: var(--z-raise); right: calc(var(--viewer-gap) + var(--safe-right)); bottom: calc(var(--viewer-gap) + var(--safe-bottom)); padding: var(--s-12) var(--s-28);
-    color: var(--viewer-ink); background: var(--overlay-black-medium); border: 1px solid var(--viewer-line); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  .viewer-count { position: absolute; z-index: var(--z-raise); top: calc(var(--viewer-gap) + var(--safe-top)); left: calc(var(--viewer-gap) + var(--safe-left)); display: flex; align-items: center;
+    height: var(--viewer-btn); padding: 0 var(--s-16); color: var(--viewer-ink); background: var(--overlay-black-medium); border: 1px solid var(--viewer-line); border-radius: var(--r-m);
+    backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
     font: var(--type-small-weight) var(--type-small-size)/var(--lh-loose) var(--type-small-font); letter-spacing: var(--type-small-ls); white-space: nowrap; text-transform: var(--type-small-case); }
-  .viewer-tools .viewer-count { position: static; }
+  .viewer-count[hidden] { display: none; }
+  /* an app's bar that holds it (Selecta's) keeps it there */
+  .viewer-tools .viewer-count { position: static; height: auto; padding: var(--s-12) var(--s-28); }
+  /* the band above the photo as high as the cross and the count, so that the count never covers a wide photo */
+  .viewer:has(> .viewer-count:not([hidden])) { --viewer-top: calc(var(--viewer-gap) + var(--viewer-btn) + var(--s-8)); }
 /* iOS shades the top of a home-screen web app a little below its safe area */
 @media (display-mode: standalone) {
   .viewer { padding-top: calc(var(--safe-top) + var(--s-24)); }
-  .viewer-close { top: calc(var(--viewer-gap) + var(--safe-top) + var(--s-24)); }
+  :is(.viewer-close, .viewer-count) { top: calc(var(--viewer-gap) + var(--safe-top) + var(--s-24)); }
 }
 @media (max-width: 768px) {
   .viewer { --viewer-gap: var(--s-16); --viewer-side: var(--s-10); --viewer-btn: var(--s-40);
-    --viewer-top: calc(var(--viewer-gap) + var(--viewer-btn) + var(--s-8)); --viewer-bottom: var(--s-16); }
+    --viewer-top: calc(var(--viewer-gap) + var(--viewer-btn) + var(--s-8)); --viewer-bottom: var(--s-24); }
 }
   .viewer.is-open { animation: viewer-in var(--t-fast) ease-out; }
   /* the viewer needs no ring: its buttons have theirs */

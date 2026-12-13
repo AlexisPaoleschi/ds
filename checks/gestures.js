@@ -209,7 +209,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   assert(!errors.length, 'aucune erreur dans la page', errors);
 
-  for (const [w, touch] of [[375, true], [1280, false]]) {
+  for (const [w, touch] of [[375, true], [390, true], [1280, false]]) {
     const q = await b.newPage({ viewport: { width: w, height: 800 }, isMobile: touch, hasTouch: touch });
     const errs = []; q.on('pageerror', e => errs.push(String(e)));
     await q.goto(base + '/index.html');
@@ -221,13 +221,15 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       const l = document.querySelector('[data-studio="annuaire"]'), n = l._dsAlphabet.el, r = n.getBoundingClientRect();
       const heads = [...l.querySelectorAll(':scope > .alphabet-head')];
       const ends = [...l.querySelectorAll(':scope > li:not(.rows-head) > :last-child')].map(x => x.getBoundingClientRect().right);
+      const lines = [...l.querySelectorAll(':scope > li')].map(x => x.getBoundingClientRect().right), from = Math.min(...[...n.children].map(x => x.getBoundingClientRect().left));
       return { heads: heads.map(h => h.textContent).join(''), letters: [...n.children].map(x => x.textContent).join(''), hidden: n.hidden,
         e: heads.filter(h => h.textContent === 'E').map(h => h.nextElementSibling.querySelector('.row-title').firstChild.textContent).join(),
-        clear: Math.max(...ends) <= Math.round(r.left), inside: r.top >= 0 && r.bottom <= innerHeight, label: n.getAttribute('aria-label'),
+        clear: Math.max(...ends) <= Math.round(r.left), gap: [from - Math.max(...lines), from - Math.max(...ends)].map(Math.round), icons: l.querySelectorAll('.icon-link').length, inside: r.top >= 0 && r.bottom <= innerHeight, label: n.getAttribute('aria-label'),
         names: [n.firstChild, n.lastChild].map(x => x && x.getAttribute('aria-label')), tabs: [...n.children].filter(x => x.tabIndex === 0).length };
     });
     r = await look();
     assert(r.heads === 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#' && r.letters === r.heads && r.e.startsWith('Élodie'), w + 'px ds.alphabet: un titre par lettre, É sous E, « # » à la fin, les seules lettres présentes', r);
+    assert(r.icons > 0 && r.gap.every(g => g >= 12), w + 'px ds.alphabet: les lignes, leurs traits comme leurs icônes au bout, s’arrêtent à 12px au moins des lettres', r.gap);
     assert(r.clear && r.inside && r.tabs === 1 && r.label === 'Lettres' && same(r.names, ['Aller à la lettre A', 'Aller aux autres (#)']), w + 'px ds.alphabet: les lettres ne couvrent aucune ligne, restent dans l’écran, un seul arrêt de Tab, des noms à lire', r);
     const at = l => q.evaluate(l => { const h = [...document.querySelectorAll('[data-studio="annuaire"] > .alphabet-head')].find(x => x.textContent === l);
       return [Math.round(h.getBoundingClientRect().top), Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom)]; }, l);
@@ -268,7 +270,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     if (touch) {
       r = await q.evaluate(() => new Promise(ok => { const bar = document.querySelector('.tabs.is-bar'); bar.style.position = 'fixed'; dispatchEvent(new Event('resize'));
         requestAnimationFrame(() => { const n = document.querySelector('.alphabet:not([hidden])').getBoundingClientRect(); ok([Math.round(n.bottom), Math.round(bar.getBoundingClientRect().top)]); bar.style.position = ''; }); }));
-      assert(r[0] < r[1], '375px ds.alphabet: les lettres s’arrêtent au-dessus de la barre du bas', r);
+      assert(r[0] < r[1], w + 'px ds.alphabet: les lettres s’arrêtent au-dessus de la barre du bas', r);
     } else {
       r = await q.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-studio="annuaire"]')).paddingRight));
       assert(r > 20, '1280px ds.alphabet: la liste fait place aux lettres, à son bord', r);

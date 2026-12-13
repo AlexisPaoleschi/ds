@@ -104,6 +104,17 @@
     btn.addEventListener("click", function () { s.open(btn); });
     card.querySelectorAll('[data-studio="formclose"]').forEach(function (b) { b.addEventListener("click", function () { s.close(); }); });
   });
+  each("ficheopen", function (btn) {
+    var sheet = btn.closest(".card").querySelector('[data-studio="fichesheet"]'), s = ds.sheet(sheet);
+    // her posts, as in Studio's directory, this year's and older ones: plain squares of colour stand for the photos
+    var place = sheet.querySelector('[data-studio="fichestrip"]'), today = ds.day.today();
+    var days = [ds.day.add(today, -1), ds.day.add(today, -12), ds.day.add(today, -40), "2025-08-24", "2025-07-21", "2024-11-01", "2024-09-12"];
+    if (place && ds.viewer && ds.viewer.strip) place.replaceWith(ds.viewer.strip(["#8a6f8f", "#2c5364", "#c8745a", "#5b806d", "#46638a", "#9a4f3e", "#b8573f"].map(function (c, i) {
+      var tile = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="90" height="160"><rect width="90" height="160" fill="' + c + '"/></svg>');
+      return { thumb: tile, src: tile, date: days[i], label: "Post du " + ds.date(days[i], "day"), caption: "Post du " + ds.date(days[i], "day") };
+    }), { label: "Les posts d’Irina" }));
+    btn.addEventListener("click", function () { s.open(btn); });
+  });
   each("fitopen", function (btn) {
     var card = btn.closest(".card"), s = ds.sheet(card.querySelector('[data-studio="fitsheet"]'));
     btn.addEventListener("click", function () { s.open(btn); });
@@ -150,6 +161,10 @@
         var li = node("li"), t = node("span", "row-title", n);
         t.append(node("small", null, pick(["Modèle", "Photographe", "Maquilleuse", "Assistante"], i + n.length)));
         li.append(t, node("span", "row-date", ds.count(1 + Math.floor(rnd(i + n.length) * 9), "séance")));
+        // its profiles at the end of the row, as Studio's: the letters keep their distance from them
+        [["cam", "Instagram"], ["threads", "Threads"], ["patreon", "Patreon"]].slice(0, 1 + (i + n.length) % 3).forEach(function (x) {
+          var a = node("a", "icon-link"); a.href = "#"; a.setAttribute("aria-label", x[1] + " de " + n); a.append(ds.ico(x[0])); li.append(a);
+        });
         return li;
       }));
       ds.alphabet(list);

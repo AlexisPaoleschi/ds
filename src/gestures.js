@@ -416,7 +416,9 @@
       list.style.removeProperty("--alphabet-room");
       var bar = [].filter.call(document.querySelectorAll(".tabs.is-bar"), function (t) { return t.getClientRects().length && getComputedStyle(t).position === "fixed"; })[0];
       nav.style.setProperty("--alphabet-bottom", bar ? Math.max(0, window.innerHeight - bar.getBoundingClientRect().top) + "px" : "");
-      var over = list.getBoundingClientRect().right - nav.getBoundingClientRect().left;
+      // and a gap before them: the rows ended at the letters, their lines and icons a few pixels from them (Studio, 9.0.2)
+      var gap = parseFloat(getComputedStyle(nav).getPropertyValue("--alphabet-gap")) || 0,
+        over = list.getBoundingClientRect().right - nav.getBoundingClientRect().left + gap;
       if (over > 0) list.style.setProperty("--alphabet-room", Math.ceil(over) + "px");
     }
     function draw() {
