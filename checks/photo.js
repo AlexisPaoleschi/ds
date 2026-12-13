@@ -202,6 +202,42 @@ function stylesheets() {
   await p.click('#not-a-photo');
   assert(a1.open && a1.count === '1 / 2' && a1.label === 'Sans code' && a2.count === '2 / 2' && await p.evaluate(() => document.querySelector('.viewer').hidden && location.hash === '#elsewhere'),
     'data-viewer="a.ph" : la même chose sans une ligne de code, et un autre lien reste un lien ' + JSON.stringify([a1.count, a2.count]));
+  // « Ses chiffres », a link per post and « C'est voulu » on a grid, without opening the viewer by hand (Studio's pvOpen, 9.0.3)
+  const F = await p.evaluate(async () => {
+    const said = [], b = ds.viewer.bind('#auto', { fields: (a, i) => i === 1 ? { caption: 'Postée deux fois',
+      links: [{ href: 'https://example.com/x/22', out: true, text: 'X · 10 juil.' }, { href: '#analyse/22', text: 'Ses chiffres' }],
+      actions: [{ text: 'C’est voulu', icon: 'check', onClick: (j, it, v) => { said.push([j, it.el.className]); v.update({ caption: 'Postée deux fois · voulu', actions: [] }); } }] } : null });
+    document.querySelectorAll('#auto a.ph')[1].click();
+    await new Promise(ok => setTimeout(ok, 50));
+    const v = document.querySelector('.viewer.is-open'), q = s => [...v.querySelectorAll(s)].map(x => x.textContent.trim());
+    const before = { label: v.getAttribute('aria-label'), count: v.querySelector('.viewer-count').textContent, name: v.querySelector('.viewer-name').textContent, links: q('.viewer-links a'), acts: q('.viewer-links button') };
+    v.querySelector('.viewer-links button').click();
+    const after = { open: !!document.querySelector('.viewer.is-open'), name: v.querySelector('.viewer-name').textContent, acts: q('.viewer-links button'), said };
+    ds.viewer.close(); b.unbind();
+    return { before, after };
+  });
+  assert(F.before.count === '2 / 2' && F.before.label === 'Sans code' && F.before.name === 'Postée deux fois' && JSON.stringify(F.before.links) === JSON.stringify(['X · 10 juil.', 'Ses chiffres'])
+    && JSON.stringify(F.before.acts) === JSON.stringify(['C’est voulu']) && F.after.open && F.after.name === 'Postée deux fois · voulu' && !F.after.acts.length && JSON.stringify(F.after.said) === JSON.stringify([[1, 'ph']]),
+    'ds.viewer.bind(grille, {fields}) : la légende, les liens et les actions de chaque photo, la grille et son nom lus sur data-viewer, l’action sur sa photo (9.0.3) ' + JSON.stringify(F));
+  // a small photo's own srcset (Studio, 9.0.3); none given, its <img> as before
+  const S = await p.evaluate(async () => {
+    const st = ds.viewer.strip([{ thumb: '/photo/41.svg?w=90&h=160', thumbSrcset: '/photo/41.svg?w=90&h=160 90w, /photo/41.svg?w=180&h=320 180w', src: '/photo/41.svg?w=900&h=1600',
+      srcset: '/photo/41.svg?w=900&h=1600 900w, /photo/41.svg?w=1800&h=3200 1800w' }, { thumb: '/photo/42.svg?w=90&h=160', src: '/photo/42.svg?w=900&h=1600' }], { label: 'Srcset' });
+    const th = ds.viewer.thumb([{ thumb: '/photo/43.svg?w=96&h=96', thumbSrcset: '/photo/43.svg?w=96&h=96 1x, /photo/43.svg?w=192&h=192 2x', thumbSizes: '40px', src: '/photo/43.svg?w=900&h=900' }]);
+    const plain = ds.viewer.thumb([{ thumb: '/photo/44.svg?w=96&h=96', src: '/photo/44.svg?w=900&h=900' }]);
+    document.querySelector('.wrap').prepend(st, th, plain);
+    const im = st.querySelectorAll('img'), at = x => x.getAttribute('srcset') + ' | ' + x.getAttribute('sizes');
+    await new Promise(ok => im[0].complete && im[0].naturalWidth ? ok() : im[0].addEventListener('load', ok, { once: true }));
+    const out = { strip: at(im[0]), bare: at(im[1]), thumb: at(th.querySelector('img')), plain: at(plain.querySelector('img')), small: im[0].currentSrc.replace(location.origin, '') };
+    st.querySelector('button').click();
+    await new Promise(ok => setTimeout(ok, 300));
+    out.big = at(document.querySelector('.viewer.is-open .viewer-stage img:not(.viewer-peek)'));
+    ds.viewer.close(); st.remove(); th.remove(); plain.remove(); scrollTo(0, 0);
+    return out;
+  });
+  assert(S.strip === '/photo/41.svg?w=90&h=160 90w, /photo/41.svg?w=180&h=320 180w | 56px' && S.bare === 'null | null' && S.thumb === '/photo/43.svg?w=96&h=96 1x, /photo/43.svg?w=192&h=192 2x | 40px'
+    && S.plain === 'null | null' && S.small === '/photo/41.svg?w=90&h=160' && S.big === '/photo/41.svg?w=900&h=1600 900w, /photo/41.svg?w=1800&h=3200 1800w | 100vw',
+    'ds.viewer.strip et ds.viewer.thumb : thumbSrcset et thumbSizes sur la petite photo (56px pour une story par défaut), srcset et sizes pour la grande ; sans eux, rien ne change (9.0.3) ' + JSON.stringify(S));
 
   await p.evaluate(() => { location.hash = ''; scrollTo(0, 0); });
   const masonry = () => p.evaluate(() => {

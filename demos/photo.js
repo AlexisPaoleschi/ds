@@ -42,6 +42,12 @@
     // a showcase column is narrower than a page: a smaller first size keeps two columns on a phone
     ds.photogrid(grid, { sizes: [120, 140, 190, 240, 300], size: 120, key: "ds-demo-zoom-" + theme, slider: col.querySelector('[data-photo="zoom"]') });
     var seen = col.querySelector('[data-photo="seen"]');
+    // what the grid's second photo cannot say in its attributes: posted twice, its figures, and an action
+    ds.viewer.bind(grid, { fields: function (a, i) {
+      return i === 1 ? { caption: a.getAttribute("data-caption") + " · postée deux fois", links: [{ href: "https://example.com/x/col", out: true, text: "X · 10 juil." },
+        { href: "https://example.com/ig/col", out: true, text: "Instagram · 9 juil." }, { href: "#posts-demo-" + theme, text: "Ses chiffres" }],
+        actions: [wanted(a.getAttribute("data-caption") + " · postée deux fois")] } : null;
+    } });
     // the app saves, then tells the viewer what changed on the photo it shows
     function wanted(base) {
       return { text: "C’est voulu", icon: "check", onClick: function (i, it, v) {
@@ -94,7 +100,9 @@
     });
     var DAY = [[412, "mid"], [1433, "good", true], [301, "bad", false, true], [655, "mid", false, false, true]];
     col.querySelector('[data-photo="strip"]').appendChild(ds.viewer.strip(DAY.map(function (d, i) {
-      return d[4] ? { figure: ds.number(d[0]), tone: d[1] } : { thumb: scene(70 + i, 90, 160), src: scene(70 + i, 900, 1600), video: !!d[3], tone: d[1], best: !!d[2],
+      // the small photo in two sizes: a phone's screen takes the sharper one
+      return d[4] ? { figure: ds.number(d[0]), tone: d[1] } : { thumb: scene(70 + i, 90, 160), thumbSrcset: scene(70 + i, 90, 160) + " 90w, " + scene(70 + i, 180, 320) + " 180w",
+        src: scene(70 + i, 900, 1600), video: !!d[3], tone: d[1], best: !!d[2],
         figure: ds.number(d[0]), label: "Story " + (i + 1) + ", " + ds.count(d[0], "vue"), caption: "Story " + (i + 1) + " · " + ds.count(d[0], "vue") };
     }), { label: "Stories du 25 nov." }));
     col.querySelector('[data-photo="open"]').addEventListener("click", function (e) {

@@ -719,12 +719,12 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <div class="card"><h3 class="ct">Stories d’un jour</h3>
       <p class="spec-k"><code>ds.viewer.strip</code></p>
-      <p class="row-place" style="margin: 0 0 var(--s-12)">Une vignette au format d’une story pour chacune, ses vues dessous, une barre à son pied de la couleur de son verdict&nbsp;; la meilleure cerclée d’or&nbsp;; un clic les ouvre dans la visionneuse, à celle-là. Une story sans photo garde une vignette vide. <code class="k">.thumb-strip</code></p>
+      <p class="row-place" style="margin: 0 0 var(--s-12)">Une vignette au format d’une story pour chacune, ses vues dessous, une barre à son pied de la couleur de son verdict&nbsp;; la meilleure cerclée d’or&nbsp;; un clic les ouvre dans la visionneuse, à celle-là. Une story sans photo garde une vignette vide. Chaque vignette a ses tailles, et un téléphone prend la plus nette. <code class="k">.thumb-strip</code> <code class="k">thumbSrcset</code></p>
       <div data-photo="strip"></div>
     </div>
     <div class="card"><h3 class="ct">Grille de photos</h3>
       <p class="spec-k"><code>ds.photogrid</code></p>
-      <div class="row" style="justify-content: space-between; margin-bottom: var(--s-12)"><span class="row-place">En colonnes de même hauteur&nbsp;; un clic ouvre la visionneuse, la première avec le lien de son post. <code class="k">data-viewer</code> <code class="k">data-links</code></span>
+      <div class="row" style="justify-content: space-between; margin-bottom: var(--s-12)"><span class="row-place">En colonnes de même hauteur&nbsp;; un clic ouvre la visionneuse, la première avec le lien de son post, la deuxième avec ses deux posts, «&nbsp;Ses chiffres&nbsp;» et «&nbsp;C’est voulu&nbsp;», que l’appli donne au clic. <code class="k">data-viewer</code> <code class="k">data-links</code> <code class="k">ds.viewer.bind(grille, {fields})</code></span>
         <label class="photogrid-zoom"><svg class="ico" aria-hidden="true"><use href="#i-zoom-out"/></svg><input type="range" class="zoom-slider" data-photo="zoom" aria-label="Taille des photos"><svg class="ico" aria-hidden="true"><use href="#i-zoom-in"/></svg></label></div>
       <div class="photogrid" data-photo="grid" data-viewer data-viewer-label="Photos de démonstration"></div>
       <div class="acts"><p class="note">8&nbsp;000 photos pas encore analysées</p><button class="btn" type="button">Voir 120 de plus</button></div>

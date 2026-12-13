@@ -62,13 +62,16 @@
 .btn[aria-pressed="true"], [data-theme="vitrine"] .btn[aria-pressed="true"] { color: var(--on-accent); background: var(--accent-strong); border-color: var(--accent-strong); }
 /* a finger's 44px around a small target, by an unseen box, so that nothing moves */
 @media (pointer: coarse) {
-  :where(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label) { position: relative; }
-  :is(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label)::before { content: ""; position: absolute;
+  :where(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label, .tile-acts .btn) { position: relative; }
+  :is(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label, .tile-acts .btn)::before { content: ""; position: absolute;
     inset-block: max(calc(-1 * var(--touch-y, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2)));
     inset-inline: max(calc(-1 * var(--touch-x, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2))); }
   /* no further than half the gap to a neighbour, so that no target covers another */
   .tabs { --touch-x: calc(var(--s-4) / 2); --touch-y: calc(var(--s-4) + var(--s-6) / 2); }
   :is(.acts, .card-foot, .page-tools, header.top, .pills, .sheet-acts, .dialog-b, .ct-tools) { --touch-x: calc(var(--s-6) / 2); --touch-y: calc(var(--s-6) / 2); }
+  /* every button on a photo, not its pills alone (9.0.3): side by side on a touch screen, stacked with a mouse */
+  .tile-acts { --touch-x: calc(var(--s-6) / 2); }
+  @media (hover: hover) { .tile-acts { --touch-y: calc(var(--s-8) / 2); } }
   /* the targets' room must not make a scrolling row scroll up and down */
   .tabs.is-scroll { overflow-y: hidden; }
 }

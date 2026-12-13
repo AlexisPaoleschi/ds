@@ -1,5 +1,26 @@
 # Changelog
 
+## 9.0.3 · 13 décembre 2026
+
+Des manques que Studio a trouvés en prenant 9.0.2.
+
+- La petite photo de `ds.viewer.thumb` et de `ds.viewer.strip` prend son propre srcset : `thumbSrcset` et `thumbSizes` sur un élément, posés tels quels sur son `<img>` (`sizes` à 48px, ou 56px pour une story, s'il manque), pour qu'un téléphone l'ait nette sans charger la grande. `srcset` et `sizes` passent à la grande photo, comme pour tout élément de `ds.viewer`, et la visionneuse attend sur la petite photo déjà montrée. Sans eux, l'`<img>` ne change pas. La vitrine donne deux tailles à chaque story.
+- Une grille ouverte par `data-viewer` ou `ds.viewer.bind` donne à chaque photo ce que ses attributs ne disent pas : `ds.viewer.bind(grille, {fields: function (lien, i) { return {caption, links, actions}; }})`, appelée pour chaque photo au clic (`null` pour n'y rien ajouter). L'élément garde son lien dans `el`, qu'une action retrouve (`onClick(i, item, handle)`, `item.el`). `bind` lit `item` et `label` sur `data-viewer` et `data-viewer-label` quand il ne les reçoit pas : une grille `data-viewer` reçoit ses `fields` en une ligne. La vitrine donne à la deuxième photo de sa grille ses deux posts, « Ses chiffres » et « C'est voulu ».
+- Sur un écran tactile, tout bouton posé sur une photo (`.tile-acts .btn`) a une cible de 44px, comme les boutons pilules (le « Retirer » de Studio l'avait déjà, depuis 9.0.0) : un bouton simple ou « Supprimer » n'avait que ses 34px. Rien ne bouge : la cible est invisible, et le bouton garde la hauteur de tous les contrôles, que `checks/showcase.js` vérifie.
+- `checks/photo.js` vérifie les `fields` d'une grille (légende, liens, action et son `update`, la grille et son nom lus sur `data-viewer`) et les srcset des petites et des grandes photos, rien quand on n'en donne pas ; `checks/showcase.js`, la cible des boutons posés sur une photo à 375px.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 9.0.3 …`.
+
+**Studio**
+- La grille des aperçus n'a plus besoin de `pvOpen` : `ds.viewer.bind(grid, { label: label, fields: function (a) { if (!a._pvGroup) return null; var said = pvSaid(a._pvGroup, pvNetsOn(pvEnt)); return { caption: said.caption, links: said.links, actions: said.actions }; } })` à la place de `pvOpen(grid, label)` (`static/index.html`, vers la ligne 3141), puis retirer `pvOpen` et son commentaire (« the design system's grid reads no actions from a tile »). La grille peut garder `data-viewer` : `bind` le lit.
+- Facultatif : `thumbSrcset` (et `thumbSizes`) sur les éléments de `ds.viewer.strip` et `ds.viewer.thumb` dont la petite photo existe en plusieurs tailles.
+- « Retirer » : rien à changer.
+
+**Bank**, **Selecta**, **l'outil des workshops**, **le site**
+- Rien à changer.
+
 ## 9.0.2 · 13 décembre 2026
 
 Les défauts de 9.0.1 que Studio a trouvés en la prenant, et la barre du bas de la visionneuse revue avec Alexis.

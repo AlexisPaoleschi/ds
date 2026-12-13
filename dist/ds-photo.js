@@ -1,4 +1,4 @@
-/* ds 9.0.2 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 9.0.3 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -643,13 +643,15 @@
       var all = [].filter.call(box.querySelectorAll(sel), function (x) { return x.getClientRects().length > 0; }), at = all.indexOf(a);
       if (at < 0) return;
       e.preventDefault();
-      viewer(o.el || null, all.map(linkItem), { start: at, from: a, label: o.label, onChange: o.onChange, onClose: o.onClose });
+      var items = all.map(function (x, i) { var it = linkItem(x); return o.fields ? Object.assign(it, known(o.fields(x, i))) : it; });
+      viewer(o.el || null, items, { start: at, from: a, label: o.label, onChange: o.onChange, onClose: o.onClose });
     };
   }
   function bind(box, o) {
     box = _.find(box);
     if (!box) return null;
-    var fn = clicker(box, o || {});
+    o = Object.assign({ item: box.getAttribute("data-viewer") || "", label: box.getAttribute("data-viewer-label") || "" }, o);
+    var fn = clicker(box, o);
     box._dsViewerBound = true;
     box.addEventListener("click", fn);
     return { unbind: function () { box.removeEventListener("click", fn); box._dsViewerBound = false; } };
@@ -661,17 +663,22 @@
   });
 
   var painted = new Set();
-  function photo(src) {
-    var img = _.el("img");
+  function photo(src, x, wide) {
+    var img = _.el("img"), set = x.thumbSrcset || "", key = src + " " + set;
     img.alt = "";
-    if (painted.has(src)) img.decoding = "sync";
+    if (painted.has(key)) img.decoding = "sync";
     else {
       img.loading = "lazy";
       img.decoding = "async";
-      img.addEventListener("load", function () { painted.add(src); }, { once: true });
+      img.addEventListener("load", function () { painted.add(key); }, { once: true });
     }
+    if (set) { img.sizes = x.thumbSizes || wide; img.srcset = set; }
     img.src = src;
     return img;
+  }
+  function opened(y, img, caption) {
+    return { src: y.src || y.thumb, srcset: y.srcset || "", sizes: y.sizes || "", thumb: (img && img.currentSrc) || y.thumb || "", alt: y.alt || "",
+      caption: caption, links: y.links, link: y.link, actions: y.actions };
   }
 
   function thumb(items, o) {
@@ -685,13 +692,13 @@
     var w = words(), b = _.el("button", "row-thumb" + (list[0].video ? " is-video" : ""));
     b.type = "button";
     b.setAttribute("aria-label", (list.length > 1 ? w.many.replace("{n}", list.length) : w.one) + (o.label ? " · " + o.label : ""));
-    b.appendChild(photo(list[0].thumb || list[0].src));
+    var first = photo(list[0].thumb || list[0].src, list[0], "48px");
+    b.appendChild(first);
     if (list.length > 1) { var n = _.el("span", "row-thumb-n"); n.textContent = String(list.length); b.appendChild(n); }
     b.addEventListener("click", function (e) {
       e.preventDefault();
       e.stopPropagation();
-      viewer(null, list.map(function (x) { return { src: x.src || x.thumb, thumb: x.thumb || "", alt: x.alt || "", caption: o.caption || "", links: x.links, link: x.link, actions: x.actions }; }),
-        { start: 0, from: b, label: o.label });
+      viewer(null, list.map(function (x, i) { return opened(x, i ? null : first, o.caption || ""); }), { start: 0, from: b, label: o.label });
     });
     return b;
   }
@@ -704,7 +711,7 @@
   }
   function strip(items, o) {
     o = o || {};
-    var list = [].slice.call(items || []), w = words(), shown = [], at = [];
+    var list = [].slice.call(items || []), w = words(), shown = [], at = [], imgs = [];
     list.forEach(function (x, i) { if (x && (x.thumb || x.src)) { at[i] = shown.length; shown.push(x); } });
     var box = _.el("ol", "thumb-strip");
     if (o.label) box.setAttribute("aria-label", o.label);
@@ -715,12 +722,11 @@
       if (has) {
         tile.type = "button";
         tile.setAttribute("aria-label", w.one + (x.label ? " · " + x.label : ""));
-        tile.appendChild(photo(x.thumb || x.src));
+        tile.appendChild(imgs[at[i]] = photo(x.thumb || x.src, x, "56px"));
         tile.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopPropagation();
-          viewer(null, shown.map(function (y) { return { src: y.src || y.thumb, thumb: y.thumb || "", alt: y.alt || "", caption: y.caption || o.caption || "", links: y.links, link: y.link, actions: y.actions }; }),
-            { start: at[i], from: tile, label: o.label });
+          viewer(null, shown.map(function (y, j) { return opened(y, imgs[j], y.caption || o.caption || ""); }), { start: at[i], from: tile, label: o.label });
         });
       } else tile.setAttribute("aria-hidden", "true");
       li.appendChild(tile);
