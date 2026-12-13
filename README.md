@@ -2,7 +2,7 @@
 
 # ds
 
-**Le design system commun à Bank, Studio, Selecta et au site alexispaoleschi.com**
+**Le design system commun à Bank, Studio, Selecta, à l’outil des workshops et au site alexispaoleschi.com**
 
 [alexispaoleschi-ds.onrender.com](https://alexispaoleschi-ds.onrender.com) &nbsp;·&nbsp; public
 
@@ -12,7 +12,7 @@
 
 ## En bref
 
-**Ce qu’il fait** · Les jetons, les composants, les icônes et les polices des quatre applis, en deux thèmes : Atelier et Vitrine
+**Ce qu’il fait** · Les jetons, les composants, les icônes et les polices des cinq applis, en deux thèmes : Atelier et Vitrine
 
 **Où il tourne** · La vitrine sur Render ; dans chaque appli, une copie figée d’une version
 
@@ -47,7 +47,7 @@ for c in checks/*.js; do node "$c"; done
 | 🧩 [Composants](docs/composants.md) | chaque feuille de style et les classes qu’elle dessine |
 | 🧰 [Fonctions](docs/fonctions.md) | les fonctions `ds.*` de chaque fichier JavaScript |
 | 📦 [Dans une appli](docs/dans-une-appli.md) | ce que chaque appli copie et lie, le thème, comparer avant et après |
-| 🚀 [Publier](docs/publier.md) | d’un changement dans `src/` à la copie dans les quatre applis |
+| 🚀 [Publier](docs/publier.md) | d’un changement dans `src/` à la copie dans les cinq applis |
 | 🧪 [Vérifications](docs/verifications.md) | ce que vérifie chaque script de `checks/` |
 | 📐 [Règles](docs/regles.md) | une seule façon de nommer, les quinze rôles du texte, les jetons, les largeurs |
 | 📜 [Journaux](docs/journaux.md) | comment chaque appli écrit ses journaux, et le panneau « Journal » qui les montre |

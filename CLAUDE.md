@@ -35,4 +35,4 @@ Une version publiée est un commit : son numéro entre parenthèses à la fin du
 
 Une version par demande, pas une par retouche : un défaut vu avant de publier se corrige dans la même version.
 
-Toutes les applis (Bank, Studio, Selecta et le site) reçoivent la dernière version : dans le commit du changement qui s'en sert, sinon une seule fois en fin de session, quel que soit le nombre de versions publiées entre-temps.
+Toutes les applis (Bank, Studio, Selecta, l’outil des workshops et le site) reçoivent la dernière version : dans le commit du changement qui s'en sert, sinon une seule fois en fin de session, quel que soit le nombre de versions publiées entre-temps.

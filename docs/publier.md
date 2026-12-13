@@ -1,6 +1,6 @@
 # 🚀 Publier
 
-Comment une version naît : d’un changement dans `src/` jusqu’à sa copie dans les quatre applis.
+Comment une version naît : d’un changement dans `src/` jusqu’à sa copie dans les cinq applis.
 [← Retour au README](../README.md)
 
 ## Les étapes
@@ -15,7 +15,7 @@ Comment une version naît : d’un changement dans `src/` jusqu’à sa copie da
 | 6 | Lancer les vérifications | voir [Vérifications](verifications.md) |
 | 7 | Faire le commit | un seul, son numéro à la fin du message |
 | 8 | Pousser sur `main` | GitHub pose le tag `vX.Y.Z` |
-| 9 | Copier dans les applis | `scripts/sync.sh`, dans les quatre |
+| 9 | Copier dans les applis | `scripts/sync.sh`, dans les cinq |
 
 > [!WARNING]
 > `checks/coverage.js` échoue si une classe ou une fonction n’est montrée sur aucune page de la vitrine.
@@ -62,16 +62,16 @@ for c in checks/*.js; do node "$c"; done
 ```bash
 scripts/sync.sh X.Y.Z ../bank tools
 scripts/sync.sh X.Y.Z ../studio tools
+scripts/sync.sh X.Y.Z ../workshop tools
 scripts/sync.sh X.Y.Z ../selecta/src/main/resources
 scripts/sync.sh X.Y.Z ../bio site
 ```
 
-Puis, dans chaque appli :
+`sync.sh` copie ce que les pages lient, le kit mail pour Selecta et le site, et lie la nouvelle version dans les pages
+(voir [Dans une appli](dans-une-appli.md#prendre-une-nouvelle-version)). Puis, dans chaque appli :
 
-* lier la nouvelle version dans les pages, à la place de la précédente ;
-* copier le kit mail à part pour Selecta et le site (voir [Dans une appli](dans-une-appli.md#prendre-une-nouvelle-version)) ;
 * comparer ses pages avant et après (voir [Dans une appli](dans-une-appli.md#comparer-avant-et-après)) ;
 * faire le commit : la copie va dans le commit du changement qui s’en sert, sinon seule dans « Moved to ds X.Y.Z », une fois en fin de session.
 
 > [!IMPORTANT]
-> Une version par demande, pas une par retouche. Toutes les applis (Bank, Studio, Selecta et le site) reçoivent la dernière, au plus tard en fin de session, même quand elle ne change rien pour elles.
+> Une version par demande, pas une par retouche. Toutes les applis (Bank, Studio, Selecta, l’outil des workshops et le site) reçoivent la dernière, au plus tard en fin de session, même quand elle ne change rien pour elles.
