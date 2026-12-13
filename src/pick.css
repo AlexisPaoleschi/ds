@@ -13,6 +13,12 @@
     -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
   /* 16px, the least that keeps an iPhone from zooming in on the menu it opens */
   .pill select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; font-size: var(--type-text-size); }
+  /* on a touch screen the unseen menu, which a tap must reach to open, takes a finger's room around the pill (9.0.0) */
+  @media (pointer: coarse) { .pill select {
+    top: max(calc(-1 * var(--touch-y, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2))); bottom: auto;
+    left: max(calc(-1 * var(--touch-x, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2))); right: auto;
+    width: calc(100% - 2 * max(calc(-1 * var(--touch-x, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2))));
+    height: calc(100% - 2 * max(calc(-1 * var(--touch-y, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2)))); } }
   @media (hover: hover) { :is(.pill, .combo):hover { border-color: var(--line-2); } }
   /* .pill.is-on takes the chosen gold (chosen.css), its chevron too */
   .pill.is-on::after { background: currentColor; }

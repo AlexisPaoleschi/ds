@@ -77,3 +77,18 @@
 /* a button that stays pressed among others (a filter, « Afficher » on a password): filled with the strong gold, after
    every variant so that is-act does not cover it */
 .btn[aria-pressed="true"], [data-theme="vitrine"] .btn[aria-pressed="true"] { color: var(--on-accent); background: var(--accent-strong); border-color: var(--accent-strong); }
+/* a finger's room on a touch screen (9.0.0, as a photo's box): an icon's button, a pill, a tab, a bubble's and a sheet's
+   cross take taps --touch-target (44px) around them, by an unseen box over their edges; nothing moves (a menu's pill:
+   pick.css) */
+@media (pointer: coarse) {
+  :where(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label) { position: relative; }
+  :is(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label)::before { content: ""; position: absolute;
+    inset-block: max(calc(-1 * var(--touch-y, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2)));
+    inset-inline: max(calc(-1 * var(--touch-x, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2))); }
+  /* in a row of controls, each reaches no further than half the gap to its neighbour (--touch-x), so that no target
+     covers another; a tab no further than half a row's gap past its frame (--touch-y) */
+  .tabs { --touch-x: calc(var(--s-4) / 2); --touch-y: calc(var(--s-4) + var(--s-6) / 2); }
+  :is(.acts, .card-foot, .page-tools, header.top, .pills, .sheet-acts, .dialog-b, .ct-tools) { --touch-x: calc(var(--s-6) / 2); --touch-y: calc(var(--s-6) / 2); }
+  /* a row of tabs that scrolls sideways does not scroll up and down for their room */
+  .tabs.is-scroll { overflow-y: hidden; }
+}

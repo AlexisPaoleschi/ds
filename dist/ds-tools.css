@@ -19,6 +19,8 @@
      gets 0.06em (measured in Chromium, 22 November 2026) */
   [data-theme="vitrine"] .periodtitle > .ico { translate: 0 -0.075em; }
   .periodnav { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-6); }
+  /* a finger's room on a touch screen, no further than half the gap (buttons.css) */
+  @media (pointer: coarse) { .periodnav, .cal-arrows { --touch-x: calc(var(--s-4) / 2); --touch-y: calc(var(--s-6) / 2); } }
   /* an arrow that leads nowhere is gone, and the row with it when both are */
   .periodnav .is-off { display: none; }
   .periodnav:not(:has(> :not(.is-off))) { display: none; }
@@ -62,12 +64,13 @@
   .periodpick.is-tabs .periodpick-list { display: none; }
   /* the menu is a word in gold and its chevron, in small capitals, with no box (7.7.0, « C et tu le mets partout »): on a
      card's title line it stands as high as the title's words, the line calm and far enough from the card's top. The
-     unseen menu over it keeps a finger's height, centred on the word, and the keyboard's ring stays */
+     unseen menu over it keeps a finger's height, reaching below the word no further than half the title's margin (9.0.0: it
+     covered a menu under the title), and the keyboard's ring stays */
   .periodpick .periodpick-list { min-height: 0; padding: 0; gap: var(--s-4); border: 0; background: none; color: var(--accent-text);
     font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .periodpick .periodpick-list::after { background: currentColor; }
   [data-theme="vitrine"] .periodpick .periodpick-list:has(select:focus-visible) { box-shadow: none; outline: var(--focus); outline-offset: var(--focus-offset); }
-  .periodpick .periodpick-list select { inset: auto 0; top: 50%; height: var(--touch-target); translate: 0 -50%; }
+  .periodpick .periodpick-list select { inset: auto 0 calc(var(--s-12) / -2); height: var(--touch-target); }
   /* the tools of a card's title that are only this word take no more room than the title's line */
   .ct:has(> .ct-tools > .periodpick:not(.is-tabs):only-child), .ct:has(> .periodpick:not(.is-tabs)) {
     --ct-tools-out: min(0px, calc((var(--type-smallcaps-size) * var(--lh-tight) - var(--ico-s)) / 2)); }
@@ -243,6 +246,7 @@
 /* the filters in use above a list (ds.filterChips): gold pills with their cross, then « Tout effacer »; none, no row */
   .filter-chips { display: flex; flex-wrap: wrap; gap: var(--s-6); margin: calc(-1 * var(--s-4)) 0 var(--s-12); }
   .filter-chips[hidden] { display: none; }
+  @media (pointer: coarse) { .filter-chips { --touch-x: calc(var(--s-6) / 2); --touch-y: calc(var(--s-6) / 2); } }
 /* The state of a page's sources (ds.status), in an app's footer at the end of its page. */
   details.status summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: var(--s-8); }
   details.status summary::-webkit-details-marker { display: none; }

@@ -218,6 +218,10 @@ document.addEventListener("DOMContentLoaded", () => {
   .rules ul { margin: 0; padding-left: var(--s-20); }
   .rules li { margin: var(--s-4) 0; color: var(--dim); }
   .rules b { color: var(--ink); }
+  /* the demos' buttons side by side reach no further than half their gap on a touch screen, as in a row of ds's */
+  @media (pointer: coarse) { .spec > dt, p:has(> .btn) { --touch-x: calc(var(--s-4) / 2); --touch-y: calc(var(--s-6) / 2); } }
+  /* the chips under the bell's note, whose button would sit on them */
+  [id^="g-chips"] { margin-top: var(--s-8); }
 </style>
 </head>
 <body>

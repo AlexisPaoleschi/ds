@@ -15,7 +15,8 @@ const server = http.createServer((req, res) => {
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 const keys = (p, sel) => p.evaluate(s => [...document.querySelectorAll(s)].map(x => x.dataset.key).join(','), sel);
 
-// the stylesheets: a token for every colour, size, space, radius, layer, duration and shadow; only the three widths
+// the stylesheets: a token for every colour, size, space, radius, layer, duration and shadow; only the three widths, a
+// mouse and a finger
 function stylesheets() {
   const files = ['pick', 'sheet', 'table', 'reorder', 'meter', 'card', 'marks', 'chosen'].map(n => 'src/' + n + '.css');
   const props = /^(color|background(-color)?|font(-size)?|line-height|letter-spacing|margin(-\w+)*|padding(-\w+)*|gap|row-gap|column-gap|border-radius|z-index|box-shadow|transition|animation(-duration)?|text-shadow|outline-offset)$/;
@@ -24,7 +25,7 @@ function stylesheets() {
     const css = fs.readFileSync(path.join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     if (/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(css)) wrong.push(f + ': a colour written out');
     for (const m of css.matchAll(/@media\s*([^{]+)\{/g)) {
-      if (!/^\((max-width: (480|768|1024)px|hover: hover|prefers-reduced-motion: reduce)\)\s*$/.test(m[1].trim())) wrong.push(f + ': @media ' + m[1].trim());
+      if (!/^\((max-width: (480|768|1024)px|hover: hover|pointer: coarse|prefers-reduced-motion: reduce)\)\s*$/.test(m[1].trim())) wrong.push(f + ': @media ' + m[1].trim());
     }
     for (const m of css.matchAll(/([a-z-]+)\s*:\s*([^;{}]+)/g)) {
       const [, prop, value] = m;

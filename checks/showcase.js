@@ -91,6 +91,8 @@ function look() {
 // chart's bars and a calendar's day cells keep their figures inside on purpose: shown on hover, or in the day's panel)
 function wide() {
   const W = document.documentElement.clientWidth, out = [], cut = [];
+  // (a finger's unseen room around a button is no word cut: taken away while measuring)
+  const room = document.createElement('style'); room.textContent = '* { --touch-x: 0px !important; --touch-y: 0px !important; }'; document.head.append(room);
   const scrolls = e => { for (let s = e.parentElement; s && s !== document.body; s = s.parentElement) { if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(s).overflowX)) return true; } return false; };
   for (const el of document.querySelectorAll('body *')) {
     const c = getComputedStyle(el); if (c.display === 'none' || c.visibility === 'hidden' || c.position === 'fixed') continue;
@@ -100,6 +102,7 @@ function wide() {
     if (el.matches('.btn, button, input:not([type=checkbox]):not([type=radio]):not([type=range]), select, .pill') && (el.textContent || el.value || '').trim() && el.scrollWidth > el.clientWidth + 1 && c.textOverflow !== 'ellipsis' && !el.closest('.chart-heat-scroll, .chart-bars, .cal-cell'))
       cut.push((el.textContent || el.value || el.className).trim().slice(0, 30));
   }
+  room.remove();
   return { scroll: document.documentElement.scrollWidth, out: out.slice(0, 6), cut: cut.slice(0, 6) };
 }
 
@@ -358,6 +361,42 @@ async function tools(b, base) {
   await p.close();
 }
 
+// a finger's room on a touch screen (9.0.0): the unseen target around an icon button, a cross, a tab or a pill, 44px
+// where its row leaves room, never over another target nor over anything else a finger taps
+function touch() {
+  const SEL = '.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label, .pill';
+  const shown = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const px = v => parseFloat(v) || 0;
+  const targets = [...document.querySelectorAll(SEL)].filter(shown).map(e => {
+    const r = e.getBoundingClientRect();
+    if (e.matches('.pill')) { const s = e.querySelector('select'); return { e, r: s ? s.getBoundingClientRect() : r }; }
+    const c = getComputedStyle(e, '::before');
+    if (c.content === 'none' || c.position !== 'absolute') return { e, r };
+    const x = r.left + px(getComputedStyle(e).borderLeftWidth) + px(c.left), y = r.top + px(getComputedStyle(e).borderTopWidth) + px(c.top);
+    return { e, r: { left: x, top: y, right: x + px(c.width), bottom: y + px(c.height), width: px(c.width), height: px(c.height) } };
+  });
+  const name = e => e.tagName.toLowerCase() + [...e.classList].map(c => '.' + c).join('') + '«' + (e.getAttribute('aria-label') || e.textContent.trim()).slice(0, 20) + '»';
+  const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+  const out = { n: targets.length, less: [], over: [], covers: [], big: 0 };
+  for (const t of targets) {
+    // (inside its border, where a target starts)
+    const own = t.e.getBoundingClientRect(), c = getComputedStyle(t.e);
+    if (t.r.width < own.width - px(c.borderLeftWidth) - px(c.borderRightWidth) - 0.5 || t.r.height < own.height - px(c.borderTopWidth) - px(c.borderBottomWidth) - 0.5) out.less.push(name(t.e));
+    if (t.r.width >= 43.5 && t.r.height >= 43.5) out.big++;
+  }
+  for (let i = 0; i < targets.length; i++) for (let j = i + 1; j < targets.length; j++) {
+    const a = targets[i], b = targets[j];
+    if (!a.e.contains(b.e) && !b.e.contains(a.e) && hit(a.r, b.r)) out.over.push(name(a.e) + ' × ' + name(b.e));
+  }
+  const others = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary')].filter(shown);
+  for (const t of targets) for (const o of others)
+    if (!t.e.contains(o) && !o.contains(t.e) && !targets.some(x => x.e === o) && hit(t.r, o.getBoundingClientRect())) out.covers.push(name(t.e) + ' sur ' + name(o));
+  // each one's size and place in its row (a box on a photo grows on a touch screen, which moves what follows it)
+  out.at = targets.map(t => { const r = t.e.getBoundingClientRect(), o = t.e.parentElement.getBoundingClientRect();
+    return [Math.round(r.left - o.left), Math.round(r.top - o.top), Math.round(r.width), Math.round(r.height)].join(); }).join(' ');
+  return out;
+}
+
 (async () => {
   await new Promise(ok => server.listen(0, ok));
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -410,6 +449,16 @@ async function tools(b, base) {
         if (page !== '/index.html?theme=both') { await p.goto(base + page); await p.waitForLoadState('networkidle'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800); }
         const w = await p.evaluate(wide);
         assert(w.scroll <= 375 && !w.out.length && !w.cut.length, `téléphone de 375px, ${page} : rien ne dépasse, aucun bouton, champ ou menu coupé ` + JSON.stringify(w));
+      }
+      // the same pages with a mouse at the same width: nothing a finger's room adds moves on the screen
+      for (const page of ['/index.html?theme=both', '/settings.html', '/settings.html?theme=vitrine']) {
+        await p.goto(base + page); await p.waitForLoadState('networkidle'); await p.evaluate(() => document.fonts.ready);
+        const t = await p.evaluate(touch);
+        const m = await b.newPage({ viewport: { width: 375, height: 812 }, isMobile: true });
+        await m.goto(base + page); await m.waitForLoadState('networkidle'); await m.evaluate(() => document.fonts.ready);
+        const fine = await m.evaluate(touch); await m.close();
+        assert(t.n > 5 && !t.less.length && t.big > t.n / 3 && !t.over.length && !t.covers.length && t.at === fine.at,
+          `téléphone de 375px, ${page} : une cible de 44 px pour le doigt autour des boutons d’icône, des croix, des onglets et des pilules là où leur rangée a la place, aucune sur une autre ni sur ce qu’un doigt touche, rien n’a bougé ` + JSON.stringify({ n: t.n, big: t.big, less: t.less, over: t.over, covers: t.covers, moved: t.at !== fine.at }));
       }
     }
     await p.close();
