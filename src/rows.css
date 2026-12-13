@@ -228,7 +228,7 @@
   .pair-k small { margin-left: var(--s-6); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); color: var(--faint); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .pair-v { text-align: right; color: var(--dim); }
   a.pair-v { color: var(--accent); font-variant-numeric: tabular-nums; text-decoration: none; }
-  a.pair-v:hover { text-decoration: underline; }
+  @media (hover: hover) { a.pair-v:hover { text-decoration: underline; } }
   .pair-n { font-size: var(--type-caption-size); color: var(--faint); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .pair-n.is-wide { grid-column: 1 / -1; }
   .pair.is-off :is(.pair-k, .pair-v) { color: var(--faint); text-decoration: line-through; }

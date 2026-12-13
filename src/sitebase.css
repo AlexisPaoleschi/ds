@@ -51,7 +51,7 @@
   .pill-link { display: inline-flex; align-items: center; gap: var(--s-8); padding: var(--s-12) var(--s-24); font-family: var(--type-caps-font);
     font-size: var(--type-caps-size); font-weight: var(--type-caps-weight); letter-spacing: var(--type-caps-ls); text-decoration: none; text-transform: var(--type-caps-case); color: var(--accent);
     background: var(--accent-soft); border: 1px solid var(--line); transition: all var(--t-fast) ease; }
-  .pill-link:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+  @media (hover: hover) { .pill-link:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); } }
   @media (hover: hover) {
     .pill-link:hover { color: var(--accent-strong); border-color: var(--accent); }
   }

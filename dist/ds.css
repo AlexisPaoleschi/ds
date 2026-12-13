@@ -453,6 +453,8 @@
      box, so a box that scrolls (a table's .tbl-wrap, a sheet, a list) never cuts it: Studio's « Chercher un nom », over a
      first column flush with the table's edge, lost its left side */
   :is(input:not([type=checkbox]):not([type=radio]), select, textarea):focus-visible:where(:not([data-theme="vitrine"] *)) { outline-offset: calc(-1 * var(--focus-offset)); }
+  /* the focus given back after a tap or a click, to what opened a sheet or a window, draws no ring (core.js, giveBack) */
+  :is(a, button, [tabindex])[data-quiet-focus]:focus-visible { outline: none; }
   input:not([type=checkbox]):not([type=radio]), select, textarea { font: var(--type-text-weight) var(--type-text-size)/var(--field-lh) var(--type-text-font); letter-spacing: var(--type-text-ls); color: var(--ink); background: var(--field-bg); border: 1px solid var(--field-line); border-radius: var(--r-m); padding: 0 var(--field-px); min-width: 0; text-transform: var(--type-text-case); }
   /* a field's text is centred in its height; only a textarea, which grows, takes room above and under its lines */
   textarea { padding-block: var(--field-py); }
@@ -535,7 +537,8 @@
   .search-field > .search-clear { position: absolute; top: 0; bottom: 0; right: var(--s-4); display: flex; align-items: center; justify-content: center;
     width: var(--field-btn-h); height: var(--field-btn-h); margin: auto 0; padding: 0; border: 0; border-radius: var(--r-m);
     background: none; color: var(--dim); cursor: pointer; transition: color var(--t-fast) ease; }
-  .search-field > .search-clear:hover, .search-field > .search-clear:active, .search-field > .search-clear:focus-visible { color: var(--accent); }
+  .search-field > .search-clear:active, .search-field > .search-clear:focus-visible { color: var(--accent); }
+  @media (hover: hover) { .search-field > .search-clear:hover { color: var(--accent); } }
   .search-field > input:placeholder-shown ~ .search-clear { display: none; }
 /* What a search understands, under an « i » beside its cross (Bank's): <span class="search-field has-help"><input
    aria-describedby="h"><button class="search-clear">…<button class="search-info" aria-expanded="false" aria-label="Aide"><svg
@@ -547,13 +550,14 @@
     width: var(--field-btn-h); height: var(--field-btn-h); margin: auto 0; padding: 0; border: 0; border-radius: var(--r-m);
     background: none; color: var(--dim); cursor: help; transition: color var(--t-fast) ease; }
   .search-field > input:not(:placeholder-shown) ~ .search-info { right: calc(var(--s-4) + var(--field-btn-h)); }
-  .search-field > .search-info:hover, .search-field > .search-info:focus-visible, .search-field > .search-info[aria-expanded="true"] { color: var(--accent-text); }
+  .search-field > .search-info:focus-visible, .search-field > .search-info[aria-expanded="true"] { color: var(--accent-text); }
+  @media (hover: hover) { .search-field > .search-info:hover { color: var(--accent-text); } }
   .search-field > .search-help { display: none; position: absolute; top: calc(100% + var(--s-6)); right: 0; z-index: var(--z-over);
     width: min(100%, var(--read-s)); box-sizing: border-box; padding: var(--s-12) var(--s-16); background: var(--panel); border: 1px solid var(--line);
     border-radius: var(--r-l); box-shadow: var(--shadow-pop); color: var(--dim); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .search-field > .search-help::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: calc(var(--s-6) + 1px); }
-  .search-field > .search-info:hover ~ .search-help, .search-field > .search-info:focus-visible ~ .search-help,
-  .search-field > .search-help:hover, .search-field > .search-help.is-open { display: block; }
+  .search-field > .search-info:focus-visible ~ .search-help, .search-field > .search-help.is-open { display: block; }
+  @media (hover: hover) { .search-field > .search-info:hover ~ .search-help, .search-field > .search-help:hover { display: block; } }
   .search-help dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-6) var(--s-16); margin: 0; }
   .search-help dt { font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); color: var(--ink); white-space: nowrap; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .search-help dd { margin: 0; }
@@ -878,13 +882,17 @@
   border: 1px solid var(--line); border-radius: var(--r-m); background: var(--btn-bg); box-shadow: var(--btn-shadow); color: var(--dim); cursor: pointer; }
 /* under the pointer and while pressed, the same for every button of the Atelier: its text or its icon and its edge in gold
    (the header's square ones too); a button with nothing to do (disabled) does not move */
-.btn:hover, .btn:active:where(:not([data-theme="vitrine"] *)) { color: var(--accent-text); border-color: var(--accent-line); }
+.btn:active:where(:not([data-theme="vitrine"] *)) { color: var(--accent-text); border-color: var(--accent-line); }
+@media (hover: hover) { .btn:hover { color: var(--accent-text); border-color: var(--accent-line); } }
 /* .btn.is-act takes the chosen gold (chosen.css) */
-.btn.is-act:is(:hover, :active) { border-color: var(--accent-strong); }
+.btn.is-act:active { border-color: var(--accent-strong); }
+@media (hover: hover) { .btn.is-act:hover { border-color: var(--accent-strong); } }
 .btn.is-save { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
-.btn.is-save:is(:hover, :active) { filter: brightness(1.08); }
+.btn.is-save:active { filter: brightness(1.08); }
+@media (hover: hover) { .btn.is-save:hover { filter: brightness(1.08); } }
 .btn.is-danger { color: var(--bad); background: var(--bad-soft); border-color: var(--bad-line); }
-.btn.is-danger:is(:hover, :active) { border-color: var(--bad); }
+.btn.is-danger:active { border-color: var(--bad); }
+@media (hover: hover) { .btn.is-danger:hover { border-color: var(--bad); } }
 .btn:disabled:not(.is-busy) { color: var(--faint); background: none; border-color: var(--line); cursor: default; filter: none; }
 .btn:focus-visible:where(:not([data-theme="vitrine"] *)) { outline: var(--focus); outline-offset: var(--focus-offset); }
 /* a button with only an icon (reload, settings, a pencil, a cross): square, as high as every button (--btn-icon-h), its
@@ -895,9 +903,11 @@
    actions, the buttons of an open trip, an account's actions, the filters set); .is-pill.is-danger on the red tint. The
    corners of every button (--r-m), not round: nothing else in the apps is (18 November 2026) */
 .btn.is-pill, .selbar-acts > .btn { color: var(--accent-text); background: var(--accent-soft); border-color: transparent; box-shadow: none; }
-.btn.is-pill:is(:hover, :active), .selbar-acts > .btn:is(:hover, :active) { border-color: var(--accent-line); }
+.btn.is-pill:active, .selbar-acts > .btn:active { border-color: var(--accent-line); }
+@media (hover: hover) { .btn.is-pill:hover, .selbar-acts > .btn:hover { border-color: var(--accent-line); } }
 .btn.is-pill.is-danger { color: var(--bad); background: var(--bad-soft); }
-.btn.is-pill.is-danger:is(:hover, :active) { border-color: var(--bad-line); }
+.btn.is-pill.is-danger:active { border-color: var(--bad-line); }
+@media (hover: hover) { .btn.is-pill.is-danger:hover { border-color: var(--bad-line); } }
 .btn.is-pill .ico, .selbar-acts > .btn .ico { color: inherit; }
 
 /* a large button: a public site's call to act (« Book now » on its hero); in a tool, the usual button */
@@ -1088,8 +1098,10 @@
     background: none; border: 0; border-radius: var(--r-m); color: var(--ink); cursor: pointer; font: inherit; text-align: left; text-decoration: none; }
   /* a straight line between two choices, clear of the rounded corners a lit choice has */
   .picker-opt + .picker-opt::before { content: ""; position: absolute; top: 0; left: var(--s-6); right: var(--s-6); border-top: 1px solid var(--line); }
-  .picker-opt:hover::before, .picker-opt.is-focused::before, .picker-opt:hover + .picker-opt::before, .picker-opt.is-focused + .picker-opt::before { border-top-color: transparent; }
-  .picker-opt:hover, .picker-opt.is-focused { background: var(--accent-soft); }
+  .picker-opt.is-focused::before, .picker-opt.is-focused + .picker-opt::before { border-top-color: transparent; }
+  @media (hover: hover) { .picker-opt:hover::before, .picker-opt:hover + .picker-opt::before { border-top-color: transparent; } }
+  .picker-opt.is-focused { background: var(--accent-soft); }
+  @media (hover: hover) { .picker-opt:hover { background: var(--accent-soft); } }
   .picker-opt[aria-selected="true"] .picker-name { color: var(--accent-text); }
   .picker-av { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: var(--r-m);
     color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink-on-tint), var(--ink)); background: color-mix(in srgb, var(--n, var(--accent)) var(--tint-soft), transparent);
@@ -1108,7 +1120,8 @@
    ring may hold another icon than the + (a grip). */
   .add-btn { display: flex; align-items: center; gap: var(--s-12); width: 100%; box-sizing: border-box; margin: 0; padding: var(--s-12) var(--s-14);
     background: none; border: 1px dashed var(--line-2); border-radius: var(--r-l); color: var(--ink); cursor: pointer; font: inherit; text-align: left; }
-  .add-btn:hover, .add-btn[aria-expanded="true"], .add-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
+  .add-btn[aria-expanded="true"], .add-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
+  @media (hover: hover) { .add-btn:hover { background: var(--accent-soft); border-color: var(--accent-line); } }
   .add-plus { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%;
     color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--accent-line); font: var(--type-title-2-weight) var(--type-title-2-size)/var(--lh-tight) var(--type-title-2-font); letter-spacing: var(--type-title-2-ls); text-transform: var(--type-title-2-case); }
   .add-plus .ico { width: var(--ico-m); height: var(--ico-m); }
@@ -1300,7 +1313,8 @@
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--type-caption-font); text-decoration: none; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   a.sum-note .ico { width: var(--ico-s); height: var(--ico-s); flex: none; }
   a.sum-note.is-bad { color: var(--bad); }
-  a.sum-note:is(:hover, :focus-visible) { color: var(--ink); }
+  a.sum-note:focus-visible { color: var(--ink); }
+  @media (hover: hover) { a.sum-note:hover { color: var(--ink); } }
   .sum-link small { font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); white-space: nowrap; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .sum-link > .ico { flex: none; width: var(--ico-s); height: var(--ico-s); }
   .sum-link.is-bad :is(b, small) { color: var(--bad); }
@@ -1391,8 +1405,10 @@
   .msg .txt small { display: block; margin-top: var(--s-4); font-size: var(--type-small-size); color: var(--faint); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .msg .txt small.det { font-family: var(--mono); font-size: var(--type-caption-size); overflow-wrap: anywhere; font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .msg .act { align-items: center; align-self: center; background: var(--panel-2); border-radius: var(--r-m); border: 1px solid var(--line); color: var(--ink); cursor: pointer; display: inline-flex; flex: none; font: var(--type-button-weight) var(--type-button-size)/var(--lh-tight) var(--type-button-font); gap: var(--s-6); padding: var(--s-6) var(--s-10); white-space: nowrap; text-decoration: none; letter-spacing: var(--type-button-ls); text-transform: var(--type-button-case); }
-  .msg .act:not(:disabled):is(:hover, :active) { color: var(--accent-text); border-color: var(--accent-line); }
-  .msg .act:not(:disabled):is(:hover, :active) .ico { color: inherit; }
+  .msg .act:not(:disabled):active { color: var(--accent-text); border-color: var(--accent-line); }
+  @media (hover: hover) { .msg .act:not(:disabled):hover { color: var(--accent-text); border-color: var(--accent-line); } }
+  .msg .act:not(:disabled):active .ico { color: inherit; }
+  @media (hover: hover) { .msg .act:not(:disabled):hover .ico { color: inherit; } }
   .msg .act .ico { color: var(--dim); margin: 0; width: var(--ico-sm); height: var(--ico-sm); }
   .msg .act:disabled { opacity: var(--o-muted); cursor: default; }
   .msg .act .spin { --spin-size: 11px; }
@@ -1612,7 +1628,8 @@
     display: grid; place-items: center; width: var(--btn-icon-h); height: var(--btn-icon-h); box-sizing: border-box; padding: 0;
     margin: var(--sheet-x-at) var(--sheet-x-at) var(--s-8) var(--s-12); border: 1px solid var(--line); border-radius: var(--r-m);
     background: var(--panel-2); color: var(--dim); cursor: pointer; }
-  .sheet-close:is(:hover, :active) { color: var(--accent-text); border-color: var(--accent-line); }
+  .sheet-close:active { color: var(--accent-text); border-color: var(--accent-line); }
+  @media (hover: hover) { .sheet-close:hover { color: var(--accent-text); border-color: var(--accent-line); } }
   /* its head: a short line that says what the sheet shows (« Opération », « Tous les posts »), a detail after « · » if
      need be (a day, a network), then the title, the thing's own name, never an action; a big figure (an amount, in green
      when it comes in) */
@@ -1692,7 +1709,8 @@
   .tile .tile-delta:is(.is-good, .is-bad, .is-mid) { font-weight: var(--type-strong-weight); }
   .tile .tile-delta.is-good { color: var(--good); }
   .tile .tile-note { display: inline-block; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-text) var(--type-caption-font); color: var(--faint); margin-top: var(--s-8); text-decoration: none; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  .tile a.tile-note:hover, .tile a.tile-note:focus-visible { color: var(--ink); text-decoration: underline; }
+  .tile a.tile-note:focus-visible { color: var(--ink); text-decoration: underline; }
+  @media (hover: hover) { .tile a.tile-note:hover { color: var(--ink); text-decoration: underline; } }
   .tile .tile-delta.is-bad { color: var(--bad); }
   .tile .tile-delta.is-mid { color: var(--mid); }
   /* a short list inside a tile, a word and its figure on each line (Studio's members by tier) */
@@ -1822,7 +1840,7 @@
      came up over Vitrine's figure) */
   a.big-fig-link { display: block; margin: calc(var(--s-12) - var(--big-fig-pb)) 0 var(--s-16); text-align: center; text-decoration: none;
     font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); color: var(--dim); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  a.big-fig-link:hover { color: var(--ink); }
+  @media (hover: hover) { a.big-fig-link:hover { color: var(--ink); } }
 /* One bar per category, merchant or month (Bank: where the money goes, a category's subcategories): how much each one
    is against the biggest of the list. <span class="meter"><i style="width: 42%"></i></span>, in the accent, or in the
    item's own colour (--n). In a list's row (ul.rows) it takes a line of its own, under the row's words. */
@@ -1907,7 +1925,8 @@
   .tbl th .sort::before { content: ""; position: absolute; inset: calc(-1 * var(--s-8)) calc(-1 * var(--s-4)); }
   .tbl th .sort { position: relative; display: inline-flex; align-items: center; gap: var(--s-4); margin: 0; padding: 0; background: none; border: 0; border-radius: var(--r-s); cursor: pointer;
     color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; }
-  .tbl th .sort:hover, .tbl th[aria-sort="ascending"] .sort, .tbl th[aria-sort="descending"] .sort { color: var(--ink); }
+  .tbl th[aria-sort="ascending"] .sort, .tbl th[aria-sort="descending"] .sort { color: var(--ink); }
+  @media (hover: hover) { .tbl th .sort:hover { color: var(--ink); } }
   /* the arrow's room is kept in every title, so that the columns do not move when another one sorts */
   .tbl th .sort::after { content: "\00a0"; content: "\00a0" / ""; display: inline-block; min-width: 0.75em; }
   /* a row of column groups over the titles (Studio's « Dernière publication », « Vues et likes par post », « Argent »):
@@ -2238,7 +2257,7 @@
   .pair-k small { margin-left: var(--s-6); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); color: var(--faint); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .pair-v { text-align: right; color: var(--dim); }
   a.pair-v { color: var(--accent); font-variant-numeric: tabular-nums; text-decoration: none; }
-  a.pair-v:hover { text-decoration: underline; }
+  @media (hover: hover) { a.pair-v:hover { text-decoration: underline; } }
   .pair-n { font-size: var(--type-caption-size); color: var(--faint); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .pair-n.is-wide { grid-column: 1 / -1; }
   .pair.is-off :is(.pair-k, .pair-v) { color: var(--faint); text-decoration: line-through; }
@@ -2567,7 +2586,7 @@
    app). The link of a settings page's connection (.conn a, « Render · variables ↗ »), outside it: in the accent, in the
    strong role, underlined under the pointer. At the end of a row of actions (.acts) it goes to the right. */
   :is(.out-link, :where(.settings) .conn a) { color: var(--accent-text); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--type-strong-font); text-decoration: none; white-space: nowrap; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
-  :is(.out-link, :where(.settings) .conn a):hover { text-decoration: underline; }
+  @media (hover: hover) { :is(.out-link, :where(.settings) .conn a):hover { text-decoration: underline; } }
   .acts > .out-link { margin-left: auto; }
 /* The photo grid, taken from Selecta's galleries (ds.photogrid, src/photogrid.js): a wall of photos, any element holding
    an image a tile (a link that opens the viewer, a figure…). ds.photogrid lays it out in masonry, columns of even height
@@ -2669,7 +2688,8 @@
   .photogrid > .has-tools { background: var(--ink); }
   .tile-acts { position: absolute; inset: 0; z-index: var(--z-raise); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-8);
     padding: var(--s-12); background: var(--overlay-black-medium); opacity: 0; pointer-events: none; transition: opacity var(--t-mid) ease; }
-  :hover > .tile-acts, :focus-within > .tile-acts { opacity: 1; pointer-events: auto; }
+  :focus-within > .tile-acts { opacity: 1; pointer-events: auto; }
+  @media (hover: hover) { :hover > .tile-acts { opacity: 1; pointer-events: auto; } }
   .tile-acts .btn { width: 100%; max-width: var(--tile-act-w); }
   /* in Vitrine its white is whole: at 80% over the dark veil it turned grey, and « Supprimer » read 3.9:1 (8.7.2) */
   [data-theme="vitrine"] .tile-acts .btn { background: var(--panel); }
@@ -2685,7 +2705,8 @@
 }
   button.box.on-photo { position: absolute; top: var(--s-8); left: var(--s-8); z-index: calc(var(--z-raise) + 1); background: var(--overlay-black-soft); border-color: var(--overlay-white-strong);
     color: transparent; opacity: 0; transition: opacity var(--t-mid) ease, background-color var(--t-mid) ease, border-color var(--t-mid) ease; }
-  :hover > button.box.on-photo, :focus-within > button.box.on-photo, button.box.on-photo[aria-pressed="true"] { opacity: 1; }
+  :focus-within > button.box.on-photo, button.box.on-photo[aria-pressed="true"] { opacity: 1; }
+  @media (hover: hover) { :hover > button.box.on-photo { opacity: 1; } }
   button.box.on-photo[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 /* a phone or a touch screen, which has no pointer to hover with: the box always shows, and a finger's room around it */
 @media (max-width: 768px), (pointer: coarse) {
@@ -2714,9 +2735,12 @@
 /* a phone or a tablet: in the thumbnail's corner, as large as a finger, on a round of its theme (8.0.1): light in Vitrine,
    dark with the gold ring of the computer's cross in Atelier (--thumb-x-bg, --thumb-x-ring) */
 @media (max-width: 1024px) {
-  .thumb-x, .thumb-x:not(:disabled):hover { position: absolute; top: calc(-1 * var(--s-10)); right: calc(-1 * var(--s-10)); z-index: var(--z-raise); width: var(--touch-target); height: var(--touch-target);
+  .thumb-x { position: absolute; top: calc(-1 * var(--s-10)); right: calc(-1 * var(--s-10)); z-index: var(--z-raise); width: var(--touch-target); height: var(--touch-target);
     color: var(--accent); background: radial-gradient(circle at center, var(--thumb-x-bg) 0 calc(var(--thumb-x-r) - 1px), var(--thumb-x-ring) calc(var(--thumb-x-r) - 1px) var(--thumb-x-r), transparent var(--thumb-x-r));
     border: none; }
+  /* (under the pointer of a narrow window too: the computer's hover above does not take it) */
+  @media (hover: hover) { .thumb-x:not(:disabled):hover { color: var(--accent); border: none;
+    background: radial-gradient(circle at center, var(--thumb-x-bg) 0 calc(var(--thumb-x-r) - 1px), var(--thumb-x-ring) calc(var(--thumb-x-r) - 1px) var(--thumb-x-r), transparent var(--thumb-x-r)); } }
 }
 
   .tile-caption { position: absolute; right: 0; bottom: 0; left: 0; margin: 0; padding: var(--s-6) var(--s-8); overflow: hidden; color: var(--white);
@@ -2757,9 +2781,9 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
 }
 .pending-gallery-name { grid-column: 1; min-width: 0; overflow-wrap: anywhere; font-weight: var(--type-strong-weight); text-decoration: none; color: var(--ink); }
 .pending-gallery-name::after { content: ""; position: absolute; inset: 0; }
-.pending-gallery-name:hover { color: var(--accent); }
+@media (hover: hover) { .pending-gallery-name:hover { color: var(--accent); } }
 .pending-gallery-clients { grid-column: 1 / -1; min-width: 0; font-size: var(--type-small-size); color: var(--faint); text-align: left; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-.pending-gallery-clients > details > summary:hover { color: var(--accent); }
+@media (hover: hover) { .pending-gallery-clients > details > summary:hover { color: var(--accent); } }
 .pending-gallery-client-list { margin: var(--s-4) 0; padding: 0; list-style: none; overflow-wrap: break-word; }
 .row-error { font-size: var(--type-small-size); color: var(--bad); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
 .slug-value { overflow-wrap: anywhere; font-family: var(--mono); font-size: var(--type-small-size); color: var(--faint); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
@@ -3092,7 +3116,7 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .job-settings-fields > .group > .field:first-child { border-top: none; }
   :where(.settings) .job-settings-more { border-top: 1px solid var(--line); margin-top: var(--s-4); }
   :where(.settings) .job-settings-more > summary { color: var(--dim); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); padding-block: var(--s-10); text-transform: var(--type-smallcaps-case); }
-  :where(.settings) .job-settings-more > summary:hover { color: var(--ink); }
+  @media (hover: hover) { :where(.settings) .job-settings-more > summary:hover { color: var(--ink); } }
   :where(.settings) .job-settings-more .job-settings-fields > .group:first-child > .field:first-child { padding-top: 0; }
   :where(.settings) .job-settings-bar { align-items: center; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-12); justify-content: flex-end; padding-top: var(--s-12); }
   :where(.settings) .job-settings-bar .msg { background: none; border: 0; border-radius: 0; color: var(--dim); display: block; flex: 1 1 12em; font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); line-height: var(--lh-ui); margin: 0; padding: 0; text-transform: var(--type-small-case); }
@@ -3103,7 +3127,7 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   /* which lines the journal shows (8.4.0): all but the detail, only the warnings and errors, or everything */
   :where(.settings) .loghead .log-show { --tab-py: var(--s-2); --tab-px: var(--s-8); }
   :where(.settings) .loghead a { color: var(--dim); margin-left: auto; text-decoration: none; white-space: nowrap; }
-  :where(.settings) .loghead a:hover { color: var(--accent-text); }
+  @media (hover: hover) { :where(.settings) .loghead a:hover { color: var(--accent-text); } }
   :where(.settings) .logs { font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-text) var(--mono); max-height: 420px; overflow: auto; overscroll-behavior: contain; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   /* a run (8.4.0): a block that folds, its head saying when and what started it, then how it ended, how long it took,
      and its errors and warnings; the latest first */

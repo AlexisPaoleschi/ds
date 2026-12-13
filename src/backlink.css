@@ -46,5 +46,5 @@
    app). The link of a settings page's connection (.conn a, « Render · variables ↗ »), outside it: in the accent, in the
    strong role, underlined under the pointer. At the end of a row of actions (.acts) it goes to the right. */
   :is(.out-link, :where(.settings) .conn a) { color: var(--accent-text); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--type-strong-font); text-decoration: none; white-space: nowrap; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
-  :is(.out-link, :where(.settings) .conn a):hover { text-decoration: underline; }
+  @media (hover: hover) { :is(.out-link, :where(.settings) .conn a):hover { text-decoration: underline; } }
   .acts > .out-link { margin-left: auto; }

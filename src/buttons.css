@@ -5,13 +5,17 @@
   border: 1px solid var(--line); border-radius: var(--r-m); background: var(--btn-bg); box-shadow: var(--btn-shadow); color: var(--dim); cursor: pointer; }
 /* under the pointer and while pressed, the same for every button of the Atelier: its text or its icon and its edge in gold
    (the header's square ones too); a button with nothing to do (disabled) does not move */
-.btn:hover, .btn:active:where(:not([data-theme="vitrine"] *)) { color: var(--accent-text); border-color: var(--accent-line); }
+.btn:active:where(:not([data-theme="vitrine"] *)) { color: var(--accent-text); border-color: var(--accent-line); }
+@media (hover: hover) { .btn:hover { color: var(--accent-text); border-color: var(--accent-line); } }
 /* .btn.is-act takes the chosen gold (chosen.css) */
-.btn.is-act:is(:hover, :active) { border-color: var(--accent-strong); }
+.btn.is-act:active { border-color: var(--accent-strong); }
+@media (hover: hover) { .btn.is-act:hover { border-color: var(--accent-strong); } }
 .btn.is-save { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
-.btn.is-save:is(:hover, :active) { filter: brightness(1.08); }
+.btn.is-save:active { filter: brightness(1.08); }
+@media (hover: hover) { .btn.is-save:hover { filter: brightness(1.08); } }
 .btn.is-danger { color: var(--bad); background: var(--bad-soft); border-color: var(--bad-line); }
-.btn.is-danger:is(:hover, :active) { border-color: var(--bad); }
+.btn.is-danger:active { border-color: var(--bad); }
+@media (hover: hover) { .btn.is-danger:hover { border-color: var(--bad); } }
 .btn:disabled:not(.is-busy) { color: var(--faint); background: none; border-color: var(--line); cursor: default; filter: none; }
 .btn:focus-visible:where(:not([data-theme="vitrine"] *)) { outline: var(--focus); outline-offset: var(--focus-offset); }
 /* a button with only an icon (reload, settings, a pencil, a cross): square, as high as every button (--btn-icon-h), its
@@ -22,9 +26,11 @@
    actions, the buttons of an open trip, an account's actions, the filters set); .is-pill.is-danger on the red tint. The
    corners of every button (--r-m), not round: nothing else in the apps is (18 November 2026) */
 .btn.is-pill, .selbar-acts > .btn { color: var(--accent-text); background: var(--accent-soft); border-color: transparent; box-shadow: none; }
-.btn.is-pill:is(:hover, :active), .selbar-acts > .btn:is(:hover, :active) { border-color: var(--accent-line); }
+.btn.is-pill:active, .selbar-acts > .btn:active { border-color: var(--accent-line); }
+@media (hover: hover) { .btn.is-pill:hover, .selbar-acts > .btn:hover { border-color: var(--accent-line); } }
 .btn.is-pill.is-danger { color: var(--bad); background: var(--bad-soft); }
-.btn.is-pill.is-danger:is(:hover, :active) { border-color: var(--bad-line); }
+.btn.is-pill.is-danger:active { border-color: var(--bad-line); }
+@media (hover: hover) { .btn.is-pill.is-danger:hover { border-color: var(--bad-line); } }
 .btn.is-pill .ico, .selbar-acts > .btn .ico { color: inherit; }
 
 /* a large button: a public site's call to act (« Book now » on its hero); in a tool, the usual button */

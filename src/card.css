@@ -183,7 +183,8 @@
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--type-caption-font); text-decoration: none; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   a.sum-note .ico { width: var(--ico-s); height: var(--ico-s); flex: none; }
   a.sum-note.is-bad { color: var(--bad); }
-  a.sum-note:is(:hover, :focus-visible) { color: var(--ink); }
+  a.sum-note:focus-visible { color: var(--ink); }
+  @media (hover: hover) { a.sum-note:hover { color: var(--ink); } }
   .sum-link small { font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); white-space: nowrap; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .sum-link > .ico { flex: none; width: var(--ico-s); height: var(--ico-s); }
   .sum-link.is-bad :is(b, small) { color: var(--bad); }

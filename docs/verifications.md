@@ -23,7 +23,7 @@ Une ligne `ok` par point vérifié, `ÉCHEC` sinon. Les pages `checks/*.html` so
 
 | Script | Ce qu’il vérifie |
 |:--|:--|
-| `access.js` | au clavier seul, chaque fenêtre et chaque menu (Tab, Maj+Tab, Entrée, Espace, Échap, les flèches), le focus revenant où il était ; les réglages d’une synchro et la liste des notifications ; ce qu’entend un lecteur d’écran |
+| `access.js` | au clavier seul, chaque fenêtre et chaque menu (Tab, Maj+Tab, Entrée, Espace, Échap, les flèches), le focus revenant où il était ; les réglages d’une synchro et la liste des notifications ; ce qu’entend un lecteur d’écran ; un doigt ne laisse rien de dessiné (le focus rendu après un toucher sans anneau, aucun `:hover` hors de `@media (hover: hover)` dans `src/`, 9.0.0) |
 | `bank.js` | les pièces de Bank : la fiche, le tableau et ses cartes sur téléphone, le choix de plusieurs lignes, la pilule, le sélecteur, la poignée, les barres ; les petites cases, leur ton sur la ligne qui compare et jamais sur le chiffre, leur petite ligne du bas en dernier en Vitrine (8.6.0) |
 | `behaviours.js` | les comportements de `ds.js` : le tiroir, l’état des sources, l’heure en mots (et en entier, `"long"` ; une heure passée arrondie à la minute avant d’être coupée, « il y a 1 h 30 min »), la roue de l’en-tête, une source en échec, la barre des vues, les synchros, leur journal et leurs réglages |
 | `bundles.js` | ce que charge chaque appli (une page de Selecta n’a rien des outils, une page de Bank a les outils et les icônes) et les largeurs d’écran de toutes les feuilles |

@@ -55,10 +55,10 @@
   /* the photos of an event page, one tile for the three galleries (a model's, the portfolio, the venue): it rises and its
      photo grows a little under the pointer */
   .model-gallery-item, .portfolio-item, .gallery-item { overflow: hidden; border: 1px solid var(--line); cursor: pointer; transition: all var(--t-mid) ease; }
-  .model-gallery-item:hover, .portfolio-item:hover, .gallery-item:hover { border-color: var(--accent); box-shadow: var(--shadow-pop); transform: translateY(-4px); }
+  @media (hover: hover) { .model-gallery-item:hover, .portfolio-item:hover, .gallery-item:hover { border-color: var(--accent); box-shadow: var(--shadow-pop); transform: translateY(-4px); } }
   .model-gallery-image, .portfolio-image, .gallery-image { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) ease; image-rendering: auto;
     backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-  .model-gallery-item:hover .model-gallery-image, .portfolio-item:hover .portfolio-image, .gallery-item:hover .gallery-image { transform: scale(1.1); }
+  @media (hover: hover) { .model-gallery-item:hover .model-gallery-image, .portfolio-item:hover .portfolio-image, .gallery-item:hover .gallery-image { transform: scale(1.1); } }
   .model-gallery-item { aspect-ratio: 3/4; box-shadow: var(--shadow-card); }
   .model-name { font-family: var(--type-title-1-font); font-size: var(--type-title-1-size); font-weight: var(--type-title-1-weight); letter-spacing: var(--type-title-1-ls); text-transform: var(--type-title-1-case);
     color: var(--accent); }
@@ -104,7 +104,7 @@
   .location-map-destinations { display: flex; flex-direction: column; gap: var(--s-16); }
   .location-destination { display: flex; align-items: center; gap: var(--s-16); padding: var(--s-16) var(--s-24); background: var(--white);
     border: 1px solid var(--line); transition: all var(--t-fast) ease; }
-  .location-destination:hover { border-color: var(--accent); box-shadow: var(--shadow-card); transform: translateX(4px); }
+  @media (hover: hover) { .location-destination:hover { border-color: var(--accent); box-shadow: var(--shadow-card); transform: translateX(4px); } }
   .location-dest-icon { flex-shrink: 0; width: var(--picto-m); height: var(--picto-m); color: var(--accent); stroke-width: 1; }
   .location-dest-info { display: flex; flex: 1; flex-direction: column; gap: var(--s-4); }
   .location-dest-name { font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); color: var(--ink); font-size: var(--type-text-size); text-transform: var(--type-text-case); }
@@ -166,13 +166,13 @@
   .contact-links > p { width: 100%; margin: 0; text-align: center; color: var(--dim); }
   .contact-card { display: block; padding: var(--s-48) var(--s-40); text-align: center; text-decoration: none; background: var(--accent-soft);
     border: 1px solid var(--line); cursor: pointer; transition: all var(--t-mid) ease; }
-  .contact-card:hover { border-color: var(--accent); box-shadow: var(--shadow-pop); transform: translateY(-4px); }
+  @media (hover: hover) { .contact-card:hover { border-color: var(--accent); box-shadow: var(--shadow-pop); transform: translateY(-4px); } }
   .contact-icon { width: var(--picto-l); height: var(--picto-l); margin-bottom: var(--s-20); color: var(--accent); stroke-width: 1; }
   .contact-title { margin-bottom: var(--s-20); font-family: var(--type-title-2-font); font-size: var(--type-title-2-size); font-weight: var(--type-title-2-weight); letter-spacing: var(--type-title-2-ls);
     color: var(--ink); text-transform: var(--type-title-2-case); }
   .contact-link { display: block; font-size: var(--type-text-size); font-weight: var(--type-text-weight); text-decoration: none; color: var(--accent);
     transition: all var(--t-fast) ease; font-family: var(--type-text-font); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  .contact-card:hover .contact-link { color: var(--accent-strong); }
+  @media (hover: hover) { .contact-card:hover .contact-link { color: var(--accent-strong); } }
   .sold-out-banner { display: none; }
   body[data-sold-out] .sold-out-banner { display: flex; align-items: center; justify-content: center;
     padding: var(--s-18) var(--s-48); margin-bottom: var(--s-48); background: var(--bad); }
@@ -183,7 +183,7 @@
   .faq-container { margin-top: var(--s-48); }
   .faq-item { margin-bottom: var(--s-32); padding: var(--s-40); background: var(--white); border-left: 2px solid var(--line);
     box-shadow: var(--shadow-soft); transition: all var(--t-mid) ease; }
-  .faq-item:hover { background: var(--accent-soft); border-left-color: var(--accent); box-shadow: var(--shadow-card); }
+  @media (hover: hover) { .faq-item:hover { background: var(--accent-soft); border-left-color: var(--accent); box-shadow: var(--shadow-card); } }
   .faq-question { margin-bottom: var(--s-20); font-family: var(--type-title-2-font); font-size: var(--type-title-2-size); font-weight: var(--type-title-2-weight); letter-spacing: var(--type-title-2-ls);
     color: var(--accent); text-transform: var(--type-title-2-case); }
   .faq-answer { font-family: var(--type-text-font); font-weight: var(--type-text-weight); line-height: var(--lh-airy); color: var(--dim); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
@@ -224,8 +224,8 @@
   .gallery-item { position: relative; aspect-ratio: 4/3; }
   /* less motion: a photo neither rises nor zooms under the pointer (the durations are already nothing, see tokens.css) */
   @media (prefers-reduced-motion: reduce) {
-    .model-gallery-item:hover, .portfolio-item:hover, .gallery-item:hover, .contact-card:hover, .location-destination:hover,
-    .model-gallery-item:hover .model-gallery-image, .portfolio-item:hover .portfolio-image, .gallery-item:hover .gallery-image { transform: none; }
+    @media (hover: hover) { .model-gallery-item:hover, .portfolio-item:hover, .gallery-item:hover, .contact-card:hover, .location-destination:hover,
+      .model-gallery-item:hover .model-gallery-image, .portfolio-item:hover .portfolio-image, .gallery-item:hover .gallery-image { transform: none; } }
   }
   /* Media Queries */
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) {

@@ -160,7 +160,7 @@
         document.removeEventListener("keydown", key, true);
         stilled.forEach(function (x) { x.inert = false; });
         veil.remove();
-        if (before && before.focus) before.focus();
+        _.giveBack(before);
         done(answer);
       }
       // the typed text, unless wrong says what is wrong with it: then the window stays, the words under the field

@@ -4,6 +4,8 @@
      box, so a box that scrolls (a table's .tbl-wrap, a sheet, a list) never cuts it: Studio's « Chercher un nom », over a
      first column flush with the table's edge, lost its left side */
   :is(input:not([type=checkbox]):not([type=radio]), select, textarea):focus-visible:where(:not([data-theme="vitrine"] *)) { outline-offset: calc(-1 * var(--focus-offset)); }
+  /* the focus given back after a tap or a click, to what opened a sheet or a window, draws no ring (core.js, giveBack) */
+  :is(a, button, [tabindex])[data-quiet-focus]:focus-visible { outline: none; }
   input:not([type=checkbox]):not([type=radio]), select, textarea { font: var(--type-text-weight) var(--type-text-size)/var(--field-lh) var(--type-text-font); letter-spacing: var(--type-text-ls); color: var(--ink); background: var(--field-bg); border: 1px solid var(--field-line); border-radius: var(--r-m); padding: 0 var(--field-px); min-width: 0; text-transform: var(--type-text-case); }
   /* a field's text is centred in its height; only a textarea, which grows, takes room above and under its lines */
   textarea { padding-block: var(--field-py); }
@@ -86,7 +88,8 @@
   .search-field > .search-clear { position: absolute; top: 0; bottom: 0; right: var(--s-4); display: flex; align-items: center; justify-content: center;
     width: var(--field-btn-h); height: var(--field-btn-h); margin: auto 0; padding: 0; border: 0; border-radius: var(--r-m);
     background: none; color: var(--dim); cursor: pointer; transition: color var(--t-fast) ease; }
-  .search-field > .search-clear:hover, .search-field > .search-clear:active, .search-field > .search-clear:focus-visible { color: var(--accent); }
+  .search-field > .search-clear:active, .search-field > .search-clear:focus-visible { color: var(--accent); }
+  @media (hover: hover) { .search-field > .search-clear:hover { color: var(--accent); } }
   .search-field > input:placeholder-shown ~ .search-clear { display: none; }
 /* What a search understands, under an « i » beside its cross (Bank's): <span class="search-field has-help"><input
    aria-describedby="h"><button class="search-clear">…<button class="search-info" aria-expanded="false" aria-label="Aide"><svg
@@ -98,13 +101,14 @@
     width: var(--field-btn-h); height: var(--field-btn-h); margin: auto 0; padding: 0; border: 0; border-radius: var(--r-m);
     background: none; color: var(--dim); cursor: help; transition: color var(--t-fast) ease; }
   .search-field > input:not(:placeholder-shown) ~ .search-info { right: calc(var(--s-4) + var(--field-btn-h)); }
-  .search-field > .search-info:hover, .search-field > .search-info:focus-visible, .search-field > .search-info[aria-expanded="true"] { color: var(--accent-text); }
+  .search-field > .search-info:focus-visible, .search-field > .search-info[aria-expanded="true"] { color: var(--accent-text); }
+  @media (hover: hover) { .search-field > .search-info:hover { color: var(--accent-text); } }
   .search-field > .search-help { display: none; position: absolute; top: calc(100% + var(--s-6)); right: 0; z-index: var(--z-over);
     width: min(100%, var(--read-s)); box-sizing: border-box; padding: var(--s-12) var(--s-16); background: var(--panel); border: 1px solid var(--line);
     border-radius: var(--r-l); box-shadow: var(--shadow-pop); color: var(--dim); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .search-field > .search-help::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: calc(var(--s-6) + 1px); }
-  .search-field > .search-info:hover ~ .search-help, .search-field > .search-info:focus-visible ~ .search-help,
-  .search-field > .search-help:hover, .search-field > .search-help.is-open { display: block; }
+  .search-field > .search-info:focus-visible ~ .search-help, .search-field > .search-help.is-open { display: block; }
+  @media (hover: hover) { .search-field > .search-info:hover ~ .search-help, .search-field > .search-help:hover { display: block; } }
   .search-help dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-6) var(--s-16); margin: 0; }
   .search-help dt { font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); color: var(--ink); white-space: nowrap; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .search-help dd { margin: 0; }

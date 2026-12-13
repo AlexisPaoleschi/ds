@@ -5,7 +5,7 @@
     background: none; border: 0; border-radius: var(--r-s); color: var(--faint); cursor: grab;
     /* the finger on a grip drags its item: it does not scroll the page */
     touch-action: none; user-select: none; -webkit-user-select: none; }
-  .grip:hover { color: var(--ink); }
+  @media (hover: hover) { .grip:hover { color: var(--ink); } }
   .grip .ico { width: var(--ico-m); height: var(--ico-m); }
   /* a grip before a name in a table (the workshop tool's categories and their lines) takes no height of its own, set
      on the middle of the name's line: every row keeps its height while the order is changed, a group's name stays level

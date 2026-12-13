@@ -24,8 +24,10 @@
   /* Gilda's capitals stand higher than the middle of their line: the chevron goes up to theirs (icon audit,
      22 November 2026) */
   [data-theme="vitrine"] .dp-title.is-zoom > .ico { translate: 0 -0.07em; }
-  .datepick .dp-title.is-zoom:is(:hover, :active) { border-color: transparent; color: var(--accent-text); }
-  .datepick .dp-title.is-zoom:is(:hover, :active) > .ico { color: var(--accent-text); transform: translateY(var(--s-2)); }
+  .datepick .dp-title.is-zoom:active { border-color: transparent; color: var(--accent-text); }
+  @media (hover: hover) { .datepick .dp-title.is-zoom:hover { border-color: transparent; color: var(--accent-text); } }
+  .datepick .dp-title.is-zoom:active > .ico { color: var(--accent-text); transform: translateY(var(--s-2)); }
+  @media (hover: hover) { .datepick .dp-title.is-zoom:hover > .ico { color: var(--accent-text); transform: translateY(var(--s-2)); } }
   /* the grid that replaces another one grows from the cell it came from or shrinks into its year: a short zoom */
   @keyframes dp-zoom-in { from { opacity: 0; transform: scale(.92); } }
   @keyframes dp-zoom-out { from { opacity: 0; transform: scale(1.08); } }
@@ -42,7 +44,7 @@
   /* vitrine's faint gold (5%) would not show the days between: a deeper one */
   [data-theme="vitrine"] .datepick .dp-grid button.is-in { background: color-mix(in srgb, var(--accent) 20%, transparent); }
   .datepick button:disabled { opacity: .35; cursor: default; }
-  .datepick button:disabled:hover { border-color: var(--line); color: var(--dim); }
+  @media (hover: hover) { .datepick button:disabled:hover { border-color: var(--line); color: var(--dim); } }
   .dp-hint { margin: 0; color: var(--faint); font-size: var(--type-caption-size); line-height: var(--lh-ui); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   /* the public sites show the keys' place as their fields do: the gold edge and its halo */
   [data-theme="vitrine"] .datepick button:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--field-halo); }

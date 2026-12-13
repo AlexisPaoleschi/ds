@@ -208,6 +208,50 @@ async function stays(p, key, n, sel) {
   await s.keyboard.press('Escape');
   assert(g1 && g2, 'une galerie du site : Entrée ou Espace l’ouvre dans la visionneuse, Échap la ferme et rend le focus à la photo');
 
+  // a tap leaves nothing drawn (9.0.0, « pourquoi certains liens se soulignent quand je tape ? »): on a touch screen
+  // « + Nouvelle fiche », a link of a card's title that opens a sheet, is tapped, its sheet closed with its cross; the
+  // focus back on it draws no ring, no line under it, its look the same as before; with the keyboard the ring is drawn
+  const tp = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await tp.goto(base + '/checks/access.html'); await tp.waitForFunction(() => window.ready);
+  await tp.evaluate(() => {
+    const add = ds.h('button', { class: 'go-link', type: 'button', id: 'newfiche' }, [ds.ico('plus'), 'Nouvelle fiche']);
+    document.querySelector('main').prepend(ds.card({ icon: 'contact', title: 'Annuaire', tools: add, kids: [ds.h('p', { class: 'empty-note', text: 'Aucune fiche ici.' })] }));
+    const sh = ds.h('div', { class: 'sheet', id: 'fichesheet', hidden: true }, [ds.h('div', { class: 'sheet-panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Nouvelle fiche' },
+      [ds.h('button', { type: 'button', class: 'sheet-close' }, [ds.ico('close')]), ds.h('h2', { class: 'sheet-t', text: 'Nouvelle fiche' })])]);
+    document.body.append(sh); const s = ds.sheet(sh);
+    add.addEventListener('click', e => s.open(e.currentTarget));
+    scrollTo(0, 0);
+  });
+  const look = () => tp.evaluate(() => { const a = document.getElementById('newfiche'), c = getComputedStyle(a);
+    return { at: document.activeElement === a, ring: c.outlineStyle !== 'none' && a.matches(':focus-visible'), line: c.textDecorationLine, color: c.color, edge: c.borderColor, quiet: a.hasAttribute('data-quiet-focus') }; });
+  const f0 = await look();
+  await tp.tap('#newfiche'); await tp.waitForFunction(() => !document.getElementById('fichesheet').hidden);
+  await tp.tap('#fichesheet .sheet-close'); await tp.waitForFunction(() => document.getElementById('fichesheet').hidden);
+  const f1 = await look();
+  await tp.keyboard.press('Enter'); await tp.waitForFunction(() => !document.getElementById('fichesheet').hidden);
+  await tp.keyboard.press('Escape'); await tp.waitForFunction(() => document.getElementById('fichesheet').hidden);
+  const f2 = await look();
+  // the quiet focus holds even where the browser would draw the ring after a script's focus (Safari)
+  const f3 = await tp.evaluate(() => { const a = document.getElementById('newfiche'); a.setAttribute('data-quiet-focus', ''); const o = getComputedStyle(a).outlineStyle; a.removeAttribute('data-quiet-focus'); return o; });
+  assert(f1.at && !f1.ring && f1.quiet && f1.line === 'none' && f1.color === f0.color && f1.edge === f0.edge && f2.at && f2.ring && !f2.quiet && f3 === 'none',
+    'un doigt ne laisse rien de dessiné : « + Nouvelle fiche » touché, sa fiche fermée par sa croix, le focus lui revient sans anneau ni trait, son allure inchangée ; au clavier l’anneau se voit ' + JSON.stringify([f0, f1, f2, f3]));
+  await tp.close();
+
+  // every look under the pointer waits for a pointer that hovers (9.0.0): no :hover in src outside @media (hover:
+  // hover), where a finger's tap would leave it on (a line under a link, a gold edge); the keyboard keeps :focus-visible
+  const hovers = [];
+  for (const f of fs.readdirSync(path.join(root, 'src')).filter(f => f.endsWith('.css'))) {
+    const css = fs.readFileSync(path.join(root, 'src', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
+    const stack = []; let from = 0;
+    for (let i = 0; i < css.length; i++) {
+      if (css[i] === '{') { const pre = css.slice(from, i).trim();
+        if (!pre.startsWith('@') && /:hover/.test(pre.replace(/:not\(:hover\)/g, '')) && !stack.some(x => /^@media[^{]*\(hover:\s*hover\)/.test(x))) hovers.push(f + ':' + css.slice(0, i).split('\n').length);
+        stack.push(pre); from = i + 1; }
+      else if (css[i] === '}') { stack.pop(); from = i + 1; } else if (css[i] === ';') from = i + 1;
+    }
+  }
+  assert(!hovers.length, 'aucun :hover hors de @media (hover: hover) dans src ' + JSON.stringify(hovers));
+
   // an iPhone or an iPad never zooms into a field: the viewport gets maximum-scale=1 there, and only there (Android
   // would stop pinching), on a page of an app (ds.js) and on the site (ds-site.js)
   const devices = {

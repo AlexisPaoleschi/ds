@@ -201,6 +201,25 @@
     }
   });
 
+  /* _.giveBack(el): the focus back to what opened a sheet, a window or the viewer. After a press (a finger, the mouse) it
+     draws no ring, which stayed on « + Nouvelle fiche » once its sheet was closed with a tap; after a key it does, and
+     a key pressed on it then shows it (9.0.0) */
+  var pressed = false;
+  document.addEventListener("pointerdown", function () { pressed = true; }, true);
+  document.addEventListener("keydown", function () {
+    pressed = false;
+    var at = document.activeElement;
+    if (at && at.removeAttribute) at.removeAttribute("data-quiet-focus");
+  }, true);
+  function giveBack(el) {
+    if (!el || !el.focus || !el.isConnected) return;
+    if (pressed) {
+      el.setAttribute("data-quiet-focus", "");
+      el.addEventListener("blur", function () { el.removeAttribute("data-quiet-focus"); }, { once: true });
+    }
+    el.focus({ preventScroll: true, focusVisible: !pressed });
+  }
+
   /* _.screenImages(root, wait): once the images of root (the page) that the first screen shows are in, or have failed,
      wait ms at most (3 s): a page's loader goes then, so that the page shows once, whole, instead of its photos coming
      one by one (7.3.0). An image under the loader still loads: the loader covers it, the page is drawn. */
@@ -229,7 +248,8 @@
   function today() { return day.today(); }
 
   ds._ = { english: english, words: words, table: table, el: el, find: find, read: read, write: write, reduced: reduced,
-    ms: ms, tone: tone, focusables: focusables, layer: layer, unlayer: unlayer, top: top, aroundClick: aroundClick, intl: intl, screenImages: screenImages };
+    ms: ms, tone: tone, focusables: focusables, layer: layer, unlayer: unlayer, top: top, aroundClick: aroundClick, intl: intl, screenImages: screenImages,
+    giveBack: giveBack };
   ds.h = h;
   ds.esc = esc;
   ds.ico = ico;

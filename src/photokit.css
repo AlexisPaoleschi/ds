@@ -50,7 +50,8 @@
   .photogrid > .has-tools { background: var(--ink); }
   .tile-acts { position: absolute; inset: 0; z-index: var(--z-raise); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-8);
     padding: var(--s-12); background: var(--overlay-black-medium); opacity: 0; pointer-events: none; transition: opacity var(--t-mid) ease; }
-  :hover > .tile-acts, :focus-within > .tile-acts { opacity: 1; pointer-events: auto; }
+  :focus-within > .tile-acts { opacity: 1; pointer-events: auto; }
+  @media (hover: hover) { :hover > .tile-acts { opacity: 1; pointer-events: auto; } }
   .tile-acts .btn { width: 100%; max-width: var(--tile-act-w); }
   /* in Vitrine its white is whole: at 80% over the dark veil it turned grey, and « Supprimer » read 3.9:1 (8.7.2) */
   [data-theme="vitrine"] .tile-acts .btn { background: var(--panel); }
@@ -66,7 +67,8 @@
 }
   button.box.on-photo { position: absolute; top: var(--s-8); left: var(--s-8); z-index: calc(var(--z-raise) + 1); background: var(--overlay-black-soft); border-color: var(--overlay-white-strong);
     color: transparent; opacity: 0; transition: opacity var(--t-mid) ease, background-color var(--t-mid) ease, border-color var(--t-mid) ease; }
-  :hover > button.box.on-photo, :focus-within > button.box.on-photo, button.box.on-photo[aria-pressed="true"] { opacity: 1; }
+  :focus-within > button.box.on-photo, button.box.on-photo[aria-pressed="true"] { opacity: 1; }
+  @media (hover: hover) { :hover > button.box.on-photo { opacity: 1; } }
   button.box.on-photo[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 /* a phone or a touch screen, which has no pointer to hover with: the box always shows, and a finger's room around it */
 @media (max-width: 768px), (pointer: coarse) {
@@ -95,9 +97,12 @@
 /* a phone or a tablet: in the thumbnail's corner, as large as a finger, on a round of its theme (8.0.1): light in Vitrine,
    dark with the gold ring of the computer's cross in Atelier (--thumb-x-bg, --thumb-x-ring) */
 @media (max-width: 1024px) {
-  .thumb-x, .thumb-x:not(:disabled):hover { position: absolute; top: calc(-1 * var(--s-10)); right: calc(-1 * var(--s-10)); z-index: var(--z-raise); width: var(--touch-target); height: var(--touch-target);
+  .thumb-x { position: absolute; top: calc(-1 * var(--s-10)); right: calc(-1 * var(--s-10)); z-index: var(--z-raise); width: var(--touch-target); height: var(--touch-target);
     color: var(--accent); background: radial-gradient(circle at center, var(--thumb-x-bg) 0 calc(var(--thumb-x-r) - 1px), var(--thumb-x-ring) calc(var(--thumb-x-r) - 1px) var(--thumb-x-r), transparent var(--thumb-x-r));
     border: none; }
+  /* (under the pointer of a narrow window too: the computer's hover above does not take it) */
+  @media (hover: hover) { .thumb-x:not(:disabled):hover { color: var(--accent); border: none;
+    background: radial-gradient(circle at center, var(--thumb-x-bg) 0 calc(var(--thumb-x-r) - 1px), var(--thumb-x-ring) calc(var(--thumb-x-r) - 1px) var(--thumb-x-r), transparent var(--thumb-x-r)); } }
 }
 
   .tile-caption { position: absolute; right: 0; bottom: 0; left: 0; margin: 0; padding: var(--s-6) var(--s-8); overflow: hidden; color: var(--white);

@@ -9,7 +9,7 @@
   .cal-grid { container-type: inline-size; }
   .cal-cell { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; min-height: 148px; padding: var(--s-8);
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-m); color: inherit; font: inherit; text-align: left; cursor: pointer; }
-  .cal-cell:hover { border-color: var(--line-2); }
+  @media (hover: hover) { .cal-cell:hover { border-color: var(--line-2); } }
   .cal-cell.is-off { opacity: var(--o-off); }
   .cal-cell.is-today { border-color: var(--accent); }
   /* the chosen day takes the chosen gold (chosen.css), with the full gold edge and its own text's colour */
@@ -52,7 +52,7 @@
   .cal-day-t::first-letter { text-transform: uppercase; }
   .cal-day .rows .cal-mark, .cal-wcol .rows .cal-mark { align-self: center; }
   .cal-day li.is-done .row-title, .cal-wcol li.is-done .row-title { color: var(--faint); }
-  .cal-day a.row-title:hover, .cal-wcol a.row-title:hover { color: var(--accent-text); }
+  @media (hover: hover) { .cal-day a.row-title:hover, .cal-wcol a.row-title:hover { color: var(--accent-text); } }
   /* the week: seven columns, today's in gold */
   .cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-6); align-items: start; }
   .cal-wcol { min-width: 0; min-height: 160px; padding: var(--s-12) var(--s-10); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-l); }
@@ -70,7 +70,8 @@
   /* the list: the week before folded above its first day */
   .cal-prev { display: inline-flex; align-items: center; gap: var(--s-8); width: 100%; margin: 0; padding: var(--s-8) var(--s-12); background: none; border: 1px dashed var(--line-2); border-radius: var(--r-m);
     color: var(--faint); font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); cursor: pointer; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  .cal-prev:is(:hover, :active) { color: var(--accent-text); border-color: var(--accent-line); }
+  .cal-prev:active { color: var(--accent-text); border-color: var(--accent-line); }
+  @media (hover: hover) { .cal-prev:hover { color: var(--accent-text); border-color: var(--accent-line); } }
   .cal-body[data-view="list"] .cal-prev + .cal-day { margin-top: var(--s-10); }
   /* the arrows and « Aujourd’hui » take the height of the views beside them, buttons like the others */
   .cal-head .periodnav { align-items: stretch; }

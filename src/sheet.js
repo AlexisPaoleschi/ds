@@ -43,7 +43,7 @@
       var back = s.before;
       s.before = null;
       // what opened it may be gone, drawn again while the sheet was open: then the focus stays where the page puts it
-      if (back && back.focus && back.isConnected) back.focus({ preventScroll: true });
+      _.giveBack(back);
       if (s.opts.onClose) s.opts.onClose(s);
       return s;
     };

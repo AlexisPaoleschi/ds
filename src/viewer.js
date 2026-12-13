@@ -231,7 +231,7 @@
     var it = c.items[c.at], own = it && it.el && it.el.isConnected ? it.el : null, back = own || c.before;
     c.before = null;
     if (back && back.focus && back.isConnected) {
-      back.focus({ preventScroll: true });
+      _.giveBack(back);
       // the photo one ended on comes into sight in its grid
       if (own && own.scrollIntoView) own.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
     }

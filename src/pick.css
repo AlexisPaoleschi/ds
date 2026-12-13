@@ -58,8 +58,10 @@
     background: none; border: 0; border-radius: var(--r-m); color: var(--ink); cursor: pointer; font: inherit; text-align: left; text-decoration: none; }
   /* a straight line between two choices, clear of the rounded corners a lit choice has */
   .picker-opt + .picker-opt::before { content: ""; position: absolute; top: 0; left: var(--s-6); right: var(--s-6); border-top: 1px solid var(--line); }
-  .picker-opt:hover::before, .picker-opt.is-focused::before, .picker-opt:hover + .picker-opt::before, .picker-opt.is-focused + .picker-opt::before { border-top-color: transparent; }
-  .picker-opt:hover, .picker-opt.is-focused { background: var(--accent-soft); }
+  .picker-opt.is-focused::before, .picker-opt.is-focused + .picker-opt::before { border-top-color: transparent; }
+  @media (hover: hover) { .picker-opt:hover::before, .picker-opt:hover + .picker-opt::before { border-top-color: transparent; } }
+  .picker-opt.is-focused { background: var(--accent-soft); }
+  @media (hover: hover) { .picker-opt:hover { background: var(--accent-soft); } }
   .picker-opt[aria-selected="true"] .picker-name { color: var(--accent-text); }
   .picker-av { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: var(--r-m);
     color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink-on-tint), var(--ink)); background: color-mix(in srgb, var(--n, var(--accent)) var(--tint-soft), transparent);
@@ -78,7 +80,8 @@
    ring may hold another icon than the + (a grip). */
   .add-btn { display: flex; align-items: center; gap: var(--s-12); width: 100%; box-sizing: border-box; margin: 0; padding: var(--s-12) var(--s-14);
     background: none; border: 1px dashed var(--line-2); border-radius: var(--r-l); color: var(--ink); cursor: pointer; font: inherit; text-align: left; }
-  .add-btn:hover, .add-btn[aria-expanded="true"], .add-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
+  .add-btn[aria-expanded="true"], .add-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
+  @media (hover: hover) { .add-btn:hover { background: var(--accent-soft); border-color: var(--accent-line); } }
   .add-plus { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%;
     color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--accent-line); font: var(--type-title-2-weight) var(--type-title-2-size)/var(--lh-tight) var(--type-title-2-font); letter-spacing: var(--type-title-2-ls); text-transform: var(--type-title-2-case); }
   .add-plus .ico { width: var(--ico-m); height: var(--ico-m); }

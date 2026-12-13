@@ -7,7 +7,7 @@
     font: var(--type-title-1-weight) var(--type-title-1-size)/var(--title-lh) var(--type-title-1-font); letter-spacing: var(--type-title-1-ls); text-transform: var(--type-title-1-case); }
   .periodtitle h3 { margin: 0; font: inherit; letter-spacing: inherit; text-transform: capitalize; }
   [data-theme="vitrine"] .periodtitle :is(h3, .periodtitle-year) { text-transform: var(--type-title-1-case); }
-  .periodtitle:hover, .periodtitle:hover h3 { color: var(--accent-text); }
+  @media (hover: hover) { .periodtitle:hover, .periodtitle:hover h3 { color: var(--accent-text); } }
   .periodtitle .periodtitle-year { color: var(--faint); }
   .periodtitle :is(.caret, .chev):not(.ico) { align-self: center; color: var(--faint); font: var(--type-text-weight) var(--type-text-size)/var(--lh-tight) var(--type-text-font); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   /* the chevron that says the title opens a picker: the sprite's chevron-down (<svg class="ico chev">), small and on the
@@ -39,7 +39,8 @@
   .periodpop { position: absolute; top: calc(100% + var(--s-8)); left: 0; z-index: var(--z-bar); width: min(340px, calc(100vw - 32px)); box-sizing: border-box;
     background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-l); box-shadow: var(--shadow-sheet); padding: var(--s-12); }
   .periodpop button:not(:where(.tabs button)) { background: transparent; border: 1px solid var(--line); border-radius: var(--r-m); color: var(--dim); cursor: pointer; font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); padding: var(--s-8) var(--s-10); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  .periodpop button:not(:where(.tabs button)):is(:hover, :active) { border-color: var(--accent-line); color: var(--accent-text); }
+  .periodpop button:not(:where(.tabs button)):active { border-color: var(--accent-line); color: var(--accent-text); }
+  @media (hover: hover) { .periodpop button:not(:where(.tabs button)):hover { border-color: var(--accent-line); color: var(--accent-text); } }
   /* the tabs inside the picker are tabs, only a little tighter */
   .periodpop .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: auto; --tab-py: var(--s-6); --tab-px: var(--s-10); }
 @media (max-width: 768px) {
@@ -101,8 +102,10 @@
   /* Gilda's capitals stand higher than the middle of their line: the chevron goes up to theirs (icon audit,
      22 November 2026) */
   [data-theme="vitrine"] .dp-title.is-zoom > .ico { translate: 0 -0.07em; }
-  .datepick .dp-title.is-zoom:is(:hover, :active) { border-color: transparent; color: var(--accent-text); }
-  .datepick .dp-title.is-zoom:is(:hover, :active) > .ico { color: var(--accent-text); transform: translateY(var(--s-2)); }
+  .datepick .dp-title.is-zoom:active { border-color: transparent; color: var(--accent-text); }
+  @media (hover: hover) { .datepick .dp-title.is-zoom:hover { border-color: transparent; color: var(--accent-text); } }
+  .datepick .dp-title.is-zoom:active > .ico { color: var(--accent-text); transform: translateY(var(--s-2)); }
+  @media (hover: hover) { .datepick .dp-title.is-zoom:hover > .ico { color: var(--accent-text); transform: translateY(var(--s-2)); } }
   /* the grid that replaces another one grows from the cell it came from or shrinks into its year: a short zoom */
   @keyframes dp-zoom-in { from { opacity: 0; transform: scale(.92); } }
   @keyframes dp-zoom-out { from { opacity: 0; transform: scale(1.08); } }
@@ -119,7 +122,7 @@
   /* vitrine's faint gold (5%) would not show the days between: a deeper one */
   [data-theme="vitrine"] .datepick .dp-grid button.is-in { background: color-mix(in srgb, var(--accent) 20%, transparent); }
   .datepick button:disabled { opacity: .35; cursor: default; }
-  .datepick button:disabled:hover { border-color: var(--line); color: var(--dim); }
+  @media (hover: hover) { .datepick button:disabled:hover { border-color: var(--line); color: var(--dim); } }
   .dp-hint { margin: 0; color: var(--faint); font-size: var(--type-caption-size); line-height: var(--lh-ui); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   /* the public sites show the keys' place as their fields do: the gold edge and its halo */
   [data-theme="vitrine"] .datepick button:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--field-halo); }
@@ -147,7 +150,7 @@
     background: none; border: 0; border-radius: var(--r-s); color: var(--faint); cursor: grab;
     /* the finger on a grip drags its item: it does not scroll the page */
     touch-action: none; user-select: none; -webkit-user-select: none; }
-  .grip:hover { color: var(--ink); }
+  @media (hover: hover) { .grip:hover { color: var(--ink); } }
   .grip .ico { width: var(--ico-m); height: var(--ico-m); }
   /* a grip before a name in a table (the workshop tool's categories and their lines) takes no height of its own, set
      on the middle of the name's line: every row keeps its height while the order is changed, a group's name stays level
@@ -177,7 +180,8 @@
   /* each source's square is the design system's .swatch (marks.css), hollow (.is-open) when off */
   .filter-pip { position: absolute; top: var(--s-4); right: var(--s-4); }
   button.edgetab { position: fixed; left: 0; top: 40%; z-index: var(--z-edge); display: grid; place-items: center; gap: var(--s-6); padding: var(--s-14) var(--s-6); background: var(--panel); border: 1px solid var(--line-2); border-left: none; border-radius: 0 var(--r-m) var(--r-m) 0; color: var(--dim); cursor: pointer; }
-  button.edgetab:is(:hover, :active), button.edgetab[aria-expanded="true"] { color: var(--accent-text); border-color: var(--accent-line); }
+  button.edgetab:active, button.edgetab[aria-expanded="true"] { color: var(--accent-text); border-color: var(--accent-line); }
+  @media (hover: hover) { button.edgetab:hover { color: var(--accent-text); border-color: var(--accent-line); } }
   button.edgetab .edgetab-label { writing-mode: vertical-rl; transform: rotate(180deg); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   button.edgetab .filter-pip { position: static; }
   .side-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-16); align-items: start; }
@@ -191,17 +195,18 @@
   .sidehead button { display: grid; place-items: center; width: var(--btn-icon-h); height: var(--btn-icon-h); margin: calc(var(--s-24) / 2 - var(--btn-icon-h) / 2) calc(var(--s-24) / 2 - var(--btn-icon-h) / 2) calc(var(--s-24) / 2 - var(--btn-icon-h) / 2) 0;
     background: none; border: none; border-radius: var(--r-m); color: var(--faint); cursor: pointer; padding: 0; }
   /* the drawer's cross, under the pointer and pressed: gold, a gold edge drawn inside, like every button */
-  .sidehead button:is(:hover, :active) { color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-line); }
+  .sidehead button:active { color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-line); }
+  @media (hover: hover) { .sidehead button:hover { color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-line); } }
   .side .filters { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; gap: var(--s-16); }
   .side .fgroup { flex-direction: column; align-items: stretch; gap: var(--s-2); }
   .side .fhead { min-width: 0; margin: 0 0 var(--s-6) var(--s-8); }
   .side button.chip[aria-pressed] { text-align: left; border-radius: var(--r-m); background: none; border-color: transparent; padding: var(--s-6) var(--s-8); }
-  .side button.chip[aria-pressed]:hover { background: var(--panel-2); }
+  @media (hover: hover) { .side button.chip[aria-pressed]:hover { background: var(--panel-2); } }
   .scrim { display: none; }
   .fgroup { display: flex; flex-wrap: wrap; gap: var(--s-6); align-items: center; }
   .fhead { font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); color: var(--faint); min-width: 92px; }
   button.chip[aria-pressed] { display: inline-flex; align-items: center; gap: var(--s-6); font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-m); padding: var(--s-6) var(--s-10); cursor: pointer; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  button.chip[aria-pressed]:hover { border-color: var(--line-2); }
+  @media (hover: hover) { button.chip[aria-pressed]:hover { border-color: var(--line-2); } }
   button.chip[aria-pressed] .ico { color: var(--accent); width: var(--ico-s); height: var(--ico-s); margin-left: calc(-1 * var(--s-2)); }
   button.chip[aria-pressed="false"] { opacity: var(--o-off); }
   button.chip[aria-pressed="false"] .swatch { background: transparent; }
@@ -222,7 +227,8 @@
   .side button.filter-all, .side button.filter-only { background: none; border: 0; border-radius: var(--r-s); padding: var(--s-4) var(--s-6); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); color: var(--faint); cursor: pointer; }
   .side button.filter-only { display: grid; place-items: center; min-width: var(--s-24); min-height: var(--s-24); padding: var(--s-4); }
   .side button.filter-only .ico { width: var(--ico-m); height: var(--ico-m); }
-  .side button.filter-all:hover, .side button.filter-only:hover, .side button.filter-all:focus-visible, .side button.filter-only:focus-visible { color: var(--accent-text); }
+  .side button.filter-all:focus-visible, .side button.filter-only:focus-visible { color: var(--accent-text); }
+  @media (hover: hover) { .side button.filter-all:hover, .side button.filter-only:hover { color: var(--accent-text); } }
   /* « Tout » takes no height of its own: a group's head stays the same height whether it shows or not */
   .side .fhead { min-height: var(--s-14); }
   .side button.filter-all { position: relative; padding-block: 0; }
@@ -236,12 +242,14 @@
   .side button.filter-more .ico { width: var(--ico-sm); height: var(--ico-sm); transition: transform var(--t-fast) ease; }
   .side button.filter-more[aria-expanded="true"] { color: var(--accent-text); }
   .side button.filter-more[aria-expanded="true"] .ico { transform: rotate(90deg); }
-  .side button.filter-more:hover, .side button.filter-more:focus-visible { color: var(--accent-text); }
+  .side button.filter-more:focus-visible { color: var(--accent-text); }
+  @media (hover: hover) { .side button.filter-more:hover { color: var(--accent-text); } }
   .side .fsub { display: grid; margin: 0 0 var(--s-6) var(--s-20); padding-left: var(--s-8); border-left: 1px solid var(--line); }
   .side .fsub[hidden] { display: none; }
   .side .frow button.chip[aria-pressed] { flex: 1 1 auto; min-width: 0; }
   .side .frow button.filter-only { opacity: 0; }
-  .side .frow:hover button.filter-only, .side .frow:focus-within button.filter-only { opacity: 1; }
+  .side .frow:focus-within button.filter-only { opacity: 1; }
+  @media (hover: hover) { .side .frow:hover button.filter-only { opacity: 1; } }
   @media (hover: none) { .side .frow button.filter-only { opacity: .8; } }
 /* the filters in use above a list (ds.filterChips): gold pills with their cross, then « Tout effacer »; none, no row */
   .filter-chips { display: flex; flex-wrap: wrap; gap: var(--s-6); }
@@ -303,7 +311,7 @@
   .rank-t a { color: inherit; text-decoration: none; }
   /* a tag in a ranking's line stays upright and whole (a member's « Offert », 4.26.1) */
   .rank-t .tag { flex: none; font-style: normal; }
-  a.rank-t:hover, .rank-t a:hover { color: var(--accent-text); }
+  @media (hover: hover) { a.rank-t:hover, .rank-t a:hover { color: var(--accent-text); } }
   .rank-name small { overflow: hidden; color: var(--faint); font-size: var(--type-small-size); line-height: var(--lh-text); text-overflow: ellipsis; white-space: nowrap; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   /* the share of the first's value, as a thin bar under the name */
   .rank-bar { display: block; height: 3px; margin-top: var(--s-2); border-radius: var(--r-s);
@@ -430,13 +438,15 @@
   .chart-bar-stack { display: flex; flex-direction: column-reverse; gap: calc(var(--s-2) / 2); height: 100%; overflow: hidden; border-radius: var(--r-s) var(--r-s) 0 0;
     opacity: .62; transition: opacity var(--t-fast); }
   .chart-bar-stack i { display: block; min-height: 0; background: var(--n, var(--accent)); }
-  .chart-bar:hover .chart-bar-stack, .chart-bar.is-on .chart-bar-stack { opacity: 1; }
+  .chart-bar.is-on .chart-bar-stack { opacity: 1; }
+  @media (hover: hover) { .chart-bar:hover .chart-bar-stack { opacity: 1; } }
   /* a period still running is hatched */
   .chart-bar.is-live .chart-bar-stack i { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bg) 32%, transparent) 0 1px, transparent 1px 6px); }
   /* the figure sits on its bar; past a year the columns are too narrow: on hover or when chosen only */
   .chart-bar-v { position: absolute; bottom: calc(100% + var(--s-4)); left: 50%; color: var(--dim); white-space: nowrap; transform: translateX(-50%); }
   .chart-bars.is-dense .chart-bar-v { visibility: hidden; }
-  .chart-bar.is-on .chart-bar-v, .chart-bar:hover .chart-bar-v { visibility: visible; color: var(--ink); font-weight: var(--type-strong-weight); }
+  .chart-bar.is-on .chart-bar-v { visibility: visible; color: var(--ink); font-weight: var(--type-strong-weight); }
+  @media (hover: hover) { .chart-bar:hover .chart-bar-v { visibility: visible; color: var(--ink); font-weight: var(--type-strong-weight); } }
   .chart-bar-l { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); white-space: nowrap; }
   .chart-bar.is-on .chart-bar-l { color: var(--accent-text); }
 /* paired bars (Bank's money in and out): a bar per series side by side in each column, each in its colour; their figures
@@ -449,7 +459,8 @@
   .chart-bar-vs { position: absolute; left: 50%; display: flex; flex-direction: column; align-items: center; gap: var(--s-2); margin-bottom: var(--s-4);
     transform: translateX(-50%); visibility: hidden; pointer-events: none; }
   .chart-bars.is-pairs .chart-bar .chart-bar-v { position: static; color: color-mix(in oklab, var(--n, var(--dim)) var(--tint-ink), var(--ink)); font-weight: var(--type-strong-weight); transform: none; }
-  .chart-bar:hover .chart-bar-vs, .chart-bar.is-on .chart-bar-vs, .chart-bar:focus-visible .chart-bar-vs, .chart-bars.is-pairs .chart-bar:focus-visible .chart-bar-v { visibility: visible; }
+  .chart-bar.is-on .chart-bar-vs, .chart-bar:focus-visible .chart-bar-vs, .chart-bars.is-pairs .chart-bar:focus-visible .chart-bar-v { visibility: visible; }
+  @media (hover: hover) { .chart-bar:hover .chart-bar-vs { visibility: visible; } }
   .chart-bars-legend { margin-top: var(--s-12); font-family: var(--type-caption-font); line-height: var(--lh-ui); font-size: var(--type-caption-size); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
 /* a year of days: one square per day, a column per week, Monday on top; pale, coloured, full */
   .chart-heat { --heat-gap: var(--s-2); min-width: 0; }
@@ -507,7 +518,8 @@
   .chart-donut.is-pick .chart-donut-slice { cursor: pointer; }
   .chart-donut.has-on .chart-donut-slice:not(.is-on) { opacity: .35; }
   /* --dx and --dy are a slice's way out, in the ring's own units */
-  .chart-donut-slice.is-on, .chart-donut.is-pick .chart-donut-slice:hover { opacity: 1; transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)); }
+  .chart-donut-slice.is-on { opacity: 1; transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)); }
+  @media (hover: hover) { .chart-donut.is-pick .chart-donut-slice:hover { opacity: 1; transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)); } }
   .chart-donut-slice:focus { outline: none; }
   .chart-donut-slice:focus-visible { stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
   .chart-donut-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); padding: 0 22%;
@@ -528,7 +540,8 @@
   .chart-donut-n.is-bad { color: var(--bad); } .chart-donut-n.is-good { color: var(--good); }
   .chart-donut-row em { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-style: normal; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-donut-row b { color: var(--ink); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; text-align: right; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  button.chart-donut-row:hover .chart-donut-l, .chart-donut-row.is-on .chart-donut-l { color: var(--accent-text); }
+  .chart-donut-row.is-on .chart-donut-l { color: var(--accent-text); }
+  @media (hover: hover) { button.chart-donut-row:hover .chart-donut-l { color: var(--accent-text); } }
   .chart-donut-row.is-on b { color: var(--accent-text); }
 @media (max-width: 768px) {
   .chart-donut { grid-template-columns: minmax(0, 1fr); }
@@ -551,7 +564,7 @@
   .cal-grid { container-type: inline-size; }
   .cal-cell { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; min-height: 148px; padding: var(--s-8);
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-m); color: inherit; font: inherit; text-align: left; cursor: pointer; }
-  .cal-cell:hover { border-color: var(--line-2); }
+  @media (hover: hover) { .cal-cell:hover { border-color: var(--line-2); } }
   .cal-cell.is-off { opacity: var(--o-off); }
   .cal-cell.is-today { border-color: var(--accent); }
   /* the chosen day takes the chosen gold (chosen.css), with the full gold edge and its own text's colour */
@@ -594,7 +607,7 @@
   .cal-day-t::first-letter { text-transform: uppercase; }
   .cal-day .rows .cal-mark, .cal-wcol .rows .cal-mark { align-self: center; }
   .cal-day li.is-done .row-title, .cal-wcol li.is-done .row-title { color: var(--faint); }
-  .cal-day a.row-title:hover, .cal-wcol a.row-title:hover { color: var(--accent-text); }
+  @media (hover: hover) { .cal-day a.row-title:hover, .cal-wcol a.row-title:hover { color: var(--accent-text); } }
   /* the week: seven columns, today's in gold */
   .cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-6); align-items: start; }
   .cal-wcol { min-width: 0; min-height: 160px; padding: var(--s-12) var(--s-10); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-l); }
@@ -612,7 +625,8 @@
   /* the list: the week before folded above its first day */
   .cal-prev { display: inline-flex; align-items: center; gap: var(--s-8); width: 100%; margin: 0; padding: var(--s-8) var(--s-12); background: none; border: 1px dashed var(--line-2); border-radius: var(--r-m);
     color: var(--faint); font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); cursor: pointer; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  .cal-prev:is(:hover, :active) { color: var(--accent-text); border-color: var(--accent-line); }
+  .cal-prev:active { color: var(--accent-text); border-color: var(--accent-line); }
+  @media (hover: hover) { .cal-prev:hover { color: var(--accent-text); border-color: var(--accent-line); } }
   .cal-body[data-view="list"] .cal-prev + .cal-day { margin-top: var(--s-10); }
   /* the arrows and « Aujourd’hui » take the height of the views beside them, buttons like the others */
   .cal-head .periodnav { align-items: stretch; }

@@ -165,7 +165,7 @@
   :where(.settings) .job-settings-fields > .group > .field:first-child { border-top: none; }
   :where(.settings) .job-settings-more { border-top: 1px solid var(--line); margin-top: var(--s-4); }
   :where(.settings) .job-settings-more > summary { color: var(--dim); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); padding-block: var(--s-10); text-transform: var(--type-smallcaps-case); }
-  :where(.settings) .job-settings-more > summary:hover { color: var(--ink); }
+  @media (hover: hover) { :where(.settings) .job-settings-more > summary:hover { color: var(--ink); } }
   :where(.settings) .job-settings-more .job-settings-fields > .group:first-child > .field:first-child { padding-top: 0; }
   :where(.settings) .job-settings-bar { align-items: center; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-12); justify-content: flex-end; padding-top: var(--s-12); }
   :where(.settings) .job-settings-bar .msg { background: none; border: 0; border-radius: 0; color: var(--dim); display: block; flex: 1 1 12em; font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); line-height: var(--lh-ui); margin: 0; padding: 0; text-transform: var(--type-small-case); }
@@ -176,7 +176,7 @@
   /* which lines the journal shows (8.4.0): all but the detail, only the warnings and errors, or everything */
   :where(.settings) .loghead .log-show { --tab-py: var(--s-2); --tab-px: var(--s-8); }
   :where(.settings) .loghead a { color: var(--dim); margin-left: auto; text-decoration: none; white-space: nowrap; }
-  :where(.settings) .loghead a:hover { color: var(--accent-text); }
+  @media (hover: hover) { :where(.settings) .loghead a:hover { color: var(--accent-text); } }
   :where(.settings) .logs { font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-text) var(--mono); max-height: 420px; overflow: auto; overscroll-behavior: contain; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   /* a run (8.4.0): a block that folds, its head saying when and what started it, then how it ended, how long it took,
      and its errors and warnings; the latest first */

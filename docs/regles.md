@@ -124,6 +124,8 @@ Les largeurs d’écran sont les mêmes partout, celles d’alexispaoleschi.com.
 | or plein, `.btn.is-save` | enregistrer |
 | rouge, `.btn.is-danger` | supprimer, se déconnecter |
 
+Sous le pointeur, une allure (un trait sous un lien, un bord doré, un pas de côté) n’existe que sous `@media (hover: hover)` : un doigt qui touche ne la laisse pas derrière lui. Le clavier garde `:focus-visible`, et le focus rendu après un toucher, à ce qui a ouvert une fiche ou une fenêtre, ne dessine pas d’anneau (9.0.0, `checks/access.js`).
+
 ## Ce qui vit ici
 
 * Une appli ne garde dans ses pages que ce qui tient à son métier. Tout ce qui sert à deux applis vit ici.
