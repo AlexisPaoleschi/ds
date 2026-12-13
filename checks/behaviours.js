@@ -552,7 +552,8 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   // next check leaves
   await p.waitForFunction(() => { const f = document.querySelector('iframe[name="sink"]'); try { return f.contentWindow.ds && f.contentDocument.readyState === 'complete'; } catch (e) { return false; } });
   await p.evaluate(() => { location.hash = 'analyse/x'; });
-  await p.evaluate(() => ds.api('GET', '/api/ended').catch(() => {}));
+  // not waited for in the page: on a busy machine the way to the login page went first and took the page with it
+  await p.evaluate(() => { ds.api('GET', '/api/ended').catch(() => {}); });
   await p.waitForURL(/\/login/);
   await p.goto(base + '/checks/behaviours.html');
   await p.waitForFunction(() => window.side);
