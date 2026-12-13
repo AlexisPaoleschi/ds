@@ -93,15 +93,15 @@ function stylesheets() {
   p.on('request', r => asked.push(r.url().replace(base, '')));
   const ready = async () => { await p.goto(base + '/checks/photo.html'); await p.waitForFunction(() => window.pg && window.bound); };
   await ready();
-  const vw = () => p.evaluate(() => { const v = document.querySelector('.viewer'), img = v && v.querySelector('.viewer-stage img'), cap = v && v.querySelector('.viewer-name');
+  const vw = click => p.evaluate(click => { if (click) { const c = document.querySelector(click); c.focus(); c.click(); } const v = document.querySelector('.viewer'), img = v && v.querySelector('.viewer-stage img'), cap = v && v.querySelector('.viewer-name');
     return v && { open: !v.hidden && v.classList.contains('is-open'), count: v.querySelector('.viewer-count').textContent, countShown: !v.querySelector('.viewer-count').hidden,
       src: img.getAttribute('src') || '', loading: img.classList.contains('is-loading'), placeholder: img.classList.contains('is-placeholder'),
       spin: !v.querySelector('.spinner.on-photo').hidden, focus: v.contains(document.activeElement), label: v.getAttribute('aria-label'),
       caption: cap && !cap.hidden && cap.closest('.viewer-bar').hidden === false ? cap.textContent : '', held: getComputedStyle(document.documentElement).overflow,
-      viewers: document.querySelectorAll('.viewer').length }; });
+      viewers: document.querySelectorAll('.viewer').length }; }, click);
 
-  await p.click('#open');
-  const v0 = await vw();
+  // clicked in the same turn as it is read: on a busy machine the photo's 50 ms passed before a second turn
+  const v0 = await vw('#open');
   await still(p);
   const v1 = await vw();
   const roles = await p.evaluate(() => { const v = document.querySelector('.viewer');
