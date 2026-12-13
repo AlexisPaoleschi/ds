@@ -2,16 +2,10 @@
 // class of its stylesheets and every function of its scripts is seen on one of the showcase's pages, drawn or called,
 // once what opens is opened. EXCEPT says what is left out, and why.
 // usage: node checks/coverage.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json' };
-const server = http.createServer((req, res) => {
-  const f = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-  if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });
-  fs.createReadStream(f).pipe(res);
-});
+const server = serve();
 const assert = (ok, what, got) => { if (!ok) { console.log('ÉCHEC', what, JSON.stringify(got)); process.exitCode = 1; } else console.log('ok  ', what); };
 // what no page shows, and why
 const EXCEPT = {
@@ -25,7 +19,7 @@ const EXCEPT = {
 };
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-  const base = 'http://127.0.0.1:' + server.address().port, seen = new Set(), calls = new Set(), b = await chromium.launch();
+  const base = 'http://127.0.0.1:' + server.address().port, seen = new Set(), calls = new Set(), b = await launch();
   const pages = ['index.html', 'settings.html', 'site.html', 'site-home.html', 'site-event.html', 'site-senegal.html', 'site-events.html', 'site-newsletter.html', 'site-doc.html',
     'gallery.html', 'gallery-login.html', 'gallery-dashboard.html', 'gallery-list.html', 'gallery-detail.html', 'gallery-notices.html', 'gallery-settings.html', 'gallery-client.html'];
   for (const page of pages) for (const w of [1440, 390]) {
@@ -42,12 +36,14 @@ const EXCEPT = {
         }
       }, true);
     });
-    await p.goto(base + '/' + page); await p.waitForLoadState('networkidle'); await p.waitForTimeout(700);
+    await p.goto(base + '/' + page); await p.waitForLoadState('networkidle'); await still(p);
     // what opens: a fold, a tool, a sheet, the loading screen, a sync's journal, a photo in the viewer, a week view
     for (const sel of ['summary', '[data-tools]', '[data-studio="listopen"]', '[data-rest="boot"]', '.job button', '[data-viewer] > *', '[data-view]', '.chart-donut-row', '[data-bank]', '[data-job="journal"]', '[data-rest="confirm"]', '[data-rest="pick"]']) {
       const n = await p.locator(sel).count();
       for (let i = 0; i < Math.min(n, 10); i++) {
-        try { await p.locator(sel).nth(i).click({ timeout: 400 }); await p.waitForTimeout(120); } catch (e) {}
+        const one = p.locator(sel).nth(i);
+        if (!(await one.isVisible())) continue;
+        try { await one.click({ timeout: 400 }); await p.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))); } catch (e) {}
         (await p.evaluate(() => [...document.querySelectorAll('*')].flatMap(e => [...e.classList]))).forEach(c => seen.add(c));
         await p.keyboard.press('Escape').catch(() => {});
       }

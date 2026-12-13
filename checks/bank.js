@@ -2,16 +2,10 @@
 // its bar, the pill, the search picker, drag to reorder, the bars and the coloured cards; and their stylesheets, which
 // name a token for every value.
 // usage: node checks/bank.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2' };
-const server = http.createServer((req, res) => {
-  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
-});
+const server = serve();
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 const keys = (p, sel) => p.evaluate(s => [...document.querySelectorAll(s)].map(x => x.dataset.key).join(','), sel);
 
@@ -45,7 +39,7 @@ function stylesheets() {
   assert(!wrong.length, 'les feuilles de style ne nomment que des jetons, et les trois largeurs ' + wrong.join(' | '));
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const b = await chromium.launch();
+  const b = await launch();
   const errors = [];
 
   // ---------- on a computer ----------
@@ -146,7 +140,7 @@ function stylesheets() {
     'la pilule dit le choix de son menu, posé dessus sans se voir ; un filtre en service s’allume ' + JSON.stringify([p1, p2, p3]));
 
   // the sheet, on a computer: a window in the middle of the screen, of its one size (measured once it has come in)
-  const slid = () => p.waitForTimeout(450);
+  const slid = () => still(p);
   await p.click('#open');
   await slid();
   const sh1 = await p.evaluate(() => { const panel = document.querySelector('#sheet .sheet-panel'), r = panel.getBoundingClientRect();
@@ -250,7 +244,7 @@ function stylesheets() {
     for (let i = 1; i <= 10; i++) { await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2 + dy * i / 10); await p.waitForTimeout(16); }
     await p.mouse.up();
     // the item lands, sliding into its place
-    await p.waitForTimeout(400);
+    await still(p);
   };
   await p.evaluate(() => document.getElementById('order').scrollIntoView());
   const label = await p.getAttribute('#order .grip', 'aria-label');
@@ -319,7 +313,7 @@ function stylesheets() {
   assert(await q.evaluate(() => sel.has('c') && !document.getElementById('bar').hidden && getComputedStyle(document.querySelector('tr[data-key="c"]')).backgroundColor !== 'rgba(0, 0, 0, 0)'), 'un toucher sur la case choisit la carte, éclairée en entier');
   await q.evaluate(() => sel.clear());
   await q.tap('#open');
-  await q.waitForTimeout(400);
+  await still(q);
   const ps = await q.evaluate(() => { const r = document.querySelector('#sheet .sheet-panel').getBoundingClientRect(); return { bottom: Math.round(r.bottom), w: Math.round(r.width), top: Math.round(r.top), held: getComputedStyle(document.documentElement).overflow }; });
   const y0 = await q.evaluate(() => scrollY);
   await q.touchscreen.tap(180, 20);
@@ -334,7 +328,7 @@ function stylesheets() {
   assert(!d1.sheet && d1.side && await q.evaluate(() => !side.open), 'sur téléphone, Échap ferme la fiche posée sur le tiroir de filtres, puis le tiroir');
   // drag to reorder with a finger
   await q.evaluate(() => document.getElementById('order').scrollIntoView());
-  await q.waitForTimeout(100);
+  await still(q);
   const cdp = await phone.newCDPSession(q);
   const g = await q.locator('#order > div[data-key="revolut"] > h4 .grip').boundingBox(), gh = await q.evaluate(() => document.querySelector('#order > div').offsetHeight);
   const x = g.x + g.width / 2, y = g.y + g.height / 2;
@@ -342,7 +336,7 @@ function stylesheets() {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
   for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + gh * 1.4 * i / 12 }] }); await q.waitForTimeout(16); }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await q.waitForTimeout(100);
+  await still(q);
   assert(await keys(q, '#order > div') === 'bourso,fortuneo,revolut' && await q.evaluate(sy => Math.abs(scrollY - sy) < 2, sy), 'au doigt, la poignée déplace la banque, sans faire défiler la page');
   await phone.close();
 

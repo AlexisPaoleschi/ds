@@ -3,22 +3,16 @@
 // arriving and going, drawing again only when something changed, the words lit and the word meant, the search language
 // (ds.query), the filter panel and the filters in use.
 // usage: node checks/gestures.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-const server = http.createServer((req, res) => {
-  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
-});
+const server = serve();
 const assert = (ok, what, got) => { if (!ok) { console.log('ÉCHEC', what, JSON.stringify(got)); process.exitCode = 1; } else console.log('ok  ', what); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const b = await chromium.launch();
+  const b = await launch();
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
   const p = await ctx.newPage();
@@ -75,7 +69,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // copying
   await p.fill('#field', 'IMG_1.jpg OR IMG_2.jpg');
   await p.click('#copy');
-  await p.waitForTimeout(100);
+  await p.waitForFunction(() => document.querySelector('.toast .txt'), null, { timeout: 3000 }).catch(() => {});
   r = await p.evaluate(async () => [await navigator.clipboard.readText(), document.querySelector('.toast .txt').textContent]);
   assert(same(r, ['IMG_1.jpg OR IMG_2.jpg', 'Copié !']), 'ds.copy: [data-copy="#champ"] copie sa valeur, la bulle le dit', r);
   await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
@@ -121,7 +115,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await q.evaluate(([n, words]) => { document.querySelector('#bell-p ul.rows').innerHTML = Array.from({ length: n }, (_, i) =>
       '<li><span class="row-title">' + words + '<small>il y a ' + (i + 2) + ' h</small></span></li>').join(''); ds.pop('#bell-b', '#bell-p'); }, [n, words]);
     await q.evaluate(() => document.fonts.ready);
-    await q.click('#bell-b'); await q.waitForTimeout(100);
+    await q.click('#bell-b'); await still(q);
     const seen = () => q.evaluate(() => {
       const panel = document.getElementById('bell-p'), list = panel.querySelector('ul.rows'), foot = panel.querySelector('.pop-foot');
       const pr = panel.getBoundingClientRect(), lr = list.getBoundingClientRect(), rows = [...list.children].map(li => li.getBoundingClientRect());
@@ -132,7 +126,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
         fade: (cs.maskImage || cs.webkitMaskImage || 'none') !== 'none' };
     });
     const first = await seen();
-    await q.evaluate(() => { const l = document.querySelector('#bell-p ul.rows'); l.scrollTop = l.scrollHeight; }); await q.waitForTimeout(150);
+    await q.evaluate(() => { const l = document.querySelector('#bell-p ul.rows'); l.scrollTop = l.scrollHeight; }); await still(q);
     const end = await seen();
     await c.close();
     return [first, end];

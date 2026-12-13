@@ -2,22 +2,16 @@
 // steps, the keys, the English words; the donut's slices, legend and choice; the paired bars' marks; the calendar's month
 // jump, now the date picker.
 // usage: node checks/date.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2' };
-const server = http.createServer((req, res) => {
-  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
-});
+const server = serve();
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const b = await chromium.launch();
+  const b = await launch();
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'America/New_York' });
   const p = await ctx.newPage();
   const errors = []; p.on('pageerror', e => errors.push(String(e)));
@@ -294,7 +288,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     && dn.fill === 'rgb(155, 140, 242)' && dn.fill2 === 'rgb(78, 201, 138)' && dn.key === 'rgb(155, 140, 242)' && dn.center === '1 688,40€dépensés' && dn.tab === '0-1-1-1-1'
     && dn.role === 'button' && dn.label === 'Logement · 850,00€ · 50%' && dn.returned, 'le donut : une part par catégorie, sauf la vide, aux couleurs des jetons ; la légende (couleur, nom, part, montant) ; le total au centre');
   await p.locator('#donut .chart-donut-slice').nth(1).click();
-  await p.waitForTimeout(400);
+  await still(p);
   const dc = await p.evaluate(() => { const d = document.querySelector('#donut .chart-donut');
     return [JSON.stringify(slices), d.classList.contains('has-on'), d.querySelector('.chart-donut-slice.is-on').getAttribute('aria-pressed'), d.querySelector('.chart-donut-row.is-on').textContent,
       d.querySelector('.chart-donut-c').textContent, getComputedStyle(d.querySelectorAll('.chart-donut-slice')[0]).opacity, d.querySelectorAll('.chart-donut-slice')[1].getAttribute('tabindex')]; });
@@ -309,7 +303,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft');
   const kw = await p.evaluate(() => document.activeElement === document.querySelectorAll('#donut .chart-donut-slice')[4]);
   await p.locator('#donut .chart-donut-row', { hasText: 'Loisirs' }).click();
-  await p.waitForTimeout(400);
+  await still(p);
   const shut = await p.evaluate(() => document.querySelectorAll('#donut .chart-donut-open').length);
   assert(shut === 0, 'la part laissée, ce qu’elle ouvrait disparaît ' + shut);
   const dz = await p.evaluate(() => { const d = document.querySelector('#donut .chart-donut');
@@ -370,7 +364,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // on a phone: the picker within the screen, the tabs whole, the donut over its legend, nothing wider than the screen
   await p.setViewportSize({ width: 375, height: 812 });
   await p.locator('#title').click();
-  await p.waitForTimeout(100);
+  await still(p);
   const ph = await p.evaluate(() => { const r = document.getElementById('pop').getBoundingClientRect();
     return { left: r.left, right: r.right, tabs: [...document.querySelectorAll('#pop .dp-tabs button')].every(x => x.scrollWidth <= x.clientWidth), donut: getComputedStyle(document.querySelector('#donut .chart-donut')).gridTemplateColumns.split(' ').length,
       ring: document.querySelector('#donut .chart-donut-ring').getBoundingClientRect().width, wide: document.documentElement.scrollWidth }; });
@@ -382,7 +376,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     return n.top < t.bottom && n.left > t.right; });
   // its picker as wide as the card, not as its title, and its tabs whole
   await p.locator('#steady-title').click();
-  await p.waitForTimeout(100);
+  await still(p);
   const spop = await p.evaluate(() => { const pop = document.getElementById('steady-pop').getBoundingClientRect(), head = document.getElementById('steady').getBoundingClientRect(),
     title = document.getElementById('steady-title').getBoundingClientRect();
     return { pop: Math.round(pop.width), head: Math.round(head.width), title: Math.round(title.width), left: Math.round(pop.left - head.left), below: pop.top >= title.bottom,

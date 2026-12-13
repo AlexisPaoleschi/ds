@@ -4,10 +4,9 @@
 // stylesheets, which name a token for every value.
 // usage: node checks/photo.js (Playwright installed); it serves the repository itself on a free port, and photos made up
 // on the fly at /photo/<n>.svg?w=&h=&ms= (ms: how long the server takes to send one)
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2' };
 const photo = (n, w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
   `<rect width="100%" height="100%" fill="hsl(${n * 47 % 360} 45% 42%)"/><text x="50%" y="50%" font-size="${Math.round(Math.min(w, h) / 4)}" fill="#fff" ` +
   `text-anchor="middle" dominant-baseline="middle" font-family="sans-serif">${n}</text></svg>`;
@@ -16,7 +15,7 @@ const cspPage = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><lin
 <div class="photogrid" data-viewer data-viewer-label="Galerie du site"><a href="/photo/51.svg?w=900&amp;h=600"><img src="/photo/51.svg?w=300&amp;h=200" width="300" height="200" alt="Cinquante et un"></a>
 <a href="/photo/52.svg?w=600&amp;h=900"><img src="/photo/52.svg?w=200&amp;h=300" width="200" height="300" alt="Cinquante-deux"></a></div></body></html>`;
 const sends = {};
-const server = http.createServer((req, res) => {
+const server = serve((req, res) => {
   const url = new URL(req.url, 'http://x');
   const m = url.pathname.match(/^\/photo\/(\d+)\.svg$/);
   if (m) {
@@ -45,10 +44,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (url.pathname === '/csp.html') { res.writeHead(200, { 'Content-Type': 'text/html', 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" }); return res.end(cspPage); }
-  const file = path.join(root, decodeURIComponent(url.pathname));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
+  send(req, res);
 });
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 
@@ -82,7 +78,7 @@ function stylesheets() {
     'aucun code écrit dans le balisage ni évalué : rien que la page du site (script-src \'self\') refuserait');
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const b = await chromium.launch();
+  const b = await launch();
   const errors = [];
   // the 409 of a piece the server did not await is the browser's line, not the page's error
   const watch = p => { p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/\/api\/parts\//.test((m.location() || {}).url || '')) errors.push(m.text()); }); };
@@ -105,7 +101,7 @@ function stylesheets() {
   // opened from code, on the third photo
   await p.click('#open');
   const v0 = await vw();
-  await p.waitForTimeout(300);
+  await still(p);
   const v1 = await vw();
   const roles = await p.evaluate(() => { const v = document.querySelector('.viewer');
     return { role: v.getAttribute('role'), modal: v.getAttribute('aria-modal'), x: v.querySelector('.viewer-close').getAttribute('aria-label'),
@@ -121,7 +117,7 @@ function stylesheets() {
     'ses deux voisines se chargent d’avance, et elles seules');
   const y0 = await p.evaluate(() => scrollY);
   await p.mouse.wheel(0, 800);
-  await p.waitForTimeout(200);
+  await still(p);
   assert(v1.held === 'hidden' && await p.evaluate(y0 => scrollY === y0, y0), 'la page derrière ne défile pas');
   // the keys and the buttons, round and round
   const counts = [];
@@ -150,11 +146,11 @@ function stylesheets() {
   const shut = await p.evaluate(() => ({ hidden: document.querySelector('.viewer').hidden, focus: document.activeElement.id, log: log.includes('vclose:3'), held: getComputedStyle(document.documentElement).overflow }));
   assert(shut.hidden && shut.focus === 'open' && shut.log && shut.held !== 'hidden', 'Échap ferme, le curseur revient au bouton, onClose est appelé, la page défile de nouveau ' + JSON.stringify(shut));
   await p.click('#open');
-  await p.waitForTimeout(150);
+  await still(p);
   await p.mouse.click(640, 18);
   const byVeil = await p.evaluate(() => document.querySelector('.viewer').hidden);
   await p.click('#open');
-  await p.waitForTimeout(150);
+  await still(p);
   const photoBox = await p.locator('.viewer-stage img:not(.viewer-peek)').boundingBox();
   await p.mouse.click(photoBox.x + photoBox.width / 2, photoBox.y + photoBox.height / 2);
   const onPhoto = await p.evaluate(() => !document.querySelector('.viewer').hidden);
@@ -163,7 +159,7 @@ function stylesheets() {
   await p.mouse.down();
   await p.mouse.move(640, 18, { steps: 4 });
   await p.mouse.up();
-  await p.waitForTimeout(100);
+  await still(p);
   const slipped = await p.evaluate(() => !document.querySelector('.viewer').hidden);
   assert(slipped, 'un appui sur la photo relâché sur le voile ne ferme pas la visionneuse');
   await p.click('.viewer-close');
@@ -185,7 +181,7 @@ function stylesheets() {
   await p.evaluate(() => scrollTo(0, 0));
   await p.click('#grid > a:nth-child(3)');
   const g1 = await vw();
-  await p.waitForTimeout(700);
+  await still(p);
   const g2 = await vw();
   assert(g1.open && g1.count === '3 / 12' && g1.label === 'La grille' && g1.placeholder && /\/photo\/3\.svg\?w=300/.test(g1.src) && g1.spin,
     'un clic sur une photo de la grille ouvre la visionneuse sur elle, sa vignette floue le temps que la grande charge ' + JSON.stringify(g1));
@@ -225,7 +221,7 @@ function stylesheets() {
       slider: (s => ({ min: s.min, max: s.max, value: s.value, text: s.getAttribute('aria-valuetext'), label: s.getAttribute('aria-label') }))(document.getElementById('zoom')) };
   });
   await p.waitForFunction(() => [...document.querySelectorAll('#grid img')].every(i => i.complete));
-  await p.waitForTimeout(100);
+  await still(p);
   const m1 = await masonry();
   const expect = Math.floor((m1.width + m1.gap) / (190 + m1.gap));
   assert(m1.masonry && m1.cols === expect && m1.said === expect && m1.size === 190 && m1.tile === '190px' && m1.stacked && m1.even && m1.height,
@@ -235,7 +231,7 @@ function stylesheets() {
     'le curseur de zoom va de la plus petite à la plus grande taille, dit le nombre de colonnes ' + JSON.stringify(m1.slider));
   await p.evaluate(() => { const s = document.getElementById('zoom'); s.value = '3'; s.dispatchEvent(new Event('input', { bubbles: true })); });
   const moving = await p.evaluate(() => [...document.querySelectorAll('#grid > a')].filter(t => t.getAnimations().length).length);
-  await p.waitForTimeout(500);
+  await still(p);
   const m2 = await masonry();
   assert(m2.size === 300 && m2.tile === '300px' && m2.cols === Math.floor((m2.width + m2.gap) / 304) && m2.cols < m1.cols && m2.stacked && moving > 0 && await p.evaluate(() => localStorage.getItem('check-zoom')) === '300',
     'le zoom passe à 300px : moins de colonnes, les photos glissent à leur place, l’appareil s’en souvient (' + moving + ' en mouvement)');
@@ -244,18 +240,18 @@ function stylesheets() {
   assert(m3.size === 300 && m3.slider.value === '3', 'au retour, la grille reprend la taille choisie');
   await p.emulateMedia({ reducedMotion: 'reduce' });
   await p.evaluate(() => { const s = document.getElementById('zoom'); s.value = '0'; s.dispatchEvent(new Event('input', { bubbles: true })); });
-  const still = await p.evaluate(() => [...document.querySelectorAll('#grid > a')].filter(t => t.getAnimations().length).length);
+  const sliding = await p.evaluate(() => [...document.querySelectorAll('#grid > a')].filter(t => t.getAnimations().length).length);
   await p.emulateMedia({ reducedMotion: null });
-  assert(still === 0 && (await masonry()).size === 140, 'qui demande moins de mouvement voit la grille changer sans glisser');
+  assert(sliding === 0 && (await masonry()).size === 140, 'qui demande moins de mouvement voit la grille changer sans glisser');
   await p.setViewportSize({ width: 700, height: 900 });
-  await p.waitForTimeout(150);
+  await still(p);
   const m4 = await masonry();
   await p.setViewportSize({ width: 1280, height: 900 });
   assert(m4.cols === Math.floor((m4.width + m4.gap) / 144) && m4.stacked && m4.width < m1.width && m4.slider.max === '2',
     'la grille suit sa largeur ; le zoom n’offre que les tailles qui la changent (240 et 300px y font deux colonnes) ' + m4.cols + ' colonnes à ' + m4.width + 'px, ' + JSON.stringify(m4.slider));
-  await p.waitForTimeout(150);
+  await still(p);
   await p.evaluate(() => { const a = document.createElement('a'); a.href = '/photo/60.svg?w=800&h=400'; a.innerHTML = '<img src="/photo/60.svg?w=300&h=150" width="300" height="150" alt="">'; document.getElementById('grid').append(a); document.querySelector('#grid > a').hidden = true; });
-  await p.waitForTimeout(150);
+  await still(p);
   const m5 = await masonry();
   const added = await p.evaluate(() => { const a = document.querySelector('#grid > a:last-child'); return a.style.top !== '' && Math.abs(a.offsetHeight - a.offsetWidth / 2) <= 1; });
   assert(m5.stacked && m5.even && added, 'une photo ajoutée prend sa place, une photo cachée laisse la sienne');
@@ -289,12 +285,12 @@ function stylesheets() {
   assert(at.back.icon && at.back.color && at.back.caps === 'uppercase' && /flex$/.test(at.back.display) && at.over.corner && at.over.edge && at.over.radius === '6px',
     'Atelier : le lien retour, la flèche de la planche puis des capitales, discret ; sur la photo, le bouton du site dans le coin ' + JSON.stringify([at.back, at.over]));
   await p.hover('#back');
-  await p.waitForTimeout(400);
+  await still(p);
   assert(await p.evaluate(() => { const i = document.createElement('i'); i.style.color = 'var(--accent)'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return getComputedStyle(document.getElementById('back')).color === c; }),
     'au survol, le lien retour passe à l’or');
   await p.evaluate(() => { document.documentElement.dataset.theme = 'vitrine'; });
   await p.mouse.move(1, 1);
-  await p.waitForTimeout(500);
+  await still(p);
   const vi = await looks();
   assert(at.track === 'line-2' && vi.track === 'line', 'le bord du rail du zoom : le trait fort d’Atelier, le trait doux de Vitrine (son trait fort est l’or plein) ' + at.track + ' / ' + vi.track);
   // the browser does not give the styles of a slider's parts: read their rules
@@ -382,7 +378,7 @@ function stylesheets() {
     'ds.viewer : les liens changent avec la photo, cachés sans lien ; link seul est le post ; depuis un lien, ← tourne encore la photo ' + JSON.stringify([L2, L3, L4.count]));
   await show.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-links .go-link'));
   await show.click('.viewer.is-open .viewer-links .go-link');
-  await show.waitForTimeout(100);
+  await show.waitForFunction(() => !document.querySelector('.viewer.is-open'), null, { timeout: 3000 }).catch(() => {}); await still(show);
   const L5 = await show.evaluate(() => ({ open: !!document.querySelector('.viewer.is-open'), hash: location.hash, out: !document.activeElement.closest('.viewer'),
     held: getComputedStyle(document.documentElement).overflow, top: Math.round(document.getElementById('photokit-demo-atelier').getBoundingClientRect().top) }));
   // a hash an app's router reads (Studio's #analyse/…), with no element of that name: the focus back on what opened it
@@ -425,7 +421,7 @@ function stylesheets() {
       lines: Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight)), cut: name.scrollHeight > name.clientHeight + 1 }; }));
   const wide = await scored();
   await show.setViewportSize({ width: 390, height: 844 });
-  await show.waitForTimeout(150);
+  await still(show);
   const narrow = await scored();
   await show.setViewportSize({ width: 1280, height: 900 });
   // (three rows in each theme's column)
@@ -433,7 +429,7 @@ function stylesheets() {
     && narrow.every(x => x.figsTop >= x.nameBottom && x.figsLeft === x.nameLeft && Math.abs(x.verdictTop - x.nameTop) <= 1 && x.lines <= 2) && narrow[0].lines === 2 && narrow[0].cut,
     'ul.rows.is-scored : sur un ordinateur une ligne ; sur un téléphone le nom à côté des photos (deux lignes au plus), les chiffres dessous, le verdict à droite, pour chaque ligne ' + JSON.stringify({ wide, narrow }));
   await show.locator('.thumb-strip > li').nth(2).locator('button').click();
-  await show.waitForTimeout(300);
+  await show.waitForFunction(() => document.querySelector('.viewer.is-open'), null, { timeout: 3000 }).catch(() => {}); await still(show);
   const stOpen = await show.evaluate(() => { const v = document.querySelector('.viewer.is-open'); return v && v.querySelector('.viewer-count').textContent; });
   assert(st.n === 4 && Math.abs(st.ratio - 1.78) < 0.03 && st.fig.replace(/\s/g, '') === '1433' && st.best && new Set(st.tones).size === 3 && st.tones[0] === st.tones[3] && st.empty === 'SPAN' && st.video && stOpen === '3 / 3',
     'ds.viewer.strip : une vignette par story au format d’une story, ses vues dessous, la couleur de son verdict, la meilleure en or ; un clic l’ouvre, la vide laissée de côté ' + JSON.stringify([st, stOpen]));
@@ -450,14 +446,14 @@ function stylesheets() {
   assert(ph.max === '1' && ph.value === '1' && ph.cols === 1 && ph.drift === 'none' && ph.wide,
     'sur téléphone, le zoom n’offre que les tailles qui changent la grille ; le héros ne glisse pas sous le doigt ; rien ne dépasse ' + JSON.stringify(ph));
   await q.tap('#open');
-  await q.waitForTimeout(300);
+  await still(q);
   const cdp = await phone.newCDPSession(q);
   const swipe = async (x0, y0, x1, y1) => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
     for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * i / 8, y: y0 + (y1 - y0) * i / 8 }] }); await q.waitForTimeout(16); }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     // the photo goes on out and its neighbour in (--t-mid) before the viewer turns
-    await q.waitForTimeout(700);
+    await still(q);
   };
   const cnt = () => q.evaluate(() => document.querySelector('.viewer-count').textContent);
   const s0 = await cnt();
@@ -472,7 +468,7 @@ function stylesheets() {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   const moves = [];
   for (let i = 0; i < 6; i++) { moves.push(await q.evaluate(() => Math.round(new DOMMatrix(getComputedStyle(document.querySelector('.viewer-stage img:not(.viewer-peek)')).transform).m41))); await q.waitForTimeout(40); }
-  await q.waitForTimeout(600);
+  await still(q);
   const turned = await q.evaluate(() => ({ count: document.querySelector('.viewer-count').textContent, peek: document.querySelector('.viewer-peek').hidden,
     still: getComputedStyle(document.querySelector('.viewer-stage img:not(.viewer-peek)')).transform }));
   assert(held.shown && held.right && held.high && held.level && moves.every((m, i) => i === 0 || m <= moves[i - 1] + 1) && moves[moves.length - 1] < -120 &&
@@ -493,7 +489,7 @@ function stylesheets() {
   assert(s3.hidden && s3.held !== 'hidden' && /vclose:1$/.test(s3.log), 'tirée vers le bas, la visionneuse se ferme ' + JSON.stringify(s3));
   // a photo's links on a phone: under its name, inside the screen; a finger swiped on the photo still turns it
   await q.evaluate(() => ds.viewer(null, [{ src: '/photo/8.svg?w=1200&h=800', caption: 'Une photo', links: [{ href: 'https://example.com/p/1', out: true }, { href: '#ici', text: 'Ses chiffres' }] }, { src: '/photo/9.svg?w=1200&h=800' }]));
-  await q.waitForTimeout(400);
+  await still(q);
   const pl = await q.evaluate(() => { const l = document.querySelector('.viewer-links').getBoundingClientRect(), n = document.querySelector('.viewer-name').getBoundingClientRect(), a = [...document.querySelectorAll('.viewer-links a')].map(x => x.getBoundingClientRect());
     return { under: l.top >= n.bottom, inside: a.every(r => r.left >= 0 && r.right <= innerWidth), side: a.length === 2 && Math.abs(a[0].top + a[0].bottom - a[1].top - a[1].bottom) < 8 }; });
   await swipe(300, 300, 60, 300);
@@ -503,7 +499,7 @@ function stylesheets() {
   // a photo as tall as the room: it starts under the cross, its count in the bar under it, neither over it
   // and a long title: cut on its line, the count still whole on the screen
   await q.evaluate(() => ds.viewer(null, Array.apply(null, Array(60)).map((_, k) => ({ src: '/photo/7.svg?w=1000&h=2400', caption: 'FULL SERIES – Volcano with Les petits regards (60 photos)' })), { start: 11 }));
-  await q.waitForTimeout(500);
+  await still(q);
   const tall = await q.evaluate(() => { const x = document.querySelector('.viewer-close').getBoundingClientRect(), i = document.querySelector('.viewer-stage img:not(.viewer-peek)').getBoundingClientRect(),
     c = document.querySelector('.viewer-count').getBoundingClientRect(), n = document.querySelector('.viewer-name'), cut = n.scrollWidth > n.clientWidth; ds.viewer.close();
     return { cross: Math.round(x.bottom), top: Math.round(i.top), bottom: Math.round(i.bottom), count: Math.round(c.top), right: Math.round(c.right), screen: innerWidth, cut: cut }; });
@@ -518,7 +514,7 @@ function stylesheets() {
   await s.goto(base + '/csp.html');
   await s.waitForFunction(() => window.ds && window.ds.viewer);
   await s.click('a[href*="52.svg"]');
-  await s.waitForTimeout(200);
+  await s.waitForFunction(() => document.querySelector('.viewer.is-open'), null, { timeout: 3000 }).catch(() => {}); await still(s);
   const csp = await s.evaluate(() => { const v = document.querySelector('.viewer'); return { open: !v.hidden, count: v.querySelector('.viewer-count').textContent, label: v.getAttribute('aria-label'), src: v.querySelector('.viewer-stage img').getAttribute('src') }; });
   await s.keyboard.press('ArrowLeft');
   const csp2 = await s.evaluate(() => document.querySelector('.viewer-count').textContent);

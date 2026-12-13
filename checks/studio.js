@@ -1,13 +1,12 @@
 // Studio's components in a real browser: the calendar and its views, the charts and their marks, the rankings, mini-tiles,
 // verdicts and period selector, the « new version » light, the live stream and the device's copy.
 // usage: node checks/studio.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2' };
 // the server's live stream: refused once (a restart), then open, telling the version on line and a change
 let streams = 0, polls = 0;
-const server = http.createServer((req, res) => {
+const server = serve((req, res) => {
   if (req.url === '/api/stream') {
     streams += 1;
     if (streams === 1) { res.writeHead(503); return res.end(); }
@@ -18,16 +17,13 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (req.url === '/api/status') { polls += 1; res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end('{"changed":5}'); }
-  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
+  send(req, res);
 });
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const b = await chromium.launch();
+  const b = await launch();
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'America/New_York' });
   const p = await ctx.newPage();
   const errors = []; p.on('pageerror', e => errors.push(String(e)));
@@ -372,10 +368,10 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(streams === 2 && v2[3] === '[{"changed":5},"plain words"]' && v2[4] === 1, 'le direct : refusé une fois (redémarrage), rouvert seul, ses messages lus en JSON ou en mots ' + streams);
   await p.evaluate(() => { live.source().close(); document.dispatchEvent(new Event('visibilitychange')); });
   await p.waitForFunction(() => window.opens >= 2, null, { timeout: 5000 });
-  await p.waitForTimeout(700);
+  await p.waitForTimeout(700); // two rounds of the regular reading (every: 300)
   const polled = polls;
   await p.evaluate(() => live.close());
-  await p.waitForTimeout(700);
+  await p.waitForTimeout(700); // and none after close()
   assert(streams === 3 && polled >= 2 && polls <= polled + 1, 'fermé en arrière-plan, rouvert quand la page revient ; la relève régulière ; close() arrête tout ' + JSON.stringify([streams, polled, polls]));
 
   // the device's copy: kept, read back, gone; then a page opening on it before the server answers
@@ -425,7 +421,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   // on a phone: the dots, the week stacked, the period list, the year scrolled to its end, two rows of mini-tiles
   await p.setViewportSize({ width: 375, height: 812 });
   await p.evaluate(() => cal.set({ view: 'month', value: '2026-11-12' }));
-  await p.waitForTimeout(100);
+  await still(p);
   const ph = await p.evaluate(() => {
     const cell = document.querySelector('.cal-cell[data-day="2026-11-12"]'), mark = cell.querySelector('.cal-mark'), extra = cell.querySelector('.cal-line.is-extra');
     return { lt: getComputedStyle(cell.querySelector('.cal-lt')).display, code: getComputedStyle(document.querySelector('.cal-cell[data-day="2026-11-09"] .cal-code')).display,
@@ -447,14 +443,14 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     'sur téléphone, le choix de période devient la pilule (« Tout ▾ »), qui allume aussi le bouton ' + JSON.stringify(pp2));
   await p.evaluate(() => { heat.querySelector('.chart-heat-scroll').scrollLeft = 0; });
   await p.evaluate(() => ds.chart.heat(document.getElementById('heat'), counts, { color: '--c-rouge', to: '2026-11-09' }));
-  await p.waitForTimeout(100);
+  await still(p);
   const sc = await p.evaluate(() => { const s = document.querySelector('#heat .chart-heat-scroll'); return [s.scrollLeft, s.scrollWidth - s.clientWidth]; });
   assert(sc[1] > 0 && Math.abs(sc[0] - sc[1]) <= 1 && ph.mini === 2 && ph.ranks === 'row' && ph.wide <= 375, 'sur téléphone, l’année défile de côté, ouverte sur ses dernières semaines ; deux rangs de mini-tuiles, les classements l’un sous l’autre, rien ne dépasse');
   // on a phone the last values keep their column, as wide as the longest of them, nothing blank on its right; the months
   // under the plot, as wide as it; no mark passes the right edge (8.12.1: six characters of the page's font left a
   // blank on the right of « 93k€ »)
   await p.bringToFront();
-  await p.waitForTimeout(200);
+  await still(p);
   const lw = await p.evaluate(() => {
     const c = document.querySelector('#lines .chart-lines'), box = c.getBoundingClientRect(), plot = c.querySelector('.chart-lines-plot').getBoundingClientRect();
     const col = c.querySelector('.chart-lines-ends').getBoundingClientRect(), x = c.querySelector('.chart-lines-x').getBoundingClientRect();

@@ -5,16 +5,10 @@
 // role's weight or the strong weight (a word put forward), in its font or in mono; the logo, and a tile's figure made
 // smaller to fit its tile (ds.fitFigures), are the only ones apart.
 // usage: node checks/roles.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json' };
-const server = http.createServer((req, res) => {
-  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
-});
+const server = serve();
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 const ROLES = ['display', 'cover', 'cover-line', 'title-1', 'title-2', 'title-3', 'figure', 'subtitle', 'text', 'strong', 'small', 'caption', 'caps', 'smallcaps', 'button'];
 const PARTS = ['font', 'size', 'weight', 'ls', 'case'];
@@ -85,13 +79,13 @@ server.listen(0, async () => {
   assert(!src.length, 'dans les sources, chaque taille, graisse, espacement, casse et police vient d’un rôle ' + JSON.stringify(src.slice(0, 12)));
   const tok = tokenFaults();
   assert(!tok.length, 'quinze rôles, chacun avec sa police, sa taille, sa graisse, son espacement et sa casse ' + JSON.stringify(tok));
-  const browser = await chromium.launch();
+  const browser = await launch();
   const pages = fs.readdirSync(root).filter(f => f.endsWith('.html') && !f.startsWith('mail'));
   const off = {}, seen = { atelier: new Set(), vitrine: new Set() };
   for (const width of [1440, 375]) for (const pg of pages) {
     const p = await browser.newPage({ viewport: { width, height: 900 } });
     await p.goto(base + '/' + pg);
-    await p.waitForTimeout(800);
+    await still(p);
     await p.evaluate(() => document.fonts.ready);
     const r = await p.evaluate(([ROLES]) => {
       // each theme's roles, read from an element of that theme

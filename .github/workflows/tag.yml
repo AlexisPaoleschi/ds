@@ -5,7 +5,11 @@ on:
 permissions:
   contents: write
 jobs:
+  # no tag for a version whose checks fail (checks.yml)
+  checks:
+    uses: ./.github/workflows/checks.yml
   tag:
+    needs: checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

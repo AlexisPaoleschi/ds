@@ -6,13 +6,12 @@
 // checked, the button busy while it sends, the server's words under the field); and the kit's
 // stylesheets, which name a token for every colour.
 // usage: node checks/site.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const photo = n => `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="100%" height="100%" fill="hsl(${n * 47 % 360} 45% 42%)"/></svg>`;
 const hits = { json: 0 };
-const server = http.createServer((req, res) => {
+const server = serve((req, res) => {
   const url = new URL(req.url, 'http://x');
   // the newsletter's endpoint: it answers after a moment, {ok, message}, from what the form sent
   if (url.pathname === '/subscribe') {
@@ -27,10 +26,7 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/data.json') { hits.json++; res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end('{"events": {"lyon": {"soldOut": true}}}'); }
   const m = url.pathname.match(/^\/photo\/(\d+)\.svg$/);
   if (m) { res.writeHead(200, { 'Content-Type': 'image/svg+xml' }); return res.end(photo(+m[1])); }
-  const file = path.join(root, decodeURIComponent(url.pathname));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
+  send(req, res);
 });
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 
@@ -54,12 +50,12 @@ function stylesheets() {
   assert(wanted.every(i => ids.has(i)), 'the sprite file holds the icons of the site and the kit ' + wanted.filter(i => !ids.has(i)).join(' '));
   assert(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg">/.test(sprite), 'the sprite file is an SVG document of its own');
 
-  const browser = await chromium.launch();
+  const browser = await launch();
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const errors = [];
   phone.on('pageerror', e => errors.push(String(e)));
   await phone.goto(base + '/checks/site.html', { waitUntil: 'networkidle' });
-  await phone.waitForTimeout(300);
+  await still(phone);
 
   const built = await phone.evaluate(() => ({
     bar: !!document.querySelector('nav.topbar.is-site.sticky-nav .topbar-brand'), links: document.querySelectorAll('.topbar-link').length,
@@ -106,47 +102,47 @@ function stylesheets() {
   for (let i = 0; i < 10; i++) {
     await phone.keyboard.press('Tab');
     // the bar slides away in .3s when Tab goes back up to the top: on screen meanwhile, it is still reachable
-    await phone.waitForTimeout(450);
+    await still(phone);
     reach.push(await phone.evaluate(() => { const a = document.activeElement, bar = a.closest('.sticky-nav'), menu = a.closest('.mobile-menu');
       return bar && !bar.classList.contains('is-visible') ? 'hidden bar' : menu && !menu.classList.contains('is-open') ? 'closed menu' : 'ok'; }));
   }
   await phone.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
-  await phone.waitForTimeout(450);
+  await still(phone);
   const marks = await phone.evaluate(() => ({ nav: document.querySelector('.sticky-nav').getAttribute('aria-hidden'), menu: document.querySelector('.mobile-menu').getAttribute('aria-hidden'),
     vis: [getComputedStyle(document.querySelector('.sticky-nav')).visibility, getComputedStyle(document.querySelector('.mobile-menu')).visibility],
     toggle: ['type', 'aria-expanded', 'aria-controls'].map(x => document.querySelector('.mobile-menu-toggle').getAttribute(x)) }));
   assert(reach.every(x => x === 'ok') && marks.nav === null && marks.menu === null && marks.vis.join() === 'hidden,hidden' && marks.toggle.join() === 'button,false,site-menu',
     'hidden, the bar and the closed menu are out of Tab\'s reach; the menu\'s button says it is closed ' + JSON.stringify([reach.filter(x => x !== 'ok'), marks]));
   await phone.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
-  await phone.waitForTimeout(300);
+  await still(phone);
 
   await phone.evaluate(() => scrollTo(0, document.querySelector('.hero').offsetHeight + 200));
-  await phone.waitForTimeout(200);
+  await phone.waitForFunction(() => document.querySelector('.sticky-nav').classList.contains('is-visible'), null, { timeout: 3000 }).catch(() => {});
   assert(await phone.evaluate(() => document.querySelector('.sticky-nav').classList.contains('is-visible')), 'the bar shows once the hero is passed');
 
   await phone.click('.mobile-menu-toggle');
-  await phone.waitForTimeout(200);
+  await phone.waitForFunction(() => document.querySelector('.mobile-menu').classList.contains('is-open'), null, { timeout: 3000 }).catch(() => {}); await still(phone);
   const open = await phone.evaluate(() => ['.mobile-menu', '.mobile-menu-overlay', '.mobile-menu-toggle'].every(s => document.querySelector(s).classList.contains('is-open')) && document.body.style.overflow === 'hidden');
   assert(open, 'the button opens the menu, its veil, and holds the page still');
   const opened = await phone.evaluate(() => ({ expanded: document.querySelector('.mobile-menu-toggle').getAttribute('aria-expanded'),
     focus: document.activeElement.className, vis: getComputedStyle(document.querySelector('.mobile-menu')).visibility }));
   assert(opened.expanded === 'true' && opened.focus === 'mobile-menu-link is-back' && opened.vis === 'visible', 'opened, the menu says so and takes the keyboard to its first link ' + JSON.stringify(opened));
   await phone.keyboard.press('Escape');
-  await phone.waitForTimeout(200);
+  await phone.waitForFunction(() => !document.querySelector('.mobile-menu').classList.contains('is-open'), null, { timeout: 3000 }).catch(() => {});
   assert(await phone.evaluate(() => !document.querySelector('.mobile-menu').classList.contains('is-open') && document.body.style.overflow === ''), 'Escape closes the menu');
   const shut = await phone.evaluate(() => ({ expanded: document.querySelector('.mobile-menu-toggle').getAttribute('aria-expanded'), back: document.activeElement.classList.contains('mobile-menu-toggle') }));
   assert(shut.expanded === 'false' && shut.back, 'Escape takes the keyboard back to the menu\'s button, which says it is closed ' + JSON.stringify(shut));
-  await phone.waitForTimeout(700);
+  await phone.waitForTimeout(700); // the 600 ms a closed menu keeps its button from opening it again
   await phone.click('.mobile-menu-toggle');
-  await phone.waitForTimeout(200);
+  await phone.waitForFunction(() => document.querySelector('.mobile-menu').classList.contains('is-open'), null, { timeout: 3000 }).catch(() => {});
   await phone.evaluate(() => document.querySelector('.mobile-menu-overlay').click());
-  await phone.waitForTimeout(200);
+  await phone.waitForFunction(() => !document.querySelector('.mobile-menu').classList.contains('is-open'), null, { timeout: 3000 }).catch(() => {});
   assert(await phone.evaluate(() => !document.querySelector('.mobile-menu').classList.contains('is-open')), 'the veil closes the menu');
-  await phone.waitForTimeout(700);
+  await phone.waitForTimeout(700); // its lock again
   await phone.click('.mobile-menu-toggle');
-  await phone.waitForTimeout(200);
+  await phone.waitForFunction(() => document.querySelector('.mobile-menu').classList.contains('is-open'), null, { timeout: 3000 }).catch(() => {}); await still(phone);
   await phone.click('.mobile-menu-link >> text=FAQ');
-  await phone.waitForTimeout(1200);
+  await phone.waitForFunction(() => Math.abs(Math.round(document.querySelector('#faq').getBoundingClientRect().top) - (document.querySelector('.sticky-nav').offsetHeight - 1)) <= 2, null, { timeout: 4000, polling: 100 }).catch(() => {}); await still(phone);
   const landed = await phone.evaluate(() => ({ menu: document.querySelector('.mobile-menu').classList.contains('is-open'),
     top: Math.round(document.querySelector('#faq').getBoundingClientRect().top), bar: document.querySelector('.sticky-nav').offsetHeight }));
   assert(!landed.menu, 'a link of the menu closes it');
@@ -154,11 +150,11 @@ function stylesheets() {
 
   await phone.locator('.portfolio-item').nth(1).scrollIntoViewIfNeeded();
   await phone.locator('.portfolio-item').nth(1).click();
-  await phone.waitForTimeout(800);
+  await phone.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-count'), null, { timeout: 3000 }).catch(() => {}); await still(phone);
   const viewer = await phone.evaluate(() => { const v = document.querySelector('.viewer'); return v && getComputedStyle(v).display !== 'none' && (v.querySelector('.viewer-count') || {}).textContent; });
   assert(viewer && /2\s*\/\s*2/.test(viewer), 'a gallery opens in the viewer on its photo (' + viewer + ')');
   await phone.keyboard.press('Escape');
-  await phone.waitForTimeout(500);
+  await phone.waitForFunction(() => !document.querySelector('.viewer.is-open'), null, { timeout: 3000 }).catch(() => {}); await still(phone);
 
   // a gallery with a photo-less item still works, and its photos open with the keyboard
   const venue = phone.locator('.gallery-grid .gallery-item').nth(1);
@@ -166,17 +162,17 @@ function stylesheets() {
   const wired = await phone.evaluate(() => [...document.querySelectorAll('.gallery-grid .gallery-item')].map(g => [g.getAttribute('role'), g.tabIndex, g.getAttribute('aria-label')]));
   await venue.focus();
   await phone.keyboard.press('Enter');
-  await phone.waitForTimeout(800);
+  await phone.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-count'), null, { timeout: 3000 }).catch(() => {}); await still(phone);
   const byKey = await phone.evaluate(() => { const v = document.querySelector('.viewer'); return v && getComputedStyle(v).display !== 'none' && (v.querySelector('.viewer-count') || {}).textContent; });
   assert(wired[0][0] === null && wired[1][0] === 'button' && wired[1][1] === 0 && wired[1][2] === 'Open Hall' && byKey && /1\s*\/\s*2/.test(byKey),
     'a gallery photo is a button the keyboard opens with Enter; an item without a photo is left out ' + JSON.stringify([wired, byKey]));
   await phone.keyboard.press('Escape');
-  await phone.waitForTimeout(500);
+  await phone.waitForFunction(() => !document.querySelector('.viewer.is-open'), null, { timeout: 3000 }).catch(() => {}); await still(phone);
 
   // a link to an id a selector cannot read (#2026) lands below the bar; with less motion, at once
   await phone.emulateMedia({ reducedMotion: 'reduce' });
   await phone.evaluate(() => scrollTo(0, document.querySelector('.hero').offsetHeight + 200));
-  await phone.waitForTimeout(300);
+  await phone.waitForFunction(() => document.querySelector('.sticky-nav').classList.contains('is-visible'), null, { timeout: 3000 }).catch(() => {}); await still(phone);
   await phone.evaluate(() => document.getElementById('to2026').click());
   await phone.waitForTimeout(60);
   const venueTop = await phone.evaluate(() => ({ top: Math.round(document.getElementById('2026').getBoundingClientRect().top), bar: document.querySelector('.sticky-nav').offsetHeight }));
@@ -196,7 +192,7 @@ function stylesheets() {
   await screens.evaluate(() => ds.screens());
   const before = await screens.evaluate(() => [document.querySelectorAll('.scroll-dots .scroll-dot').length, document.querySelector('.scroll-dots').classList.contains('is-visible'), document.querySelector('.scroll-hint').style.opacity]);
   await screens.evaluate(() => { const c = document.querySelector('.scroll-container'); c.style.scrollBehavior = 'auto'; c.scrollTo(0, document.getElementById('three').offsetTop); });
-  await screens.waitForTimeout(200);
+  await screens.waitForFunction(() => document.querySelectorAll('.scroll-dots .scroll-dot')[2].classList.contains('is-on'), null, { timeout: 3000 }).catch(() => {});
   const after = await screens.evaluate(() => [[...document.querySelectorAll('.scroll-dots .scroll-dot')].findIndex(d => d.classList.contains('is-on')), document.querySelector('.scroll-dots').classList.contains('is-visible'), document.querySelector('.scroll-hint').style.opacity]);
   assert(before[0] === 3 && !before[1] && before[2] === '1', `ds.screens writes a dot per screen, the hint on the first (${before})`);
   assert(after[0] === 2 && after[1] && after[2] === '0', `ds.screens lights the screen shown and shows the dots past the first (${after})`);
@@ -246,7 +242,7 @@ function stylesheets() {
   const places = [];
   for (const w of [1720, 1280, 1024, 800]) {
     await wide.setViewportSize({ width: w, height: 900 });
-    await wide.waitForTimeout(100);
+    await still(wide);
     places.push(await wide.evaluate(w => { const r = s => document.querySelector(s).getBoundingClientRect();
       const back = r('.topbar-back'), brand = r('.sticky-nav .topbar-brand'), inner = r('.sticky-nav .topbar-in'), last = r('.sticky-nav .btn');
       return { w, gap: Math.round(brand.left - back.right), edge: Math.round(back.left), centred: Math.abs(Math.round(inner.left - (w - inner.width) / 2)) <= 1,

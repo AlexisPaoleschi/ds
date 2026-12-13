@@ -4,19 +4,15 @@
 // bubble's action, the site's phone menu and its galleries. The calendar's views follow the arrows like the date
 // picker's; each chart says its figures in a sentence; a sync's dot says its state in words.
 // usage: node checks/access.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const photo = n => `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="100%" height="100%" fill="hsl(${n * 47 % 360} 45% 42%)"/></svg>`;
-const server = http.createServer((req, res) => {
+const server = serve((req, res) => {
   const url = new URL(req.url, 'http://x');
   const m = url.pathname.match(/^\/photo\/(\d+)\.svg$/);
   if (m) { res.writeHead(200, { 'Content-Type': 'image/svg+xml' }); return res.end(photo(+m[1])); }
-  const file = path.join(root, decodeURIComponent(url.pathname));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
+  send(req, res);
 });
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 // where the focus is: the element's id, or its class, and whether it sits inside a selector
@@ -30,7 +26,7 @@ async function stays(p, key, n, sel) {
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const b = await chromium.launch();
+  const b = await launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = []; p.on('pageerror', e => errors.push(e.message));
   await p.goto(base + '/checks/access.html'); await p.waitForFunction(() => window.ready); await p.evaluate(() => document.fonts.ready);
@@ -107,7 +103,7 @@ async function stays(p, key, n, sel) {
   await p.focus('#last');
   let t1 = null;
   for (let i = 0; i < 8 && !t1; i++) { await p.keyboard.press('Tab'); if (await p.evaluate(() => document.activeElement.classList.contains('act'))) t1 = true; }
-  await p.waitForTimeout(400);
+  await p.waitForTimeout(400); // past the bubble's time: it waits while it has the focus
   await p.keyboard.press('Enter');
   assert(t1 && JSON.stringify(await log()) === '["toast:undo"]', 'la bulle : Tab atteint son action, Entrée la lance ' + JSON.stringify([t1, await log()]));
 
@@ -147,11 +143,11 @@ async function stays(p, key, n, sel) {
   const js1 = await p.evaluate(() => [document.activeElement.getAttribute('data-job'), document.activeElement.getAttribute('aria-expanded')]);
   const order = [];
   for (let i = 0; i < 3; i++) { await p.keyboard.press('Tab'); order.push(await p.evaluate(() => document.activeElement.getAttribute('data-job') || document.activeElement.id)); }
-  await p.keyboard.press('Control+A'); await p.keyboard.type('12'); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
+  await p.keyboard.press('Control+A'); await p.keyboard.type('12'); await p.keyboard.press('Enter'); await still(p);
   const js2 = await p.evaluate(() => [document.querySelector('#job-kb-set-settings .msg').textContent, document.activeElement.id]);
   await p.keyboard.press('Tab'); const js3 = await p.evaluate(() => document.activeElement.tagName); await p.keyboard.press('Enter');
   const js4 = await p.evaluate(() => document.querySelector('#job-kb-set .job-settings-more').open);
-  await p.focus('#setjobs [data-job="settings"]'); await p.keyboard.press('Space'); await p.waitForTimeout(50);
+  await p.focus('#setjobs [data-job="settings"]'); await p.keyboard.press('Space'); await still(p);
   const js5 = await p.evaluate(() => [!!document.querySelector('#job-kb-set-settings'), document.activeElement.getAttribute('data-job'), document.activeElement.getAttribute('aria-expanded')]);
   assert(JSON.stringify([js1, order, js2, js3, js4, js5, await log()]) === JSON.stringify([['settings', 'true'], ['journal', 'run', 'job-kb-set-every'], ['Enregistré.', 'job-kb-set-every'], 'SUMMARY', true,
       [false, 'settings', 'false'], ['save:{"every":"12"}']]),
@@ -159,12 +155,12 @@ async function stays(p, key, n, sel) {
   // the notifications' list with the keyboard: Space moves a switch, Tab goes from a kind's switch to its figure, a figure
   // left saves itself, Enter on the test sends it
   await p.evaluate(() => { window.log.length = 0; });
-  await p.focus('#notify .notify-kind:nth-child(2) input[role=switch]'); await p.keyboard.press('Space'); await p.waitForTimeout(80);
+  await p.focus('#notify .notify-kind:nth-child(2) input[role=switch]'); await p.keyboard.press('Space'); await still(p);
   await p.focus('#notify .notify-kind:nth-child(1) input[role=switch]'); await p.keyboard.press('Tab');
   const n1 = await p.evaluate(() => document.activeElement.id);
-  await p.keyboard.press('Control+A'); await p.keyboard.type('5'); await p.keyboard.press('Tab'); await p.waitForTimeout(80);
+  await p.keyboard.press('Control+A'); await p.keyboard.type('5'); await p.keyboard.press('Tab'); await still(p);
   const n2 = await p.evaluate(() => [document.activeElement.getAttribute('role'), document.activeElement.getAttribute('aria-label')]);
-  await p.focus('#notify [data-notify="test"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
+  await p.focus('#notify [data-notify="test"]'); await p.keyboard.press('Enter'); await still(p);
   assert(n1 === 'notify-kb-a-after' && JSON.stringify(n2) === '["switch","Bilan du jour"]' && JSON.stringify(await log()) === '["toggle:kb-b:true","save:after:5","test"]',
     'les notifications : Espace bouge un interrupteur, Tab mène à son seuil, un seuil quitté s’enregistre, Entrée envoie le test ' + JSON.stringify([n1, n2, await log()]));
 
@@ -183,9 +179,9 @@ async function stays(p, key, n, sel) {
 
   // the site's phone menu and galleries
   const s = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  await s.goto(base + '/checks/site.html'); await s.waitForLoadState('networkidle'); await s.waitForTimeout(300);
+  await s.goto(base + '/checks/site.html'); await s.waitForLoadState('networkidle'); await still(s);
   // the bar, and its menu's button, show once the hero is passed
-  await s.evaluate(() => scrollTo(0, document.querySelector('.hero').offsetHeight + 200)); await s.waitForTimeout(300);
+  await s.evaluate(() => scrollTo(0, document.querySelector('.hero').offsetHeight + 200)); await s.waitForFunction(() => document.querySelector('.sticky-nav').classList.contains('is-visible'), null, { timeout: 3000 }).catch(() => {}); await still(s);
   await s.focus('.mobile-menu-toggle'); await s.keyboard.press('Enter');
   await s.waitForFunction(() => document.querySelector('.mobile-menu').classList.contains('is-open'));
   const m1 = await at(s, '.mobile-menu');
@@ -194,7 +190,7 @@ async function stays(p, key, n, sel) {
   await s.keyboard.press('Escape');
   const m4 = await s.evaluate(() => ({ open: document.querySelector('.mobile-menu').classList.contains('is-open'), back: document.activeElement.classList.contains('mobile-menu-toggle') }));
   // closed, it waits 600ms before opening again (a tap that closed it does not reopen it through the button underneath)
-  await s.waitForTimeout(700); await s.keyboard.press('Space'); await s.waitForTimeout(300);
+  await s.waitForTimeout(700); await s.keyboard.press('Space'); await still(s);
   const m5 = await s.evaluate(() => document.querySelector('.mobile-menu').classList.contains('is-open'));
   await s.keyboard.press('Escape');
   assert(m1.inside && m2.inside && m3.inside && !m4.open && m4.back && m5, 'le menu du site : Entrée ou Espace l’ouvre, le focus dedans, Tab et Maj+Tab le parcourent, Échap le ferme et rend le focus ' + JSON.stringify([m1, m2, m3, m4, m5]));

@@ -5,17 +5,14 @@
 // the icons, put in the page by their own file, the calendar's and the date picker's arrows being the sprite's chevrons;
 // the site's way to the icons (icons.svg, with no script) draws them too. And the screen widths of every stylesheet.
 // usage: node checks/bundles.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 // an app's copy, each file named with its version as sync.sh writes it: /app/ds-9.9.9.js is dist/ds.js
-const server = http.createServer((req, res) => {
+const server = serve((req, res) => {
   if (req.url === '/app/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end('<!doctype html>'); }
-  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/^\/app\/((?:ds(?:-[a-z]+)?|icons))-9\.9\.9\./, '/dist/$1.'));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
+  req.url = req.url.replace(/^\/app\/((?:ds(?:-[a-z]+)?|icons))-9\.9\.9\./, '/dist/$1.');
+  send(req, res);
 });
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -98,7 +95,7 @@ function iconSizes() {
 
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const b = await chromium.launch();
+  const b = await launch();
   const errors = [];
 
   // ---------- a page of Selecta's: ds.css and ds.js, nothing else ----------
@@ -125,7 +122,7 @@ function iconSizes() {
       compact: getComputedStyle(document.querySelector('.tile dd')).fontSize };
   }, read('dist/ds.css').replace(read('src/chosen.css').trim(), '').replace(/\/\*[\s\S]*?\*\//g, ''));
   // (the chosen gold, src/chosen.css, closes both stylesheets on purpose: its .cal-cell.is-selected is not a tool's rule)
-  await sel.click('#del button'); await sel.waitForTimeout(300);
+  await sel.click('#del button'); await still(sel);
   const selAsk = await sel.evaluate(() => !!document.querySelector('.dialog'));
   assert(selecta.toast && selecta.dialog && selAsk && !selecta.tools.length && !selecta.rules.length && !selecta.sprite
       && selecta.tables && !asked.some(u => /ds-(tools|icons|photo)/.test(u)) && selecta.compact === '28px' && selecta.shared === 7 && selecta.sharedRules === 4,

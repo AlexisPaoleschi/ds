@@ -31,7 +31,7 @@ sh scripts/build.sh
 
 ```bash
 # lancer toutes les vérifications, dans un vrai navigateur
-for c in checks/*.js; do node "$c"; done
+node checks/all.js
 ```
 
 > [!NOTE]

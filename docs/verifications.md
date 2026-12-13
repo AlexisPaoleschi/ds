@@ -6,18 +6,34 @@ Les scripts de `checks/` et ce que vérifie chacun. On les lance tous avant de p
 ## Tout lancer
 
 ```bash
-for c in checks/*.js; do node "$c"; done
+node checks/all.js
 ```
 
 ```bash
 # un seul
 node checks/roles.js
+# quelques-unes, ensemble
+node checks/all.js photo kit
 ```
 
+`checks/all.js` ouvre un seul Chromium pour toutes, en lance quatre à la fois (`DS_JOBS` en change le nombre), écrit les
+lignes de chacune quand elle finit, puis celles qui échouent. Il sort en erreur si l’une échoue.
+
 > [!NOTE]
-> Toutes demandent Playwright, sauf `checks/mail.js`. Chacune sert le dépôt elle-même, sur un port libre de la machine.
+> Toutes demandent Playwright, sauf `checks/mail.js`. Chacune sert le dépôt elle-même, sur un port libre de la machine
+> (`checks/serve.js`, qu’elles partagent).
 
 Une ligne `ok` par point vérifié, `ÉCHEC` sinon. Les pages `checks/*.html` sont celles qu’elles ouvrent.
+
+Elles attendent une page au repos (`still` de `checks/serve.js` : ses polices chargées, aucune transition en cours,
+rien qui défile) ou ce qu’elles vérifient, jamais un temps fixé ; une pause ne reste que quand le temps est ce qu’on
+vérifie (la roue de l’en-tête, une bulle qui attend, le verrou du menu du site).
+
+## Sur GitHub
+
+`.github/workflows/checks.yml` refait `dist/` avec `build.sh` et refuse un `dist/` qui en diffère, vérifie que
+`VERSION`, la première entrée du CHANGELOG et la tête de `dist/` disent le même numéro, puis lance `checks/all.js`.
+`tag.yml` l’attend : une version dont une vérification échoue n’a pas de tag.
 
 ## Ce que vérifie chacune
 
@@ -27,6 +43,7 @@ Une ligne `ok` par point vérifié, `ÉCHEC` sinon. Les pages `checks/*.html` so
 | `bank.js` | les pièces de Bank : la fiche, le tableau et ses cartes sur téléphone, le choix de plusieurs lignes, la pilule, le sélecteur, la poignée, les barres ; les petites cases, leur ton sur la ligne qui compare et jamais sur le chiffre, leur petite ligne du bas en dernier en Vitrine (8.6.0) |
 | `behaviours.js` | les comportements de `ds.js` : le tiroir, l’état des sources, l’heure en mots (et en entier, `"long"` ; une heure passée arrondie à la minute avant d’être coupée, « il y a 1 h 30 min »), la roue de l’en-tête, une source en échec, la barre des vues, les synchros, leur journal et leurs réglages |
 | `bundles.js` | ce que charge chaque appli (une page de Selecta n’a rien des outils, une page de Bank a les outils et les icônes) et les largeurs d’écran de toutes les feuilles |
+| `all.js` | les lance toutes, dans un seul navigateur |
 | `coverage.js` | la vitrine montre tout : chaque classe et chaque fonction paraît sur l’une de ses pages ; `EXCEPT` dit ce qui est laissé de côté, et pourquoi |
 | `date.js` | le choix de dates, le donut et les barres en paires ; l’année d’une date courte (9.0.0) autour du 1er janvier, à l’heure de Paris sur un appareil resté à New York : celle d’avant se dit, la nouvelle non ; `{year: false}` jamais, `{year: true}` toujours |
 | `gestures.js` | les gestes : annuler et refaire, la case cochée tout de suite, copier, le panneau sous un bouton (et sa hauteur, 8.7.1 : cinq lignes entières sur un téléphone de 375px et sur un ordinateur, vingt qui défilent, coupées au milieu d’une ligne sous un fondu ; sa tête, son titre entier sur une ligne à côté d’une longue action, et une ligne de cloche hors d’une barre, 8.7.2), la langue de recherche, les filtres ; les lettres d’une longue liste (9.0.0, l’annuaire de la vitrine à 375 et 1280px) : un titre par lettre, É sous E, « # » à la fin, aucune ligne couverte, un toucher, un pouce qui glisse et le clavier qui mènent au titre, en haut, la lettre en grand le temps du geste, rien après une recherche qui laisse peu de lignes, redessinées quand la liste change, au-dessus de la barre du bas |

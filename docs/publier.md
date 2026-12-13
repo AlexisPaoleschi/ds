@@ -14,7 +14,7 @@ Comment une version naît : d’un changement dans `src/` jusqu’à sa copie da
 | 5 | Refaire `dist/` | `sh scripts/build.sh` (il demande Node, pour `dist/ds-rules.json`) |
 | 6 | Lancer les vérifications | voir [Vérifications](verifications.md) |
 | 7 | Faire le commit | un seul, son numéro à la fin du message |
-| 8 | Pousser sur `main` | GitHub pose le tag `vX.Y.Z` |
+| 8 | Pousser sur `main` | GitHub refait les vérifications, puis pose le tag `vX.Y.Z` |
 | 9 | Copier dans les applis | `scripts/sync.sh`, dans les cinq |
 
 > [!WARNING]
@@ -42,7 +42,7 @@ Une entrée par version, la plus récente en haut, son titre fait du numéro et 
 
 ```bash
 sh scripts/build.sh
-for c in checks/*.js; do node "$c"; done
+node checks/all.js
 ```
 
 `build.sh` écrit le numéro de `VERSION` en tête des feuilles de style, des scripts et de `icons.svg`.
@@ -52,7 +52,7 @@ for c in checks/*.js; do node "$c"; done
 * Une version est un commit : `src/`, `dist/`, `VERSION` et le CHANGELOG ensemble.
 * Son message finit par le numéro entre parenthèses, « (5.19.2) ». Le reste suit les [Consignes pour Claude](../CLAUDE.md#commits).
 * Une retouche de la vitrine qui ne publie rien fait son propre commit, sans numéro.
-* À chaque poussée sur `main`, `.github/workflows/tag.yml` pose le tag `vX.Y.Z` sur le commit qui a publié la version.
+* À chaque poussée sur `main`, `.github/workflows/tag.yml` pose le tag `vX.Y.Z` sur le commit qui a publié la version, une fois les vérifications passées sur GitHub (`checks.yml` : `dist/` refait à l’identique, le même numéro dans `VERSION`, le CHANGELOG et `dist/`, puis `checks/all.js`).
 * Quand il pose le tag de la version du moment, il l'annonce sur mon iPhone, en silence, avec la première ligne de son CHANGELOG et le lien « Ouvrir la vitrine du design system » (les secrets `PUSHOVER_USER` et `PUSHOVER_TOKEN` du dépôt, l'appli « Deploy »).
 
 ## La copie dans les applis

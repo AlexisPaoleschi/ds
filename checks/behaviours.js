@@ -4,13 +4,12 @@
 // change, an unreadable date, the wheels standing still when the device asks for less motion; a redraw that keeps the
 // row one reads where it was (ds.keepPlace, 7.4.0).
 // usage: node checks/behaviours.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2' };
 // the server of a settings page, as far as the checks need it: a job's lines, an error, an ended session
 let served = 0, flaky = 0, app502 = 0, etagSeen = [];
-const server = http.createServer((req, res) => {
+const server = serve((req, res) => {
   const json = (code, body) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
   if (req.url.startsWith('/api/jobs/banks/logs')) {
     const after = +new URL(req.url, 'http://x').searchParams.get('after'), lines = [];
@@ -53,16 +52,13 @@ const server = http.createServer((req, res) => {
     if (req.headers['if-none-match'] === 'W/"v1"') { res.writeHead(304, head); return res.end(); }
     res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, head)); return res.end(JSON.stringify({ v: 1 }));
   }
-  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
+  send(req, res);
 });
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const b = await chromium.launch();
+  const b = await launch();
   const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, timezoneId: 'America/New_York' });
   const p = await ctx.newPage();
   const errors = []; p.on('pageerror', e => errors.push(String(e)));
@@ -115,12 +111,12 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(low.bottom === 34 && low.gap === 12 && low.room >= 24, 'avec la barre d’accueil d’un iPhone : la barre à 34px du bord, le message 12px au-dessus, le bas de la page dégagé ' + JSON.stringify(low));
   // a tap on the view already shown brings the page back to its top; a tap on another one leaves the page to the app
   await p.evaluate(() => { document.body.style.minHeight = '4000px'; window.scrollTo(0, 1500); });
-  await p.waitForTimeout(100);
+  await p.waitForFunction(() => Math.round(scrollY) === 1500);
   await p.evaluate(() => document.querySelectorAll('.tabs.is-bar button')[1].click());
-  await p.waitForTimeout(800);
+  await still(p);
   const other = await p.evaluate(() => Math.round(scrollY));
   await p.evaluate(() => document.querySelector('.tabs.is-bar [aria-selected="true"]').click());
-  await p.waitForTimeout(800);
+  await p.waitForFunction(() => scrollY === 0, null, { timeout: 3000 }).catch(() => {});
   const top = await p.evaluate(() => { const y = Math.round(scrollY); document.body.style.minHeight = ''; window.scrollTo(0, 0); return y; });
   assert(other === 1500 && top === 0, 'sur téléphone, un tap sur la vue déjà ouverte remonte en haut de la page, pas sur une autre ' + JSON.stringify([other, top]));
   // the header's loading wheel: 0 %, climbing on its own, never back, 100 % then the tick
@@ -131,7 +127,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.evaluate(() => ds.busy.pct(10));
   const b3 = await p.evaluate(() => parseInt(document.querySelector('.busy .busy-share').textContent));
   await p.evaluate(() => ds.busy.done());
-  await p.waitForTimeout(500);
+  await p.waitForFunction(() => !ds.busy.active() && document.querySelector('header.top').classList.contains('is-loaded') && !document.querySelector('.busy .busy-share').textContent, null, { timeout: 3000 }).catch(() => {});
   const b4 = await p.evaluate(() => ({ on: ds.busy.active(), done: document.querySelector('header.top').classList.contains('is-loaded'), pc: document.querySelector('.busy .busy-share').textContent }));
   assert(b1.on && b1.seen === 'visible' && b1.bt === 'Lecture des banques…' && b2.pc > 10 && b2.boot === b2.pc + '%' && b3 >= b2.pc && !b4.on && b4.done && b4.pc === '',
     'la roue de l’en-tête : visible, le pourcentage monte seul et ne recule jamais, puis la coche ' + JSON.stringify([b1, b2, b3, b4]));
@@ -172,7 +168,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.waitForTimeout(400);
   const w1 = await p.evaluate(() => [document.querySelector('.busy .busy-share').textContent, document.getElementById('boot-pc').textContent]);
   await p.evaluate(() => ds.busy.done());
-  await p.waitForTimeout(500);
+  await p.waitForFunction(() => !ds.busy.active() && document.querySelector('header.top').classList.contains('is-loaded'), null, { timeout: 3000 }).catch(() => {});
   const w2 = await p.evaluate(() => [ds.busy.active(), document.querySelector('header.top').classList.contains('is-loaded')]);
   assert(w1[0] === 'calcul…' && w1[1] === 'calcul…' && !w2[0] && w2[1], 'un mot à la place du pourcentage (« calcul… ») reste jusqu’à la fin, puis la coche ' + JSON.stringify([w1, w2]));
   // a source that failed: told once, Réessayer, then how it went
@@ -202,7 +198,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const st = await p.evaluate(() => { const d = document.querySelector('#footer details.status'); return { rows: d.querySelectorAll('li').length, late: d.querySelectorAll('li.is-late').length, dot: !!d.querySelector('.status-dot.is-mid'), sd: d.querySelector('li.is-late .status-detail').textContent, link: d.querySelector('li.status-link a').getAttribute('href'), open: d.open }; });
   assert(st.rows === 3 && st.late === 1 && st.dot && st.sd === 'Compte joint : refusé' && st.link === '/settings' && !st.open, 'la liste des sources : lignes, retard, détail, lien');
   await p.evaluate(() => { document.querySelector('#footer details').open = true; });
-  await p.waitForTimeout(50);
+  await still(p);
   await p.reload(); await p.waitForFunction(() => window.side);
   assert(await p.evaluate(() => document.querySelector('#footer details').open), 'ouverte, elle le reste au retour');
   // the time in words, on Paris's days whatever the device's zone (New York here), at 22h30 in Paris on 9 November
@@ -273,7 +269,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(await p.evaluate(() => document.querySelectorAll('#job-banks .log-line').length >= 4 && document.querySelector('#job-banks [data-job="run"]').disabled), 'redessiné, le journal reste ouvert et « Lancer » attend la fin');
   await p.evaluate(() => drawJobs(false));
   await p.locator('#job-banks [data-job="run"]').click();
-  await p.waitForTimeout(1000);
+  await p.waitForFunction(() => runs.length >= 2, null, { timeout: 3000 }).catch(() => {});
   assert(await p.evaluate(() => JSON.stringify(runs)) === '["banks","reload"]', '« Lancer » lance la tâche, puis la page relit son état');
   // the address can ask for a job's journal (/settings#patreon/journal): opened as by its button, and it stays open
   await p.evaluate(() => ds.jobs.open('claude'));
@@ -520,13 +516,13 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     out.push(a.textContent);
     return out;
   });
-  await p.waitForTimeout(300);
+  await p.waitForFunction(() => document.querySelector('.avatar img') === null, null, { timeout: 3000 }).catch(() => {});
   const avatarImg = await p.evaluate(() => document.querySelector('.avatar img') === null);
   assert(JSON.stringify(bits) === JSON.stringify(['9\u00a0850', '57,9k', '578k', '1,2M', '-57,9k', '57.9k', 'listener', 1, '#i-play', 'S']) && avatarImg,
     'ds.compact, ds.h et ds.ico, ds.avatar (l’initiale reste quand l’image manque) ' + JSON.stringify(bits));
   // a foldable section kept as left, after a reload
   await p.evaluate(() => { document.querySelector('details[data-fold="test-fold"]').open = true; });
-  await p.waitForTimeout(50);
+  await still(p);
   await p.reload(); await p.waitForFunction(() => window.side);
   assert(await p.evaluate(() => document.querySelector('details[data-fold="test-fold"]').open), 'une section repliable reste comme on l’a laissée');
   // rows that open, but not on their own buttons; a row with no link is the page's
@@ -561,7 +557,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const after1 = await p.evaluate(() => sent);
   await p.locator('#del button').click();
   await p.locator('.dialog-ok').click();
-  await p.waitForTimeout(100);
+  await p.waitForFunction(() => sent === 1, null, { timeout: 3000 }).catch(() => {});
   const after2 = await p.evaluate(() => [sent, document.querySelector('#del button').classList.contains('is-busy')]);
   await p.locator('#sendbtn').click();
   const busy = await p.evaluate(() => [document.getElementById('sendbtn').classList.contains('is-busy'), document.getElementById('sendbtn').disabled]);
@@ -692,7 +688,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
 
   // less motion: the durations are nothing and every wheel stands still, in both themes
   await p.emulateMedia({ reducedMotion: 'reduce' });
-  const still = await p.evaluate(() => {
+  const moving = await p.evaluate(() => {
     const box = document.createElement('div');
     box.innerHTML = '<div class="toast is-busy"><i class="mark"></i></div><div class="msg"><span class="act"><i class="spin"></i></span></div>'
       + '<header class="top"><span class="busy"><i class="spin"></i></span></header><div class="boot"><div class="boot-progress"><i class="spin"></i></div></div>'
@@ -714,7 +710,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     return moving;
   });
   await p.emulateMedia({ reducedMotion: 'no-preference' });
-  assert(still.length === 0, 'quand l’appareil demande moins d’animations, plus de durée et chaque roue s’arrête, dans les deux thèmes ' + JSON.stringify(still));
+  assert(moving.length === 0, 'quand l’appareil demande moins d’animations, plus de durée et chaque roue s’arrête, dans les deux thèmes ' + JSON.stringify(moving));
 
   // one spinner: every wheel drawn by the same rule, at the same speed in both themes, its gold quarter on top (the
   // button's in its text's colour, on its fill)
@@ -804,7 +800,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     window.aroundSheet = ds.sheet(el);
     window.aroundSheet.open();
   });
-  await p.waitForTimeout(400);
+  await still(p);
   const drag = async (from, to) => { await p.mouse.move(from.x, from.y); await p.mouse.down(); await p.mouse.move(to.x, to.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(50); };
   const box = async sel => { const b = await p.locator(sel).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, left: b.x, top: b.y, right: b.x + b.width, bottom: b.y + b.height }; };
   const outside = async sel => { const b = await box(sel), v = p.viewportSize();
@@ -818,19 +814,19 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await drag(off, off);
   around.sheet.push(await p.evaluate(() => window.aroundSheet.isOpen));
   await p.evaluate(() => { window.aroundSheet.open(); });
-  await p.waitForTimeout(400);
+  await still(p);
   await p.click('#around .sheet-close');
   around.sheet.push(await p.evaluate(() => window.aroundSheet.isOpen));
   await p.evaluate(() => { document.getElementById('around').remove(); window.aroundAnswer = undefined;
     ds.confirm({ title: 'Nom', value: 'Le G5' }).then(a => { window.aroundAnswer = a; }); });
-  await p.waitForTimeout(300);
+  await p.waitForFunction(() => document.querySelector('.dialog')); await still(p);
   const dfield = await box('.dialog-in'), doff = await outside('.dialog');
   await drag(dfield, doff);
   around.dialog.push(await p.evaluate(() => !!document.querySelector('.dialog') && window.aroundAnswer === undefined));
   await drag(doff, dfield);
   around.dialog.push(await p.evaluate(() => !!document.querySelector('.dialog') && window.aroundAnswer === undefined));
   await drag(doff, doff);
-  await p.waitForTimeout(300);
+  await still(p);
   around.dialog.push(await p.evaluate(() => window.aroundAnswer));
   assert(around.sheet.join() === 'true,true,false,false' && around.dialog.join() === 'true,true,false',
     'une fenêtre ne se ferme d’un clic autour d’elle que si l’appui et le relâché sont dehors : un appui dedans relâché dehors, ou dehors relâché dedans, la laisse ouverte (fiche et question), la croix ferme ' + JSON.stringify(around));

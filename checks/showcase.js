@@ -8,12 +8,11 @@
 // The tools the showcase shows work there (3.1.0): the drawer, the sources' state, the syncs and their journal, the
 // address after # and a card found again, the live feed, the steady period head, the formats, the avatars, a pill.
 // usage: node checks/showcase.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2' };
 // the live feed's stream, and a sync's journal, as an app's server would send them
-const server = http.createServer((req, res) => {
+const server = serve((req, res) => {
   if (req.url.startsWith('/demos/stream')) {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
     res.write('event: tick\ndata: {"text": "Bonjour"}\n\n');
@@ -27,10 +26,7 @@ const server = http.createServer((req, res) => {
       { t: 1794200002, level: 'info', run: 1, where: ['BoursoBank'], text: 'Lecture de BoursoBank : 12 opérations', took: 1.4 },
       { t: 1794200004, level: 'info', run: 1, pass: 'end', text: '12 opérations ajoutées', took: 4 }], last: 3 }));
   }
-  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
+  send(req, res);
 });
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 
@@ -110,7 +106,7 @@ function wide() {
 async function tools(b, base) {
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = []; p.on('pageerror', e => errors.push(e.message));
-  await p.goto(base + '/index.html?theme=both'); await p.waitForLoadState('networkidle'); await p.waitForTimeout(600);
+  await p.goto(base + '/index.html?theme=both'); await p.waitForLoadState('networkidle'); await still(p);
   const col = '.theme[data-theme="atelier"] ';
   // the drawer: open the first time on a computer; its cross and its tab close and open it, the device remembers
   const dr = [await p.evaluate(() => document.querySelector('[data-drawer="demo-side-atelier"]').classList.contains('is-open'))];
@@ -139,11 +135,11 @@ async function tools(b, base) {
   assert(JSON.stringify(jp) === '[3,"dernier passage réussi|dernier passage en erreur|en pause",true,"Comptes · 4 fois par jour","Comptes|Placements|Cartes cadeaux","true,true,false",true,0,true]',
     'page vitrine, ds.jobs : les lignes d’une synchro, chacune son point, celle en échec en rouge, celle arrêtée en gris, chacune son interrupteur en tête ' + JSON.stringify(jp));
   // the address: written without the page jumping, read back, then emptied; a card found again and lit
-  await p.click(col + 'a[href^="#analyse"]'); await p.waitForTimeout(100);
+  await p.click(col + 'a[href^="#analyse"]'); await still(p);
   const ro = await p.evaluate(c => [location.hash, document.querySelector(c + '[data-tools="route"]').textContent], col);
-  await p.click(col + '[data-tools-go=""]'); await p.waitForTimeout(100);
+  await p.click(col + '[data-tools-go=""]'); await still(p);
   const ro2 = await p.evaluate(c => document.querySelector(c + '[data-tools="route"]').textContent, col);
-  await p.click(col + '[data-tools-seek]'); await p.waitForTimeout(1200);
+  await p.click(col + '[data-tools-seek]'); await p.waitForFunction(() => { const a = document.querySelector('[data-anchor="agenda-atelier"]'), r = a.getBoundingClientRect(); return r.top >= -2 && r.top < innerHeight / 2 && a.classList.contains('is-lit'); }, null, { timeout: 4000, polling: 100 }).catch(() => {});
   const sk = await p.evaluate(c => { const a = document.querySelector('[data-anchor="agenda-atelier"]'), r = a.getBoundingClientRect(); return [r.top >= -2 && r.top < innerHeight / 2, a.classList.contains('is-lit')]; }, col);
   assert(ro[0] === '#analyse/patreon-alexis?compte=hb' && ro[1] === 'analyse / patreon-alexis · {"compte":"hb"}' && ro2 === '—' && sk.join() === 'true,true',
     'page vitrine, ds.route et ds.seek : un lien lu par ds.route, l’adresse vidée par ds.route.go ; l’agenda retrouvé et allumé ' + JSON.stringify([ro, ro2, sk]));
@@ -170,7 +166,7 @@ async function tools(b, base) {
   // the arrow of a tile that opens and the eye of one that filters sit in the middle of the capitals of its title, measured
   // on the ink (« pk l'oeil n'est pas centré avec le txt ? », 2 December 2026: they sat 0.75px low, on the small letters)
   {
-    const q = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 4 }); await q.goto(base + '/index.html'); await q.waitForLoadState('networkidle'); await q.waitForTimeout(300);
+    const q = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 4 }); await q.goto(base + '/index.html'); await q.waitForLoadState('networkidle'); await still(q);
     const off = [];
     for (const sel of ['#theme-atelier', '#theme-vitrine'].flatMap(t => [t + ' [data-demo-tiles] .tile.is-link:not(.is-see)', t + ' [data-demo-tiles] .tile.is-link.is-see'])) {
       await q.hover(sel);
@@ -197,7 +193,7 @@ async function tools(b, base) {
   // (« les titres, qu'il y ait un truc ou pas, toujours avec le même écart vers le haut », 27 November 2026); and on a
   // touch screen a photo's caption stands above the bar of its buttons, not under it
   for (const opts of [{ viewport: { width: 1440, height: 900 } }, { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true }]) {
-    const q = await b.newPage(opts); await q.goto(base + '/index.html?theme=both'); await q.waitForLoadState('networkidle'); await q.waitForTimeout(600);
+    const q = await b.newPage(opts); await q.goto(base + '/index.html?theme=both'); await q.waitForLoadState('networkidle'); await still(q);
     const moved = await q.evaluate(() => [...document.querySelectorAll('.card > .ct')].filter(t => t.querySelector(':scope > :is(.ct-tools, .periodpick)') && t.getBoundingClientRect().height).map(t => {
       const words = () => { const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT, { acceptNode: n => n.textContent.trim() && !n.parentElement.closest('.ct-tools, .periodpick') ? 1 : 3 }), r = document.createRange();
         r.selectNodeContents(w.nextNode()); return r.getBoundingClientRect().top; };
@@ -212,7 +208,7 @@ async function tools(b, base) {
     assert(tl.filter(x => x[0].includes('go-link')).length >= 2 && tl.every(x => x[1] === 0 && x[2] === 'pointer'),
       `${opts.viewport.width}px, un bouton ou un lien dans le titre d’une carte, la main sous le pointeur, le lien aussi haut qu’un bouton ` + JSON.stringify(tl.filter(x => x[1] || x[2] !== 'pointer')));
     if (!opts.hasTouch) {
-      const steps = async sel => { const l = q.locator(sel + ' >> visible=true').first(); await l.hover(); await q.waitForTimeout(300);
+      const steps = async sel => { const l = q.locator(sel + ' >> visible=true').first(); await l.hover(); await still(q);
         return l.evaluate(x => getComputedStyle(x.querySelector('.ico')).transform); };
       const plus = await steps('.ct > .go-link.ct-tools'), arrow = await steps('.go-link:has(use[href$="#i-arrow-right"])');
       assert(plus === 'none' && arrow !== 'none', 'page vitrine, sous le pointeur la flèche d’un lien avance, le « + » d’un lien dans un titre reste en place ' + JSON.stringify([plus, arrow]));
@@ -257,7 +253,7 @@ async function tools(b, base) {
   }
   for (const [w, h] of [[1440, 900], [375, 812]]) {
     const q = w === 1440 ? p : await b.newPage({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
-    if (q !== p) { await q.goto(base + '/index.html?theme=both'); await q.waitForLoadState('networkidle'); await q.waitForTimeout(600); }
+    if (q !== p) { await q.goto(base + '/index.html?theme=both'); await q.waitForLoadState('networkidle'); await still(q); }
     await q.click(col + '[data-studio="listopen"]');
     const sel = col + '[data-studio="listsheet"]';
     await q.waitForFunction(s => !document.querySelector(s).hidden, sel);
@@ -270,7 +266,7 @@ async function tools(b, base) {
     const gaps = await q.evaluate(s => { const el = document.querySelector(s), line = el.querySelector('.sheet-head > h4.sect.is-ruled').getBoundingClientRect().bottom;
       return [...el.querySelectorAll('.sheet-list > ul.rows > li')].slice(0, 3).map((li, i) => Math.round(li.firstElementChild.getBoundingClientRect().top - (i ? li.getBoundingClientRect().top + 1 : line))); }, sel);
     assert(gaps.length === 3 && gaps[0] > 0 && gaps.every(g => g === gaps[0]), `${w}px, la première ligne sous un titre souligné a la même place au-dessus que les suivantes ` + JSON.stringify(gaps));
-    await q.evaluate(s => { document.querySelector(s + ' .sheet-list').scrollTop = 300; }, sel); await q.waitForTimeout(100);
+    await q.evaluate(s => { document.querySelector(s + ' .sheet-list').scrollTop = 300; }, sel); await still(q);
     const a2 = await at();
     // the networks as tabs on a phone too (.is-tabs), on one line that scrolls sideways inside the window (.tabs.is-scroll)
     const nets = await q.evaluate(s => { const pk = document.querySelector(s + ' .periodpick'), tb = pk.querySelector('.tabs'), bs = [...tb.querySelectorAll('button')];
@@ -278,11 +274,13 @@ async function tools(b, base) {
         line: new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size === 1, whole: bs.every(b => b.scrollWidth <= b.clientWidth + 1),
         inside: Math.round(tb.getBoundingClientRect().right) <= Math.round(document.querySelector(s + ' .sheet-panel').getBoundingClientRect().right) }; }, sel);
     // the last network chosen, at the far end: brought into view
-    await q.click(sel + ' .periodpick button[data-value="instagram"]'); await q.waitForTimeout(200);
+    await q.click(sel + ' .periodpick button[data-value="instagram"]');
+    await q.waitForFunction(s => { const tb = document.querySelector(s + ' .periodpick .tabs'), b = tb.querySelector('[aria-pressed="true"]'), n = tb.getBoundingClientRect(), r = b.getBoundingClientRect();
+      return r.left >= n.left - 1 && r.right <= n.right + 1; }, sel, { timeout: 3000 }).catch(() => {}); await still(q);
     const seen = await q.evaluate(s => { const tb = document.querySelector(s + ' .periodpick .tabs'), b = tb.querySelector('[aria-pressed="true"]'), n = tb.getBoundingClientRect(), r = b.getBoundingClientRect();
       return r.left >= n.left - 1 && r.right <= n.right + 1; }, sel);
     await q.click(sel + ' .periodpick button[data-value="bluesky"]');
-    await q.waitForTimeout(150);
+    await still(q);
     const a3 = await at();
     await q.keyboard.press('Escape');
     const ok = a1.rows === 24 && a1.tall && a2.scroll > 0 && a2.head === a1.head && a2.page === 0 && a3.rows === 1 && a3.h === a1.h && a3.w === a1.w
@@ -296,7 +294,7 @@ async function tools(b, base) {
   // (.is-fit) stays as tall as what it shows
   for (const [w, h] of [[1440, 900], [375, 812]]) {
     const q = w === 1440 ? p : await b.newPage({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
-    if (q !== p) { await q.goto(base + '/index.html?theme=both'); await q.waitForLoadState('networkidle'); await q.waitForTimeout(600); }
+    if (q !== p) { await q.goto(base + '/index.html?theme=both'); await q.waitForLoadState('networkidle'); await still(q); }
     const pinned = [];
     for (const [open, sheet] of [['formopen', 'formsheet'], ['fitopen', 'fitsheet']]) {
       const sel = col + `[data-studio="${sheet}"]`;
@@ -332,7 +330,7 @@ async function tools(b, base) {
   // the steady period head: its arrows keep their room when they lead nowhere, the titles stay at the same height
   const steady = async () => p.evaluate(c => [...document.querySelectorAll(c + '[data-tools="steady"]')].map(h => { const t = h.querySelector('.periodtitle').getBoundingClientRect(), r = h.getBoundingClientRect(); return [Math.round(r.height), Math.round(t.top - r.top)]; }), col);
   const sd1 = await steady();
-  await p.setViewportSize({ width: 375, height: 812 }); await p.waitForTimeout(300);
+  await p.setViewportSize({ width: 375, height: 812 }); await still(p);
   const sd2 = await steady();
   await p.setViewportSize({ width: 1440, height: 900 });
   assert(JSON.stringify(sd1[0]) === JSON.stringify(sd1[1]) && JSON.stringify(sd2[0]) === JSON.stringify(sd2[1]), 'page vitrine, .periodhead.is-steady : avec ou sans flèches, la même tête, sur ordinateur et téléphone ' + JSON.stringify([sd1, sd2]));
@@ -342,7 +340,7 @@ async function tools(b, base) {
     r = h.getBoundingClientRect(), b = n.getBoundingClientRect(), a = [...n.querySelectorAll('.btn.is-icon')].map(x => x.getBoundingClientRect()), m = n.querySelector('.pill').getBoundingClientRect();
     return { under: Math.round(b.top - t.bottom), left: Math.round(b.left - r.left), right: Math.round(r.right - b.right), ends: [Math.round(a[0].left - b.left), Math.round(b.right - a[1].right)], fill: Math.round(a[1].left - a[0].right - m.width), oneLine: Math.round(a[0].top) === Math.round(a[1].top) && Math.round(m.top) === Math.round(a[0].top) }; }, col);
   const st1 = await step();
-  await p.setViewportSize({ width: 375, height: 812 }); await p.waitForTimeout(300);
+  await p.setViewportSize({ width: 375, height: 812 }); await still(p);
   const st2 = await step();
   await p.setViewportSize({ width: 1440, height: 900 });
   assert(st1.under < 0 && st1.right === 0 && st1.oneLine && st2.under > 0 && st2.left === 0 && st2.right === 0 && st2.ends.join() === '0,0' && st2.fill <= 16 && st2.oneLine,
@@ -403,10 +401,10 @@ function touch() {
 (async () => {
   await new Promise(ok => server.listen(0, ok));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const b = await chromium.launch();
+  const b = await launch();
   for (const [name, opts] of [['ordinateur', { viewport: { width: 1440, height: 900 } }], ['téléphone', { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true }]]) {
     const p = await b.newPage(opts);
-    await p.goto(base + '/index.html?theme=both'); await p.waitForLoadState('networkidle'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
+    await p.goto(base + '/index.html?theme=both'); await p.waitForLoadState('networkidle'); await still(p);
     const all = await p.evaluate(look);
     for (const [theme, R] of Object.entries(all)) {
       const heights = [...new Set(R.controls)];
@@ -449,7 +447,7 @@ function touch() {
       `${name}, ${x.theme} : les boutons d’un message 12 px sous lui, le tableau 16 px sous eux ; le menu de tri dans le titre d’une carte ${onPhone ? 'montré, avec sa place' : 'caché, le titre à la place d’un titre sans outils'} ` + JSON.stringify(x));
     if (name === 'téléphone') {
       for (const page of ['/index.html?theme=both', '/site.html']) {
-        if (page !== '/index.html?theme=both') { await p.goto(base + page); await p.waitForLoadState('networkidle'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800); }
+        if (page !== '/index.html?theme=both') { await p.goto(base + page); await p.waitForLoadState('networkidle'); await still(p); }
         const w = await p.evaluate(wide);
         assert(w.scroll <= 375 && !w.out.length && !w.cut.length, `téléphone de 375px, ${page} : rien ne dépasse, aucun bouton, champ ou menu coupé ` + JSON.stringify(w));
       }
@@ -472,10 +470,10 @@ function touch() {
     const w = w0, at = theme === 'vitrine' ? 'Vitrine, ' : '';
     const q = await b.newPage({ viewport: { width: w, height: h }, isMobile: w < 769, hasTouch: w < 769 });
     const errors = []; q.on('pageerror', e => errors.push(e.message));
-    await q.goto(base + '/settings.html' + (theme === 'vitrine' ? '?theme=vitrine' : '')); await q.waitForLoadState('networkidle'); await q.evaluate(() => document.fonts.ready); await q.waitForTimeout(500);
+    await q.goto(base + '/settings.html' + (theme === 'vitrine' ? '?theme=vitrine' : '')); await q.waitForLoadState('networkidle'); await still(q);
     for (const sel of ['[data-job="settings"]', '.job-settings-more > summary', '[data-job="journal"]']) {
       const n = await q.locator(sel).count();
-      for (let i = 0; i < n; i++) { await q.locator(sel).nth(i).click(); await q.waitForTimeout(150); }
+      for (let i = 0; i < n; i++) { await q.locator(sel).nth(i).click(); await still(q); }
     }
     const wd = await q.evaluate(wide);
     const order = await q.evaluate(() => [...document.querySelectorAll('.wrap > section.card > .ct')].map(t => t.textContent).join(' / ')

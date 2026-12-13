@@ -6,16 +6,10 @@
 // switch is before its name, its column's name above it (on a phone, with a column per way, above its name, which takes
 // the row, 8.7.2); the notifications' list takes its card's whole width.
 // usage: node checks/settings.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-const server = http.createServer((req, res) => {
-  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
-});
+const server = serve();
 const assert = (ok, what, got) => { if (!ok) { console.log('ÉCHEC', what, JSON.stringify(got)); process.exitCode = 1; } else console.log('ok  ', what); };
 
 // runs in the page: each piece of a card, where it stands from its card's left and from its part's top
@@ -81,12 +75,12 @@ function layout() {
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const b = await chromium.launch();
+  const b = await launch();
   for (const theme of ['atelier', 'vitrine']) for (const w of [375, 1280]) {
     const p = await b.newPage({ viewport: { width: w, height: 900 }, isMobile: w < 769, hasTouch: w < 769 });
     const errors = []; p.on('pageerror', e => errors.push(String(e)));
     await p.goto(base + '/checks/settings.html' + (theme === 'vitrine' ? '?theme=vitrine' : ''));
-    await p.waitForFunction(() => window.ready); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
+    await p.waitForFunction(() => window.ready); await still(p);
     const at = `${theme}, ${w}px`;
     const gm = await p.evaluate(geometry);
     const diff = (a, b) => JSON.stringify(a.map((row, i) => row.map((x, j) => x && b[i] && b[i][j] && x.some((v, k) => Math.abs(v - b[i][j][k]) > 1) ? [x, b[i][j]] : null).filter(Boolean)).filter(r => r.length));

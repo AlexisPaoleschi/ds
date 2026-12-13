@@ -4,16 +4,10 @@
 // for the choice, onPick when one chooses, format to write a figure, tip for the words on hover; and no old name is
 // left in dist (the states in is-…, the tones is-good, is-bad, is-mid, the long names of 3.0).
 // usage: node checks/names.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-const server = http.createServer((req, res) => {
-  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
-});
+const server = serve();
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
@@ -82,7 +76,7 @@ function classNames() {
     + JSON.stringify({ nouveaux: added, 'à retirer de la liste': gone }));
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const browser = await chromium.launch();
+  const browser = await launch();
   const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = []; p.on('pageerror', e => errors.push(String(e)));
   await p.goto(base + '/checks/names.html');

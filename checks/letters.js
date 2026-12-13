@@ -4,16 +4,10 @@
 // Bank's tab bar, are given « Égypte » (the highest accent, the lowest feet) and drawn twice, as they are and unclipped:
 // the two drawings, half a line above and below the box, are the same.
 // usage: node checks/letters.js (Playwright installed); it serves the repository itself on a free port
-const { chromium } = require('playwright');
+const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png' };
-const server = http.createServer((req, res) => {
-  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
-});
+const server = serve();
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 const PAGES = ['index.html', 'gallery-client.html', 'gallery-dashboard.html'];
 
@@ -67,13 +61,13 @@ async function cut(page, loc) {
 (async () => {
   await new Promise(r => server.listen(0, r));
   const base = `http://127.0.0.1:${server.address().port}/`;
-  const browser = await chromium.launch();
+  const browser = await launch();
   for (const [w, h] of [[375, 812], [1280, 900]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
     const page = await ctx.newPage();
     for (const p of PAGES) {
       await page.goto(base + p, { waitUntil: 'load' });
-      await page.waitForTimeout(500);
+      await still(page);
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }' });
       // a row's second lines cut short as an app does (Bank's bills and trip lists, Studio's days of stories) (8.30.1), with
       // .one-line since 9.0.0
@@ -102,7 +96,7 @@ async function cut(page, loc) {
     // Bank's tab bar on a phone: five views, each name shortened when it must be
     if (w === 375) {
       await page.goto(base + 'checks/behaviours.html', { waitUntil: 'load' });
-      await page.waitForTimeout(300);
+      await still(page);
       await page.evaluate(() => { const bar = document.querySelector('.tabs.is-bar'), one = bar.querySelector('button');
         while (bar.querySelectorAll('button').length < 5) bar.append(one.cloneNode(true));
         bar.querySelectorAll('.tab-label').forEach((l, i) => { l.textContent = ['Comptes', 'Opérations', 'Analyse', 'Placements', 'Voyages'][i]; l.dataset.tab = i; }); });
