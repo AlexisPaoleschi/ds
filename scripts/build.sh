@@ -53,4 +53,6 @@ cp src/mail.html dist/ds-mail.html
 # the icons alone, in a file a page links to with no script: <svg class="ico"><use href="icons-X.Y.Z.svg#i-mail"/></svg>
 { echo '<svg xmlns="http://www.w3.org/2000/svg">'; echo "<!-- ds $version · github.com/AlexisPaoleschi/ds · the icons of src/icons.js -->";
   sed -n '/var sprite = `/,/^`;$/p' src/icons.js | sed '1d;$d'; echo '</svg>'; } > dist/icons.svg
-echo "dist/ds.css dist/ds-tools.css dist/ds.js dist/ds-tools.js dist/ds-icons.js dist/ds-photo.js dist/ds-site.css dist/ds-site.js dist/icons.svg $version"
+# what the apps' design system tests read: widths, tokens a page may set, roles, classes and animations (9.0.0)
+node scripts/rules.js "$version"
+echo "dist/ds.css dist/ds-tools.css dist/ds.js dist/ds-tools.js dist/ds-icons.js dist/ds-photo.js dist/ds-site.css dist/ds-site.js dist/icons.svg dist/ds-rules.json $version"

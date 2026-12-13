@@ -11,7 +11,7 @@ Comment une version naît : d’un changement dans `src/` jusqu’à sa copie da
 | 2 | Le montrer sur la vitrine | `index.html`, `site.html` ou la page qui convient |
 | 3 | Choisir le numéro | voir plus bas |
 | 4 | Écrire `VERSION` et le CHANGELOG | le numéro dans `VERSION`, une entrée en tête de `CHANGELOG.md` |
-| 5 | Refaire `dist/` | `sh scripts/build.sh` |
+| 5 | Refaire `dist/` | `sh scripts/build.sh` (il demande Node, pour `dist/ds-rules.json`) |
 | 6 | Lancer les vérifications | voir [Vérifications](verifications.md) |
 | 7 | Faire le commit | un seul, son numéro à la fin du message |
 | 8 | Pousser sur `main` | GitHub pose le tag `vX.Y.Z` |

@@ -20,8 +20,9 @@ const server = http.createServer((req, res) => {
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
-// the screen widths: 480, 768 and 1024px, 769 for « wider than a phone », 1280 for a very large screen; 956px only in
-// the site kit, for a phone held sideways (orientation: landscape)
+// the screen widths of src/rules.json (the apps' tests read the same list in dist/ds-rules.json); 956px only in the site
+// kit, for a phone held sideways (orientation: landscape)
+const WIDTHS = JSON.parse(read('src/rules.json')).widths.map(String);
 const SITE_KIT = ['sitebase', 'sitebar', 'banners', 'event', 'home', 'eventslist', 'newsletter', 'testimonials', 'sitetext'];
 function widths() {
   const wrong = [];
@@ -31,7 +32,7 @@ function widths() {
       for (const query of m[1].split(',')) {
         for (const w of query.match(/\d+(?=px)/g) || []) {
           const sideways = w === '956' && /orientation:\s*landscape/.test(query) && SITE_KIT.includes(f.replace('.css', ''));
-          if (!['480', '768', '769', '1024', '1280'].includes(w) && !sideways) wrong.push(f + ': ' + query.trim());
+          if (!WIDTHS.includes(w) && !sideways) wrong.push(f + ': ' + query.trim());
         }
       }
     }
@@ -70,7 +71,13 @@ function iconSizes() {
   const wrong = widths();
   const sizes = iconSizes();
   assert(!sizes.length, 'les icônes en quatre tailles seulement (12, 14, 16, 20px), les pictogrammes du site en trois (24, 32, 48px), jamais en pixels ' + sizes.join(' | '));
-  assert(!wrong.length, 'les largeurs d’écran : 480, 768, 769, 1024 et 1280px partout, 956px couché dans le seul kit du site ' + wrong.join(' | '));
+  assert(!wrong.length, 'les largeurs d’écran de src/rules.json partout, 956px couché dans le seul kit du site ' + wrong.join(' | '));
+  // the rules the apps' tests read: the same widths, the tokens a page may set among those ds names or reads, the sixteen
+  // roles, the classes and animations of the stylesheets
+  const rules = JSON.parse(read('dist/ds-rules.json')), version = read('VERSION').trim();
+  assert(rules.version === version && rules.widths.join() === WIDTHS.join() && rules.roles.length === 16 && rules.classes.includes('alphabet') && rules.classes.includes('tbl')
+    && rules.animations.length > 0 && rules.tokens.includes('--card-flow') && rules.knobs.every(k => /^--[a-z][\w-]*$/.test(k)) && rules.site.classes.includes('social-banner'),
+    'dist/ds-rules.json : la version, les largeurs, les jetons qu’une page peut régler, les seize rôles, les classes et les animations ' + JSON.stringify({ version: rules.version, widths: rules.widths, roles: rules.roles.length }));
   // the bundles: the sprite out of ds.js, all of it in ds-icons.js and in icons.svg; the tools out of ds.css and ds.js
   const ids = t => [...t.matchAll(/<symbol id="(i-[\w-]+)"/g)].map(m => m[1]);
   const inJs = ids(read('dist/ds-icons.js')), inSvg = ids(read('dist/icons.svg'));

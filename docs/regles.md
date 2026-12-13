@@ -105,12 +105,13 @@ Le nom à gauche d’une barre (`--brand-ls`) reste à part : c’est un logo.
 | les pages d’un site : alexispaoleschi.com | `--page-site` | 1200px |
 | une page de texte (`body.doc`, 5.8.0) | `--read-l` | 720px de texte |
 
-Les largeurs d’écran sont les mêmes partout, celles d’alexispaoleschi.com. `checks/bundles.js` le vérifie.
+Les largeurs d’écran sont les mêmes partout, celles d’alexispaoleschi.com. Leur liste est dans `src/rules.json`, avec les jetons qu’une page peut régler ; `build.sh` l’écrit dans `dist/ds-rules.json` avec les jetons, les rôles du texte, les classes et les animations de ds, et les tests du design system de chaque appli lisent ce fichier plutôt qu’une copie à eux (9.0.0). `checks/bundles.js` le vérifie.
 
 | Largeur d’écran | Pour |
 |:--|:--|
 | 480, 768 et 1024px | les trois largeurs du site |
 | 769px | plus large qu’un téléphone |
+| 1025px | plus large qu’une tablette (9.0.0, la liste de Selecta) |
 | 1280px | un très grand écran |
 | `(max-width: 956px) and (orientation: landscape)` | le téléphone tenu couché, dans le seul kit du site ; les rôles y gardent leur taille de téléphone |
 | `(display-mode: standalone)` | une page posée sur l’écran d’accueil d’un iPhone (7.0.0) : la visionneuse descend sous le voile qu’iOS met sous sa barre d’état |

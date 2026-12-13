@@ -28,6 +28,7 @@ Les deux thèmes partagent les composants et leur comportement. Chacun remplit l
 | `ds-photo.js` | la visionneuse, la grille de photos et le kit photo, avec le noyau | les pages qui montrent des photos |
 | `ds-site.css`, `ds-site.js` | le kit du site, avec le noyau | alexispaoleschi.com seulement |
 | `ds-mail.json`, `ds-mail.html` | le kit mail | les mails de Selecta et du site |
+| `ds-rules.json` | les règles que lisent les tests du design system d’une appli : largeurs d’écran, jetons qu’une page peut régler, rôles du texte, jetons, classes et animations de ds (9.0.0) | les tests de chaque appli |
 | `fonts/` | les polices des deux thèmes, listées dans `fonts/index.txt` | chaque appli, à côté de sa copie |
 
 ## Les sources, dans l’ordre où `build.sh` les assemble
@@ -55,6 +56,7 @@ Les scripts :
 | `ds-site.js` | `core.js`, `site.js`, `validate.js` |
 | `ds-icons.js` et `icons.svg` | `icons.js` |
 | `ds-mail.json` et `ds-mail.html` | `mail.json` et `mail.html`, copiés tels quels |
+| `ds-rules.json` | `rules.json` (les largeurs, les jetons qu’une page peut régler) et ce que `scripts/rules.js` lit dans les feuilles de style de `dist/` |
 
 Le noyau, `core.js`, ouvre `ds.js`, `ds-photo.js` et `ds-site.js`. Une page qui en lie plusieurs garde le premier.
 

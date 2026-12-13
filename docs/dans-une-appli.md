@@ -17,6 +17,8 @@ Le site de Katline garde sa propre identité.
 
 Chaque fichier porte son numéro : `ds-5.19.2.css`, `ds-tools-5.19.2.js`, `icons-5.19.2.svg`, `ds-mail-5.19.2.json`.
 
+Chacune copie aussi `ds-rules-X.Y.Z.json` (9.0.0), que lisent ses tests du design system : les largeurs d’écran permises, les jetons qu’une page peut régler, les rôles du texte, et les jetons, classes et animations de ds. Ses tests n’en gardent plus de copie à eux.
+
 > [!IMPORTANT]
 > On ne modifie jamais la copie d’une appli : on change ce dépôt, on publie une version, puis on la copie.
 

@@ -5,7 +5,8 @@
 #   scripts/sync.sh 9.0.0 ../bio site                      (the site: into ds/)
 # The files are those the app's pages and templates link (ds-X.Y.Z.css, ds-photo-X.Y.Z.js, icons-X.Y.Z.svg…), read
 # before anything is deleted (9.0.0: the tools' list left out ds-photo.js, which Bank, Studio and the workshop tool link),
-# with what each kind always needs, and the mail kit for Selecta and the site. Then the old
+# with what each kind always needs, the mail kit for Selecta and the site, and the rules the app's design system tests
+# read (ds-rules.json). Then the old
 # number becomes the new one in those files' names, and nowhere else.
 # DS_CDN=file:///path/to/ds/dist takes the files from a local dist/, to try a version before its tag exists.
 set -e
@@ -13,9 +14,9 @@ version="$1"; app="$2"; kind="$3"
 [ -n "$version" ] && [ -d "$app" ] || { echo "usage: sync.sh <version> <app dir> [tools|site]"; exit 1; }
 cdn="${DS_CDN:-https://cdn.jsdelivr.net/gh/AlexisPaoleschi/ds@v$version/dist}"
 case "$kind" in
-  site) dest="$app/ds"; always="ds.css ds-site.css ds-site.js icons.svg ds-mail.json" ;;
-  tools) dest="$app/static/ds"; always="ds.css ds.js ds-tools.css ds-tools.js ds-icons.js" ;;
-  *) dest="$app/static/ds"; always="ds.css ds.js icons.svg ds-mail.json" ;;
+  site) dest="$app/ds"; always="ds.css ds-site.css ds-site.js icons.svg ds-mail.json ds-rules.json" ;;
+  tools) dest="$app/static/ds"; always="ds.css ds.js ds-tools.css ds-tools.js ds-icons.js ds-rules.json" ;;
+  *) dest="$app/static/ds"; always="ds.css ds.js icons.svg ds-mail.json ds-rules.json" ;;
 esac
 pattern='(ds(-[a-z]+)?|icons)-[0-9]+\.[0-9]+\.[0-9]+\.(css|js|svg|json)'
 # the pages and templates, never the copy itself

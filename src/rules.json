@@ -1,0 +1,5 @@
+{
+  "widths": [480, 768, 769, 1024, 1025, 1280],
+  "knobs": ["--n", "--a", "--share", "--card-shadow", "--tile-cols", "--tile-cols-phone", "--grid-min", "--grid-gap", "--grid-cols", "--swatch-size", "--swatch-c",
+    "--pip-size", "--spin-size", "--avatar-size", "--row-py", "--tab-py", "--tab-px", "--pill-px", "--alphabet-top"]
+}
