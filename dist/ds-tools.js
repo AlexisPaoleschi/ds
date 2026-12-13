@@ -1230,7 +1230,7 @@
     if (it.href) { t.href = it.href; t.target = "_blank"; t.rel = "noopener"; }
     li.append(t);
     if (it.place) li.append(el("span", "row-place", it.place));
-    if (it.late && it.lateText) li.append(el("span", "late-tag", it.lateText));
+    if (it.late && it.lateText) li.append(el("span", "tag is-bad", it.lateText));
     return li;
   }
 

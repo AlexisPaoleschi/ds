@@ -329,7 +329,7 @@ document.addEventListener("DOMContentLoaded", () => {
            line; a tile that opens draws its own arrow, one that shows only part of a list an eye under the pointer
            (.is-see, 8.14.0); the figures of a row in line when a title takes two lines; a tile alone on a phone's row
            across it (.is-wide) -->
-      <dl class="tiles is-compact is-cols is-shrink" style="--tile-cols: 3; margin-top: var(--s-14)" data-demo-tiles>
+      <dl class="tiles is-compact is-cols" style="--tile-cols: 3; margin-top: var(--s-14)" data-demo-tiles>
         <div class="tile is-link"><dt><a class="row-link" href="#">Placements</a></dt><dd>48 210,55€</dd><span class="tile-note">Compte titres · PEA</span></div>
         <div class="tile"><dt>Fin du mois estimée</dt><dd>412,34€<span class="tile-delta is-good">+142,80€ par rapport à la marge</span></dd><span class="tile-note">marge 300€</span></div>
         <div class="tile is-wide is-link is-see"><dt><a class="row-link" href="#" title="Seulement les sorties">Sorties</a></dt><dd>−12 345 678,90€</dd><span class="tile-note">tout octobre, prévu ou non</span></div>
@@ -804,8 +804,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <span style="position: relative; display: inline-flex"><button class="btn is-icon" type="button" aria-label="Filtres"><svg class="ico" aria-hidden="true"><use href="#i-filter"/></svg></button><span class="pip filter-pip" aria-hidden="true" title="Un filtre cache des lignes"></span></span>
         <button class="btn is-icon" type="button" aria-label="Réglages"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg></button>
         <a class="topbar-icon" href="#" aria-label="Notifications"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></a></header>
-      <p class="spec-k">Une ligne avec sa vignette, une seconde ligne sous son montant, en retard <code>.row-thumb</code> <code>.row-sub</code> <code>.late-tag</code></p>
-      <ul class="rows"><li><img class="row-thumb" alt="" src="demos/photos/venue-193.jpg"><span class="row-title">Loyer du studio<small>le 1er du mois</small></span><span class="row-value">800€<span class="row-sub">prélevé</span></span><span class="late-tag">en retard</span></li></ul>
+      <p class="spec-k">Une ligne avec sa vignette, une seconde ligne sous son montant, en retard <code>.row-thumb</code> <code>.row-sub</code> <code>.tag.is-bad</code></p>
+      <ul class="rows"><li><img class="row-thumb" alt="" src="demos/photos/venue-193.jpg"><span class="row-title">Loyer du studio<small>le 1er du mois</small></span><span class="row-value">800€<span class="row-sub">prélevé</span></span><span class="tag is-bad">en retard</span></li></ul>
       <p class="spec-k">Des cartes côte à côte <code>.grid-cards</code></p>
       <div class="grid-cards"><div class="card is-raised"><p class="note">Une carte</p></div><div class="card is-raised"><p class="note">et une deuxième</p></div></div>
       <p class="spec-k">Jamais plus de trois par ligne, chacune plus large que son minimum <code>.grid-cards</code> avec <code>--grid-cols: 3</code></p>

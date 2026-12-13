@@ -5,9 +5,8 @@
    works (.cover-preview); a toolbar's quiet icon (.toolbar-icon); the client's tiles to choose from (.photo-select-*)
    and their heart (.like-btn, .liked, .lightbox-like, its beat); the photos chosen (.selection-panel-*); the export of a
    selection (.export-*); a tile with a note (.has-comment), the client's note (.client-note-body) and the notes on
-   photos (.photo-note-*, .notes-none, .notes-count); the bell's notices (.bell-*); a slider between two icons
-   (.settings-zoom), a filter of notices (.notification-filter); a
-   gallery's cover with no photo yet (.gallery-cover). */
+   photos (.photo-note-*, .notes-none, .notes-count); the bell's notices (.bell-*); a filter of notices
+   (.notification-filter); a gallery's cover with no photo yet (.gallery-cover). */
 main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space-lg); padding-right: calc(var(--space-md) + var(--safe-right)); padding-bottom: var(--space-lg); padding-left: calc(var(--space-md) + var(--safe-left)); }
 @media (min-width: 769px) {
   main.page { padding-top: var(--space-xl); padding-right: calc(var(--space-lg) + var(--safe-right)); padding-bottom: var(--space-xl); padding-left: calc(var(--space-lg) + var(--safe-left)); }
@@ -115,8 +114,6 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
 /* a footer's contact link, its icon then its words, as tall as a finger */
 .site-footer .footer-link { display: inline-flex; align-items: center; min-height: var(--touch-target); }
 .footer-link .ico { flex: none; width: var(--ico-m); height: var(--ico-m); margin-right: var(--s-8); }
-.settings-zoom { display: flex; align-items: center; gap: var(--s-8); width: 100%; min-height: 30px; color: var(--faint); }
-.settings-zoom-icon { flex: none; width: var(--ico-m); height: var(--ico-m); }
 .notification-filter { font-size: var(--type-smallcaps-size); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); text-decoration: none; color: var(--accent-strong); font-family: var(--type-smallcaps-font); font-weight: var(--type-smallcaps-weight); }
 /* On a computer, Selecta's tables sit in a card of their own (the design system's .tbl-wrap.is-card: a white panel, its
    column titles on the beige band, a row lit in beige under the pointer), every column after the first centred. */

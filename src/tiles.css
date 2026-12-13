@@ -68,7 +68,7 @@
      8.8.1) then after it (« PLACEMENTS →▌ »).
      Its middle is the middle of the capitals, as a tile's title is always in capitals (8.14.1): vertical-align: middle
      took the middle of the small letters, and set the arrow and the eye 0.75px under the words.
-     Figures that must show whole get smaller in .tiles.is-shrink (ds.fitFigures, ds.js). */
+     Figures that must show whole get smaller (ds.fitFigures, ds.js). */
   .tile.is-link { cursor: pointer; }
   .tile.is-link dt::after { content: ""; display: inline-block; width: var(--ico-sm); height: var(--ico-sm); margin-left: var(--s-6);
     vertical-align: calc((1cap - var(--ico-sm)) / 2); background: currentColor;

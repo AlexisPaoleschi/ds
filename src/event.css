@@ -9,7 +9,7 @@
   .elegant-box { padding: var(--s-80) var(--s-48); background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
   /* Section Title, Subtitle, Text */
   /* the running text of every block: the text role */
-  .section-text, .model-bio, .organizer-text, .day-description, .schedule-list li, .day-note, .info-list li, .companion-text, .payment-text, .faq-answer, .location-transport-note span, .location-dest-name { font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
+  .section-text, .model-bio, .organizer-text, .day-description, .schedule-list li, .day-note, .info-list li, .faq-answer, .location-transport-note span, .location-dest-name { font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   /* A section's head: the design system's (.section-head, its h2 and .section-sub) */
   .section-text { margin-bottom: var(--s-32); font-family: var(--type-text-font); font-weight: var(--type-text-weight); line-height: var(--lh-airy); text-align: justify;
     text-align-last: left; color: var(--dim); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
@@ -146,9 +146,6 @@
   .info-list li { display: flex; align-items: flex-start; gap: var(--s-12); padding: var(--s-8) 0; color: var(--dim); }
   /* its icon on its first line's middle, as the lists above (icon audit, 22 November 2026) */
   .info-list li svg { flex-shrink: 0; width: var(--ico-l); height: var(--ico-l); margin-top: calc((1lh - 20px) / 2); color: var(--accent); stroke-width: 1; }
-  /* Companion: the same box as the payment terms (below), in the booking section: a thin line around a gold title and
-     words aligned left */
-  .companion-info { margin: var(--s-40) 0; text-align: left; }
   /* Booking & Contact */
   .booking-box { padding: var(--s-80) var(--s-48); }
   /* a form in the booking section (a workshop's request, 6.1.0): the design system's form card, centred, set apart from
@@ -181,12 +178,6 @@
     padding: var(--s-18) var(--s-48); margin-bottom: var(--s-48); background: var(--bad); }
   .sold-out-label { font-family: var(--type-smallcaps-font); font-size: var(--type-smallcaps-size); font-weight: var(--type-smallcaps-weight); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case);
     color: var(--white); }
-  /* Payment, and the companion's box: a thin line around a gold title and words aligned left */
-  .payment-info { margin-top: var(--s-48); }
-  .companion-info, .payment-info { padding: var(--s-32); background: transparent; border: 1px solid var(--line); }
-  .companion-title, .payment-title { margin-bottom: var(--s-20); font-family: var(--type-title-2-font); font-size: var(--type-title-2-size); font-weight: var(--type-title-2-weight); letter-spacing: var(--type-title-2-ls);
-    color: var(--accent); text-transform: var(--type-title-2-case); }
-  .companion-text, .payment-text { color: var(--dim); }
   /* FAQ */
   .faq-section { padding-bottom: var(--s-80); }
   .faq-container { margin-top: var(--s-48); }
@@ -246,7 +237,7 @@
     .highlight-list { display: flex; }
     .highlight-separator { display: none; }
     /* Typography */
-    .section-text, .model-bio, .organizer-text, .day-description, .schedule-list li, .day-note, .info-list li, .companion-text, .payment-text, .faq-answer, .location-transport-note span, .location-dest-name { line-height: var(--lh-loose); }
+    .section-text, .model-bio, .organizer-text, .day-description, .schedule-list li, .day-note, .info-list li, .faq-answer, .location-transport-note span, .location-dest-name { line-height: var(--lh-loose); }
     .section-text { text-align: left; }
     /* People */
     .models-container { gap: var(--s-60); }
@@ -289,8 +280,6 @@
     /* Contact */
     .contact-card { padding: var(--s-32) var(--s-24); }
     .contact-methods { grid-template-columns: 1fr; }
-    /* Companion & Payment */
-    .companion-info, .payment-info { padding: var(--s-24) var(--s-20); }
     /* Transport */
     .location-transport-note { padding: var(--s-16) var(--s-20); }
   }

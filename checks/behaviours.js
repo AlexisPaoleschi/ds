@@ -858,7 +858,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     ds.foldCard(again, 'test-card');
     out.fold.push(again.classList.contains('is-folded'));
     // a tile that opens, figures that fit with 11px at the least
-    box.insertAdjacentHTML('beforeend', '<dl class="tiles is-compact is-cols is-shrink" id="tl" style="--tile-cols: 3; width: 300px">' +
+    box.insertAdjacentHTML('beforeend', '<dl class="tiles is-compact is-cols" id="tl" style="--tile-cols: 3; width: 300px">' +
       '<div class="tile is-link"><dt><a class="row-link" href="#tuile">Placements</a></dt><dd>48 210,55€</dd></div>' +
       '<div class="tile"><dt>Sorties</dt><dd>−12 345 678 901,90€</dd></div><div class="tile"><dt>Entrées</dt><dd>3€</dd></div></dl>');
     await new Promise(r => setTimeout(r, 100));
@@ -970,8 +970,8 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     }
     Intl.DateTimeFormat = D; Intl.NumberFormat = N;
     const box = document.createElement('div'); document.body.append(box);
-    box.innerHTML = '<dl class="tiles is-compact is-cols is-shrink" id="ta" style="--tile-cols: 1; width: 120px"><div class="tile"><dt>A</dt><dd>−12 345 678,90€</dd></div></dl>' +
-      '<dl class="tiles is-compact is-cols is-shrink" id="tb" style="--tile-cols: 1; width: 120px"><div class="tile"><dt>B</dt><dd>−98 765 432,10€</dd></div></dl>';
+    box.innerHTML = '<dl class="tiles is-compact is-cols" id="ta" style="--tile-cols: 1; width: 120px"><div class="tile"><dt>A</dt><dd>−12 345 678,90€</dd></div></dl>' +
+      '<dl class="tiles is-compact is-cols" id="tb" style="--tile-cols: 1; width: 120px"><div class="tile"><dt>B</dt><dd>−98 765 432,10€</dd></div></dl>';
     await new Promise(r => setTimeout(r, 100));
     const other = box.querySelector('#tb dd'), first = other.style.fontSize;
     // a mark on the other set: fitted again, it would lose it

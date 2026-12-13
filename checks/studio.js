@@ -65,7 +65,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(JSON.stringify(run.kinds) === '["is-first","","is-last"]' && JSON.stringify(run.titles) === '["Paris avec Jules","","Berlin","Berlin",""]'
     && run.level && run.joined === 0 && run.lines === 1, 'ce qui dure plusieurs jours : une barre d’un jour à l’autre, à la même hauteur, son titre au début et au lundi ' + JSON.stringify(run));
   const panel1 = await p.evaluate(() => { const d = document.querySelector('#cal .cal-day'); return { t: d.querySelector('.cal-day-t').textContent, today: d.classList.contains('is-today'), rows: d.querySelectorAll('ul.rows > li').length,
-    late: d.querySelector('.late-tag').textContent, place: d.querySelector('.row-place').textContent, time: d.querySelector('.row-date').textContent }; });
+    late: d.querySelector('.tag.is-bad').textContent, place: d.querySelector('.row-place').textContent, time: d.querySelector('.row-date').textContent }; });
   assert(panel1.t === 'lundi 9 novembre' && panel1.today && panel1.rows === 5 && panel1.late === 'pas publié' && panel1.place === 'Annecy' && panel1.time === '16h00', 'le panneau du jour choisi, sous le mois : son titre, une ligne par élément');
   await p.locator('.cal-cell[data-day="2026-11-12"]').click();
   const panel2 = await p.evaluate(() => ({ t: document.querySelector('#cal .cal-day-t').textContent, rows: document.querySelectorAll('#cal .cal-day ul.rows > li').length,

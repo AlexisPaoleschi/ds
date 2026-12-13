@@ -743,8 +743,8 @@
     return card._dsFold;
   }
 
-  /* Figures that must show whole in narrow tiles (Bank's sums on a phone): in every .tiles (8.7.2: in .tiles.is-shrink
-     only, and a figure elsewhere broke inside, « 57 / 900 »; the class stays, it changes nothing now), or in a holder
+  /* Figures that must show whole in narrow tiles (Bank's sums on a phone): in every .tiles (8.7.2: a figure broke inside,
+     « 57 / 900 », outside the .is-shrink it then took, gone in 9.0.0), or in a holder
      given to ds.fitFigures(holder), a tile's figure (dd), on one line, too long for its tile gets smaller, a pixel at a time, down to ds's
      smallest text (the small capitals' size, never below); still too long there, it goes on two lines rather than be cut. Again when the
      tiles change width (a turned phone, a view shown) and whenever the page draws them anew. */
