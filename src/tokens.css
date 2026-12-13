@@ -1,140 +1,84 @@
-/* Tokens of the design system shared by Alexis's apps.
-   Two themes: atelier, dark, for the tools (Bank, Studio); vitrine, light, for the public sites
-   (alexispaoleschi.com, Selecta). Both carry the gold of alexispaoleschi.com.
-   Apps only use the roles (--bg, --ink, --accent…), never a raw value, so that a theme changes everything at once. */
+/* Apps use only the roles, never a raw value, so that a theme changes everything at once. */
 
-/* raw values */
 :root {
   --gold-500: #c9a961; --gold-600: #b39654;
   --night-900: #0e0f12; --night-800: #16181d; --night-700: #1c1f26; --night-600: #262a33; --night-500: #333845;
   --mist-100: #eceef3; --mist-300: #9ba3b2; --mist-500: #8892a0;
-  /* money in, money out, what needs a look: vivid, as the palette is; Atelier's colours no longer follow the gold's
-     lightness (that made them pale), the gold alone stays as it is */
+  /* vivid: following the gold's lightness made Atelier's colours pale */
   --green-400: #4ec98a; --red-400: #e8686b; --yellow-400: #e3b341;
   --cream-50: #fdfcfa; --beige-100: #f7f4ef; --coal-900: #1a1a1a; --wine-600: #a3403e;
-  /* vitrine's « needs a look », a rust that reads on white and on the beige (5.6:1 and 5.1:1) and stays apart from its gold */
+  /* a rust that reads on white and on the beige (5.6:1, 5.1:1) and stays apart from the gold */
   --rust-600: #995632;
   --font-archivo: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --font-plex: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-plex-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-gilda: "Gilda Display", Georgia, serif;
-  /* the palette, for banks, categories, networks and agendas: the vivid colours the apps had before the design system,
-     made lighter where they were too dark to read on the night background (4.8:1 or more on a panel), and kept apart
-     wherever they are shown together (a bank's list, a month's spending, a trip, Studio's networks and agendas).
-     Its red, green and yellow name a bank, a category or an agenda; --good, --bad and --mid alone mean money in,
-     money out and what needs a look */
+  /* lighter where they were too dark on the night (4.8:1 on a panel), kept apart wherever they show together; --good,
+     --bad and --mid alone mean money in, money out and what needs a look */
   --c-rouge: #f1453f; --c-corail: #e8686b; --c-orange: #fb8139; --c-ambre: #da942c; --c-jaune: #e3b341; --c-vert: #4ec98a; --c-emeraude: #21a475;
   --c-turquoise: #2bc5c8; --c-ciel: #3fb6f2; --c-bleu: #498fee; --c-violet: #9b8cf2; --c-mauve: #cc7fd9; --c-rose: #e05b9e; --c-ardoise: #8e99ab;
   --black: #000000; --white: #ffffff;
-  /* over a photo, whatever the theme: white and black veils, and the shadows that keep a text readable on it */
   --overlay-white-strong: color-mix(in srgb, var(--white) 80%, transparent); --overlay-white-medium: color-mix(in srgb, var(--white) 50%, transparent);
   --overlay-white-light: color-mix(in srgb, var(--white) 25%, transparent); --overlay-white-lighter: color-mix(in srgb, var(--white) 10%, transparent);
   --overlay-black-strong: color-mix(in srgb, var(--black) 90%, transparent); --overlay-black-medium: color-mix(in srgb, var(--black) 50%, transparent);
   --overlay-black-soft: color-mix(in srgb, var(--black) 35%, transparent);
   --text-shadow-sm: 0 2px 4px color-mix(in srgb, var(--black) 60%, transparent); --text-shadow-md: 0 2px 6px color-mix(in srgb, var(--black) 60%, transparent);
   --text-shadow-lg: 0 2px 8px color-mix(in srgb, var(--black) 60%, transparent);
-  /* the veil behind a window, a sheet or a phone's drawer */
   --veil: color-mix(in srgb, var(--black) 55%, transparent);
-  /* a white button over a photo (the way back on a hero): its soft shadow, and the one it takes when it rises */
   --photo-shadow: 0 2px 8px color-mix(in srgb, var(--black) 10%, transparent); --photo-shadow-up: 0 4px 16px color-mix(in srgb, var(--black) 10%, transparent);
-  /* the photo viewer's controls, over its black veil: their signs and their thin ring */
   --viewer-ink: color-mix(in srgb, var(--white) 70%, transparent); --viewer-line: color-mix(in srgb, var(--white) 30%, transparent);
-  /* the frosted glass over a photo (the viewer's buttons and count, the home's bars): how much it blurs, and the blurs of a
-     way back over a photo (small), a blurred thumbnail and the phone's tab bar (large) */
   --blur-s: 8px; --blur: 10px; --blur-m: 12px; --blur-l: 18px; --glass-blur: blur(var(--blur));
-  /* line heights: tight (a figure, a label in capitals), the interface's, running text's; the public sites' airy line
-     (their titles, Selecta's text), the site's notes (1.6) and its running text (2). Sizes, weights and letter spacings
-     are the text roles' (below, 5.0.0) */
   --lh-tight: 1; --lh-ui: 1.3; --lh-text: 1.5;
-  /* a line cut short with « … » clips at its box: the room it keeps above and below its letters, so that the accent of
-     an É and the foot of a g or a p stay whole; given inside the box and taken back outside it, nothing moves (8.30.0) */
+  /* the room kept above and below a cut line's letters, so that an É's accent and a g's foot stay whole; given inside
+     and taken back outside, nothing moves */
   --glyph-room: .25em;
   --lh-loose: 1.8;
   --lh-relaxed: 1.6; --lh-airy: 2;
-  /* space: one scale for paddings, margins and gaps */
   --s-2: 2px; --s-4: 4px; --s-6: 6px; --s-8: 8px; --s-10: 10px; --s-12: 12px; --s-14: 14px; --s-16: 16px; --s-18: 18px; --s-20: 20px; --s-24: 24px; --s-28: 28px;
   --s-32: 32px; --s-36: 36px; --s-40: 40px; --s-48: 48px;
   --s-56: 56px; --s-60: 60px; --s-80: 80px;
-  /* layers, from the page up: raised, edge tab, overlay, tab bar, the veil under a phone's drawer, the drawer (above the
-     tab bar), a sheet, the photo viewer (over the sheet it may be opened from), a window over them, passing message */
+  /* the drawer over the tab bar, the viewer over a sheet it may be opened from */
   --z-raise: 2; --z-edge: 25; --z-over: 30; --z-bar: 40; --z-scrim: 44; --z-drawer: 45; --z-sheet: 50; --z-viewer: 52; --z-dialog: 55; --z-toast: 60;
-  /* one turn of an animation that loops (a badge that bounces, an arrow that beckons) */
   --t-loop: 2s;
-  /* how much shows of what is turned off (a day outside the month, a source switched off), of what is being saved or
-     worked on (.is-busy: a row being saved, a photo being sent), and of what waits */
   --o-off: .38; --o-busy: .5; --o-muted: .75;
-  /* icons, four sizes and no other, in ds and in every app: small (in a tag, a line of the smallest text, a figure's
-     unit), between (beside small text: a status, a message's action, a profile's link), medium (a button's, beside the
-     text), large (a bar's tabs and icons, an event's facts) */
+  /* four icon sizes and no other, in ds and in every app */
   --ico-s: 12px; --ico-sm: 14px; --ico-m: 16px; --ico-l: 20px;
-  /* the square of a grip that moves an item (ds.reorder): a little more than its icon, for the finger */
+  /* a little more than its icon, for the finger */
   --grip: 26px;
-  /* the step between fields one under the other (.field-stack, and the two lines of a .field-duo on a phone) */
   --field-gap: var(--s-14);
-  /* the site's pictograms, larger than any icon and only three sizes: small (what a trip includes, the networks on a
-     phone), medium (a place, the networks), large (a strong point, a contact, a place's pin, a signing up) */
   --picto-s: 24px; --picto-m: 32px; --picto-l: 48px;
-  /* the chevron of every list that opens (a menu, a pill, a search's button): the sprite's chevron-down (icons.js), 1px
-     wide at 12px, as a mask that takes the colour of its ground; a native menu, which has no ::after, takes it as a
-     picture in its theme's quiet grey (--chev-faint) */
+  /* a native menu has no ::after: it takes the chevron as a picture */
   --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  /* the arrow after a tile that opens something (.tile.is-link, 8.6.0): the sprite's arrow-right, as a mask in the colour of
-     its words, as the arrow of a .go-link */
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E");
-  /* the eye after a tile that shows only part of a list (.tile.is-link.is-see, 8.14.0): the sprite's eye, drawn as the arrow */
   --eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
-  /* the least a finger can aim at */
   --touch-target: 44px;
-  /* the least room of a search field, its words looked for and its placeholder whole (« Chercher un nom », 8.6.0) */
   --search-min: 14em;
-  /* the room a phone keeps at its edges (its notch, its bar) */
   --safe-top: env(safe-area-inset-top, 0px); --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px); --safe-left: env(safe-area-inset-left, 0px);
-  /* the widest a page grows, the same in every app */
   --page-max: 1500px;
-  /* the width of a public site's pages, made to be read as much as looked at (alexispaoleschi.com) */
   --page-site: 1200px;
-  /* reading widths: a short form or a band's words, a page of text, a page's introduction, a hero's words */
   --read-s: 560px; --read-m: 640px; --read-l: 720px; --read-xl: 900px;
-  /* a window (.sheet) on a computer, always of this size, at most 86% of the screen's height; a phone's is its width
-     and 88% of its height */
   --sheet-w: var(--read-l); --sheet-h: 640px;
-  /* a panel under a button of the top bar (.pop-panel, Selecta's bell): its width on a computer; the room it leaves
-     at the bottom of the screen, down to which it may grow (8.7.1: it stopped at 70% of the screen and 560px, and cut
-     the fifth of five lines on two lines each); the fade at the end of what it lists while there is more to scroll to;
-     the figure on such a button (.pop-count), a small round of this height */
+  /* it stopped at 70% of the screen and 560px, and cut the fifth of five lines */
   --pop-w: 380px; --pop-gap: var(--space-md); --pop-fade: var(--s-48); --count-h: 16px;
-  /* the least width of a column of .grid-cards (9.0.0), small, middle and large, from the apps' own grids (the workshop
-     tool's lines to add, Studio's overview and Selecta's answers, Selecta's galleries); a panel beside a page's column
-     (.with-aside: Selecta's selection, the workshop tool's result) */
   --col-s: 240px; --col-m: 320px; --col-l: 480px;
   --card-flow: var(--s-12);
   --alphabet-top: var(--safe-top);
   --aside-w: 300px; --aside-w-l: 380px;
-  /* the window that asks (.dialog): its width on a computer, a phone's being its width */
   --dialog-w: 420px;
-  /* the first loading's screen (.boot, ds.boot) leaves this room above it, an app's top bar, so that nothing moves when
-     it goes (8.7.2: written 72px in page.css) */
+  /* so that nothing moves when the loading goes */
   --boot-top: 72px;
-  /* the photo kit: a file's bar in the list of files sent, a photo framed alone (a cover) and the small dropzone beside it on a computer, a button on a tile's veil at most, the gold ring of a chosen
-     photo, the light round behind a thumbnail's cross on a phone, the dark at the foot of a tile under its caption */
   --upload-meter-w: 120px; --photo-frame-h: 220px; --tile-act-w: 170px; --pick-ring: 1px; --thumb-x-r: 11px; --caption-veil: color-mix(in srgb, var(--black) 82%, transparent);
-  /* the tab bar at the bottom of a phone (the views of Bank and Studio), and the passing messages above it, as wide
-     as each other; read by fixed elements, so 100% is the screen's width: 8px from each edge, whatever the number of
-     views, so that the bar stands in the same place in every app (8.30.3) */
+  /* read by fixed elements, so 100% is the screen's width; 8px from each edge whatever the views, so that the bar
+     stands in the same place in every app */
   --tabbar-w: min(calc(100% - var(--s-16)), 480px);
-  /* its height, and its foot: on an iPhone, at the top of its home bar's room (34px from the screen's edge), 14px from
-     the edge on a phone without one (8.30.0, a little higher since 8.30.2) */
   --tabbar-h: 58px; --tabbar-bottom: max(var(--s-14), var(--safe-bottom));
   --font-urbanist: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* atelier: the default theme */
 :root, [data-theme="atelier"] {
-  /* the cross that takes a thumbnail away, on a phone (.thumb-x): a dark round with the gold ring of the computer's cross */
   --thumb-x-bg: var(--panel); --thumb-x-ring: var(--accent-soft);
   color-scheme: dark;
-  /* a figure put forward (.big-fig): the label above it 10px away, room above and under it */
   --big-fig-gap: var(--s-10); --big-fig-pt: var(--s-16); --big-fig-pb: var(--s-24);
   --bg: var(--night-900); --panel: var(--night-800); --panel-2: var(--night-700);
   --line: var(--night-600); --line-2: var(--night-500);
@@ -142,176 +86,109 @@
   --chev-faint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238892a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --accent: var(--gold-500); --accent-soft: color-mix(in srgb, var(--gold-500) 12%, transparent);
   --accent-line: color-mix(in srgb, var(--gold-500) 35%, transparent); --accent-strong: color-mix(in srgb, var(--gold-500) 50%, transparent);
-  /* the gold of a word: the gold itself, in both themes; a theme could darken it alone */
   --accent-text: var(--accent);
   --on-accent: var(--night-800);
   --good: var(--green-400); --bad: var(--red-400); --mid: var(--yellow-400);
-  /* how much of a status colour (good, bad, mid) its soft ground and its line keep */
   --soft-mix: 12%; --line-mix: 35%;
-  /* how much of a palette colour a word keeps, the rest being ink: all of it on the night background */
   --tint-ink: 100%;
   --display: var(--font-archivo); --body: var(--font-plex); --mono: var(--font-plex-mono);
-  /* corners: small (badges, boxes to tick), medium (buttons, fields, tiles), large (cards, panels, sheets) */
   --r-s: 4px; --r-m: 6px; --r-l: 8px;
-  /* durations, and the shadows: menus, then sheets and drawers; the public sites' soft ones have none here */
   --t-fast: .15s; --t-mid: .3s; --t-slow: .4s;
   --shadow-pop: 0 6px 24px color-mix(in srgb, var(--black) 35%, transparent);
   --shadow-sheet: 0 12px 32px color-mix(in srgb, var(--black) 45%, transparent);
   --shadow-soft: none; --shadow-card: none;
 }
 
-/* roles: what the components read, so that each theme gives them its own character.
-   Declared again on every element that sets a theme, so that they follow that theme's fonts and colours.
-   These are atelier's; vitrine changes the ones it needs in its own block below. */
+/* declared again on every element that sets a theme, so that the roles follow its fonts and colours */
 :root, [data-theme] {
-  /* the gaps between letters: five, and every text role of either theme takes one of them, none other (5.9.0) */
+  /* five letter spacings, and every text role takes one of them */
   --track-0: 0; --track-s: .04em; --track-m: .1em; --track-l: .15em; --track-xl: .18em;
-  /* Text: fifteen roles and no other size, weight or letter spacing, in ds or in an app (5.0.0, 5.6.0, 5.16.0; the price left in 6.0.0). Each has one font, one
-     size, one weight, one spacing and one case, which the theme sets; a component picks a role, never a size. A word in a
-     role may be in mono (a figure, a date) or take the strong weight (a word put forward); its line height stays the
-     component's. Atelier's: Archivo for titles and figures, IBM Plex Sans for the rest.
-     The big title: a cover, a very big figure (smaller on a phone, below) */
+  /* fifteen roles and no other size, weight or spacing: a component picks a role, never a size */
   --type-display-font: var(--display); --type-display-size: 50px; --type-display-weight: 800; --type-display-ls: var(--track-0); --type-display-case: none;
-  /* a page's title (22px on a phone), a section's or a window's, a block's (a small tile's figure, a fold's title) */
   --type-title-1-font: var(--display); --type-title-1-size: 28px; --type-title-1-weight: 800; --type-title-1-ls: var(--track-0); --type-title-1-case: none;
   --type-title-2-font: var(--display); --type-title-2-size: 22px; --type-title-2-weight: 800; --type-title-2-ls: var(--track-0); --type-title-2-case: none;
   --type-title-3-font: var(--display); --type-title-3-size: 17px; --type-title-3-weight: 700; --type-title-3-ls: var(--track-0); --type-title-3-case: none;
-  /* a tile's figure, a price, a year */
   --type-figure-font: var(--display); --type-figure-size: 28px; --type-figure-weight: 700; --type-figure-ls: var(--track-0); --type-figure-case: none;
-  /* the spaced line under a big title */
   --type-subtitle-font: var(--body); --type-subtitle-size: 15px; --type-subtitle-weight: 400; --type-subtitle-ls: var(--track-xl); --type-subtitle-case: uppercase;
-  /* a cover as tall as the screen (the site's event pages): its title and the line under it (a place); its title smaller
-     on a phone, below */
   --type-cover-font: var(--display); --type-cover-size: 64px; --type-cover-weight: 800; --type-cover-ls: var(--track-0); --type-cover-case: none;
   --type-cover-line-font: var(--body); --type-cover-line-size: 20px; --type-cover-line-weight: 400; --type-cover-line-ls: var(--track-xl); --type-cover-line-case: uppercase;
-  /* sentences, lists, a table's cells, a field's value; then a name, a row's title, a box's words */
   --type-text-font: var(--body); --type-text-size: 15px; --type-text-weight: 400; --type-text-ls: var(--track-0); --type-text-case: none;
   --type-strong-font: var(--body); --type-strong-size: 15px; --type-strong-weight: 600; --type-strong-ls: var(--track-0); --type-strong-case: none;
-  /* a detail (the line under a field, a place, a note, a chip), then what is packed tight (a calendar, a chart, a unit) */
   --type-small-font: var(--body); --type-small-size: 13px; --type-small-weight: 400; --type-small-ls: var(--track-0); --type-small-case: none;
   --type-caption-font: var(--body); --type-caption-size: 12px; --type-caption-weight: 400; --type-caption-ls: var(--track-0); --type-caption-case: none;
-  /* capitals (a menu's links, a card's details), small capitals (a field's label, the head of a section, a card or a
-     table, a tab, a badge) */
   --type-caps-font: var(--body); --type-caps-size: 13px; --type-caps-weight: 500; --type-caps-ls: var(--track-m); --type-caps-case: uppercase;
   --type-smallcaps-font: var(--display); --type-smallcaps-size: 11px; --type-smallcaps-weight: 700; --type-smallcaps-ls: var(--track-m); --type-smallcaps-case: uppercase;
-  /* a button's words */
   --type-button-font: var(--body); --type-button-size: 13px; --type-button-weight: 600; --type-button-ls: var(--track-0); --type-button-case: none;
-  /* a card's title is a section's here, above the figures of its card; a page's on the site's big cards (vitrine below) */
   --type-card-title-font: var(--type-title-2-font); --type-card-title-size: var(--type-title-2-size); --type-card-title-weight: var(--type-title-2-weight);
   --type-card-title-ls: var(--type-title-2-ls); --type-card-title-case: var(--type-title-2-case);
-  /* the name on the left of a bar: a logo more than a text, the one size outside the roles */
   --brand-font: var(--display); --brand-size: 13px; --brand-weight: 800; --brand-ls: .22em; --brand-color: var(--accent);
-  /* the line heights of a title, of a small heading, of running text */
   --title-lh: var(--lh-tight); --head-lh: var(--lh-ui); --text-lh: var(--lh-text);
-  /* the room between a title's lines when it wraps, and what its line box gives back above and below it: a title on one
-     line keeps its place, a title on two lines reads as one */
+  /* a title on one line keeps its place, a title on two reads as one */
   --title-wrap-lh: var(--title-lh); --title-wrap-pad: 0px;
   --stat-gap: var(--s-24);
   --lede-color: var(--dim); --check-box: 16px;
   --space-md: var(--s-16); --space-lg: var(--s-24); --space-xl: var(--s-32);
-  /* the ground of a band across the page (a footer), of a box in the page (a message), of a line around what floats */
   --band: var(--panel); --box-bg: var(--panel-2); --pop-line: var(--line-2);
-  /* the ground of a table's row under the pointer: a touch of ink here, the band in vitrine */
   --row-lit: color-mix(in srgb, var(--ink) 3%, transparent);
-  /* the height of a control: a field, a menu and a button side by side line up */
+  /* so that a field, a menu and a button side by side line up */
   --control-h: 34px;
-  /* a switch (label.switch, ds.switch): its track off and on, its knob and the knob's corner (8.5.0: the Vitrine's own) */
   --switch-off: var(--line-2); --switch-on: var(--good); --switch-knob: var(--ink); --switch-knob-r: 50%;
-  /* buttons: one height for all of them */
   --btn-h: var(--control-h); --btn-px: var(--s-12);
   --btn-bg: var(--panel-2); --btn-shadow: none; --btn-lift: 0px;
-  /* a button with only an icon (reload, settings, a pencil, a cross): square, as high as every button (4.0.0) */
   --btn-icon-h: var(--btn-h);
-  /* the cross inside a field (a search's), smaller than the field that holds it: part of the field, not a button */
+  /* part of the field, not a button */
   --field-btn-h: 28px;
-  /* the large one (.is-large): a public site's call to act, on its hero or a section; a tool's is its usual button */
   --btn-l-h: var(--btn-h); --btn-l-px: var(--btn-px);
-  /* fields */
   --field-lh: var(--lh-ui); --field-py: var(--s-8); --field-px: var(--s-10);
   --field-bg: var(--panel-2); --field-line: var(--line); --field-halo: none;
-  /* the line under a field: what happened to it */
   --field-note-lh: var(--lh-ui);
-  /* cards */
   --card-bg: var(--panel); --card-line: var(--line); --card-pad: var(--s-16); --card-shadow: none;
-  /* a card you click: how far it rises on hover, and its shadow then */
   --card-lift: 0px; --card-hover-shadow: var(--card-shadow);
-  /* the room between a card's title and its lines of details (a place, a date), and their line height */
   --card-gap: var(--s-8); --card-meta-lh: var(--lh-ui);
-  /* a message: a sentence in a box, with its icon */
   --msg-align: flex-start; --msg-py: var(--s-10); --msg-px: var(--s-12); --msg-gap: var(--s-8); --msg-icon: var(--ico-sm); --msg-icon-top: calc((1lh - var(--msg-icon)) / 2);
-  /* a passing message */
   --toast-py: var(--s-8); --toast-pl: var(--s-14); --toast-pr: var(--s-8);
-  /* the smallest corner: a swatch, a small bar */
   --r-xs: calc(var(--r-s) / 2);
-  /* the soft ground and the line of each status colour, and the soft ground an item's colour (--n) tints */
   --good-soft: color-mix(in srgb, var(--good) var(--soft-mix), transparent); --good-line: color-mix(in srgb, var(--good) var(--line-mix), transparent);
   --bad-soft: color-mix(in srgb, var(--bad) var(--soft-mix), transparent); --bad-line: color-mix(in srgb, var(--bad) var(--line-mix), transparent);
   --mid-soft: color-mix(in srgb, var(--mid) var(--soft-mix), transparent); --mid-line: color-mix(in srgb, var(--mid) var(--line-mix), transparent);
   --tint-soft: 14%;
-  /* a slider's track */
   --zoom-track: var(--line-2);
-  /* the buttons of a window, of a sheet's actions, and the controls of a list's selection bar */
   --dialog-btn-px: var(--btn-px); --sheet-acts-btn-px: var(--btn-px);
   --selbar-field-py: var(--s-6); --selbar-field-px: var(--field-px);
-  /* a choice made: its gold (chosen.css), and a tab's ground when it is the one shown */
   --chosen-ink: var(--accent-text); --chosen-bg: var(--accent-soft); --chosen-line: var(--accent-line); --tab-on-bg: var(--accent-soft);
-  /* the spinner: its ring and how long a turn takes, the same in both themes */
   --spin-ring: var(--accent-line); --spin-time: .8s;
-  /* the small pages (privacy, terms): the line under a heading */
   --doc-rule: var(--line);
-  /* the top bar: its ground, its line of shadow, its room */
   --topbar-bg: var(--panel); --topbar-blur: none; --topbar-shadow: none; --topbar-py: var(--s-12); --topbar-px: var(--s-16); --topbar-gap: var(--s-16);
   --topbar-btn-h: var(--btn-h); --topbar-btn-px: var(--btn-px);
-  /* windows: the room inside */
   --sheet-pad: var(--s-20);
-  /* a card's cover photo: how much it grows on hover and how slowly, where its badge sits */
   --cover-zoom: 1.03; --cover-time: var(--t-mid); --cover-badge: var(--s-10);
-  /* a small card, for narrow columns: less room inside (its title is a block's, in both themes) */
   --card-s-pad: var(--s-12); --card-s-gap: var(--s-6); --card-s-badge: var(--s-8);
-  /* a badge: a few capitals on a filled ground */
   --badge-lh: var(--lh-tight); --badge-py: var(--s-2); --badge-px: var(--s-6);
-  /* a site's footer */
   --footer-py: var(--s-24);
-  /* a word on a tint of its own colour (a network's code, a bank's name in a chip) keeps less of it */
   --tint-ink-on-tint: calc(var(--tint-ink) * .75);
-  /* the outline that shows where the keyboard is */
   --focus: 2px solid var(--accent); --focus-offset: 2px;
 }
 
-/* vitrine: the public sites, alexispaoleschi.com and Selecta. Every value here is the site's own. */
 [data-theme="vitrine"] {
   color-scheme: light;
-  /* the cross that takes a thumbnail away, on a phone (.thumb-x): Selecta's light round, without a ring */
   --thumb-x-bg: var(--overlay-white-strong); --thumb-x-ring: var(--overlay-white-strong);
-  /* a figure put forward (.big-fig), what it stands for under it */
   --big-fig-gap: var(--s-12); --big-fig-pt: 0; --big-fig-pb: 0;
-  /* the site's grounds: a cream page, white cards and fields, beige bands */
   --bg: var(--cream-50); --panel: var(--white); --panel-2: var(--white); --band: var(--beige-100); --row-lit: var(--band);
-  /* every line in the site's soft gold; the full gold to underline */
   --line: color-mix(in srgb, var(--gold-500) 20%, transparent); --line-2: var(--gold-500); --pop-line: var(--line);
-  /* the site's two greys: 85% for what is read, 60% for what stays quiet */
   --ink: var(--coal-900); --dim: color-mix(in srgb, var(--coal-900) 85%, transparent); --faint: color-mix(in srgb, var(--coal-900) 60%, transparent);
   --chev-faint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-opacity='.6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  /* the gold of alexispaoleschi.com, the reference every colour is matched to; its darker gold on hover, and for a success */
   --accent: var(--gold-500); --accent-soft: color-mix(in srgb, var(--gold-500) 5%, transparent); --accent-line: var(--gold-500); --accent-strong: var(--gold-600);
-  /* a word in gold keeps the site's gold, and a word on gold its white, a choice made knowing they read less on white (2.2:1) */
+  /* a choice made knowing they read less on white (2.2:1) */
   --accent-text: var(--accent); --on-accent: var(--white);
   --good: var(--gold-600); --bad: var(--wine-600); --mid: var(--rust-600); --soft-mix: 8%;
-  /* a switch: grey when off, the site's gold when on, a white knob, square as every corner here (8.5.0: off and on were
-     two golds, the line's and the success's, and could not be told apart) */
+  /* two golds for off and on could not be told apart */
   --switch-off: color-mix(in srgb, var(--coal-900) 45%, transparent); --switch-on: var(--accent); --switch-knob: var(--white); --switch-knob-r: 0;
-  /* a word in a palette colour keeps 55% of it and takes 45% of ink, so that every colour reads on white and on the beige */
+  /* so that every colour reads on white and on the beige */
   --tint-ink: 55%;
   --display: var(--font-gilda); --body: var(--font-urbanist); --mono: var(--font-plex-mono);
-  /* square corners */
   --r-s: 0; --r-m: 0; --r-l: 0;
-  /* the site's soft shadows: a bar or a table (the lightest), a card at rest, then anything raised (on hover, a passing
-     message, a window) */
   --shadow-soft: var(--photo-shadow); --shadow-card: var(--photo-shadow-up); --shadow-pop: 0 8px 24px color-mix(in srgb, var(--black) 10%, transparent); --shadow-sheet: var(--shadow-pop);
-  /* the site moves more slowly */
   --t-fast: .3s; --t-mid: .4s; --t-slow: .5s;
-  /* Text: Gilda Display for titles and figures, never bold, a little spaced, the big ones in capitals; Urbanist for the
-     rest, light for running text, medium for what belongs to a form and for a word put forward */
   --type-display-size: 56px; --type-display-weight: 400; --type-display-ls: var(--track-m); --type-display-case: uppercase;
   --type-title-1-size: 28px; --type-title-1-weight: 400; --type-title-1-ls: var(--track-m); --type-title-1-case: uppercase;
   --type-title-2-size: 24px; --type-title-2-weight: 400; --type-title-2-ls: var(--track-m); --type-title-2-case: none;
@@ -327,87 +204,59 @@
   --type-caps-size: 14px; --type-caps-weight: 500; --type-caps-ls: var(--track-l); --type-caps-case: uppercase;
   --type-smallcaps-font: var(--body); --type-smallcaps-size: 12px; --type-smallcaps-weight: 500; --type-smallcaps-ls: var(--track-l); --type-smallcaps-case: uppercase;
   --type-button-size: 14px; --type-button-weight: 500; --type-button-ls: var(--track-l); --type-button-case: uppercase;
-  /* the site's big cards take a page's title */
   --type-card-title-font: var(--type-title-1-font); --type-card-title-size: var(--type-title-1-size); --type-card-title-weight: var(--type-title-1-weight);
   --type-card-title-ls: var(--type-title-1-ls); --type-card-title-case: var(--type-title-1-case);
-  /* the site's name in 20px Gilda (17px on a phone), in ink */
   --brand-size: 20px; --brand-weight: 400; --brand-ls: var(--track-m); --brand-color: var(--ink);
-  /* titles, and running text, with room between their lines */
   --title-lh: var(--lh-loose); --head-lh: var(--lh-loose); --text-lh: var(--lh-airy);
   --title-wrap-lh: var(--lh-ui); --title-wrap-pad: calc((var(--lh-loose) - var(--lh-ui)) * .5em);
   --lede-color: var(--ink);
   --box-bg: var(--accent-soft);
-  /* a control is 45px high, Selecta's: the site's 63px buttons are kept for its calls to act (.is-large) */
+  /* Selecta's 45px; the site's 63px buttons are kept for its calls to act */
   --control-h: 45px;
-  /* buttons: white with a soft gold edge and a soft shadow; they rise on hover */
   --btn-px: var(--s-28);
-  /* the large one, the site's: 63px high, 48px on each side */
   --btn-l-h: 63px; --btn-l-px: var(--s-48);
   --btn-bg: var(--overlay-white-strong); --btn-shadow: var(--shadow-card); --btn-lift: calc(-1 * var(--s-2));
-  /* the cross inside a field */
   --field-btn-h: 34px;
-  /* a button with only an icon: as high as the others */
   --btn-icon-h: var(--btn-h);
-  /* fields: 16px, the least that keeps an iPhone from zooming in on them; roomy, a soft gold edge;
-     in use, the full gold edge and a faint gold halo */
+  /* 16px, the least that keeps an iPhone from zooming in */
   --field-lh: normal; --field-py: var(--s-12); --field-px: var(--s-20);
   --field-bg: var(--white); --field-line: var(--line); --field-halo: 0 0 0 3px var(--accent-soft);
-  /* the line under a field, as under the site's newsletter field */
   --field-note-lh: 1.4;
-  /* cards: white, a soft gold edge, a soft shadow, 32px inside; one you click rises 4px */
   --card-bg: var(--white); --card-line: var(--line); --card-pad: var(--s-32); --card-shadow: var(--shadow-card);
   --card-lift: calc(-1 * var(--s-4)); --card-hover-shadow: var(--shadow-pop);
-  /* 16px between a card's title and its details, with a gold icon */
   --card-gap: var(--s-16); --card-meta-lh: 1.8;
-  /* a message as the site's notes (« Transport… is included »): a 20px gold icon, 20 × 28px inside */
   --msg-align: center; --msg-py: var(--s-20); --msg-px: var(--s-28); --msg-gap: var(--s-12); --msg-icon: var(--ico-l); --msg-icon-top: 0px;
-  /* a passing message with the room of the site's pieces */
   --toast-py: var(--s-14); --toast-pl: var(--s-20); --toast-pr: var(--s-14);
-  /* a window: 32px inside */
   --sheet-pad: var(--s-32);
-  /* the top bar of the site: translucent white over a blur, a soft shadow, 20 × 40px of room, its links 32px apart */
   --topbar-bg: var(--overlay-white-strong); --topbar-blur: var(--glass-blur); --topbar-shadow: var(--shadow-soft);
   --topbar-py: var(--s-20); --topbar-px: var(--s-40); --topbar-gap: var(--s-32);
-  /* its action is lower than the page's buttons: 14 × 36px of room, 55px high */
   --topbar-btn-h: 55px; --topbar-btn-px: var(--s-36);
-  /* a card's cover photo grows 5% on hover, over .6s; its badge 20px from the corner */
   --cover-zoom: 1.05; --cover-time: .6s; --cover-badge: var(--s-20);
-  /* a small card: 20px inside, 12px between its lines */
   --card-s-pad: var(--s-20); --card-s-gap: var(--s-12); --card-s-badge: var(--s-12);
-  /* the slider's soft track, the room of the buttons of a window, of a sheet's actions and of a list's selection bar */
   --zoom-track: var(--line);
   --dialog-btn-px: var(--s-24); --sheet-acts-btn-px: var(--s-20);
-  /* a window that asks, wider: its title's wide letters on one line (« Retirer la couverture de cette galerie ? »), and
-     its two buttons side by side (5.20.0) */
+  /* wider, so that its title holds on one line (« Retirer la couverture de cette galerie ? ») and its buttons side by
+     side */
   --dialog-w: var(--read-m);
   --selbar-field-py: var(--s-8); --selbar-field-px: var(--s-12);
-  /* a tab shown, at 18 % of the gold: its 5 % ground would hardly show on white (a framed choice keeps it) */
+  /* 18% of the gold: a 5% ground would hardly show on white */
   --tab-on-bg: color-mix(in srgb, var(--accent) 18%, transparent);
-  /* the site's spinner: a soft gold ring, a gold top */
   --spin-ring: var(--line);
-  /* the legal pages: a gold line under a heading */
   --doc-rule: var(--accent);
-  /* badges: white on gold */
   --badge-lh: 1.8; --badge-py: var(--s-6); --badge-px: var(--s-16);
   --footer-py: var(--s-48);
 }
-/* a computer, wider than a phone: more room */
 @media (min-width: 769px) {
   :root { --space-md: var(--s-20); --space-lg: var(--s-32); --space-xl: var(--s-48); }
 }
-/* the site's smaller computers, tablets and phones */
 @media (max-width: 1024px) {
   [data-theme="vitrine"] { --topbar-py: var(--s-16); --topbar-px: var(--s-24); --topbar-gap: var(--s-24); --topbar-btn-h: 47px; --topbar-btn-px: var(--s-24); }
 }
 @media (max-width: 768px) {
-  /* Atelier: a little less room inside a card on a phone, where the width is short (Bank's, 2026) */
   :root { --card-pad: var(--s-14); }
-  /* Vitrine on a phone: badges, the footer and cards a little tighter */
   [data-theme="vitrine"] { --badge-py: 5px; --badge-px: var(--s-12); --footer-py: var(--s-24); --card-pad: var(--s-24); }
 }
-/* the sizes of the text on a phone: the big title smaller (36px at most, less on a narrow phone, so that a long word in
-   capitals still holds: 30px at 375px), a page's title one step smaller, the cover's title smaller, in both
-   themes (held sideways, the site kit gives a phone the same: sitebase.css, 5.7.0) */
+/* so that a long word in capitals still holds (30px at 375px) */
 @media (max-width: 768px) {
   :root, [data-theme] { --type-display-size: clamp(28px, 8vw, 36px); --type-title-1-size: 22px; --type-cover-size: 48px; }
   [data-theme="vitrine"] { --type-title-1-size: 24px; }
@@ -416,13 +265,10 @@
   [data-theme="vitrine"] { --btn-l-h: 59px; --btn-l-px: var(--s-24); --btn-px: var(--s-20); --field-btn-h: 29px;
     --topbar-px: var(--s-16); --topbar-gap: var(--s-8); --brand-size: 17px;
     --card-pad: var(--s-20); --card-gap: var(--s-12); --cover-badge: var(--s-12);
-    /* a phone gives a window's and a sheet's words the width */
     --sheet-pad: var(--s-20); }
 }
-/* Less motion, when the device asks for it, in one place: nothing takes time, nothing lifts or zooms on hover, and every
-   animation, the looping ones included (the wheels, the site's pulses and bounces), stands still at once. A component
-   that must not even show its last frame (the header's tick) says so in its own file. */
-/* the box to tick, a little bigger under a finger: the hint under it follows */
+/* Less motion in one place: nothing takes time, lifts or zooms, every animation stands still. A component that must not
+   show even its last frame says so in its own file. */
 @media (pointer: coarse) {
   :root, [data-theme] { --check-box: 20px; }
 }

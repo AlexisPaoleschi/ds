@@ -1,53 +1,38 @@
-/* The site kit (dist/ds-site.css), the pieces that alexispaoleschi.com shares between its pages and that no app
-   needs, kept here so that they live in one place with the rest; the apps do not load this file. Vitrine only.
-   First its base: the reset, the page loader over the page until it is ready (ds-site.js, window.hideLoader), the
-   prompt to turn a phone upright, the gold subtitle and divider, the footer held sideways, the gold link chips. */
+/* Here so that the site's pieces live in one place with the rest; the apps do not load this file. */
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  /* the site's side margin, one for every block of a page, so that their texts and cards keep the same edges: 40px on a
-     computer (1120px inside the 1200px of the page), 24px on a tablet or a phone held sideways, 16px on a phone (5.8.0) */
+  /* one side margin for every block, so that their texts and cards keep the same edges */
   :root { --site-gutter: var(--s-40); }
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) { :root { --site-gutter: var(--s-24); } }
   @media (max-width: 480px) { :root { --site-gutter: var(--s-16); } }
   body { font-family: var(--type-text-font); font-size: var(--type-text-size); font-weight: var(--type-text-weight); line-height: var(--lh-loose); overflow-x: hidden;
     -webkit-text-size-adjust: 100%; text-size-adjust: 100%; letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  /* a phone held sideways is still a phone here: the big title, a page's title and a cover's title keep their
-     phone size (tokens.css), so that a cover holds in the screen's height and its button stays on it (5.7.0) */
+  /* a phone held sideways is still a phone, so that a cover holds in the screen's height and its button stays on it */
   @media (min-width: 769px) and (max-width: 956px) and (orientation: landscape) {
     :root, [data-theme] { --type-display-size: 36px; --type-cover-size: 48px; }
     [data-theme="vitrine"] { --type-title-1-size: 24px; }
   }
-  /* Landscape warning */
-  /* over everything, the bubbles included */
   .landscape-warning { position: fixed; top: 0; left: 0; z-index: calc(var(--z-toast) + 1); display: none; flex-direction: column;
     align-items: center; justify-content: center; gap: var(--s-20); width: 100%; height: 100%; padding: var(--s-20); background: var(--ink); }
   .landscape-warning-icon { width: 80px; height: 80px; color: var(--accent); stroke-width: 1; }
   .landscape-warning-text { font-size: var(--type-strong-size); font-weight: var(--type-strong-weight); letter-spacing: var(--type-strong-ls); text-align: center; color: var(--white); font-family: var(--type-strong-font); text-transform: var(--type-strong-case); }
-  /* Page Loader: the design system's large spinner (.spinner.is-large) in the middle of a cream page */
   .page-loader { position: fixed; top: 0; left: 0; z-index: calc(var(--z-toast) + 2); display: flex; align-items: center; justify-content: center;
     width: 100%; height: 100%; background: var(--bg); transition: opacity var(--t-slow) ease, visibility var(--t-slow) ease; }
   .page-loader.is-hidden { opacity: 0; visibility: hidden; }
-  /* Subtitle */
   .subtitle { font-family: var(--type-subtitle-font); font-weight: var(--type-subtitle-weight); letter-spacing: var(--type-subtitle-ls); text-transform: var(--type-subtitle-case); color: var(--accent);
     text-shadow: var(--text-shadow-lg); font-size: var(--type-subtitle-size); }
-  /* Golden Divider */
   .golden-divider-after { position: relative; padding-bottom: var(--s-24); }
   .golden-divider-after::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 60px; height: 1px; background: var(--accent);
     transform: translateX(-50%); }
-  /* Footer: the design system's (.site-footer). A phone held sideways keeps its smaller room */
   @media (min-width: 769px) and (max-width: 956px) and (orientation: landscape) {
     .site-footer { --footer-py: var(--s-24); }
   }
-  /* Responsive */
   @media (max-width: 956px) and (orientation: landscape) {
     .landscape-warning { display: flex; }
-    /* the prompt turned off (no window.dsLandscapeWarning): the page scrolls held sideways too */
     .landscape-warning-disabled body { overflow: auto !important; }
   }
-  /* a phone held sideways, wider than 768px, takes a phone's badge, as the design system draws it from 768px down */
   @media (min-width: 769px) and (max-width: 956px) and (orientation: landscape) {
     .badge {--badge-py: var(--s-4); --badge-px: var(--s-12); }
   }
-  /* The gold link chips (a model's Instagram, the organizer's website) */
   .pill-link { display: inline-flex; align-items: center; gap: var(--s-8); padding: var(--s-12) var(--s-24); font-family: var(--type-caps-font);
     font-size: var(--type-caps-size); font-weight: var(--type-caps-weight); letter-spacing: var(--type-caps-ls); text-decoration: none; text-transform: var(--type-caps-case); color: var(--accent);
     background: var(--accent-soft); border: 1px solid var(--line); transition: all var(--t-fast) ease; }

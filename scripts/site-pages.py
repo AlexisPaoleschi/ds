@@ -30,14 +30,12 @@ PAGES = {
     "site-newsletter.html": ("events/newsletter/index.php", "La newsletter"),
     "site-doc.html": ("events/lyon-2026/model-release.html", "Un document légal"),
 }
-# each page's own photos: its cover (dark enough for its gold line), the band of its pool, and the venue's rooms and grounds, a mansion and its park in
-# Lyon, a lagoon and its beach in Senegal
+# a cover dark enough for its gold line
 COVER = {"site-home.html": "wide-381", "site-event.html": "wide-142", "site-senegal.html": "wide-184", "site-events.html": "wide-323",
          "site-newsletter.html": "wide-193"}
 POOL = {"site-event.html": "wide-193", "site-senegal.html": "wide-215"}
 VENUE = {"site-event.html": ["venue-193", "venue-17", "venue-255", "venue-28", "venue-106"],
          "site-senegal.html": ["venue-108", "venue-244", "venue-13", "venue-77", "venue-124"]}
-# a workshop's card in the list, by its slug
 CARD = {"senegal-2027": "card-162", "lyon-2026": "card-142", "corsica-2027": "card-323"}
 PHOTO_ATTRS = ("src", "data-full", "data-src", "poster", "content")
 
@@ -124,7 +122,6 @@ for name, (source, title) in PAGES.items():
         tag.decompose()
     for tag in soup.find_all("source"):
         tag.decompose()
-    # a photo's place, named in src (and the viewer's full size, data-full), a video's poster, or a style's url()
     for tag in soup.find_all(True):
         for attr in ("srcset", "data-srcset", "sizes"):
             if tag.has_attr(attr):
@@ -141,7 +138,7 @@ for name, (source, title) in PAGES.items():
                 tag["poster"] = chosen
             for a in named:
                 tag[a] = chosen
-            # from the site's root: a url() in a custom property (--hero-photo) is read where the stylesheet uses it, in dist/
+            # a url() in a custom property (--hero-photo) is read where the stylesheet uses it, in dist/
             if styled:
                 tag["style"] = re.sub(r"url\([^)]*\)", f'url("/{chosen}")', tag["style"])
     for tag in soup.find_all("use"):
@@ -153,7 +150,6 @@ for name, (source, title) in PAGES.items():
         attr = "href" if tag.name == "a" else "action"
         if tag.has_attr(attr) and not tag[attr].startswith("#"):
             tag[attr] = "#"
-    # the footer a script draws on every page, where the page only holds its place
     hole = soup.find(id="footer")
     if hole and footer:
         hole.replace_with(BeautifulSoup(str(footer), "html.parser"))
@@ -165,15 +161,12 @@ for name, (source, title) in PAGES.items():
         head.title.string = f"{title} · Kit du site · Design system"
     soup.body.insert(0, Comment(f" the showcase's copy of the site's {source}: made by scripts/site-pages.py, do not edit it "))
     way_back(soup, "dist/icons.svg")
-    # the request form of an open workshop checks its fields as the site's script has it check them (ds.validate), and
-    # sends nothing
     form = soup.find("form", id="request-form")
     if form and not form.has_attr("hidden"):
         checks = soup.new_tag("script")
         checks.string = ('var form = document.getElementById("request-form"); ds.validate(form);'
                          ' form.addEventListener("submit", function (e) { e.preventDefault(); });')
         soup.body.append(checks)
-    # the loader goes as soon as the page is drawn (the site's own script would say so)
     done = soup.new_tag("script")
     done.string = "window.hideLoader && window.hideLoader();"
     soup.body.append(done)

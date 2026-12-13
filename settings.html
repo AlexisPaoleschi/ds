@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Réglages · Design system</title>
-<!-- the same page in either theme (8.6.0): settings.html in Atelier, Bank's and Studio's; settings.html?theme=vitrine in
-     Vitrine, Selecta's; only the colours and the fonts change -->
 <script>if (/[?&]theme=vitrine\b/.test(location.search)) document.documentElement.setAttribute("data-theme", "vitrine");</script>
 <link rel="stylesheet" href="dist/ds.css">
 <link rel="stylesheet" href="dist/ds-tools.css">
@@ -14,20 +12,12 @@
 <script src="dist/ds-icons.js" defer></script>
 <script src="dist/ds-tools.js" defer></script>
 </head>
-<!-- The settings page every app draws the same way (src/settings.css), in the order every app follows (8.5.0): its syncs
-     (ds.jobs, each with its journal and its settings), the app's own settings (ds.fields and ds.switch), its
-     notifications (ds.notifications), its connections (ds.conns), then the account and « Se déconnecter », in red, last.
-     The showcase's own page, with invented data; Bank's, Studio's and Selecta's take the same pieces. One layout in the
-     three apps (8.6.0): every card across its width, a switch before its name, a setting's label and help on the left
-     and its control on the right, whether ds.fields draws it or a server writes it (the last group of « Réglages de
-     l’appli », and the list in two columns under « Notifications », as Selecta writes them). -->
 <body class="settings">
 <div class="wrap">
   <header>
     <div><p class="eyebrow"><a href="index.html">← Design system</a></p><h1>Réglages</h1></div>
     <div class="hacts"><button class="btn is-icon" id="reload" type="button" aria-label="Recharger"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg></button></div>
   </header>
-  <!-- the showcase's own choice: the page in Atelier (Bank, Studio) or in Vitrine (Selecta) -->
   <nav class="tabs" id="theme" aria-label="Thème"><a href="settings.html" data-theme-link="atelier">Atelier</a><a href="settings.html?theme=vitrine" data-theme-link="vitrine">Vitrine</a></nav>
   <nav class="jump" aria-label="Aller à"><a class="btn is-pill" href="#synchros"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg>Synchros</a><a class="btn is-pill" href="#reglages"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>Réglages</a><a class="btn is-pill" href="#affichage"><svg class="ico" aria-hidden="true"><use href="#i-rows"/></svg>Affichage</a><a class="btn is-pill" href="#notifications"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>Notifications</a><a class="btn is-pill" href="#connexions"><svg class="ico" aria-hidden="true"><use href="#i-plug"/></svg>Connexions</a><a class="btn is-pill" href="#compte"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>Compte</a></nav>
   <div class="outrow"><p class="lede">Ce que l’appli fait seule, comment elle se règle, ce qui te prévient et les comptes qu’elle utilise. Un passage se lance d’un clic&nbsp;; ses réglages et son journal s’ouvrent en dessous.</p>
@@ -41,7 +31,6 @@
   <section class="card" id="reglages" aria-labelledby="t-set"><h2 class="ct" id="t-set">Réglages de l’appli</h2>
     <p class="lede">Ce qui tient au métier de l’appli&nbsp;: ici, ses listes et ses galeries. Les galeries viennent toutes faites du serveur, comme dans Selecta, et se présentent comme les listes. Pris en compte dès le passage suivant.</p>
     <form id="form" novalidate><div id="fields"></div>
-      <!-- written by the server (8.6.0), the same rows as ds.fields': a figure and its unit, a text, a choice, a refusal -->
       <div class="group" id="written"><h3>Galeries</h3>
         <div class="field"><label class="lab" for="welcome">Mot d’accueil</label>
           <div class="help">En tête de chaque galerie. Laisser vide pour ne rien dire.</div>
@@ -64,8 +53,6 @@
           <small class="field-note is-bad" id="raw-error">Une extension de 1 à 8 lettres ou chiffres, comme «&nbsp;.CR3&nbsp;».</small></div></div>
       <div class="bar"><span class="msg" id="msg" role="status" aria-live="polite"></span><button class="btn is-save" id="save" type="submit" disabled>Enregistrer</button></div></form></section>
 
-  <!-- how many lines a cut list shows, the app's own setting (8.7.0): saved when left, on the server with the app's other
-       settings, and handed to ds when a page loads (ds.lists.rows); « Dernières envoyées » below follows it -->
   <section class="card" id="affichage" aria-labelledby="t-display"><h2 class="ct" id="t-display">Affichage</h2>
     <p class="lede">Ce que montrent les listes de l’appli, sur le téléphone comme sur l’ordinateur.</p>
     <div id="display"></div></section>
@@ -73,8 +60,6 @@
   <section class="card" id="notifications" aria-labelledby="t-notify"><h2 class="ct" id="t-notify">Notifications</h2>
     <p class="lede">Ce qui arrive sur ton téléphone, et quand. Une sorte coupée ne part plus&nbsp;; un seuil se règle sous sa ligne et s’enregistre quand tu quittes la case.</p>
     <div id="notify"></div>
-    <!-- a column of switches per way, as Selecta's server writes it (8.6.0): the switches first, before the name, under
-         their columns' names; then its own settings, the same rows as ds.fields' -->
     <p class="lede" style="margin-top: var(--s-24)">La même liste avec une colonne pour le téléphone et une pour le mail, comme dans Selecta&nbsp;: chaque interrupteur avant le nom, sous le nom de sa colonne.</p>
     <div class="notify is-cols" id="notify-written">
       <div class="notify-head"><h3 class="notify-title">Ce qui me prévient</h3><span class="notify-col">Téléphone</span><span class="notify-col">Mail</span></div>
@@ -104,13 +89,12 @@
       <a class="btn is-danger" href="#compte">Se déconnecter</a></div></section>
 </div>
 <script>
-// the showcase has no server: a sync's journal (GET /api/jobs/<key>/logs) answers from here
+// the showcase has no server: a sync's journal answers from here
 var realFetch = window.fetch;
 window.fetch = function (url, o) {
   if (/\/api\/jobs\/[^/]+\/logs/.test(String(url))) {
     var t = Date.now() / 1000, after = +((String(url).match(/after=(\d+)/) || [])[1] || 0);
     if (after >= 4) return Promise.resolve(new Response(JSON.stringify({ lines: [], last: 4 }), { headers: { "Content-Type": "application/json" } }));
-    // two runs of Patreon, in parts (docs/journaux.md): the one started by hand, then one by the clock with nothing new
     var a = ["Compte principal"], k = ["Second compte"];
     return Promise.resolve(new Response(JSON.stringify({ lines: [
       { t: t - 900, level: "info", run: 1, pass: "start", by: "clock" },
@@ -131,16 +115,11 @@ window.fetch = function (url, o) {
 };
 document.addEventListener("DOMContentLoaded", function () {
   var wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
-  // the theme shown, its tab current
   var shownTheme = document.documentElement.getAttribute("data-theme");
   document.querySelectorAll("[data-theme-link]").forEach(function (a) { if (a.getAttribute("data-theme-link") === shownTheme) a.setAttribute("aria-current", "page"); });
   var now = Date.now(), min = 60000, hour = 60 * min, day = 24 * hour;
 
-  /* ---------- 1. the syncs: each with its lines, its switch, « Réglages » (its own figures, the technical ones under
-     « Avancé »), « Journal » and « Lancer » ---------- */
   ds.jobs(document.getElementById("jobs"), [
-    /* the job's name alone. A job of several lines (8.32.0) has no rhythm line: each line says its rhythm, its times
-       and has its switch; its settings stand under their line's name (part), its rhythm first */
     { key: "demo-patreon", label: "Patreon", state: false,
       summary: "Compte principal ✖, second compte ✓ · 0 écriture Notion", bad: true,
       parts: [{ key: "posts", name: "Posts", every: "toutes les 5 min", when: "dernière lecture il y a 3 min · prochaine dans 2 min", state: true, on: true, toggle: function () { return wait(400); } },
@@ -166,7 +145,6 @@ document.addEventListener("DOMContentLoaded", function () {
       }),
       save: function () { return wait(600); }, own: ds.switch({ label: "Réseaux", on: true, text: "En marche" }, function () { return wait(400); }) },
     { key: "demo-notion", label: "Notion", state: false, when: "Toutes les 5 min · dernier passage il y a 3 min", summary: "Notion ne répond pas", bad: true,
-      // a long unit beside a short one (8.5.1): the unit's column widens for both, their boxes in one column
       settings: [{ key: "notion-every", label: "Passage toutes les", value: 5, default: 5, min: 1, max: 60, unit: "min" },
         { key: "notion-pause", label: "Mise en pause après", help: "Jusqu’au prochain «\u00a0Lancer\u00a0».", value: 5, default: 5, min: 1, max: 20, unit: ["passage raté d’affilée", "passages ratés d’affilée"] }],
       advanced: [{ key: "notion-rows", label: "Fiches lues au plus par passage", value: 1000, default: 1000, min: 100, max: 100000, unit: ["fiche", "fiches"] },
@@ -176,7 +154,6 @@ document.addEventListener("DOMContentLoaded", function () {
   ], { logsLink: "#" });
   document.getElementById("switches").append(ds.switch({ label: "Lecture du matin", on: true, help: "Chaque jour à 6h" }, function () { return wait(400); }));
 
-  /* ---------- 2. the app's own settings: figures by group, one « Enregistrer » ---------- */
   var typed = { edited: {}, wrong: 0 };
   function bar(text, cls) {
     var n = Object.keys(typed.edited).length, m = document.getElementById("msg");
@@ -187,28 +164,21 @@ document.addEventListener("DOMContentLoaded", function () {
   var fields = ds.fields(document.getElementById("fields"), [
     { group: "Listes", key: "stale", label: "Jours avant le rouge", help: "Une fiche pas mise à jour depuis plus longtemps est en rouge.", value: 21, default: 21, min: 7, max: 90, unit: ["jour", "jours"] },
     { group: "Listes", key: "rows", label: "Lignes par page", value: 24, default: 24, min: 6, max: 100 },
-    // a long unit (8.5.1): on one line on a computer, two on a phone, the boxes of its group still in one column
     { group: "Listes", key: "close", label: "Refermer une fiche après", help: "Une fiche ouverte se referme seule.", value: 30, default: 30, min: 5, max: 1440, unit: "min sans rien faire" },
     { group: "Archives", key: "keep", label: "Garder les fiches fermées", help: "Au-delà, elles partent dans l’archive.", value: 1000, default: 1000, min: 100, max: 100000, unit: ["fiche", "fiches"] },
-    // a figure with decimals (8.26.0): typed with a comma or a point, shown with a comma
     { group: "Calculs", key: "share", label: "Part mise de côté", help: "Sur chaque entrée, à titre indicatif.", value: 24.6, default: 25, min: 0, max: 100, unit: "%", decimals: 1 }
   ], { onChange: function (st) { typed = st; bar(); } });
   document.getElementById("form").addEventListener("submit", function (e) { e.preventDefault(); fields.saved(); typed = { edited: {}, wrong: 0 }; bar("Enregistré.", "good"); });
 
-  /* ---------- 3. the display: the lines of a cut list, each app's own setting (8.7.0), saved when left; the page hands
-     it to ds (ds.lists.rows), which cuts every list with it, « Dernières envoyées » below too ---------- */
   ds.fields(document.getElementById("display"), [
     { group: "Listes", key: "list-rows", label: "Lignes par liste", help: "Avant «\u00a0Tout voir\u00a0». Une liste seule sur sa carte en montre le double.",
       value: ds.lists.rows || 5, default: 5, min: 3, max: 20, unit: ["ligne", "lignes"] }
   ], { prefix: "d-", onSave: function (key, value) { return wait(300).then(function () { ds.lists.rows = value; notify(); }); } });
 
-  /* ---------- 4. the notifications: the phone first, a line per kind with its level and its switch, a threshold under
-     a line, the last ones sent, and the test ---------- */
   var notify = function () { ds.notifications("#notify", {
     phone: { linked: true, text: "Relié à Pushover\u00a0: les notifications arrivent sur ton téléphone.", action: { href: "https://pushover.net", site: "Pushover", text: "appareils" } },
     kinds: [
       { key: "failing", name: "Synchro en panne", level: "urgent", on: true,
-        // Studio's long unit and its long line under the field (8.5.1: the line wraps on a phone)
         fields: [{ key: "failing-after", label: "Prévenir après", help: "Pour une même synchro.", value: 3, default: 3, min: 1, max: 12, unit: ["vérification ratée d’affilée", "vérifications ratées d’affilée"] }] },
       { key: "session", name: "Session expirée", level: "urgent", on: true, text: "Une connexion à refaire, dans Connexions." },
       { key: "disk", name: "Espace disque", level: "normal", on: true,
@@ -221,14 +191,12 @@ document.addEventListener("DOMContentLoaded", function () {
       { t: now - 2 * hour - 10 * min, title: "Nouvelle version en ligne", level: "discret" },
       { t: now - day - 3 * hour, title: "Espace disque\u00a0: 82 % utilisés", level: "normal" },
       { t: now - 7 * day, title: "Rappel\u00a0: une échéance dans 7 jours", level: "normal" },
-      // more than the last five: « Tout voir, 7 envoyées → » opens them all (8.6.0)
       { t: now - 9 * day, title: "Session expirée\u00a0: Google", level: "urgent" },
       { t: now - 12 * day, title: "Nouvelle version en ligne", level: "discret" },
       { t: now - 15 * day, title: "Notion ne répond pas\u00a0: 3 échecs d’affilée", level: "urgent" }]
   }, { onToggle: function () { return wait(400); }, onSave: function () { return wait(400); }, onTest: function () { return wait(800); } }); };
   notify();
 
-  /* ---------- 5. the connections: each link says where it goes ---------- */
   ds.conns("#conns", [
     { name: "Google", tone: "good", details: ["Agenda et tâches lus il y a 4 min · l’accès expire " + ds.date(new Date(now + 8 * day), "relative")],
       action: { href: "#", text: "Renouveler l’accès" } },
@@ -239,10 +207,8 @@ document.addEventListener("DOMContentLoaded", function () {
     { name: "Render", tone: "good", details: ["Les clés de Notion et de Pushover sont reliées, jamais montrées ici"],
       action: { href: "https://dashboard.render.com", site: "Render", text: "variables" } }
   ]);
-  // one more, built alone (ds.conn), as a page that adds a row
   document.getElementById("conns").append(ds.conn({ name: "Bluesky", details: ["Pas encore relié"], action: { href: "#", text: "Relier le compte" } }));
 
-  /* ---------- 6. the account: « Se déconnecter », in red, last ---------- */
   document.getElementById("session").textContent = "Session ouverte " + ds.when(now - 6 * day - 5 * hour, "long") + " sur cet appareil. Ferme-la sur un ordinateur qui n’est pas le tien.";
 });
 </script>

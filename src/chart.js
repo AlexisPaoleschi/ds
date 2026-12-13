@@ -1,60 +1,11 @@
-/* Charts, taken from Studio's analysis. Each one draws into holder (its content replaced) and returns its element; with
-   holder null it only returns it, for a page that builds its own tree. The colour of a series is a token, given as its
-   name (color: "--c-bleu") and set as --n on the chart; the lines, labels and grounds come from the theme.
-   ds.chart.line(holder, points, {color, formatDay, format, tall, area, ref, floor, marks, hover, now, nowLabel}): a curve, its highest and lowest
-     values on its right, its first and last days under it. points: [{x: "2026-11-09", v: 1240}]; formatDay(x) and format(v)
-     write them (a short date and a figure by default). A point may hold its time of day (8.17.0, a share's price every
-     15 minutes: x "2026-11-05T09:00+01:00"): its day under the curve, its day and time under the pointer (« 5 nov. à
-     9h00 »). Tall, a chart of its own (a share's price): taller, its middle
-     day under it too; area fills its ground; ref: {v, label} a dashed level with its name (a cost price); floor: the
-     lowest value the scale goes down to (0 for a balance), the level then at its true height above it; marks:
-     [{x, label}] a dot on each day given (purchases), its label on hover; hover: the day and value under the pointer or
-     the finger, with a cursor; now: the day that is today, when the curve goes on with what is foreseen: from it the
-     curve is dashed and its ground paler, a thin rule stands on it, nowLabel over it (« aujourd’hui »).
-   ds.chart.lines(holder, series, {format, short, keys, onToggle, summary}) (8.2.0, Bank's balances): several curves
-     over the same days on one scale fitted to them (its round steps written on the left, the months under it), each
-     curve's last value on its right in its colour, the pointer or the finger showing the day and each value. series:
-     [{key, label, color, points: [{x: "2026-11-09", v}], area}], the days the same in each. Under it, a legend that
-     switches: keys ([{key, label, color, value, on}], by default one per series with its last value), each a button
-     that calls onToggle(key) (the page draws the chart again with what it keeps); a key off is greyed and struck.
-     format(v) writes a full value (the legend, the bubble), short(v) a value where room is tight (the scale, the ends).
-     The points may be days, weeks or months (8.11.0): each month is marked where its first point is, every month up to
-     seven, one in two up to two years, beyond that each year at its first point (« 2024 »), one in two beyond ten.
-     formatDay(x) writes a point's date in the bubble (a day by default).
-   ds.chart.bars(holder, rows, {color, average, unit, short, value, onPick, top}): bars on a round scale (0, 500, 1 000…),
-     the figure on each bar, a dashed line at the average, its value at the line's end (8.27.0: « moy. 2,9k€ »). top (8.1.0): a value the scale must reach, to share one scale
-     between charts shown side by side (Studio's two Patreon accounts: give each the larger of their tallest bars). rows: [{key, label, value, parts: [{value, color}], live,
-     title}]: parts stack their colours in the bar; live hatches a period still running; a "2026-11" key is named by its
-     month. onPick(key) makes the bars buttons, value the one lit.
-     Paired, with pairs: [{key, label, color}] (Bank's money in and out), each row carries one value per series under its
-     key ({key: "2026-11", income: 3200, spending: 2104}): a bar per series side by side, their figures stacked over
-     them on hover or when chosen, and a legend that adds each series up, written by format(v) (the figure and unit by
-     default).
-   ds.chart.heat(holder, counts, {color, to, from, weeks, steps, tip, below, legend, note}): a year of days, one square
-     per day, a column per week, Monday on top, pale on a day with nothing, coloured from steps[0] (1), full from
-     steps[1] (2); the days before from fade, those after to (today) are left out; below(weekStart) writes a figure
-     under a week (what it gained), or {text, title} to say more on hover. counts: {"2026-11-09": 2}. In a card narrower than a year (740px, a phone) it
-     scrolls sideways, opened on its last weeks.
-   ds.chart.spark(holder, values, {color, top, tip}): small bars side by side, as tall as their value against top
-     (a story's views against the best story shown).
-   ds.chart.split(holder, parts, {format}): one bar split by share, then its legend. parts: [{label, value, color}].
-   ds.chart.donut(holder, rows, {format, value, onPick, center}): a ring split by share, the total in its hole, and its
-     legend beside it (under it on a phone), a row per slice: its colour, its name, its share, its amount. rows: [{key,
-     label, value, color, note, tone}] (nothing at or under 0 is drawn; note: a word under the name, in red with tone
-     "bad", in green with "good"); center: the word under the total (« dépensés »), or
-     {value, label}; onPick(key) makes the slices and the rows buttons: a tap chooses one, which the hole then says,
-     another tap lets it go (onPick(null)); value: the one chosen to start with; the slices are one stop of the keyboard, the arrows go round them;
-     open(key, holder): what the chosen one opens, right under its row of the legend (holder, empty, for the page to
-     fill, then or later), gone when it is let go or another is chosen.
-   Each chart but the split (whose legend says it all in words) also tells a screen reader what it shows, in a sentence
-   of its figures (its highest and lowest, its first and last, its total and shares), not shown on screen; summary
-   (words, or a function given those words) says it otherwise. */
+/* A series' colour is a token's name, set as --n on the chart, so that the theme gives everything else. Each chart but
+   the split, whose legend says it all, tells a screen reader its figures in a sentence. */
 (function () {
   "use strict";
   var SVG = "http://www.w3.org/2000/svg";
   var _ = window.ds._, day = window.ds.day, english = _.english, el = _.el, tone = _.tone;
   var at = day.at, addDays = day.add, weekStart = day.weekStart, parisToday = day.today;
-  // a figure and its word, agreeing (« 1 barre », « 0 jour », « 0 days »): ds.count, from ds.js, which this file follows
+  // ds.count, from ds.js, which this file follows
   function count(n, one, many) { return window.ds.count(n, one, many); }
   var WORDS = _.table({
     fr: { none: "rien", one: "1", at: " à ", many: function (n) { return n + " et plus"; }, live: "en cours", avg: "moy.",
@@ -85,13 +36,11 @@
   function paint(e, color) { if (color) e.style.setProperty("--n", tone(color)); return e; }
   function put(holder, e) { holder = _.find(holder); if (holder) holder.replaceChildren.apply(holder, e ? [e] : []); return e; }
   function num(v) { return window.ds.number(v); }
-  // big figures made short where room is tight: 1 240 → 1,2k, 12 500 → 13k
   function short(v) {
     var a = Math.abs(v);
     if (a < 1000) return num(Math.round(v));
     return (a < 10000 ? window.ds.number(Math.round(v / 100) / 10, Math.round(v / 100) % 10 ? 1 : 0) : num(Math.round(v / 1000))) + "k";
   }
-  // what a screen reader hears of a chart: the sentence of its figures, or the page's own words (summary)
   function summed(e, text, o, role) {
     var said = typeof o.summary === "function" ? o.summary(text) : o.summary != null ? String(o.summary) : text;
     if (role) e.setAttribute("role", role);
@@ -100,22 +49,17 @@
   }
   function monthShort(m) { return _.intl("DateTimeFormat", english() ? "en-GB" : "fr-FR", { timeZone: "UTC", month: "short" }).format(at(m + "-15")).replace(".", ""); }
 
-  /* the curve: drawn in a 100 × 30 box stretched to the chart's width (100 × 60 when tall), its lines kept thin whatever
-     the stretch. Tall, it is a chart of its own: its middle day under it as well, its ground filled with area; ref draws
-     a dashed level with its name (a cost price), marks a dot on the days given (purchases), hover the day and value under
-     the pointer or the finger, with a cursor */
+  /* a box stretched to the chart's width, its lines kept thin whatever the stretch */
   function line(holder, points, o) {
     o = o || {};
     var pts = (points || []).filter(function (p) { return p && typeof p.v === "number"; });
     if (pts.length < 2) return put(holder, null);
-    // a point's day; one that holds its time of day (8.17.0) says its day under the curve, its day and time under the pointer
     var timed = function (x) { return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x); };
     var label = o.formatDay || function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x) || timed(x) ? window.ds.date(x, "day") : String(x); };
     var when = o.formatDay || function (x) { return timed(x) ? window.ds.date(x, "day") + words().at + window.ds.time(x) : label(x); };
     var value = o.format || num;
     var ref = o.ref && typeof o.ref.v === "number" ? o.ref : null;
     var vals = pts.map(function (p) { return p.v; }), all = ref ? vals.concat([ref.v]) : vals;
-    // the scale goes down to the floor when one is given, whatever the lowest value
     if (typeof o.floor === "number") all = all.concat([o.floor]);
     var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), span = hi - lo || 1;
     var H = o.tall ? 60 : 30, top = 2, bot = H - 2;
@@ -124,7 +68,6 @@
     var s = svg("svg", { viewBox: "0 0 100 " + H, preserveAspectRatio: "none", "aria-hidden": "true", "class": "chart-line-svg" });
     [top, bot].forEach(function (y) { s.append(svg("line", { x1: "0", x2: "100", y1: String(y), y2: String(y), "class": "chart-rule", "vector-effect": "non-scaling-stroke" })); });
     var coords = vals.map(function (v, i) { return X(i).toFixed(2) + "," + Y(v).toFixed(2); });
-    // today, when what follows it is foreseen: the last point on or before it
     var now = -1;
     if (o.now != null) { for (var n = 0; n < pts.length; n++) { if (String(pts[n].x) <= String(o.now)) now = n; } }
     var cut = now >= 0 && now < pts.length - 1 ? now : -1;
@@ -142,7 +85,6 @@
     summed(box, words().line({ from: label(first.x), to: label(last.x), first: value(first.v), last: value(last.v), hi: value(Math.max.apply(null, vals)), lo: value(Math.min.apply(null, vals)) }), o, "img");
     box.title = o.hover ? "" : value(first.v) + " (" + label(first.x) + ") → " + value(last.v) + " (" + label(last.x) + ")";
     plot.append(s);
-    // what lies over the curve, placed in shares of its box: the level's name, the dots, the cursor and its bubble
     function at(e, i, v) { e.style.left = X(i) + "%"; e.style.top = (Y(v) / H * 100) + "%"; return e; }
     if (ref && ref.label) {
       var name = el("span", "chart-ref-l", ref.label);
@@ -175,7 +117,6 @@
         at(dot, i, pts[i].v);
         tip.textContent = when(pts[i].x) + " · " + value(pts[i].v);
         cur.hidden = dot.hidden = tip.hidden = false;
-        // the bubble stays within the chart
         var w = tip.offsetWidth, x = X(i) / 100 * r.width;
         tip.style.left = Math.min(Math.max(x, w / 2), r.width - w / 2) + "px";
       };
@@ -193,10 +134,7 @@
     return put(holder, box);
   }
 
-  /* several curves on one scale fitted to them (8.2.0): round steps around their lowest and highest values, not from 0,
-     so that a balance's moves stay readable; drawn in a 1000 × 240 box stretched to the chart's width, the lines kept
-     thin. The scale's steps and the months are HTML over it, the last values in a column of their own on its right
-     (moved apart when two would touch, left out when there is no room near their curve) */
+  /* round steps around the lowest and highest values, not from 0, so that a balance's moves stay readable */
   function lines(holder, series, o) {
     o = o || {};
     var all = (series || []).filter(function (x) { return x && x.points && x.points.length > 1; });
@@ -242,14 +180,12 @@
       l.style.top = (Y(t) / H * 100) + "%";
       plot.append(l);
     });
-    // the months where their first point is (a day, a week's or a month's point: 8.11.0, they had to fall on a 1st), one
-    // in two beyond seven of them; beyond two years each year where its first point is, one in two beyond ten
+    // where a month's first point is: they had to fall on a 1st
     var firsts = [], years = [];
     days.forEach(function (d, i) {
       var m = String(d).slice(0, 7), before = i ? String(days[i - 1]).slice(0, 7) : null;
       if (before !== null && m !== before) firsts.push(i);
       else if (before === null && /-01$/.test(String(d))) firsts.push(i);
-      // a year where its first point is; the first point's own when it opens its January
       if (before !== null ? m.slice(0, 4) !== before.slice(0, 4) : m.slice(5, 7) === "01") years.push(i);
     });
     var spanMonths = (function () { var a = String(days[0]), b = String(days[n - 1]); return (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + +b.slice(5, 7) - +a.slice(5, 7); })();
@@ -257,14 +193,12 @@
         .map(function (i) { return [i, String(days[i]).slice(0, 4)]; })
       : firsts.filter(function (i, k) { return firsts.length <= 7 || k % 2 === 0; }).map(function (i) { return [i, monthShort(String(days[i]).slice(0, 7))]; });
     marks.forEach(function (mk) {
-      // a mark on the left edge is laid from it, the others are centred on their first point
       var m = el("span", X(mk[0]) / W < 0.04 ? "is-edge" : "", mk[1]);
       m.style.left = (X(mk[0]) / W * 100) + "%";
       months.append(m);
     });
-    // each curve's last value on its right, in its colour, beside its curve: the largest first, each at its curve's height
-    // or at most one label away, never on another and never out of the plot. One that finds no room is left out, the
-    // legend giving every value: eleven accounts packed under 10k€ ran down past the months onto the legend (8.3.1)
+    // never on another and never out of the plot: eleven accounts packed under 10k€ ran down past the months onto the
+    // legend; one without room is left out, the legend giving every value
     var GAP = 7, placed = [];
     all.map(function (x) { var v = x.points[n - 1].v; return { y: Y(v) / H * 100, v: v, text: tight(v), color: x.color }; })
       .sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); })
@@ -277,10 +211,9 @@
         if (free.length) placed.push({ y: free[0], text: e.text, color: e.color });
       });
     placed.forEach(function (e) { var v = paint(el("span", "chart-lines-end", e.text), e.color); v.style.top = e.y + "%"; ends.append(v); });
-    // the column as wide as its longest figure (8.12.1), the figures being in a font of even widths
+    // in a font of even widths
     var longest = placed.reduce(function (a, e) { return e.text.length > a.length ? e.text : a; }, "");
     if (longest) { var sizer = el("span", "chart-lines-ends-size", longest); sizer.setAttribute("aria-hidden", "true"); ends.append(sizer); }
-    // the pointer or the finger: the day, and each curve's value on it
     var cur = el("i", "chart-cursor"), tip = el("span", "chart-tip chart-lines-tip");
     cur.hidden = tip.hidden = true;
     plot.append(cur, tip);
@@ -293,7 +226,7 @@
       tip.replaceChildren(el("b", "", dayText(days[i])));
       all.forEach(function (x) { var line = paint(el("span", "", ""), x.color); line.append(el("i", "swatch"), x.label + " " + value(x.points[i].v)); tip.append(line); });
       cur.hidden = tip.hidden = false;
-      // beside the cursor, on the side with room, so that it never leaves the plot
+      // on the side with room, so that it never leaves the plot
       var tw = tip.offsetWidth, px = X(i) / W * r.width, gap = 8;
       tip.style.left = (px + gap + tw <= r.width ? px + gap : Math.max(0, px - gap - tw)) + "px";
     }
@@ -304,10 +237,8 @@
     summed(box, w.lines({ n: all.length, from: dayText(days[0]), to: dayText(days[n - 1]),
       lasts: all.map(function (x) { return x.label + " " + value(x.points[n - 1].v); }).join(", ") }), o, "img");
     box.append(el("div", "chart-lines-body", [plot, ends, months]), legend);
-    // laid out, a mark that would touch the one before it is left out (8.11.1: the year on the left edge ran into the
-    // next one on a phone, « 20192020 »), keeping an even step: one in two, three… from the first (8.11.2: leaving out
-    // only the touching ones gave « 2023 · 2025 2026 »). One that would pass the right edge is laid from it. Done again
-    // whenever the chart's width changes, and once it shows when it was drawn hidden, in a tab not open yet (8.12.0)
+    // a mark that would touch the one before is left out (« 20192020 » on a phone), keeping an even step (leaving out
+    // only the touching ones gave « 2023 · 2025 2026 »); done again when the width changes or a hidden chart shows
     function clear() {
       var marks = [].slice.call(months.children), edge = months.getBoundingClientRect().right;
       marks.forEach(function (m) { m.hidden = false; m.classList.remove("is-end"); });
@@ -333,7 +264,6 @@
     return put(holder, box);
   }
 
-  /* a round scale of four or five steps (500, 1 000, 2 000…), its top step above the tallest bar and the average */
   function scale(max) {
     var raw = Math.max(max, 1) / 4, p = Math.pow(10, Math.floor(Math.log10(raw)));
     var step = [1, 2, 2.5, 5, 10].map(function (m) { return m * p; }).filter(function (v) { return v >= raw; })[0];
@@ -341,8 +271,7 @@
     for (var t = 0; t <= top + 1e-6; t += step) ticks.push(t);
     return { top: top, ticks: ticks };
   }
-  /* months must never touch: up to a year every month is named, up to two one in three, beyond only each January's year.
-     The year goes with January, and with the first month unless a January follows right after it */
+  /* months must never touch */
   function monthLabel(key, i, n) {
     var mo = +key.slice(5, 7), yr = key.slice(0, 4);
     if (n > 24) return mo === 1 ? yr : "";
@@ -355,14 +284,12 @@
     if (!rows.length) return put(holder, null);
     var n = rows.length, fig = o.short || short, unit = o.unit || "", avg = typeof o.average === "number" ? o.average : null;
     var pairs = o.pairs && o.pairs.length ? o.pairs : null, say = o.format || function (v) { return fig(v) + unit; };
-    // paired, the scale is the tallest of every series
     function top(r) { return pairs ? Math.max.apply(null, pairs.map(function (q) { return r[q.key] || 0; })) : r.value || 0; }
     var sc = scale(Math.max.apply(null, rows.map(top).concat([avg || 0, +o.top || 0])));
     function pc(v) { return (Math.max(0, v) / sc.top * 100).toFixed(2) + "%"; }
     var box = paint(el("div", "chart-bars" + (n > 12 ? " is-dense" : "") + (pairs ? " is-pairs" : "")), o.color), axis = el("div", "chart-bars-axis"), grid = el("div", "chart-bars-grid"), cols = el("div", "chart-bars-cols");
     if (pairs) box.style.setProperty("--pairs", String(pairs.length));
     var labels = sc.ticks.map(function (v) { return v ? fig(v) + unit : "0"; });
-    // the scale's gutter is as wide as its longest figure, in the figures' own characters
     box.style.setProperty("--axc", String(Math.max.apply(null, labels.map(function (s) { return s.length; }))));
     box.style.setProperty("--cols", String(n));
     axis.setAttribute("aria-hidden", "true");
@@ -375,8 +302,6 @@
     });
     box.append(axis, grid);
     if (avg != null) {
-      // its value at the end of the line (8.27.0): « moy. » over the figure, in a gutter on the right as wide as the
-      // longer of the two, clear of the bars and their figures
       var a = el("div", "chart-bars-avg"), ai = el("i"), at = el("span"), aw = words().avg, av = say(avg);
       a.setAttribute("aria-hidden", "true");
       ai.style.bottom = pc(avg);
@@ -387,12 +312,10 @@
       box.style.setProperty("--avc", String(Math.max(aw.length, av.length)));
       box.append(a);
     }
-    // a column's bars side by side, one per series; their figures stacked over the tallest, in each series' colour
     function pair(area, r) {
       var high = 0, vs = el("span", "chart-bar-vs");
       pairs.forEach(function (q) {
         var v = r[q.key] || 0, fill = paint(el("span", "chart-bar-fill"), q.color), stack = el("span", "chart-bar-stack");
-        // a bar of nothing still shows as a line on the base
         fill.style.height = pc(Math.max(v, sc.top / 200));
         stack.append(el("i"));
         fill.append(stack);
@@ -409,7 +332,6 @@
       if (pairs) pair(area, r);
       else {
         var fill = el("span", "chart-bar-fill"), stack = el("span", "chart-bar-stack");
-        // a bar of nothing still shows as a line on the base
         fill.style.height = pc(Math.max(r.value || 0, sc.top / 200));
         var parts = r.parts && r.parts.length ? r.parts : [{ value: r.value || 0 }], whole = parts.reduce(function (s, p) { return s + (p.value > 0 ? p.value : 0); }, 0) || 1;
         parts.forEach(function (p) {
@@ -422,7 +344,7 @@
         fill.append(el("span", "chart-bar-v", fig(r.value || 0)), stack);
         area.append(fill);
       }
-      // a month's year is its own span: a phone leaves it out, where the names would touch
+      // a phone leaves the year out, where the names would touch
       var name = r.label != null ? [String(r.label), ""] : /^\d{4}-\d{2}$/.test(r.key || "") ? [].concat(monthLabel(r.key, i, n), "").slice(0, 2) : [String(r.key), ""];
       var lab = el("span", "chart-bar-l", name[0]);
       if (name[1]) lab.append(el("span", "chart-bar-yr", name[1]));
@@ -442,7 +364,6 @@
     });
     box.append(cols);
     if (pairs) {
-      // the series under the bars: a colour, a name, what they add up to
       var legend = el("div", "chart-bars-legend");
       pairs.forEach(function (q) {
         var s = el("span"), sum = rows.reduce(function (t, r) { return t + (r[q.key] || 0); }, 0);
@@ -451,7 +372,6 @@
       });
       box.append(legend);
     }
-    // in words, for a screen reader: the highest and the lowest, or what each series adds up to
     var named = rows.map(function (r) { return r.label != null ? String(r.label) : /^\d{4}-\d{2}$/.test(r.key || "") ? monthShort(r.key) + " " + r.key.slice(0, 4) : String(r.key); });
     var told;
     if (pairs) told = words().pairs({ n: n, from: named[0], to: named[n - 1], sums: pairs.map(function (q) { return q.label + " " + say(rows.reduce(function (t, r) { return t + (r[q.key] || 0); }, 0)); }).join(", ") });
@@ -470,7 +390,7 @@
     var w = words(), to = o.to || parisToday(), steps = o.steps || [1, 2], weeks = o.weeks || 53, from = o.from || null;
     var title = o.tip || function (key, n) { return window.ds.date(key, "day") + " · " + n; };
     var lastWeek = weekStart(to), blocks = Math.max(1, Math.ceil(weeks / 53)), box = paint(el("div", "chart-heat"), o.color), scroll = el("div", "chart-heat-scroll");
-    // always whole years of 53 weeks, so that the squares keep their size; a longer span stacks them, the latest first
+    // whole years of 53 weeks, so that the squares keep their size
     for (var b = 0; b < blocks; b++) {
       var year = el("div", "chart-heat-year"), dow = el("div", "chart-heat-dow"), main = el("div", "chart-heat-main");
       var mos = el("div", "chart-heat-months"), days = el("div", "chart-heat-days"), below = o.below ? el("div", "chart-heat-below") : null;
@@ -480,10 +400,8 @@
       if (below) dow.append(el("span"));
       for (var k = 52; k >= 0; k--) {
         var ws = addDays(lastWeek, -7 * (k + 53 * b)), lab = "";
-        // a month is named over the week that holds its first day
         for (var j = 0; j < 7; j++) { var dj = addDays(ws, j); if (dj.slice(8) === "01") lab = monthShort(dj.slice(0, 7)) + (dj.slice(5, 7) === "01" ? " " + dj.slice(2, 4) : ""); }
         mos.append(el("span", "", lab));
-        // what the week brought: a figure, or {text, title} for a word on hover
         if (below) {
           var g = from && addDays(ws, 6) < from ? null : o.below(ws), gs = el("span", "", g == null ? "" : String(g && typeof g === "object" ? g.text : g));
           if (g && typeof g === "object" && g.title) gs.title = g.title;
@@ -506,7 +424,6 @@
     ["", "is-1", "is-2"].forEach(function (cls, i) { var s = el("span"), k = el("i", "heat-day " + cls); s.append(k, lg[i]); legend.append(s); });
     if (o.note) legend.append(el("span", "chart-heat-note", o.note));
     box.append(scroll, legend);
-    // in words, for a screen reader: the days that had something, and the busiest
     var first = addDays(lastWeek, -7 * (53 * blocks - 1)), start = from && from > first ? from : first, seen = 0, many = 0, best = null;
     Object.keys(counts).forEach(function (k) {
       var c = counts[k] || 0;
@@ -516,7 +433,6 @@
       if (!best || c > counts[best] || (c === counts[best] && k > best)) best = k;
     });
     summed(box, w.heat({ from: window.ds.date(start), to: window.ds.date(to), days: seen, one: steps[0], many: many, two: steps[1], best: best ? window.ds.date(best) : "", bestN: best ? num(counts[best]) : "" }), o, "img");
-    // opened on the latest weeks when the year is wider than the screen
     requestAnimationFrame(function () { scroll.scrollLeft = scroll.scrollWidth; });
     return put(holder, box);
   }
@@ -530,7 +446,7 @@
     else box.setAttribute("aria-hidden", "true");
     values.forEach(function (v) {
       var b = el("i");
-      // the smallest still shows
+      // so that the smallest still shows
       b.style.height = Math.max(8, Math.round(v / top * 100)) + "%";
       b.title = o.tip ? o.tip(v) : num(v);
       box.append(b);
@@ -556,8 +472,6 @@
     return put(holder, box);
   }
 
-  /* the donut, taken from Bank's spending: a ring drawn in a 200 × 200 box from the top, clockwise, a hair of room between
-     its slices; a figure in its hole, the legend beside it */
   function donut(holder, rows, o) {
     o = o || {};
     var format = o.format || num, all = (rows || []).filter(function (x) { return x && x.value > 0; });
@@ -572,7 +486,7 @@
     function pt(a, rad) { return (100 + rad * Math.cos(a)).toFixed(2) + " " + (100 + rad * Math.sin(a)).toFixed(2); }
     all.forEach(function (x, i) {
       var sweep = x.value / total * Math.PI * 2, a0 = angle + gap / 2, a1 = all.length > 1 ? angle + sweep - gap / 2 : angle + Math.PI * 2 - 0.0001;
-      // the smallest share still shows as a sliver
+      // so that the smallest share still shows
       if (a1 - a0 < 0.004) a1 = a0 + 0.004;
       var arc = a1 - a0 > Math.PI ? 1 : 0, half = angle + sweep / 2, pct = Math.round(x.value / total * 100);
       angle += sweep;
@@ -580,7 +494,6 @@
       told.push(said);
       var path = paint(svg("path", { "class": "chart-donut-slice",
         d: "M " + pt(a0, R) + " A " + R + " " + R + " 0 " + arc + " 1 " + pt(a1, R) + " L " + pt(a1, r) + " A " + r + " " + r + " 0 " + arc + " 0 " + pt(a0, r) + " Z" }), x.color);
-      // chosen or under the pointer, a slice moves out a little along its middle
       path.style.setProperty("--dx", (Math.cos(half) * 5).toFixed(2));
       path.style.setProperty("--dy", (Math.sin(half) * 5).toFixed(2));
       var tip = svg("title");
@@ -589,7 +502,6 @@
       s.append(path);
       slices.push(path);
       var li = el("li"), row = el(o.onPick ? "button" : "div", "chart-donut-row");
-      // a row may say a word under its name (note), in a colour (tone: bad, good): what rose against the usual
       var name = el("span", "chart-donut-l", x.label);
       if (x.note) name.append(el("small", "chart-donut-n" + (x.tone ? " is-" + x.tone : ""), x.note));
       row.append(paint(el("i", "chart-key"), x.color), name, el("em", "", pct + "%"), el("b", "", format(x.value)));
@@ -600,7 +512,6 @@
       path.setAttribute("role", "button");
       path.setAttribute("aria-label", said);
       path.addEventListener("click", function () { choose(i, true); });
-      // the slices are one stop of the keyboard: the arrows go round the ring, Enter or Space takes one
       path.addEventListener("keydown", function (e) {
         var n = slices.length, to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
         if (to != null) { e.preventDefault(); rove((to + n) % n, true); }
@@ -619,7 +530,6 @@
       slices.forEach(function (p, k) { p.setAttribute("tabindex", k === i ? "0" : "-1"); });
       if (focus) slices[i].focus();
     }
-    // what the chosen one opens, under its row
     var opened = null;
     function openUnder(at) {
       if (opened) { opened.remove(); opened = null; }
@@ -630,7 +540,6 @@
       items[at].parentNode.after(opened);
       o.open(keys[at], holder);
     }
-    // a tap chooses a slice, another tap on it lets it go; the hole says the chosen one, else the total
     function choose(i, user) {
       var k = i == null ? null : keys[i];
       if (user) on = on === k ? null : k;
@@ -646,7 +555,6 @@
     }
     mid.setAttribute("aria-live", "polite");
     mid.append(big, word);
-    // in words, for a screen reader: the total and each share
     summed(box, words().donut({ total: format(total), n: all.length, parts: all.map(function (x) { return x.label + " " + Math.round(x.value / total * 100) + " % (" + format(x.value) + ")"; }).join(", ") }), o, "group");
     ring.append(s, mid);
     box.append(ring, legend);

@@ -1,33 +1,6 @@
-/* A settings page's pieces, in ds.js for every app (4.25.0; Studio's and Bank's settings wrote them by hand, then
-   ds-tools.js had them): a switch that saves, a connection's row, number fields by group, the notifications' list
-   (8.5.0). Their look is src/settings.css, on a page whose body is .settings; ds.jobs (the syncs, their journal and their
-   settings) stays in ds-tools.js. */
 (function () {
   "use strict";
   var _ = window.ds._;
-  /* A settings page's pieces, built (Studio's and Bank's settings wrote them by hand):
-     ds.switch({label, on, help, text}, save): a switch (label.switch) that saves at once: save(on) gives back a promise; the
-     switch waits disabled, and goes back with a red bubble if saving failed. text: the words beside it (its label without);
-     false: none, the label then only heard (8.0.0, a switch at the end of a line that already says its name).
-     ds.conn({name, tone, details, action}) and ds.conns(holder, rows): a connection's row (.conn): its dot (tone "good" or
-     "bad"), its name, its details (a text, or {text, tone}), its action: a node, a link {href, text, site}, a button
-     {text, run}, or a list of them. A link says where it goes (8.5.0): another site opens in a new tab and ends in « ↗ »,
-     and with site it reads « Render · variables ↗ » (the site, then the page); the app's own page ends in « → »
-     (« Renouveler l’accès → »). A button runs run(), which gives back a promise: it waits busy, and a red bubble says why
-     when it failed. ds.conn.html for a page that writes strings: name and details as HTML, action as HTML or as the
-     same links and lists (written with their arrows).
-     ds.fields(holder, groups, {onChange, onSave, prefix}): number fields by group, [{group, key, label, help, value,
-     default, min, max, unit}]: changed (is-changed) or out of bounds (aria-invalid) as typed; onChange({edited, wrong})
-     after each key; gives back {edited(), wrong(), saved()}: saved() once what was typed is saved, the fields' new value.
-     unit: a word written as given (« min », « % »), or [one, many] (["jour", "jours"]), which agrees with its figure.
-     The line under a field writes its figures as ds.number does, the thousands apart (« 100 000 »), and the unit after
-     the default and after the bounds (8.5.0): « Par défaut 1 000 fiches, entre 100 et 100 000 fiches. », « au moins 5 min »
-     with min alone, « au plus 60 min » with max alone. onSave(key, value, field) (8.5.0): each field saves itself when
-     left changed and within its bounds, as a switch does; it gives back a promise, « Enregistré » in a bubble, or the
-     figure back and a red bubble when it failed. prefix: its fields' ids start with it (« f- » by default), for two lists
-     of fields on one page (a sync's settings, a notification's threshold).
-     ds.notifications(holder, {phone, kinds, sent, columns, title}, {onToggle, onSave, onTest}) (8.5.0): the list of a
-     settings card « Notifications », the same in every app: see below. */
   var WORDS = _.table({
     fr: { def: "Par défaut ", between: ", entre ", and: " et ", least: ", au moins ", most: ", au plus ", saved: "Enregistré.",
           phone: "Téléphone", linked: "Relié", unlinked: "Pas relié", kinds: "Ce qui part", sent: "Dernières envoyées",
@@ -52,7 +25,6 @@
     });
     return h("label", { class: "switch", title: sw.help || null }, [input, sw.text === false ? null : sw.text || sw.label]);
   }
-  // a link's words: « Site · page ↗ » to another site, « Verbe … → » inside the app
   function linkText(a) {
     var ext = /^https?:/.test(a.href || "");
     return (a.site ? a.site + (a.text ? " · " + a.text : "") : a.text || "") + (ext || a.site ? " ↗" : " →");
@@ -105,12 +77,8 @@
     (list || []).forEach(function (f) { (groups[f.group || ""] = groups[f.group || ""] || []).push(f); });
     function wrong() { return holder ? holder.querySelectorAll('input[aria-invalid="true"]').length : inputs.filter(function (i) { return i.getAttribute("aria-invalid") === "true"; }).length; }
     function tell() { if (o.onChange) o.onChange({ edited: Object.assign({}, edited), wrong: wrong() }); }
-    // the unit for a figure: [one, many] by ds.plural (« 1 jour », « 30 jours »), a single word as the page wrote it
     function unitOf(f, n) { return Array.isArray(f.unit) ? window.ds.plural(n, f.unit[0], f.unit[1]) : f.unit; }
-    // a figure of the line under the field, as ds.number writes it (« 100 000 », « 24,6 »), its unit after it
     function said(f, n) { return window.ds.number(n, { min: 0, max: f.decimals || 0 }) + (f.unit ? " " + unitOf(f, n) : ""); }
-    /* a figure with decimals (8.26.0, f.decimals: as many at most, « 24,6 % » with 1): typed with a comma or a point,
-       the spaces between thousands left out, shown with the page's mark (a comma in French); without, digits alone */
     function plain(v) { return String(v).replace(/[\s\u00a0\u202f]/g, ""); }
     function read(v) { return +plain(v).replace(",", "."); }
     function shown(f, n) { return f.decimals && n != null && !_.english() ? String(n).replace(".", ",") : n; }
@@ -122,8 +90,8 @@
     }
     var out = Object.keys(groups).map(function (g) {
       return h("div", { class: "group" }, [g ? h("h3", { text: g }) : null].concat(groups[g].map(function (f) {
-        // a text field of digits (8.23.0): type="number" let « 1e3 » through, gave an empty value for letters in Firefox
-        // (nothing said, nothing saved) and changed under the mouse wheel; its min and max stay for the line under it
+        // digits in a text field (8.23.0): type="number" let « 1e3 » through, gave an empty value for letters in
+        // Firefox and changed under the mouse wheel
         var id = prefix + f.key, input = h("input", { id: id, type: "text", inputmode: f.decimals ? "decimal" : "numeric", autocomplete: "off", min: f.min, max: f.max, value: shown(f, f.value) });
         var unit = f.unit ? h("span", { class: "unit", text: unitOf(f, f.value) }) : null;
         inputs.push(input);
@@ -135,11 +103,9 @@
           var no = bad(v);
           if (no) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
           input.classList.toggle("is-changed", f.key in edited && !no);
-          // the word beside the field follows the figure typed (the value kept while the field is empty)
           if (unit) unit.textContent = unitOf(f, v !== "" && !isNaN(read(v)) ? read(v) : f.value);
           tell();
         });
-        // saved by itself when left changed and within its bounds (8.5.0): « Enregistré », or the figure back
         if (o.onSave) input.addEventListener("change", function () {
           var v = input.value.trim();
           if (v === "" || bad(v) || read(v) === f.value) return;
@@ -163,7 +129,6 @@
     tell();
     return {
       edited: function () { return Object.assign({}, edited); }, wrong: wrong,
-      // what was typed is saved: it becomes the fields' value, nothing is changed any more
       saved: function () {
         inputs.forEach(function (i) { var f = i._dsField; if (f.key in edited) f.value = read(edited[f.key]); i.classList.remove("is-changed"); });
         edited = {};
@@ -172,30 +137,6 @@
     };
   }
 
-  /* ds.notifications(holder, data, opts) (8.5.0): the list of a settings card « Notifications », the same in Bank, Studio
-     and Selecta. data:
-       phone: {linked, text, action}: its first line, as a connection's row: « Téléphone », its dot, whether it is linked
-         (Pushover) or what is missing and where to put it (text: the app's words, never a key), and a link (as ds.conn's
-         action: {href, site, text}); null: no such line.
-       kinds: [{key, name, level, on, text, fields}]: one line per kind of notification: its name, its level in a word
-         (level "urgent", "normal" or "discret", or Pushover's priority: 1 and 2 urgent, 0 normal, −1 and −2 discret), its
-         switch, a short line under its name (text), and number fields under it (fields, as ds.fields': a threshold, a
-         delay), each saved when left.
-       columns: [{key, label, test}]: the variant with a column of switches per way (Selecta: « Téléphone » and « Mail »):
-         a kind's on is then {phone: true, mail: false}, a way it never takes null (« — »); each column may have its own
-         test button (test: its words). Its switches start the row, before the name, their columns' names above them
-         (8.6.0), and the list takes its card's whole width, as with one switch.
-       sent: [{t, title, level, way}]: « Dernières envoyées », the latest first: when in words (ds.ago(t, "long"): « il y a
-         3 min », « le 30 novembre à 6h05 »), what it said, its level; way: the column it went by. The last five show, or
-         the app's lines (ds.lists.rows, 8.7.0), six when there are six (ds.cut: never one alone behind the link; last:
-         another count); « Tout voir, 20 envoyées → » under them opens them all in a list sheet (ds.listSheet), the test
-         staying last (8.6.0).
-       title: the kinds' heading (« Ce qui part » by default; Selecta's « Ce qui me prévient »).
-     opts: onToggle(kind, on, way) when a switch moves (a promise: the switch goes back with a red bubble when it fails),
-     onSave(field, value, kind) when a field is left changed, onTest(way) for « Envoyer une notification de test » (the
-     button waits busy; a green bubble says it was sent, its words when the promise gives some, a red one why it failed;
-     no test while the phone is not linked). Called again on the same holder, it draws the list anew. Gives back the
-     list's element (.notify), also without a holder. */
   function levelOf(l) {
     if (typeof l === "number") return l >= 1 ? "urgent" : l <= -1 ? "quiet" : "normal";
     l = String(l || "normal").toLowerCase();
@@ -203,7 +144,6 @@
   }
   var LEVEL_TONE = { urgent: " is-bad", normal: "", quiet: " is-faint" };
   function levelTag(l) { var k = levelOf(l); return window.ds.h("span", { class: "tag notify-level" + LEVEL_TONE[k], text: words().levels[k] }); }
-  // the sheet of every notification sent, made the first time it opens, the same for every list
   var sentSheetMade = null;
   function sentSheet() { return sentSheetMade || (sentSheetMade = window.ds.listSheet()); }
   function notifications(holder, data, o) {
@@ -215,7 +155,6 @@
     function testButton(way, text) {
       var b = h("button", { class: "btn is-act", type: "button", "data-notify": "test", text: text });
       if (way != null) b.setAttribute("data-way", way);
-      // the phone's test waits for the phone to be linked
       if (!linked && (way == null || way === "phone")) b.disabled = true;
       b.addEventListener("click", function () {
         if (!o.onTest) return;
@@ -229,13 +168,11 @@
     var out = h("div", { class: "notify" + (cols ? " is-cols" : "") });
     if (data.phone) out.append(conn({ name: data.phone.name || w.phone, tone: linked ? "good" : "bad",
       details: [data.phone.text || (linked ? w.linked : w.unlinked)], action: data.phone.action }));
-    // the kinds: the heading, with the columns' names on its line
     var head = h("div", { class: "notify-head" }, [h("h3", { class: "notify-title", text: data.title || w.kinds })].concat(cols ? cols.map(function (c) {
       return h("span", { class: "notify-col", text: c.label });
     }) : []));
     var kinds = (data.kinds || []).map(function (k) {
       var li = h("li", { class: "notify-kind" });
-      // a kind is greyed while it goes nowhere
       function ons() { return cols ? cols.map(function (c) { return k.on && k.on[c.key]; }) : [k.on]; }
       function paint() { li.classList.toggle("is-off", !ons().some(Boolean)); }
       function cell(way, on, label) {
@@ -254,8 +191,8 @@
         box = h("div", { class: "notify-fields" });
         fields(box, k.fields, { prefix: "notify-" + k.key + "-", onSave: function (key, value, f) { return o.onSave ? o.onSave(key, value, k.key, f) : null; } });
       }
-      // the switches first, before the name (as a sync's lines); with columns too, under their names (8.6.0: the columns
-      // stood at the end of the row, far from the name on a wide card)
+      // the switches before the name, as a sync's lines: at the end of the row, they stood far from it on a wide card
+      // (8.6.0)
       cells.concat([name]).forEach(function (x) { li.append(x); });
       if (k.text) li.append(h("span", { class: "notify-text", text: k.text }));
       if (box) li.append(box);
@@ -263,8 +200,6 @@
       return li;
     });
     out.append(head, h("ul", { class: "notify-kinds" }, kinds));
-    // the last ones sent, the latest first: the last five (the app's lines, 8.7.0), six when there are six, then all of
-    // them in a sheet (8.6.0)
     if (data.sent) {
       out.append(h("h3", { class: "notify-title", text: w.sent }));
       var byWay = {}, last = window.ds.cut(data.sent, data.last);

@@ -1,19 +1,3 @@
-/* The photo kit's behaviours (the audit of 23 November 2026, Selecta's galleries), in ds-photo.js.
-   ds.dropzone(zone, {input, button, onFiles, one}): the .dropzone takes files dropped on it (gold while they are dragged
-   over it, .is-over) or chosen with its <input type="file"> (input, opened by button); onFiles(files) with a list of
-   File, or the first one only (one). Gives back the zone.
-   ds.upload(files, {url, list, field, concurrent, total, retry, done, fail}): each file sent to url (POST, the form's
-   field, "file") through ds.api, concurrent at once (3), the others waiting their turn; one row each in list (a
-   ul.rows.is-cards: li.upload-row, its name, its bar, what happened, « Réessayer » if it failed, the row going 1.2 s
-   after it is done); total: {el, bar, label, words(done, all)} shows the batch's bar and « 3 sur 12 », hidden 2.5 s
-   after the last file. done(result, file) after each file sent; fail(error, file) gives back the words shown on its
-   row (else « Échec »). Gives back nothing: rows and bars say how it goes.
-   With part (a size in bytes, 7.1.0), a file too big for one request (Studio's Instagram export, hundreds of MB sent
-   from a phone) goes in pieces of that size, each POSTed as it is, the file's own bytes, to url followed by
-   ?part=N&last=0|1, the first piece with &name=…&size=… too. A piece that meets no answer (the network, the server
-   restarting) is sent again every 3 s for a minute; a server that answers 409 with {next} names the piece it awaits,
-   and the file goes on from there ({next: 0}: it does not know the file, which starts again). « Réessayer » goes on
-   from the piece that failed. url can also be a function(file) that gives each file its own address. */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._;
@@ -43,7 +27,7 @@
 
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
 
-  // the batch: each file sent and how much of it, so that the total bar follows them all
+  // each file and how much of it, so that the total bar follows them all
   var running = 0, waiting = [], batch = new Map(), batchTimer = null;
   function upload(files, o) {
     o = o || {};
@@ -97,7 +81,6 @@
         var b = batch.get(file);
         if (b) { b.loaded = loaded; b.total = size || 1; showTotal(); }
       }
-      // the file in pieces: from the piece the server awaits, each one tried again while no answer comes
       function pieces() {
         var size = file.size, count = Math.max(1, Math.ceil(size / o.part)), tries = 0, turns = 0;
         function piece(k) {

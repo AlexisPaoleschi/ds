@@ -1,17 +1,6 @@
-/* The hero: a photo across the page with its title over it, taken from alexispaoleschi.com's events (the event pages, the
-   events and the newsletter) and Selecta's gallery cover. <section class="hero"> holds <img class="hero-img"> (or a
-   <picture class="hero-img">, or the page's own background-image, or its photo given by the page itself:
-   style="--hero-photo: url(/path/from/the/root.jpg)", a path from the root since the design system's file reads it) and <div class="hero-in"> with .hero-t, .hero-sub (gold
-   capitals), .hero-meta (a date, a place) and .hero-acts (its buttons); a .back-link.on-photo may sit in its corner.
-   A veil from the overlay tokens keeps the white words readable on any photo; it is over a photo, so it reads the same
-   in both themes, each with its own title font.
-   Without a modifier it is the site's page hero (the events, the newsletter); .is-full fills the screen with an event
-   page's sizes, .is-band is a photo band between two sections, .is-short is low (Selecta's cover), .is-bottom puts the words at the bottom
-   left over a veil that darkens downwards (Selecta's), .is-parallax lets the photo drift slower than the page (CSS only;
-   still on a touch screen and for those who ask for less motion). */
-  /* the page's hero (the site's events and newsletter): 420px high, its title (the big title) over a gold line, its
-     subtitle under it; .is-full gives an event page's room. Each room is a --hero-* token, so that a page can set the one
-     it needs; the words are the text roles'. */
+/* A veil from the overlay tokens keeps the white words readable on any photo, the same in both themes. --hero-photo is
+   a path from the root, since the design system's file reads it. */
+  /* each room a --hero-* token, so that a page sets the one it needs */
   .hero { --hero-veil: var(--overlay-black-medium); --hero-h: 420px; --hero-pad: var(--s-80); --hero-pad-end: var(--hero-pad); --hero-side: var(--s-40);
     --hero-in-max: var(--read-l); --hero-in-pad: 0px;
     --hero-t-lh: var(--title-lh); --hero-t-gap: var(--s-32); --hero-rule: block; --hero-rule-gap: var(--s-24);
@@ -23,38 +12,28 @@
     background-color: var(--night-800); background-image: var(--hero-photo, none); background-position: center; background-size: cover; background-repeat: no-repeat; }
   .hero-img, .hero-img img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
   .hero-img img { position: static; }
-  /* a film as the hero's photo (5.21.0): <video class="hero-img" autoplay muted loop playsinline poster="…"> with its
-     <source media="(min-width: 769px) and (prefers-reduced-motion: no-preference)">, so that a phone and whoever asks for
-     less motion load nothing and keep the page's photo (--hero-photo) */
+  /* its source only from 769px and without reduced motion, so that a phone and whoever asks for less motion load
+     nothing */
   video.hero-img { pointer-events: none; }
-  /* the veil, over the photo and under the words */
   .hero::after { content: ""; position: absolute; inset: 0; background: var(--hero-veil); pointer-events: none; }
-  /* as wide as its words, up to --hero-in-max; a word longer than the screen stays whole, centred over the hero's edges */
+  /* a word longer than the screen stays whole, centred over the hero's edges */
   .hero-in { position: relative; z-index: var(--z-raise); display: flex; flex-direction: column; align-items: center; max-width: var(--hero-in-max);
     box-sizing: border-box; padding: var(--hero-in-pad); }
   .hero-in > * { margin: 0; }
   .hero-t { position: relative; margin-bottom: var(--hero-t-gap); padding-bottom: var(--hero-rule-gap); color: var(--white); overflow-wrap: break-word; text-shadow: var(--text-shadow-lg);
     font: var(--type-display-weight) var(--type-display-size)/var(--hero-t-lh) var(--type-display-font); letter-spacing: var(--type-display-ls); text-transform: var(--type-display-case); }
-  /* the gold line under the page's title, as under a section's */
   .hero-t::after { content: ""; display: var(--hero-rule); position: absolute; left: 50%; bottom: 0; width: 60px; height: 1px; background: var(--accent); transform: translateX(-50%); }
-  /* gold capitals */
   .hero-sub { margin-bottom: var(--hero-sub-gap); color: var(--accent); text-shadow: var(--text-shadow-lg);
     font: var(--type-subtitle-weight) var(--type-subtitle-size)/var(--lh-loose) var(--type-subtitle-font); letter-spacing: var(--type-subtitle-ls); text-transform: var(--type-subtitle-case); }
-  /* a date, a place */
   .hero-meta { margin-bottom: var(--hero-meta-gap); color: var(--white); text-shadow: var(--text-shadow-lg);
     font: var(--type-subtitle-weight) var(--type-subtitle-size)/var(--lh-loose) var(--type-subtitle-font); letter-spacing: var(--type-subtitle-ls); text-transform: var(--type-subtitle-case); }
   .hero-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-12); }
-  /* a hero's buttons are the site's large ones */
   .hero-acts .btn { min-height: var(--btn-l-h); padding: 0 var(--btn-l-px); }
-  /* the way back, in the hero's top left corner, clear of an iPhone's notch */
+  /* clear of an iPhone's notch */
   .hero > .back-link { position: absolute; z-index: var(--z-raise); top: max(var(--s-24), var(--safe-top)); left: max(var(--s-24), var(--safe-left)); }
-  /* in an app (every theme but Vitrine), the page's root already keeps clear of the notch (page.css): the way back takes
-     only its own room, else it sat a notch lower in a hero under the app's bar (the workshop tool on an iPhone: 59px
-     down a 220px hero) */
+  /* in an app the page's root already keeps clear of the notch (page.css): the way back sat a notch lower (59px down a
+     220px hero) */
   :root:not([data-theme="vitrine"]) .hero > .back-link { top: var(--s-24); }
-  /* a page's tools over a hero (.page-tools, heads.css, 8.28.0): in its top right corner, the way back's mirror, framed
-     as it is over a photo (white whatever the theme, a soft gold edge, over a blur), each square as high as the way
-     back, its icon the size of its arrow; Supprimer (.is-danger) keeps a red that reads on the white */
   .hero > .page-tools { position: absolute; z-index: var(--z-raise); top: max(var(--s-24), var(--safe-top)); right: max(var(--s-24), var(--safe-right)); }
   :root:not([data-theme="vitrine"]) .hero > .page-tools { top: var(--s-24); }
   .hero > .page-tools > .btn { --btn-icon-h: calc(var(--ico-sm) + 2 * var(--s-10) + 2px); color: var(--coal-900); background: var(--overlay-white-strong);
@@ -66,24 +45,17 @@
     .hero > .page-tools > .btn.is-danger:hover { background: var(--wine-600); border-color: var(--wine-600); }
   }
 
-  /* an event page: the screen’s height, its name, the place, the date, then its button */
   .hero.is-full { --hero-h: 100vh; --hero-pad: 0px; --hero-side: 0px; --hero-in-max: var(--read-xl); --hero-in-pad: var(--s-20);
     --hero-t-gap: var(--s-24); --hero-rule: none; --hero-rule-gap: 0px;
     --hero-sub-gap: var(--s-16); }
-  /* a photo band between two sections of a page (the site's event pages): 60% of the screen's height, its title, a few
-     words in gold under it */
   .hero.is-band { --hero-h: 60vh; --hero-pad: 0px; --hero-pad-end: 0px; --hero-side: 0px; --hero-in-max: var(--read-xl); --hero-in-pad: var(--s-20);
     --hero-t-gap: var(--s-24); --hero-rule: none; --hero-rule-gap: 0px;
     --hero-meta-gap: var(--s-40); }
-  /* a band's sentence: a few words in gold capitals, as a cover's place, its lines of one length */
   .hero.is-band .hero-meta { font: var(--type-subtitle-weight) var(--type-subtitle-size)/var(--lh-loose) var(--type-subtitle-font); letter-spacing: var(--type-subtitle-ls); text-transform: var(--type-subtitle-case); color: var(--accent); text-wrap: balance; }
-  /* a cover as tall as the screen (an event's page): its title and its place take the cover's roles, its date the
-     subtitle's spaced capitals, in white under the gold place, so that the three read as one block; its buttons keep the
-     site's size */
+  /* the date in white under the gold place, so that the three read as one block */
   .hero.is-full .hero-t { font: var(--type-cover-weight) var(--type-cover-size)/var(--hero-t-lh) var(--type-cover-font); letter-spacing: var(--type-cover-ls); text-transform: var(--type-cover-case); }
   .hero.is-full .hero-sub { font: var(--type-cover-line-weight) var(--type-cover-line-size)/var(--lh-loose) var(--type-cover-line-font); letter-spacing: var(--type-cover-line-ls); text-transform: var(--type-cover-line-case); }
   .hero.is-full .hero-meta { font: var(--type-subtitle-weight) var(--type-subtitle-size)/var(--lh-loose) var(--type-subtitle-font); letter-spacing: var(--type-subtitle-ls); text-transform: var(--type-subtitle-case); }
-  /* Selecta's gallery cover: low, its words close together */
   .hero.is-short { --hero-h: clamp(220px, 34vh, 320px); --hero-pad: var(--s-32); --hero-side: var(--s-32);
     --hero-t-lh: var(--lh-ui); --hero-t-gap: 0px; --hero-rule: none; --hero-rule-gap: 0px; --hero-meta-gap: 0px; }
   .hero.is-short .hero-in { gap: var(--s-12); }
@@ -92,8 +64,7 @@
   .hero.is-bottom .hero-meta { font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-ui) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .hero.is-bottom .hero-acts { justify-content: flex-start; margin-top: var(--s-12); }
 
-  /* parallax: the photo, taller than the hero, drifts down as the page goes up, so it seems further away; a background
-     image stays put instead, as on the site's event pages */
+  /* the photo drifts down as the page goes up, so that it seems further away */
   @keyframes hero-drift { from { transform: translateY(-10%); } to { transform: translateY(10%); } }
 @media (hover: hover) {
   .hero.is-parallax { background-attachment: fixed; }
@@ -111,7 +82,6 @@
   .hero { --hero-h: 300px; --hero-pad: var(--s-80); --hero-pad-end: var(--s-48); --hero-side: var(--s-16); }
   .hero.is-full { --hero-h: 100vh; --hero-pad: 0px; --hero-pad-end: 0px; --hero-side: 0px; }
   .hero.is-short { --hero-h: 220px; --hero-pad: var(--s-20); --hero-pad-end: var(--s-20); --hero-side: var(--s-16); }
-  /* the way back is lower on a phone (backlink.css): its tools follow */
   .hero > .page-tools > .btn { --btn-icon-h: calc(var(--ico-sm) + 2 * var(--s-8) + 2px); }
   .hero > .back-link { top: max(var(--s-16), var(--safe-top)); left: max(var(--s-16), var(--safe-left)); }
   :root:not([data-theme="vitrine"]) .hero > .back-link { top: var(--s-16); }

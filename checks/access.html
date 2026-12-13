@@ -1,8 +1,6 @@
 <!doctype html><html lang="fr" data-theme="atelier"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="../dist/ds.css"><link rel="stylesheet" href="../dist/ds-tools.css"><script src="../dist/ds.js" defer></script><script src="../dist/ds-icons.js" defer></script><script src="../dist/ds-tools.js" defer></script><script src="../dist/ds-photo.js" defer></script></head>
 <body>
-<!-- every window and menu of ds, reached with the keyboard alone; and the charts, the calendar and the syncs as a screen
-     reader hears them -->
 <button class="edgetab" data-drawer-toggle="kb-side" type="button" id="edgetab"><span class="edgetab-label">Filtres</span></button>
 <div class="side-layout" data-drawer="kb-side">
   <div class="scrim"></div>
@@ -26,7 +24,6 @@
   <h2 class="sheet-t" id="sheet-t">Magasins U</h2><p class="sheet-fig">−119,89€</p>
   <div class="sheet-acts"><button class="btn is-act" type="button" id="first-act">Renommer</button><button class="btn is-save" type="button">Enregistrer</button></div>
 </div></div>
-<!-- a search field over a table's first column, flush with its edge, in the box that scrolls (Studio's « Chercher un nom ») -->
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th style="padding-left:0"><span class="search-field"><input type="search" id="tblq" placeholder="Chercher un nom" aria-label="Chercher un nom"></span></th><th>Dernier shooting</th></tr></thead>
   <tbody><tr><td style="padding-left:0">Ksenia</td><td>12j</td></tr></tbody></table></div>
 <script>
@@ -53,7 +50,6 @@
     ds.chart.spark("#spark", [120, 900, 1400, 600], { tip: v => ds.number(v) + " vues" });
     ds.chart.donut("#donut", [{ key: "a", label: "Logement", value: 850 }, { key: "b", label: "Courses", value: 412.3 }], { format: v => ds.money(v) });
     ds.jobs("#jobs", [{ key: "kb-ok", label: "Banques", state: true }, { key: "kb-bad", label: "Notion", state: false }, { key: "kb-run", label: "Relais", state: "run", running: true }, { key: "kb-none", label: "Réseaux", state: null }]);
-    // a sync with its settings, and the notifications' list (8.5.0), used with the keyboard alone
     ds.jobs("#setjobs", [{ key: "kb-set", label: "Notion", state: true, run: () => { log.push("run"); return Promise.resolve(); },
       settings: [{ key: "every", label: "Passage toutes les", value: 5, default: 5, min: 1, max: 60, unit: "min" }],
       advanced: [{ key: "rows", label: "Fiches lues au plus", value: 1000, default: 1000, min: 100, max: 100000 }],

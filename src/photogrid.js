@@ -1,16 +1,3 @@
-/* ds.photogrid(grid, {sizes, size, key, slider, masonry}): the photo grid of src/photogrid.css, Selecta's masonry made
-   generic. Each child of grid is a tile holding an image (a link, a figure…); the tiles fall in columns of even height,
-   each one into the shortest column, as tall as its photo's shape: the <img>'s width and height, or its own size once
-   loaded (the grid lays itself out again then). It follows the grid's width, tiles added, removed or hidden, and a class
-   set on the grid (a filter); after any other change, layout() lays it out again.
-   sizes: the widths a column may have, in px ([140, 190, 240, 300]); size: the one to start with (190); key: the device
-   remembers the size chosen under it; slider: an <input type="range" class="zoom-slider"> that picks among the sizes,
-   from small to large, offering only those that change the grid (a phone has fewer); masonry: false for even rows,
-   each photo cut to a square-ish tile; layoutKey: the device remembers the layout chosen (grid or masonry) under it;
-   layouts: the element holding the layout's buttons ([data-layout="grid"] and [data-layout="masonry"], pressed for the
-   one shown), which switch it. The tiles slide to their new places when the size changes, unless the device
-   asks for less motion. Returns {el, size, columns, masonry, layout(), set({size, masonry})}; called again on the same
-   grid, it gives the same one. */
 (function () {
   "use strict";
   // loaded once: a page with both ds.js and ds-photo.js keeps the first, so that nothing is wired twice
@@ -45,15 +32,13 @@
     function gap() { return parseFloat(getComputedStyle(grid).columnGap) || 0; }
     function cols(px, w, s) { return Math.max(1, Math.floor((w + s) / (px + s))); }
     function tiles() { return [].filter.call(grid.children, function (t) { return !t.hidden && getComputedStyle(t).display !== "none"; }); }
-    // a tile's height for its width: the <img>'s width and height say it before it loads; a square until then without them
     function ratio(t) {
       var im = t.tagName === "IMG" ? t : t.querySelector("img"), w = 0, h = 0;
       if (im) { w = +im.getAttribute("width"); h = +im.getAttribute("height"); }
       if (!(w && h) && im && im.naturalWidth) { w = im.naturalWidth; h = im.naturalHeight; }
       return w && h ? h / w : 1;
     }
-    // the sizes the slider offers: one for each number of columns, the smallest of those that give it, so that every step
-    // changes the grid (a phone, with room for two columns at most, has two)
+    // one size per number of columns, so that every step changes the grid
     function stepsFor(w, s) {
       var out = [], last = 0;
       sizes.forEach(function (px, i) { var n = cols(px, w, s); if (n !== last) { out.push(i); last = n; } });
@@ -74,7 +59,7 @@
       if (!w) return g;
       lastW = w;
       steps = stepsFor(w, s);
-      // the size chosen shows as the step with its number of columns (300px on a phone is 190px's single column)
+      // 300px on a phone is 190px's single column
       var n = cols(sizes[want], w, s), j = 0;
       while (j < steps.length - 1 && cols(sizes[steps[j]], w, s) > n) j++;
       var px = sizes[steps[j]];
@@ -89,7 +74,7 @@
       tiles().forEach(function (t) {
         var k = 0;
         for (var c = 1; c < n; c++) if (bottoms[c] < bottoms[k]) k = c;
-        // whole pixels, the columns meeting exactly, so that no hairline shows between two photos
+        // whole pixels, so that no hairline shows between two photos
         var x = Math.round(k * (cw + s)), x2 = Math.round(k * (cw + s) + cw), h = Math.round((x2 - x) * ratio(t));
         t.style.left = x + "px";
         t.style.top = bottoms[k] + "px";
@@ -100,7 +85,6 @@
       grid.style.height = Math.max(0, Math.max.apply(null, bottoms) - s) + "px";
       return g;
     }
-    // the tiles near the screen slide from where they were to their new place (a FLIP, as Selecta's)
     function move(change) {
       if (reduced() || !grid.animate) { change(); return; }
       var vh = window.innerHeight, list = tiles().filter(function (t) { var r = t.getBoundingClientRect(); return r.bottom > -vh && r.top < 2 * vh; });
@@ -151,7 +135,6 @@
     }
     if (window.ResizeObserver) new ResizeObserver(function () { if (grid.clientWidth !== lastW) soon(); }).observe(grid);
     else window.addEventListener("resize", soon);
-    // a photo without its width and height takes its shape once loaded
     grid.addEventListener("load", function (e) {
       var im = e.target;
       if (im.tagName === "IMG" && !(im.getAttribute("width") && im.getAttribute("height"))) soon();

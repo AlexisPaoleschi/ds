@@ -1,7 +1,4 @@
-// dist/ds-rules.json: what the apps' design system tests read instead of a copy of their own (9.0.0): the screen
-// widths and the tokens a page may set (src/rules.json), and, read from the stylesheets, every token, text role, class
-// and animation of the design system.
-// usage: node scripts/rules.js <version> (scripts/build.sh runs it)
+// what the apps' design system tests read instead of a copy of their own (9.0.0)
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), dist = f => fs.readFileSync(path.join(root, 'dist', f), 'utf8');
 const given = JSON.parse(fs.readFileSync(path.join(root, 'src/rules.json'), 'utf8'));

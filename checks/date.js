@@ -1,7 +1,3 @@
-// The date picker and the two new charts in a real browser: the quick periods, each unit, two dates in two taps, the
-// steps, the keys, the English words; the donut's slices, legend and choice; the paired bars' marks; the calendar's month
-// jump, now the date picker.
-// usage: node checks/date.js (Playwright installed); it serves the repository itself on a free port
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
@@ -28,7 +24,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const cell = text => p.locator(pop + ' .dp-grid button', { hasText: new RegExp('^' + text + '$') });
   const tab = text => p.locator(pop + ' .dp-tabs button', { hasText: text });
 
-  // shut at first; the title opens it on this month, its quick period lit, the focus on the month
   const s0 = await p.evaluate(() => { const t = document.getElementById('title'), box = document.getElementById('pop');
     return [box.hidden, t.getAttribute('aria-expanded'), t.getAttribute('aria-haspopup'), t.getAttribute('aria-controls') === box.id, box.getAttribute('role'), box.className]; });
   await p.locator('#title').click();
@@ -43,7 +38,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     && same(open1.off, ['déc.']) && open1.today === 'nov.' && open1.year === '2026' && open1.next && open1.label === 'novembre 2026',
     'fermé au départ ; le titre l’ouvre sur ce mois, sa période rapide allumée, le curseur sur le mois ; après aujourd’hui, rien');
 
-  // a quick period: taken at once, the picker shut, the focus back on the title
   await p.locator(pop + ' .dp-quick button', { hasText: 'Le mois dernier' }).click();
   const q1 = await last(), s2 = await state();
   await p.locator('#title').click();
@@ -58,7 +52,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     && same(q3, { from: null, to: null, mode: 'all', quick: 'Toutes les dates', label: 'Toutes les dates' }),
     'les périodes rapides : prises tout de suite, le choix fermé, le curseur rendu au titre ; un mois, trois mois (dits par leur nom), toutes les dates ' + JSON.stringify([q2, s3.on]));
 
-  // the months: the year steps by its arrows, written between them, a month is taken
   await p.locator('#title').click();
   const m0 = await state();
   await p.locator(pop + ' [data-dp="prev"]').click();
@@ -71,7 +64,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     && same(m3, { from: '2019-03-01', to: '2019-03-31', mode: 'month', quick: null, label: 'mars 2019' }),
     'les mois : toutes les dates ouvrent sur ceux de cette année ; l’année écrite entre les flèches, qui en changent, un mois est pris');
 
-  // the days: a month of days from Monday, today ringed, nothing after it; a day is taken
   await p.evaluate(() => dp.set({ from: '2026-11-01', to: '2026-11-30' }));
   await p.locator('#title').click();
   await tab('Jour').click();
@@ -85,7 +77,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     && same(d1, { from: '2026-11-05', to: '2026-11-05', mode: 'day', quick: null, label: 'jeudi 5 novembre 2026' }),
     'les jours : le mois depuis le lundi, aujourd’hui cerclé, rien après lui ; un jour est pris ' + JSON.stringify(d0));
 
-  // the years: those between min and max, a year taken
   await p.locator('#title').click();
   const y0 = await state();
   await tab('Année').click();
@@ -96,8 +87,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(y0.tab === 'Jour' && same(y0.on, ['5']) && y0.focus === '2026-11-05' && y1.years === '2017 2018 2019 2020 2021 2022 2023 2024 2025 2026' && y1.head === '2017 – 2026' && same(y1.arrows, [true, true])
     && same(y2, { from: '2024-01-01', to: '2024-12-31', mode: 'year', quick: null, label: '2024' }), 'les années : de 2017 à aujourd’hui, une année est prise');
 
-  // the head's title zooms out: from a month of days to the twelve months of its year, then to the years; a year and a
-  // month taken there zoom back in, and a day three years back is four taps away; Escape zooms back in before closing
   await p.evaluate(() => dp.set({ from: '2026-11-05', to: '2026-11-05' }));
   await p.locator('#title').click();
   const z = async () => p.evaluate(() => { const box = document.getElementById('pop'), t = box.querySelector('.dp-title');
@@ -131,7 +120,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     && !z6.hidden && z6.head === 'mars 2023' && /is-days/.test(z6.grid) && z7.hidden,
     'le titre recule : du mois aux douze mois de l’année, puis aux années ; une année et un mois y ramènent, un jour de 2023 en quatre touches ; Échap revient aux jours avant de fermer ' + JSON.stringify([z5, z6.head]));
 
-  // the months' head zooms out to the years too; one year offered has nothing wider
   await p.evaluate(() => dp.set({ from: '2026-11-01', to: '2026-11-30' }));
   await p.locator('#title').click();
   await p.locator(pop + ' .dp-title').click();
@@ -145,7 +133,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(zm.head === '2017 – 2026' && zm.tab === 'Mois' && zm2.head === '2019' && zm2.button && zm2.cells.split(' ').length === 12 && /is-months is-zoom-in/.test(zm2.grid) && same(one, ['SPAN', '2026']),
     'les mois : leur année ouvre les années, une année ramène à ses mois ; une seule année offerte, rien de plus large ' + JSON.stringify(one));
 
-  // two dates in two taps, in either order; the days between follow the pointer
   await p.evaluate(() => dp.set({ from: '2026-11-09', to: '2026-11-09' }));
   await p.locator('#title').click();
   await tab('Dates').click();
@@ -162,7 +149,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(r0 === 'Choisissez le premier jour, puis le dernier.' && r1.hint === 'Du 7 nov. : choisissez le dernier jour.' && r1.open && same(r1.on, ['7']) && same(r1.between, ['4', '5', '6'])
     && same(r2, { from: '2026-11-03', to: '2026-11-07', mode: 'range', quick: null, label: '3 nov. → 7 nov. 2026' }) && r3.tab === 'Dates' && same(r3.on, ['3', '7']) && same(r3.between, ['4', '5', '6']),
     'deux dates en deux touches, dans n’importe quel ordre : le premier jour gardé, les jours entre suivent le pointeur, puis la période ' + JSON.stringify(r1));
-  // Escape forgets the first day, then shuts the picker
   await cell('12').click().catch(() => {});
   await cell('2').click();
   await p.keyboard.press('Escape');
@@ -171,7 +157,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const e2 = await state();
   assert(!e1[0] && e1[1] === 'Choisissez le premier jour, puis le dernier.' && e1[2] === 2 && e2.hidden && e2.focus === 'title', 'Échap oublie le premier jour, puis ferme le choix et rend le curseur au titre');
 
-  // the steps: a period moves by its own length, never past today
   const st = await p.evaluate(() => {
     const out = {};
     dp.set({ from: '2026-11-03', to: '2026-11-07' });
@@ -200,14 +185,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(same(st.fn, ['2026-12-01/2027-02-28/range', '2025-01-01/2025-12-31/year', '2028-03-01/2028-03-01/day', '2026-02-01/2026-02-01/day', null, '2028-02-01/2028-02-29/month', 'month', 'range', 'all',
     'septembre → novembre 2026', 'décembre 2025 → février 2026', '30 déc. 2025 → 2 janv. 2026', 'depuis le 1er nov. 2026', 'jusqu’au 1er nov. 2026', 'lundi 9 novembre 2026']),
     'sans choix ouvert : trois mois avancent de trois, une année, un jour (29 février compris) ; le mois d’un jour ; les noms des périodes ' + JSON.stringify(st.fn));
-  // the page's arrows beside the title step through onPick
   await p.evaluate(() => dp.set({ from: '2026-10-01', to: '2026-10-31' }));
   const n0 = await p.evaluate(() => picks.length);
   await p.locator('#prev').click();
   const ar = await p.evaluate(() => [picks.length, document.getElementById('label').textContent, dp.get().from]);
   assert(ar[0] === n0 + 1 && ar[1] === 'septembre 2026' && ar[2] === '2026-09-01', 'les flèches de la page avancent d’une période et le disent à onPick');
 
-  // the keys: arrows through the days and across months, Page Down, Home, Enter; then the tabs
   await p.evaluate(() => dp.set({ from: '2026-11-05', to: '2026-11-05' }));
   await p.locator('#title').click();
   const k0 = await state();
@@ -239,13 +222,11 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const t4 = await state();
   assert(t1.tab === 'Mois' && t1.focus === 't-month' && t2.tab === 'Jour' && t2.focus === 't-day' && t3 === 'prev' && t4.hidden && t4.focus === 'title',
     'au clavier, les onglets : les flèches passent d’une unité à l’autre, en boucle ; Tab va aux flèches ; Échap ferme');
-  // a tap elsewhere shuts it
   await p.locator('#title').click();
   await p.locator('#outside').click();
   const out1 = await state();
   assert(out1.hidden && out1.expanded === 'false', 'un clic ailleurs ferme le choix');
 
-  // in the page: always there, two taps for a trip's dates
   const i0 = await p.evaluate(() => { const box = document.getElementById('inline');
     return [box.hidden, box.classList.contains('is-inline'), box.getAttribute('role'), box.querySelectorAll('.dp-tabs').length, box.querySelector('.dp-title').textContent, inline.label(),
       [...box.querySelectorAll('.dp-grid button[aria-pressed="true"]')].map(x => x.textContent), box.querySelectorAll('.dp-grid button.is-in').length, getComputedStyle(box).position]; });
@@ -256,7 +237,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(same(i0, [false, true, 'group', 0, 'août 2026', '1er août → 16 août 2026', ['1', '16'], 14, 'static']) && same(i1, ['["2026-08-10/2026-08-12"]', false, ['10', '12'], ['11'], '2026-08-10']),
     'dans la page : toujours là, sans onglets pour une seule unité ; deux touches pour les dates d’un voyage ' + JSON.stringify([i0, i1]));
 
-  // in English
   const en = await p.evaluate(() => {
     document.documentElement.lang = 'en';
     const holder = document.createElement('div'); document.body.append(holder);
@@ -277,7 +257,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(same(en, { tabs: 'Day Month Year Dates', month: 'Nov', prev: 'Previous year', name: 'Choose the period', wd: 'MTWTFSS', head: 'November 2026', first: 'Pick the first day, then the last.',
     last: 'From 3 Nov: pick the last day.', labels: ['Monday, 9 November 2026', 'All dates', '3 Nov → 7 Nov 2026', 'since 1 Nov 2026', 'November 2026'] }), 'en anglais : les unités, les mois, les jours, les consignes, les noms des périodes ' + JSON.stringify(en));
 
-  // the donut: a slice per category but the empty one, the legend, the total in the hole
   const dn = await p.evaluate(() => { const d = document.getElementById('donut');
     return { slices: d.querySelectorAll('.chart-donut-slice').length, rows: [...d.querySelectorAll('.chart-donut-row')].map(r => r.textContent), buttons: d.querySelectorAll('button.chart-donut-row').length,
       fill: getComputedStyle(d.querySelector('.chart-donut-slice')).fill, fill2: getComputedStyle(d.querySelectorAll('.chart-donut-slice')[1]).fill, key: getComputedStyle(d.querySelector('.chart-key')).backgroundColor,
@@ -292,7 +271,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const dc = await p.evaluate(() => { const d = document.querySelector('#donut .chart-donut');
     return [JSON.stringify(slices), d.classList.contains('has-on'), d.querySelector('.chart-donut-slice.is-on').getAttribute('aria-pressed'), d.querySelector('.chart-donut-row.is-on').textContent,
       d.querySelector('.chart-donut-c').textContent, getComputedStyle(d.querySelectorAll('.chart-donut-slice')[0]).opacity, d.querySelectorAll('.chart-donut-slice')[1].getAttribute('tabindex')]; });
-  // what the chosen one opens, right under its row
   const op = await p.evaluate(() => { const o = document.querySelectorAll('#donut .chart-donut-open');
     return [o.length, o[0] && o[0].textContent, o[0] && o[0].previousElementSibling.querySelector('.chart-donut-row').classList.contains('is-on')]; });
   assert(same(op, [1, 'détail courses', true]), 'le donut ouvre ce que la part choisie montre, juste sous sa ligne ' + JSON.stringify(op));
@@ -316,7 +294,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       d.querySelector('.chart-donut-slice').hasAttribute('tabindex'), donutNone === null && !document.getElementById('donut-none').children.length]; });
   assert(same(dp2, [0, 'img', 'Logement · 850 · 67%, Courses · 412 · 33%', '12catégories', false, true]), 'sans pick, une image qui se dit ; le centre peut dire autre chose que le total ; rien à montrer, rien de dessiné ' + JSON.stringify(dp2));
 
-  // the paired bars: two bars a month, in the colours of money in and out, a legend that adds them up
   const pb = await p.evaluate(() => {
     const cols = [...document.querySelectorAll('#pairs .chart-bar')], first = cols[0].querySelectorAll('.chart-bar-fill');
     return { pairs: pairs.classList.contains('is-pairs'), n: cols.length, fills: cols.map(c => c.querySelectorAll('.chart-bar-fill').length).join(''), h: [first[0].style.height, first[1].style.height],
@@ -335,7 +312,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     && same(pk, ['["2026-04"]', 'avr', 'visible']) && same(plain, [false, 0, 2]),
     'les barres en paires : deux par mois aux couleurs des entrées et des sorties, la légende qui les additionne, les chiffres du mois choisi ; les barres simples ne changent pas ' + JSON.stringify(pk));
 
-  // the calendar's month jump is the date picker on months
   await p.locator('#cal .periodtitle').click();
   const cj = await p.evaluate(() => { const j = document.querySelector('#cal .cal-jump');
     return [j.classList.contains('datepick'), j.querySelectorAll('.dp-tabs').length, j.querySelectorAll('.cal-months button').length, j.querySelector('.cal-months [aria-pressed="true"]').textContent, j.querySelector('.dp-head .dp-title').textContent]; });
@@ -344,7 +320,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const cj2 = await p.evaluate(() => [document.querySelector('#cal .periodtitle h3').textContent, cal.state().value, document.querySelector('#cal .cal-jump').hidden]);
   assert(same(cj, [true, 0, 12, 'nov.', '2026']) && same(cj2, ['janvier 2027', '2027-01-01', true]), 'le choix du mois du calendrier est ds.datePick sur les mois : la flèche passe à 2027, janvier y mène');
 
-  // vitrine: square corners, the same colours from the tokens
   await p.evaluate(() => { document.documentElement.dataset.theme = 'vitrine'; });
   await p.locator('#title').click();
   const vt = await p.evaluate(() => [getComputedStyle(document.getElementById('pop')).borderRadius, getComputedStyle(document.querySelector('#pop .dp-grid button')).borderRadius,
@@ -357,11 +332,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const off = document.getElementById('steady-prev').classList.contains('is-off');
     return { off, title: r('steady-title'), after: r('steady-after'), arrows: getComputedStyle(document.querySelector('#steady .periodnav')).visibility }; });
   const flip = () => p.evaluate(() => ['steady-prev', 'steady-next'].forEach(id => document.getElementById(id).classList.toggle('is-off')));
-  // steady: the arrows hidden keep their room; shown, nothing under the title moves
   const sd0 = await steady(); await flip(); const sd1 = await steady(); await flip();
   assert(sd0.off && sd0.arrows === 'hidden' && !sd1.off && sd1.arrows === 'visible' && sd0.title === sd1.title && sd0.after === sd1.after,
     'stable : les flèches cachées gardent leur place ; montrées, rien ne bouge sous le titre ' + JSON.stringify([sd0, sd1]));
-  // on a phone: the picker within the screen, the tabs whole, the donut over its legend, nothing wider than the screen
   await p.setViewportSize({ width: 375, height: 812 });
   await p.locator('#title').click();
   await still(p);
@@ -374,7 +347,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const sp0 = await steady(); await flip(); const sp1 = await steady(); await flip();
   const line = await p.evaluate(() => { const t = document.getElementById('steady-title').getBoundingClientRect(), n = document.querySelector('#steady .periodnav').getBoundingClientRect();
     return n.top < t.bottom && n.left > t.right; });
-  // its picker as wide as the card, not as its title, and its tabs whole
   await p.locator('#steady-title').click();
   await still(p);
   const spop = await p.evaluate(() => { const pop = document.getElementById('steady-pop').getBoundingClientRect(), head = document.getElementById('steady').getBoundingClientRect(),
@@ -386,8 +358,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(sp0.title === sp1.title && sp0.after === sp1.after && line, 'stable, sur téléphone : les flèches sur la ligne du titre, et rien ne bouge quand elles paraissent ' + JSON.stringify([sp0, sp1, line]));
   assert(errors.length === 0, 'aucune erreur dans la page ' + errors.join(' '));
 
-  // a short date's year (9.0.0): said only when it is not this one, Paris's year, around the first of January, on a
-  // device still in the old year (New York); year: false never, year: true always
+  // around the first of January, on a device still in the old year (New York)
   const years = async at => {
     const yc = await b.newContext({ viewport: { width: 800, height: 600 }, timezoneId: 'America/New_York' }), yp = await yc.newPage();
     await yp.clock.setFixedTime(new Date(at));

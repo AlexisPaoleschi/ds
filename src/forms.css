@@ -1,64 +1,38 @@
-/* A form's pieces outside a settings page (Selecta's admin, a sign-in): a field with its label above and its line under
-   it (.field-group: .field-label, the control, .field-note); a card holding a form at reading width (.card.is-form); a
-   field and its buttons on one line, in a column on a phone (.field-row); fields side by side (.field-duo, .field-trio,
-   below); a figure and its unit after it (.field-with-unit, .field-unit); a box with its words (.check, a finger's height
-   on a touch screen, its hint under it, .check-hint) and a list of them (.checks, a fieldset whose legend is a .field-label, or a div); a
-   choice among a few in one bar cut in boxes (.choices, .choice); the newer and older pages at the two ends of a list
-   (.pager). A button that stays pressed is in buttons.css. */
   .field-group { display: flex; flex-direction: column; gap: var(--s-6); min-width: 0; }
-  /* its control across the column; a date field without the phone's own frame, which would overflow the card (iOS) */
+  /* a date field without the phone's own frame, which overflowed the card (iOS) */
   .field-group > :is(input, select, textarea) { width: 100%; }
   .field-group input[type="date"] { max-width: 100%; text-align: left; -webkit-appearance: none; appearance: none; }
   .field-group > .field-note { margin-top: 0; }
   .card.is-form { display: flex; flex-direction: column; gap: var(--space-md); max-width: var(--read-s); }
-  /* a form card across its whole width (6.6.0: a workshop's application): its fields two by two, a long text alone on its
-     line as are boxes to choose from (7.8.0), and all that is not a field (the boxes, the button, the line under it, its foot) across the card; the button in
-     the middle, at its own size (7.7.4: half the card wide was too much). On a phone, one field under the other and the button across, as any form */
+  /* the button at its own size: half the card wide was too much */
   .card.is-form.is-wide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--s-24); max-width: none; }
   .card.is-form.is-wide > :not(.field-group), .card.is-form.is-wide > .field-group:has(> :is(textarea, .choices)) { grid-column: 1 / -1; }
   .card.is-form.is-wide > .btn { justify-self: center; }
-  /* the big button of a form card (a workshop's application): set apart from the fields above it, a step more than two
-     fields are from each other (7.1.3) */
   .card.is-form > .btn.is-large { margin-top: calc(var(--space-lg) - var(--space-md)); }
-  /* the line under it that says how the sending went: no room while it says nothing, out of the flow (still heard once it
-     speaks: it is not hidden) */
+  /* out of the flow but not hidden, so that it is still heard once it speaks */
   .card.is-form > .field-note:empty { position: absolute; margin: 0; }
   @media (max-width: 768px) { .card.is-form.is-wide { grid-template-columns: minmax(0, 1fr); } .card.is-form.is-wide > .btn { justify-self: stretch; } }
   .field-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8); }
   .field-row > :is(input, select, textarea) { flex: 1 1 12em; min-width: 0; }
-  /* a figure and its unit after it, without script (8.5.0: Selecta's pages, which its server writes): « [30] min »,
-     « [7] jours », « [ ] Go », the unit after the box and never in the label, as ds.fields writes it beside its field:
-     <span class="field-with-unit"><input type="text" inputmode="numeric" aria-describedby="u-quiet"><span class="field-unit" id="u-quiet">min</span></span> */
+  /* without script, for Selecta's pages that its server writes */
   .field-with-unit { display: flex; align-items: center; gap: var(--s-8); min-width: 0; }
   .field-with-unit > input { flex: 0 1 8em; width: 8em; min-width: 0; text-align: right; }
   .field-unit { flex: none; color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* a count chosen with − and + (8.18.0, ds.stepper; the workshop tool: the places sold of each offer): its two square
-     buttons as tall as a field, the figure between them in mono, and « sur 6 » after it in small: <span class="stepper">
-     <button class="btn is-icon">−</button><output class="stepper-value"><span class="stepper-n">4</span><span
-     class="stepper-of">sur 6</span></output><button class="btn is-icon">+</button></span> */
   .stepper { display: inline-flex; align-items: center; gap: var(--s-6); flex: none; }
   .stepper-value { display: inline-flex; align-items: baseline; justify-content: center; gap: var(--s-4); min-width: 6ch; white-space: nowrap; }
   .stepper-n { color: var(--ink); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   .stepper-of { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .check { display: flex; align-items: center; gap: var(--s-8); cursor: pointer; font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .check > input { flex: none; margin: 0; }
-  /* in Vitrine, what belongs to a form (a label, the line under a field, a box's words, its hint, a button) is medium; only
-     the text around it is light */
-  /* the hint under a box is drawn as the line under a field (.field-note): one look for both */
+  /* in Vitrine only the text around a form is light */
+  /* one look for a box's hint and a field's line */
   .check-hint { margin: calc(-1 * var(--s-4)) 0 0; padding-left: calc(var(--check-box) + var(--s-8)); color: var(--dim);
     font: var(--type-small-weight) var(--type-small-size)/var(--field-note-lh) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   @media (pointer: coarse) { .check { min-height: var(--touch-target); } }
   .checks { display: flex; flex-direction: column; gap: var(--s-8); min-width: 0; margin: 0; padding: 0; border: 0; }
   .checks > legend { margin-bottom: var(--s-6); padding: 0; }
-  /* the line that says what is wrong with a box (ds.validate), under its words as its hint is */
   .checks > .field-note { margin: calc(-1 * var(--s-4)) 0 0; padding-left: calc(var(--check-box) + var(--s-8)); }
-  /* a choice among a few, in one bar cut in as many boxes (7.8.0: a workshop's session, its dates under its name; 7.8.1:
-     one bar, the chosen box all gold, no round to tick): .choices, a div role=radiogroup named by its .field-label
-     (aria-labelledby), holding a label.choice per option with its radio (out of sight, still there for the keyboard and a
-     screen reader), its name (.choice-title) and, if need be, a line under it (.choice-text); a data-error on .choices
-     gives ds.validate its words. The bar has a field's edge and ground, a thin line between its boxes; the chosen box is
-     gold with its words in the colour a gold button writes in, the one the keyboard is on has the focus ring inside it.
-     One box under the other on a phone. In a wide form card, it takes the whole width as a long text does (above). */
+  /* the radio out of sight but there, for the keyboard and a screen reader */
   .choices { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--field-line); border-radius: var(--r-m);
     background: var(--field-bg); overflow: hidden; transition: border-color var(--t-fast) ease; }
   .choice { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); min-height: var(--control-h);
@@ -75,33 +49,23 @@
   .choice:has(> input:disabled) { color: var(--faint); background: var(--band); cursor: not-allowed; }
   .choice:has(> input:disabled) > .choice-text { color: var(--faint); }
   .choices:has(> .choice > input[aria-invalid="true"]) { border-color: var(--bad-line); }
-  /* .is-short: a few short words (« Alex », « Kat »), kept in one bar on a phone, as high as a field beside it (its
-     border counted) */
   .choices.is-short > .choice { min-height: calc(var(--control-h) - 2px); padding-block: 0; }
   @media (max-width: 768px) {
     .choices:not(.is-short) { grid-auto-flow: row; grid-auto-columns: auto; }
     .choices:not(.is-short) > .choice + .choice { border-left: 0; border-top: 1px solid var(--field-line); }
   }
-  /* two fields side by side with their words (« du … au … »), one under the other on a phone */
   .field-pair { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-8); align-items: center; }
   .field-pair > label { display: contents; color: var(--faint); font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .field-pair :is(input, select) { min-width: 0; }
   @media (min-width: 769px) { .field-pair { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); } }
-  /* fields side by side: two (.field-duo) or three (.field-trio) .field-group on one line, one under the other on a
-     phone. .is-amount: an amount and its currency, side by side on a phone too, the currency as wide as its longest
-     choice and the amount all the rest; .is-short: two short fields (a date, a .choices.is-short of two names), side by
-     side on a phone too */
   .field-duo, .field-trio { display: grid; gap: var(--field-gap) var(--s-10); grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .field-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .field-duo.is-amount { grid-template-columns: minmax(0, 1fr) auto; }
   @media (max-width: 480px) {
     .field-duo:not(.is-amount, .is-short), .field-trio { grid-template-columns: minmax(0, 1fr); }
   }
-  /* fields one under the other (.field-stack: a window's form, 8.23.0), a field's step apart (--field-gap). A line under
-     the fields above it, out of their .field-group (an amount's euros under the amount and its currency), is theirs: as
-     close to them as a field's own line is to its box, not a whole step and its own margin further (7 December 2026: « il
-     y a trop d'espace en dessous du champ et la petite note »); while it says nothing, it takes no room (still heard once
-     it speaks: it is not hidden) */
+  /* a line under the fields is theirs, as close as a field's own line (« il y a trop d'espace en dessous du champ et la
+     petite note », 7 December 2026); empty, it takes no room but is still heard */
   .field-stack { display: grid; gap: var(--field-gap); }
   .field-stack > .field-note { margin-top: calc(var(--s-6) - var(--field-gap)); }
   .field-stack > .field-note:empty { position: absolute; margin: 0; }

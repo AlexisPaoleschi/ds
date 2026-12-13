@@ -1,24 +1,17 @@
-/* Drag to reorder (Bank: the order of the accounts on its first page, the banks and the accounts of each bank): each
-   item is moved by its grip, <button class="grip" type="button"><svg class="ico"><use href="#i-grip"/></svg></button>,
-   with the mouse, a finger, or ↑ and ↓ on the grip. ds.reorder runs it. */
   .grip { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--grip); height: var(--grip); margin: 0; padding: 0;
     background: none; border: 0; border-radius: var(--r-s); color: var(--faint); cursor: grab;
-    /* the finger on a grip drags its item: it does not scroll the page */
+    /* the finger on a grip drags its item instead of scrolling the page */
     touch-action: none; user-select: none; -webkit-user-select: none; }
   @media (hover: hover) { .grip:hover { color: var(--ink); } }
   .grip .ico { width: var(--ico-m); height: var(--ico-m); }
-  /* a grip before a name in a table (the workshop tool's categories and their lines) takes no height of its own, set
-     on the middle of the name's line: every row keeps its height while the order is changed, a group's name stays level
-     with its sum, and each grip level with its name (8.24.1: a line's grip, set on the text's baseline, made its row
-     5px higher and sat above its name) */
+  /* no height of its own, on the middle of the name's line: set on the baseline, a line's grip made its row 5px higher
+     */
   .tbl td .grip { vertical-align: middle; margin-block: calc(-1 * var(--grip) / 2); }
-  /* in a cell's own text (a line's name), « middle » is half the x-height over the baseline: the grip is lifted to half
-     the capitals' height, the middle of the name (a group's grip is centred by its flex row, .tint) */
+  /* in a cell's text « middle » is half the x-height: lifted to half the capitals */
   .tbl td > .grip { font: inherit; translate: 0 calc((1ex - 1cap) / 2); }
-  /* the item being moved follows the pointer, above the others, which make room for it */
   [data-reorder] > .is-dragging { position: relative; z-index: var(--z-raise); background: var(--panel-2); box-shadow: var(--shadow-pop); cursor: grabbing; }
   [data-reorder] > .is-dragging .grip { color: var(--accent-text); cursor: grabbing; }
   [data-reorder] > .is-shifting { transition: transform var(--t-fast) ease; }
-  /* while an item is moved, no text gets selected along the way */
+  /* no text selected along the way */
   :root.is-reordering, :root.is-reordering * { user-select: none; -webkit-user-select: none; cursor: grabbing; }
   @media (prefers-reduced-motion: reduce) { [data-reorder] > .is-shifting { transition: none; } }

@@ -8,9 +8,8 @@
 <link rel="stylesheet" href="../dist/ds.css">
 <script src="../dist/ds.js"></script>
 </head>
-<!-- The same settings twice (8.6.0): drawn by ds.fields and ds.notifications in the first card, written as a server writes
-     them, without script, in the second (docs/composants.md, « Écrit par le serveur »). checks/settings.js compares their
-     geometry. The second card also holds a text and a choice, which ds.fields does not draw. -->
+<!-- the same settings drawn by ds and written as a server writes them, so that checks/settings.js compares their
+     geometry -->
 <body class="settings">
 <div class="wrap">
   <section class="card" id="drawn"><h2 class="ct">Dessinés par ds</h2>
@@ -57,7 +56,6 @@
   </section>
 </div>
 <script>
-  // the first card: the same settings, drawn by ds
   ds.fields(document.querySelector("#drawn .set-fields"), [
     { group: "Mails aux clients", key: "remind", label: "Relancer au bout de", help: "Une relance par galerie.", value: 7, default: 7, min: 1, max: 90, unit: ["jour", "jours"] },
     { group: "Mails aux clients", key: "per", label: "Clients relancés au plus par jour", value: 20, default: 20, min: 1, max: 200 },

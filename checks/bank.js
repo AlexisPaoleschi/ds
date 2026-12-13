@@ -1,7 +1,3 @@
-// Bank's components in a real browser: the sheet, the sortable table and its cards on a phone, the multiple choice and
-// its bar, the pill, the search picker, drag to reorder, the bars and the coloured cards; and their stylesheets, which
-// name a token for every value.
-// usage: node checks/bank.js (Playwright installed); it serves the repository itself on a free port
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
@@ -9,8 +5,6 @@ const server = serve();
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 const keys = (p, sel) => p.evaluate(s => [...document.querySelectorAll(s)].map(x => x.dataset.key).join(','), sel);
 
-// the stylesheets: a token for every colour, size, space, radius, layer, duration and shadow; only the three widths, a
-// mouse and a finger
 function stylesheets() {
   const files = ['pick', 'sheet', 'table', 'reorder', 'meter', 'card', 'marks', 'chosen'].map(n => 'src/' + n + '.css');
   const props = /^(color|background(-color)?|font(-size)?|line-height|letter-spacing|margin(-\w+)*|padding(-\w+)*|gap|row-gap|column-gap|border-radius|z-index|box-shadow|transition|animation(-duration)?|text-shadow|outline-offset)$/;
@@ -42,14 +36,12 @@ function stylesheets() {
   const b = await launch();
   const errors = [];
 
-  // ---------- on a computer ----------
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const p = await ctx.newPage();
   p.on('pageerror', e => errors.push(String(e)));
   const ready = async () => { await p.goto(base + '/checks/bank.html'); await p.waitForFunction(() => window.order); };
   await ready();
 
-  // the sortable table
   const sortOf = () => p.evaluate(() => [...document.querySelectorAll('#ops th')].map(th => th.getAttribute('aria-sort') || '').join(','));
   const arrow = by => p.evaluate(by => getComputedStyle(document.querySelector('#ops .sort[data-sort="' + by + '"]'), '::after').content, by);
   assert(await keys(p, '#ops tbody tr') === 'a,b,c,d,e' && await sortOf() === ',descending,none,none,none' && /↓/.test(await arrow('date')),
@@ -67,10 +59,9 @@ function stylesheets() {
   await p.click('#ops .sort[data-sort="note"]');
   const n2 = await keys(p, '#ops tbody tr');
   assert(n1 === 'd,a,c,e,b' && n2 === 'c,a,d,e,b', 'les cases vides restent en bas, dans un sens comme dans l’autre ' + n1 + ' / ' + n2);
-  // the menu is the phone's: on a computer it is hidden, so it is changed as a finger would
+  // the menu is the phone's: hidden on a computer, it is changed as a finger would
   await p.evaluate(() => { const m = document.getElementById('sortmenu'); m.value = 'date|1'; m.dispatchEvent(new Event('change', { bubbles: true })); });
   assert(await keys(p, '#ops tbody tr') === 'e,d,c,b,a' && await sortOf() === ',ascending,none,none,none', 'le menu trie aussi, et les titres le suivent');
-  // a page that sorts and draws its table itself (Studio's people), its choice kept under a key
   assert(await p.evaluate(() => [...document.querySelectorAll('#ppl th')].every(th => th.getAttribute('aria-sort') === 'none')), 'sans choix gardé, aucune colonne n’est marquée');
   await p.click('#ppl .sort[data-sort="1"]');
   const ppl1 = await p.evaluate(() => ({ rows: [...document.querySelectorAll('#ppl tbody td:first-child')].map(x => x.textContent).join(','), mark: document.querySelector('#ppl .sort[data-sort="1"]').closest('th').getAttribute('aria-sort') }));
@@ -83,15 +74,12 @@ function stylesheets() {
   await ready();
   assert(await p.evaluate(() => document.querySelector('#ppl .sort[data-sort="2"]').closest('th').getAttribute('aria-sort')) === 'descending', 'le choix gardé sous sa clé revient avec la page');
 
-  // the multiple choice and its bar
   await p.click('#ops tr[data-key="b"] .sel-box');
   const s1 = await p.evaluate(() => ({ bar: !document.getElementById('bar').hidden, n: document.querySelector('.selbar-n').textContent, lit: document.querySelector('tr[data-key="b"]').classList.contains('is-selected'), half: document.querySelector('.sel-all').indeterminate }));
   await p.click('#ops tr[data-key="d"] .sel-box', { modifiers: ['Shift'] });
   const s2 = await p.evaluate(() => ({ keys: sel.keys().sort().join(','), n: document.querySelector('.selbar-n').textContent }));
   assert(s1.bar && s1.n === '1 opération choisie' && s1.lit && s1.half && s2.keys === 'b,c,d' && s2.n === '3 opérations choisies',
     'une case choisit sa ligne et montre la barre ; Maj-clic choisit toutes celles d’entre deux');
-  // the bar's layout: on a phone the count and its cross on one line, the three actions on the next, as wide as each
-  // other, none in gold, each list's menu over its whole button; on a computer all on one line
   const layout = async w => { await p.setViewportSize({ width: w, height: 900 }); return p.evaluate(() => {
     const b = document.getElementById('bar'), r = el => el.getBoundingClientRect();
     const n = r(b.querySelector('.selbar-n')), x = r(b.querySelector('.selbar-x')), acts = [...b.querySelectorAll('.selbar-acts > *')].map(r);
@@ -105,7 +93,6 @@ function stylesheets() {
   assert(barPhone.sameLine && barPhone.below && barPhone.oneRow && Math.max(...barPhone.widths) - Math.min(...barPhone.widths) <= 1 && barPhone.covers && !barPhone.overflow && !barPhone.gold,
     'la barre de choix sur téléphone : le nombre et sa croix sur une ligne, les trois actions dessous, aussi larges, aucune en or, chaque liste sur tout son bouton');
   assert(barWide.allOneLine && barWide.covers && !barWide.overflow, 'la barre de choix sur ordinateur : tout sur une ligne');
-  // a group's head (a day in a list by day): its box picks the rows under it, half-ticked when some are (4.1.0)
   await p.click('#grp tr[data-key="g1"] .sel-box');
   const heads = () => p.evaluate(() => [...document.querySelectorAll('#grp .sel-group')].map(g => g.indeterminate ? 'half' : g.checked ? 'on' : 'off').join(',') + '|' + gsel.keys().sort().join(','));
   const gh1 = await heads();
@@ -128,7 +115,6 @@ function stylesheets() {
   assert(kept, 'redessinée, la liste garde son choix (paint), et onChange l’a dit');
   await p.click('#bar [data-sel-clear]');
 
-  // the pill
   const pill = async () => p.evaluate(() => { const l = document.getElementById('pill'), s = l.querySelector('select'), a = l.getBoundingClientRect(), z = s.getBoundingClientRect();
     return { pv: l.querySelector('.pill-value').textContent, on: l.classList.contains('is-on'), over: a.width - z.width <= 2 && a.height - z.height <= 2, seen: getComputedStyle(s).opacity }; });
   const p1 = await pill();
@@ -139,14 +125,13 @@ function stylesheets() {
   assert(p1.pv === 'Tous les comptes' && !p1.on && p1.over && p1.seen === '0' && p2.pv === 'Revolut' && p2.on && !p3.on,
     'la pilule dit le choix de son menu, posé dessus sans se voir ; un filtre en service s’allume ' + JSON.stringify([p1, p2, p3]));
 
-  // the sheet, on a computer: a window in the middle of the screen, of its one size (measured once it has come in)
   const slid = () => still(p);
   await p.click('#open');
   await slid();
   const sh1 = await p.evaluate(() => { const panel = document.querySelector('#sheet .sheet-panel'), r = panel.getBoundingClientRect();
     return { open: !document.getElementById('sheet').hidden && sheet.isOpen, focus: document.activeElement === panel, w: Math.round(r.width), h: Math.round(r.height), gap: Math.round((document.getElementById('sheet').getBoundingClientRect().right - r.right) - (r.left - document.getElementById('sheet').getBoundingClientRect().left)), top: Math.round(r.top), bottom: Math.round(innerHeight - r.bottom), x: document.querySelector('#sheet .sheet-close').getAttribute('aria-label') }; });
   assert(sh1.open && sh1.focus && sh1.w === 720 && sh1.h === 640 && Math.abs(sh1.gap) <= 1 && sh1.top > 0 && sh1.bottom > 0 && sh1.x === 'Fermer', 'la fiche s’ouvre en fenêtre au milieu, de sa taille fixe (720 × 640), le curseur y entre, la croix dit « Fermer » ' + JSON.stringify(sh1));
-  // no text cursor in the sheet that has the focus (the browser's text cursor mode put one at its first word); its field keeps its own
+  // the browser's caret browsing put a text cursor at its first word
   const caret = await p.evaluate(() => { const before = getComputedStyle(document.querySelector('#sheet .sheet-panel')).caretColor; document.getElementById('note').focus();
     const field = getComputedStyle(document.getElementById('note')).caretColor; document.querySelector('#sheet .sheet-panel').focus(); return [before, field]; });
   assert(caret[0] === 'rgba(0, 0, 0, 0)' && caret[1] !== 'rgba(0, 0, 0, 0)', 'aucun curseur de texte dans la fiche qui a le focus, celui de son champ reste ' + JSON.stringify(caret));
@@ -156,11 +141,9 @@ function stylesheets() {
   await p.keyboard.press('Shift+Tab');
   const t2 = await p.evaluate(() => document.activeElement.id);
   assert(t1 && t2 === 'last-act', 'Tab tourne dans la fiche, dans les deux sens');
-  // the cross stays in its corner while a long sheet scrolls
   const stuck = await p.evaluate(async () => { const panel = document.querySelector('#sheet .sheet-panel'); panel.scrollTop = 900; await new Promise(r => requestAnimationFrame(r));
     const x = document.querySelector('#sheet .sheet-close').getBoundingClientRect().top - panel.getBoundingClientRect().top; panel.scrollTop = 0; return Math.round(x); });
   assert(stuck >= 0 && stuck <= 24, 'la croix reste dans son coin quand une longue fiche défile (' + stuck + 'px)');
-  // its buttons stay in sight at the bottom while it scrolls, at the start, halfway and at the end (8.22.0)
   const actsSeen = await p.evaluate(async () => { const panel = document.querySelector("#sheet .sheet-panel"), cs = getComputedStyle(panel), out = [];
     for (const at of [0, 0.5, 1]) { panel.scrollTop = at * (panel.scrollHeight - panel.clientHeight); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const r = panel.getBoundingClientRect(), b = document.getElementById('first-act').getBoundingClientRect();
@@ -179,7 +162,6 @@ function stylesheets() {
   const inside = await p.evaluate(() => !document.getElementById('sheet').hidden);
   await p.click('#sheet .sheet-close');
   assert(veil && inside && await p.evaluate(() => document.getElementById('sheet').hidden), 'un clic sur le voile ferme, un clic dans la fiche non, la croix ferme');
-  // a window over the sheet, a field inside it: each takes its own Escape first
   await p.click('#open');
   await slid();
   await p.evaluate(() => { window.asked = ds.confirm({ title: 'Supprimer ?', danger: true }); });
@@ -193,7 +175,6 @@ function stylesheets() {
   assert(!e1.dialog && e1.sheet && e1.answer === false && e2.q === '' && e2.sheet && await p.evaluate(() => !sheet.isOpen),
     'Échap ferme d’abord la fenêtre posée sur la fiche, puis vide la recherche d’un champ, puis ferme la fiche');
 
-  // the search picker behind the dashed button
   assert(await p.evaluate(() => getComputedStyle(document.getElementById('add')).borderTopStyle === 'dashed' && document.getElementById('banks').hidden), 'le bouton pointillé, le sélecteur caché');
   await p.click('#add');
   const k1 = await p.evaluate(() => ({ open: !document.getElementById('banks').hidden, exp: document.getElementById('add').getAttribute('aria-expanded'), focus: document.activeElement.classList.contains('picker-q'), text: document.querySelector('#banks .picker-none').textContent }));
@@ -201,7 +182,6 @@ function stylesheets() {
   const k2 = await p.evaluate(() => [...document.querySelectorAll('#banks .picker-opt')].map(o => o.querySelector('.picker-name').textContent).join(','));
   assert(k1.open && k1.exp === 'true' && k1.focus && k1.text === 'Chargement de la liste…' && k2 === 'BoursoBank déjà reliée,LCL,Revolut',
     'le bouton ouvre le sélecteur, le curseur dans sa recherche ; « Chargement… », puis les banques que la plupart ont');
-  // the list read later, with the banks to show first given with it (Bank's settings)
   const late = await p.evaluate(() => {
     const h = document.createElement('div'); h.id = 'late-pick'; document.body.appendChild(h);
     const pk = ds.picker(h, null, {});
@@ -236,14 +216,12 @@ function stylesheets() {
   assert(c1.heads === 'Courses,Loisirs,Déplacements' && c1.on === 'Bar' && c2 === 'Cinéma' && c3.log && c3.on === 'Cinéma',
     'les choix sous leurs titres, le choix en cours marqué ; chaque mot cherché compte ; un clic choisit');
 
-  // drag to reorder, with the mouse
   const drag = async (sel, dy) => {
     const r = await p.locator(sel).boundingBox();
     await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
     await p.mouse.down();
     for (let i = 1; i <= 10; i++) { await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2 + dy * i / 10); await p.waitForTimeout(16); }
     await p.mouse.up();
-    // the item lands, sliding into its place
     await still(p);
   };
   await p.evaluate(() => document.getElementById('order').scrollIntoView());
@@ -267,8 +245,6 @@ function stylesheets() {
   await drag('#order li[data-key="b2"] .grip', -itemH * 3);
   assert(await keys(p, '#order div[data-key="bourso"] li') === 'b2,b3,b1', 'tiré plus haut que sa liste, un compte y reste, et rien n’est dit');
 
-  // the compact tiles: small frames apart, the label above its figure; in vitrine, the site's small cards. A tile's tone
-  // (is-good) colours its line that compares, never its figure (8.6.0); that line wraps; its bottom line comes last
   const tilesLook = pg => pg.evaluate(() => {
     const color = name => { const i = document.createElement('i'); i.style.color = 'var(' + name + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
     const list = document.getElementById('ctiles'), [one, up] = list.querySelectorAll('.tile'), dt = one.querySelector('dt'), dd = one.querySelector('dd');
@@ -281,10 +257,9 @@ function stylesheets() {
   const ta = await tilesLook(p);
   assert(ta.gap === '8px' && !ta.shadow && !ta.figureFirst && ta.size === '17px' && ta.ink && ta.up && ta.wraps && ta.last && ta.radius === '6px',
     'les tuiles compactes : de petits cadres à 8px les uns des autres, le libellé au-dessus du chiffre, sans ombre ; le ton colore la ligne qui compare (qui passe à la ligne), jamais le chiffre ' + JSON.stringify(ta));
-  // the bars and the coloured cards
   const look = await p.evaluate(() => { const probe = document.createElement('i'); probe.style.color = 'var(--c-rose)'; document.body.append(probe); const rose = getComputedStyle(probe).color; probe.style.color = 'var(--accent)'; const gold = getComputedStyle(probe).color; probe.remove();
     const m = document.getElementById('meter'), fill = m.firstElementChild;
-    // a colour as the screen draws it (a mix in oklab is written in oklab): within one step of each channel
+    // a mix in oklab is written in oklab: within one step of each channel
     const px = c => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
     const near = (a, b) => px(a).every((v, i) => Math.abs(v - px(b)[i]) <= 1);
     return { tinted: getComputedStyle(document.getElementById('tinted')).borderTopColor === rose, label: near(getComputedStyle(document.querySelector('#tinted .ct')).color, rose),
@@ -294,7 +269,6 @@ function stylesheets() {
   assert(await p.evaluate(() => getComputedStyle(document.getElementById('sortpill')).display) === 'none', 'sur ordinateur, le menu de tri se cache : les titres trient');
   await ctx.close();
 
-  // ---------- on a phone ----------
   const phone = await b.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
   const q = await phone.newPage();
   q.on('pageerror', e => errors.push(String(e)));
@@ -320,13 +294,11 @@ function stylesheets() {
   const after = await q.evaluate(() => ({ closed: document.getElementById('sheet').hidden, held: getComputedStyle(document.documentElement).overflow, y: scrollY }));
   assert(ps.bottom === 812 && ps.w === 375 && ps.top > 40 && ps.held === 'hidden' && after.closed && after.held !== 'hidden' && after.y === y0,
     'sur téléphone la fiche monte du bas, la page derrière ne défile plus ; un toucher sur le voile la ferme et rend la page ' + JSON.stringify([ps, after]));
-  // the filters' drawer under the sheet: Escape closes the sheet on top, then the drawer
   await q.evaluate(() => { side.set(true); sheet.open(); });
   await q.keyboard.press('Escape');
   const d1 = await q.evaluate(() => ({ sheet: sheet.isOpen, side: side.open }));
   await q.keyboard.press('Escape');
   assert(!d1.sheet && d1.side && await q.evaluate(() => !side.open), 'sur téléphone, Échap ferme la fiche posée sur le tiroir de filtres, puis le tiroir');
-  // drag to reorder with a finger
   await q.evaluate(() => document.getElementById('order').scrollIntoView());
   await still(q);
   const cdp = await phone.newCDPSession(q);
@@ -340,7 +312,6 @@ function stylesheets() {
   assert(await keys(q, '#order > div') === 'bourso,fortuneo,revolut' && await q.evaluate(sy => Math.abs(scrollY - sy) < 2, sy), 'au doigt, la poignée déplace la banque, sans faire défiler la page');
   await phone.close();
 
-  // vitrine: square corners, its own room
   const vit = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const v = await vit.newPage();
   v.on('pageerror', e => errors.push(String(e)));

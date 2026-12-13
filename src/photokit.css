@@ -1,21 +1,6 @@
-/* The photo kit, taken from Selecta's galleries (the audit of 23 November 2026): what an app that receives and shows
-   photos draws around them.
-   .dropzone: the dashed frame that takes files dropped on it or opens the choice (ds.dropzone), gold while files are
-   dragged over it (.is-over), its button first and across on a phone (or its .dropzone-acts, side by side while their
-   words fit); .is-compact for a small one beside a photo.
-   The files being sent (ds.upload): .upload-total (the batch's bar and « 3 sur 12 ») and ul.rows.is-cards >
-   li.upload-row (a file's name, its bar, what happened, « Réessayer »).
-   On a tile of .photogrid: .tile-acts, its buttons on a dark veil under the pointer or the focus (a bar fading up from
-   its foot on a touch screen); button.box.on-photo, a light box in its corner (shown under the pointer, the focus or
-   once ticked); .is-pickable.is-picked, the gold ring of a chosen photo; .is-busy, the wheel in its middle (its .spinner) while
-   the buttons and the box wait; .tile-caption, a line at its foot (a client's note).
-   .thumb-x: the cross that takes a thumbnail away, in its corner as large as a finger on a phone and a touch screen, a
-   small ring beside it on a computer. The viewer's bar with its tools: .viewer-bar.is-tools (the photo's name on the
-   left, its action on the right, .viewer-hint the keys under them). */
   .dropzone { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: var(--space-md); padding: var(--space-lg) var(--space-md);
     text-align: center; background: var(--panel); border: 2px dashed var(--line); border-radius: var(--r-l); transition: border-color var(--t-mid) ease, background-color var(--t-mid) ease; }
   .dropzone > .btn, .dropzone > .dropzone-acts { order: -1; width: 100%; }
-  /* its buttons side by side, across the frame on a phone, one under the other only when their words do not fit */
   .dropzone-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8); }
   .dropzone > .dropzone-acts > .btn { flex: 1 1 auto; }
   .dropzone.is-over { border-color: var(--accent); background: var(--accent-soft); }
@@ -36,7 +21,6 @@
   .upload-row-name { grid-column: 1 / -1; min-width: 0; overflow: hidden; font-size: var(--type-text-size); white-space: nowrap; text-overflow: ellipsis; font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .upload-row .meter { grid-column: 1; width: 100%; }
   .upload-row-status { grid-column: 2; min-width: var(--ico-l); color: var(--good); font-size: var(--type-small-size); text-align: right; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  /* the tick of a file sent is green; what a failure says, red */
   .upload-row-status.is-bad { color: var(--bad); }
   .upload-row .btn { grid-column: 1 / -1; width: 100%; }
 @media (min-width: 769px) {
@@ -46,21 +30,19 @@
   .upload-row .btn { width: auto; }
 }
 
-  /* a tile's own pieces, over its photo */
   .photogrid > .has-tools { background: var(--ink); }
   .tile-acts { position: absolute; inset: 0; z-index: var(--z-raise); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-8);
     padding: var(--s-12); background: var(--overlay-black-medium); opacity: 0; pointer-events: none; transition: opacity var(--t-mid) ease; }
   :focus-within > .tile-acts { opacity: 1; pointer-events: auto; }
   @media (hover: hover) { :hover > .tile-acts { opacity: 1; pointer-events: auto; } }
   .tile-acts .btn { width: 100%; max-width: var(--tile-act-w); }
-  /* in Vitrine its white is whole: at 80% over the dark veil it turned grey, and « Supprimer » read 3.9:1 (8.7.2) */
+  /* whole white: at 80% over the dark veil it turned grey and « Supprimer » read 3.9:1 */
   [data-theme="vitrine"] .tile-acts .btn { background: var(--panel); }
 @media (hover: none) {
   .tile-acts { inset: auto 0 0 0; flex-direction: row; gap: var(--s-6); padding: var(--s-8); background: linear-gradient(to top, var(--overlay-black-strong), transparent); opacity: 1; pointer-events: auto; }
   .tile-acts .btn { flex: 1; min-width: 0; max-width: none; }
-  /* the buttons' bar lies over the tile's foot: a caption goes just above it rather than under its buttons; the bar
-     takes the strong veil, as dark as the foot of the caption above it, so that the two make one band and a red
-     button reads on it whatever the photo (7.3.1) */
+  /* the caption over the buttons' bar, both on the strong veil, so that they make one band and a red button reads
+     whatever the photo */
   .tile-acts ~ .tile-caption, .tile-caption:has(~ .tile-acts) { bottom: calc(var(--btn-h) + 2 * var(--s-8));
     background: linear-gradient(to top, var(--overlay-black-strong), var(--overlay-black-medium)); }
   .tile-caption ~ .tile-acts, .tile-acts:has(~ .tile-caption) { background: var(--overlay-black-strong); }
@@ -70,19 +52,16 @@
   :focus-within > button.box.on-photo, button.box.on-photo[aria-pressed="true"] { opacity: 1; }
   @media (hover: hover) { :hover > button.box.on-photo { opacity: 1; } }
   button.box.on-photo[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-/* a phone or a touch screen, which has no pointer to hover with: the box always shows, and a finger's room around it */
+/* a touch screen has no pointer to hover with: the box always shows */
 @media (max-width: 768px), (pointer: coarse) {
   button.box.on-photo { opacity: 1; }
   button.box.on-photo::after { content: ""; position: absolute; inset: calc((var(--ico-l) - var(--touch-target)) / 2); }
 }
-  /* the gold ring of a chosen photo, inside its edge */
   .photogrid > .is-pickable::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0 0 0 0 var(--accent); transition: box-shadow var(--t-mid) ease; }
   .photogrid > .is-pickable.is-picked::after { box-shadow: inset 0 0 0 var(--pick-ring) var(--accent); }
-  /* the wheel in the middle of a photo at work; its buttons and its box wait */
   .photogrid > * > .spinner, .photo-frame > .spinner { position: absolute; inset: 0; z-index: calc(var(--z-raise) + 2); margin: auto; visibility: hidden; pointer-events: none; }
   .is-busy > .spinner { visibility: visible; }
   .is-busy > .tile-acts, .is-busy > button.box.on-photo { opacity: 0; pointer-events: none; }
-  /* a photo framed alone (a cover), --photo-frame-h high, its ground while it has none (.photo-frame-empty), its wheel as a tile's */
   .photo-frame { position: relative; min-width: 0; }
   .photo-frame > img, .photo-frame > .photo-frame-empty { display: block; width: 100%; height: var(--photo-frame-h); object-fit: cover; border: 1px solid var(--line); border-radius: var(--r-l); }
   .photo-frame > .photo-frame-empty { background: var(--band); }
@@ -94,13 +73,11 @@
 @media (hover: hover) {
   .thumb-x:not(:disabled):hover { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
 }
-/* a phone or a tablet: in the thumbnail's corner, as large as a finger, on a round of its theme (8.0.1): light in Vitrine,
-   dark with the gold ring of the computer's cross in Atelier (--thumb-x-bg, --thumb-x-ring) */
 @media (max-width: 1024px) {
   .thumb-x { position: absolute; top: calc(-1 * var(--s-10)); right: calc(-1 * var(--s-10)); z-index: var(--z-raise); width: var(--touch-target); height: var(--touch-target);
     color: var(--accent); background: radial-gradient(circle at center, var(--thumb-x-bg) 0 calc(var(--thumb-x-r) - 1px), var(--thumb-x-ring) calc(var(--thumb-x-r) - 1px) var(--thumb-x-r), transparent var(--thumb-x-r));
     border: none; }
-  /* (under the pointer of a narrow window too: the computer's hover above does not take it) */
+  /* the computer's hover above does not take a narrow window */
   @media (hover: hover) { .thumb-x:not(:disabled):hover { color: var(--accent); border: none;
     background: radial-gradient(circle at center, var(--thumb-x-bg) 0 calc(var(--thumb-x-r) - 1px), var(--thumb-x-ring) calc(var(--thumb-x-r) - 1px) var(--thumb-x-r), transparent var(--thumb-x-r)); } }
 }
@@ -109,11 +86,9 @@
     background: linear-gradient(to top, var(--caption-veil), var(--overlay-black-medium)); font-size: var(--type-caption-size); line-height: var(--lh-ui);
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
 
-  /* the viewer's bar with its tools: the photo's name on the left, its action on the right, the keys under them */
   .viewer-bar.is-tools { z-index: 1; display: flex; flex-direction: column; gap: var(--s-4); padding: var(--space-md) calc(var(--space-md) + var(--safe-right)) calc(var(--space-md) + var(--safe-bottom)) calc(var(--space-md) + var(--safe-left));
     text-align: left; background: linear-gradient(to top, var(--overlay-black-medium), transparent); }
   .viewer-tools { display: flex; align-items: center; gap: var(--s-12); }
-  /* the photo's links after its name (ds.viewer's links, 9.0.0), in white over the photo's shade; under the name on a phone */
   .viewer-tools:has(> .viewer-links:not([hidden])) { flex-wrap: wrap; row-gap: var(--s-6); }
   .viewer-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-6) var(--s-20); }
   .viewer-links[hidden] { display: none; }

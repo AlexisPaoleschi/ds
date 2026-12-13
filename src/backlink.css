@@ -1,8 +1,4 @@
-/* The way back, « ← Galeries », anywhere in a page: <a class="back-link"> with the sprite's arrow,
-   <svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>, then a few capitals. Quiet until the pointer
-   comes: it turns gold and its arrow steps back (Selecta's). Over a photo (.on-photo: a hero's corner) it is the site's
-   floating button instead, white with a soft gold edge, over a blur; the bar's way back (.topbar-back) takes the same
-   frame, so that it looks the same at the top of the page and in the bar (5.19.1). The settings' .back stays the settings' own. */
+/* Over a photo it is the site's floating button; the bar's way back takes the same frame, so that both look alike. */
   .back-link { display: inline-flex; align-items: center; gap: var(--s-8); padding: var(--s-6) 0; color: var(--faint); text-decoration: none;
     font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); white-space: nowrap;
     transition: color var(--t-fast) ease, background-color var(--t-fast) ease, border-color var(--t-fast) ease, transform var(--t-fast) ease, box-shadow var(--t-fast) ease; }
@@ -11,12 +7,11 @@
     .back-link:hover { color: var(--accent-text); }
     .back-link:hover .ico { transform: translateX(calc(-1 * var(--s-4))); }
   }
-  /* over a photo: dark words on a white pill whatever the theme, as the photo is the same in both */
+  /* dark on white in both themes: the photo under it is the same in both */
   .back-link.on-photo { padding: var(--s-10) var(--s-20); color: var(--coal-900); background: var(--overlay-white-strong);
     border: 1px solid color-mix(in srgb, var(--gold-500) 20%, transparent);
     border-radius: var(--r-m); box-shadow: var(--photo-shadow); -webkit-backdrop-filter: blur(var(--blur-s)); backdrop-filter: blur(var(--blur-s)); }
   .back-link.on-photo:active { transform: none; }
-  /* the site's arrow, a little bolder than the sprite's on its white pill */
   .back-link.on-photo .ico { width: var(--ico-sm); height: var(--ico-sm); stroke-width: 2; }
   @media (hover: hover) {
     .back-link.on-photo:hover { color: var(--white); background: var(--accent); border-color: var(--accent); transform: translateY(calc(-1 * var(--s-2))); box-shadow: var(--photo-shadow-up); }
@@ -29,24 +24,13 @@
   .back-link, .back-link .ico { transition: none; }
 }
 
-/* The way there, « Tout Patreon Alexis → », under a block that has more elsewhere: <a class="go-link"> (or a button),
-   its words then the sprite's arrow, <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>. In the
-   accent, its arrow stepping on under the pointer; in Vitrine in the site's small capitals (Studio's « Voir le détail »,
-   Selecta's « Toute l'activité »). An action written the same way, without a button's frame, has its icon before its
-   words (« + Nouveau voyage » on Bank's trips card, 8.31.0): only the arrow steps on, its « + » stays put. */
   .go-link { display: inline-flex; align-items: center; gap: var(--s-6); margin: 0; padding: var(--s-6) 0; background: none; border: 0; cursor: pointer;
     color: var(--accent-text); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); text-decoration: none; white-space: nowrap; letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .go-link .ico { width: var(--ico-sm); height: var(--ico-sm); transition: transform var(--t-fast) ease; }
   @media (hover: hover) { .go-link:hover .ico:has(> use[href$="#i-arrow-right"]) { transform: translateX(var(--s-4)); } }
-/* links at a block's foot, one under the other (8.6.0: Studio's « Tout voir, 70 posts », then « Voir le détail », ran
-   into each other on a line): <div class="go-links"><button class="go-link">…</button><a class="go-link">…</a></div> */
+/* one under the other: on one line, Studio's « Tout voir » and « Voir le détail » ran into each other */
   .go-links { display: flex; flex-direction: column; align-items: flex-start; margin-top: var(--s-6); }
-  /* under a centred line, centred too (9.0.0: Bank's « 3 opérations à classer → » under the month's line) */
   .go-links.is-center { align-items: center; text-align: center; }
-/* The way out to another site (8.23.0, the workshop tool's page in Notion): <a class="out-link" href target="_blank"
-   rel="noopener">Notion · fiche du workshop ↗</a>, its site, a middle dot, what it opens, then ↗ (→ for a page of the
-   app). The link of a settings page's connection (.conn a, « Render · variables ↗ »), outside it: in the accent, in the
-   strong role, underlined under the pointer. At the end of a row of actions (.acts) it goes to the right. */
   :is(.out-link, :where(.settings) .conn a) { color: var(--accent-text); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--type-strong-font); text-decoration: none; white-space: nowrap; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   @media (hover: hover) { :is(.out-link, :where(.settings) .conn a):hover { text-decoration: underline; } }
   .acts > .out-link { margin-left: auto; }

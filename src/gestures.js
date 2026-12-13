@@ -1,49 +1,3 @@
-/* Gestures the apps wrote each for itself (the audit of 23 November 2026), in ds.js so that every app has them.
-   ds.undo({undo, redo, run, key}): taking back the page's changes and making them again. remember(step) keeps a change
-   ({label, …}, the latest first) and gives back the « Annuler » action of its bubble; Ctrl+Z (⌘Z) takes back the last
-   one, Ctrl+Shift+Z or Ctrl+Y makes it again (a field keeps its own: in it, Ctrl+Z takes back what was typed); the two
-   buttons, greyed when they have nothing to do, say what they would do. run(step, redo) asks the server and gives back
-   (a promise of) the sentence of the bubble; one at a time, and a step that fails goes back on its list. The bubble is
-   the same one throughout (key, the page's own key if it has one). Gives back {remember, undo, redo, clear}.
-   ds.optimistic(id, {change, save, revert, done, fail, after}): a box ticked at once, saved after, and back if saving
-   failed: change() at once, after() (the page drawn again), then save(); done() when it is kept, revert() and fail(e)
-   (else a red bubble) when it is not, after() again. One at a time for each id: ds.optimistic.busy(id) tells.
-   ds.copy(text, {said}): copied to the clipboard, « Copié » in a bubble (said); a button [data-copy="text"] or
-   [data-copy="#an-element"] (its value or its text) copies without a script of its own, [data-copy-said] its words.
-   ds.openAll(urls, {ask, title, text, ok}): each address in its own tab, the first one in front; more than ask (10),
-   it asks first; tabs the browser blocked are counted and the bubble says how to let the page open them.
-   ds.pop(button, panel, {onOpen, onClose}): a panel under a button of the top bar (.pop, .pop-panel): opened and closed
-   by the button, closed by a click elsewhere or Escape (the focus back on the button). It grows down to the bottom of
-   the screen (its top read as it opens, --pop-top); what it lists, when the screen does not hold it, stops halfway
-   through a line and says it goes on below or above (.has-more-below, .has-more-above: a fade at that end), as it
-   fills, scrolls or changes size (8.7.1).
-   ds.pop.count(el, n): its figure, « 99+ » over 99, hidden at 0.
-   ds.enter(el, {kind}) and ds.leave(el, {kind, remove}): an element (or several) that arrives or goes smoothly, kind
-   "slide" (from a little above, the theme's quick duration) or "fade" (a tile that shrinks a little as it fades, the
-   theme's middle duration); leave removes it at the end unless remove is false. Nothing moves when the device asks for
-   less motion. Both give back a promise.
-   ds.redraw(holder, signature, build, {key, scroll, focus}): build(holder) only when signature changed, so that a new
-   read does not move a list under the finger; the scroll of scroll (the holder) is kept while key stays the same, the
-   focus goes back to the element focus(holder, was) gives (else the one with the same id). ds.redraw.reset(holder).
-   ds.keepPlace(fn, {root, line}): fn() draws the page (or a part of it, root) again, and what one was looking at stays
-   where it was on the screen: the row crossing the line (a third of the way down the screen, line 0.33) is found again
-   after, by its day or its key (data-day, data-key) and its words, and the page scrolls by however much it moved.
-   Safari keeps no place by itself, and a page emptied then filled again loses it in every browser: rows that came in
-   above, a day grown taller, no longer push what one reads (7.4.0). Gives back what fn gave.
-   ds.highlight(root, selector, terms): the words looked for lit in the text of the elements (mark.hit), accents and
-   capitals aside; a {t: "phrase", v} as written, whole words. ds.text.exact(phrase) is that phrase's pattern.
-   ds.suggest(word, vocabulary, {room}): the nearest word of vocabulary (a Map of words and how often they come, or a
-   list) a few letters away (1 up to 4 letters, 2 up to 8, 3 beyond), the most frequent among the nearest; null when none.
-   ds.suggest.vocabulary(texts) makes that Map from texts (words of 3 letters or more, accents and capitals aside).
-   ds.alphabet(list, {key, min, label}) (9.0.0, Studio's Annuaire, « il faut un moyen facile de scroller sur les
-   lettres »): a sorted list (ul.rows) cut under a heading per letter (li.rows-head.alphabet-head, held at the top while
-   its group scrolls), and the letters on the right of the screen as in a phone's contacts (nav.alphabet): only those
-   present, in the list's order (« # » for a name that starts with no letter, where the list puts it: last, as a phone
-   does, when the list sorts them last), accents aside (É under E). A tap or a thumb sliding along them jumps to the letter, shown
-   big while it slides (.alphabet-shown); they are one stop for Tab, the arrows go from one to the next, Enter takes the
-   focus to the letter's heading. key(li) gives a row's name (its .row-title, else its words); a list of fewer than min
-   rows in sight (20) has neither headings nor letters. Drawn again as the list changes (a search, a tab); called again
-   on the same list, it gives back the same one: {el, list, draw(), destroy()}. */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._;
@@ -52,7 +6,6 @@
       redoing: "Rétablissement…", undone: "annulé", redone: "rétabli", undoFailed: "Annulation impossible : réessaie",
       redoFailed: "Rétablissement impossible : réessaie", notSaved: "Pas enregistré : réessaie.", copied: "Copié",
       notCopied: "Copie impossible : sélectionne le texte et copie-le toi-même.",
-      // asked from one tab on when ask is 0: « Ouvrir 1 onglet ? », its button « Ouvrir »
       tabs: function (n) { return "Ouvrir " + ds.count(n, "onglet") + " ?"; }, openThem: function (n) { return ds.plural(n, "Ouvrir", "Ouvrir les " + n); },
       blocked: function (n) { return "Le navigateur a bloqué " + (n > 1 ? n + " onglets" : "un onglet") +
         " : autorise les fenêtres pop-up pour ce site (l’icône au bout de la barre d’adresse), puis clique encore."; } },
@@ -70,7 +23,6 @@
     return x.nodeType ? [x] : [].slice.call(x);
   }
 
-  /* ---------- undo and redo ---------- */
   function undo(o) {
     o = o || {};
     var back = [], again = [], busy = false, key = o.key || "ds-undo";
@@ -90,7 +42,6 @@
     }
     function go(redo) {
       var w = _.words(WORDS);
-      // one at a time: a second press waits for the first to be done
       if (busy) return Promise.resolve(false);
       var from = redo ? again : back, to = redo ? back : again, step = from.pop();
       if (!step) { say({ type: "info", text: redo ? w.noRedo : w.noUndo }); return Promise.resolve(false); }
@@ -136,7 +87,6 @@
     };
   }
 
-  /* ---------- a change shown at once, saved after ---------- */
   var pending = {};
   function optimistic(id, o) {
     o = o || {};
@@ -160,14 +110,13 @@
   }
   optimistic.busy = function (id) { return !!pending[id]; };
 
-  /* ---------- the clipboard ---------- */
   function copy(text, o) {
     o = o || {};
     var w = _.words(WORDS);
     text = String(text == null ? "" : text);
     if (!text.trim()) return Promise.resolve(false);
     function old() {
-      // a browser without the clipboard's API (or a page that is not https): a hidden field, selected and copied
+      // without the clipboard's API (or https), a hidden field selected and copied
       var f = _.el("textarea");
       f.value = text;
       f.setAttribute("readonly", "");
@@ -196,7 +145,6 @@
     copy(src ? ("value" in src ? src.value : src.textContent) : v, { said: b.getAttribute("data-copy-said") || null });
   });
 
-  /* ---------- several links at once ---------- */
   function openAll(urls, o) {
     o = o || {};
     urls = (urls || []).filter(Boolean);
@@ -208,18 +156,17 @@
       var tabs = urls.map(function (u) {
         var t = window.open(u, "_blank");
         // the page opened gets no hold on this one
-        if (t) { try { t.opener = null; } catch (e) { /* already elsewhere */ } }
+        if (t) { try { t.opener = null; } catch (e) {  } }
         return t;
       });
       var shut = tabs.filter(function (t) { return !t; }).length;
-      // back on the first one, where the browser lets a page choose
+      // back on the first tab, where the browser lets a page choose
       if (tabs[0] && tabs.length > 1) { try { tabs[0].focus(); } catch (e) { /* the browser keeps the last one */ } }
       if (shut) ds.toast({ type: "bad", text: w.blocked(shut) });
       return { opened: tabs.length - shut, blocked: shut };
     });
   }
 
-  /* ---------- a panel under a button ---------- */
   function pop(button, panel, o) {
     button = _.find(button);
     panel = _.find(panel);
@@ -228,10 +175,8 @@
     o = o || {};
     var layer = null;
     function isOpen() { return !panel.hidden; }
-    // what it lists: the panel's parts between its head and its foot, each scrolling on its own when the screen does not
-    // hold all its lines (8.7.1). It then never ends flush between two lines, which reads as the end of the list: it
-    // stops halfway through the last line whose middle it reaches, and a fade at the end where it goes on says there is
-    // more (.has-more-below, .has-more-above)
+    // never ends flush between two lines, which reads as the end of the list: it stops halfway through the last line, a
+    // fade saying there is more
     function lists() { return [].filter.call(panel.children, function (box) { return !box.matches(".pop-head, .pop-foot"); }); }
     function ends() {
       if (!isOpen()) return;
@@ -263,7 +208,6 @@
       });
       ends();
     }
-    // its top on the screen, down from which it may grow to the bottom of the screen (pop.css)
     function place() {
       if (!isOpen()) return;
       panel.style.setProperty("--pop-top", Math.max(0, Math.round(panel.getBoundingClientRect().top)) + "px");
@@ -282,20 +226,17 @@
       panel.hidden = false;
       button.setAttribute("aria-expanded", "true");
       place();
-      // Escape closes it, the focus back on its button; Tab goes on through the page
       layer = _.layer({ el: panel, close: function () { close(true); }, trap: false });
       if (o.onOpen) o.onOpen();
     }
     button.setAttribute("aria-expanded", isOpen() ? "true" : "false");
-    // a list scrolled (a scroll does not bubble: caught on its way down), filled after it opened (the bell reads its lines
-    // then), or of another size (the fonts, a turned phone)
+    // a scroll does not bubble: caught on its way down
     panel.addEventListener("scroll", ends, true);
     window.addEventListener("resize", place);
     if (window.MutationObserver) new MutationObserver(fit).observe(panel, { childList: true, subtree: true, characterData: true });
     if (window.ResizeObserver) new ResizeObserver(fit).observe(panel);
     place();
     button.addEventListener("click", function () { if (isOpen()) close(); else open(); });
-    // a click elsewhere closes it, when the press began elsewhere too (ds._.aroundClick)
     _.aroundClick(document, function (t) { return !panel.contains(t) && !button.contains(t); }, function () { close(); });
     return (panel._dsPop = { open: open, close: close, toggle: function () { if (isOpen()) close(); else open(); }, isOpen: isOpen });
   }
@@ -307,7 +248,6 @@
     el.hidden = n === 0;
   };
 
-  /* ---------- arriving and going ---------- */
   function frames(kind, root) {
     if (kind === "fade") return [{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "none" }];
     var d = root.getPropertyValue("--s-8").trim() || "8px";
@@ -333,7 +273,6 @@
     });
   }
 
-  /* ---------- drawing again without losing one's place ---------- */
   function redraw(holder, sig, build, o) {
     holder = _.find(holder);
     o = o || {};
@@ -354,7 +293,6 @@
   }
   redraw.reset = function (holder) { holder = _.find(holder); if (holder) { holder._dsDrawn = null; holder._dsKey = null; } };
 
-  /* ---------- a redraw that keeps what one is looking at where it was ---------- */
   var KEEP_ROWS = "li, tr, h2, h3, h4, p, [data-day], [data-key]";
   function holderOf(el) { return el.closest("[data-key], [data-day]"); }
   function holderSel(k) { return k.hasAttribute("data-key") ? '[data-key="' + CSS.escape(k.getAttribute("data-key")) + '"]' : '[data-day="' + CSS.escape(k.getAttribute("data-day")) + '"]'; }
@@ -374,7 +312,6 @@
     if (!scope) return out;
     if (scope.tagName === tag && wordsOf(scope) === words) again = scope;
     else again = [].find.call(scope.getElementsByTagName(tag), function (e) { return wordsOf(e) === words; }) || null;
-    // the row itself is gone (its words changed): its day or its key holds the place
     if (!again && sel) { again = scope; was = holdTop; }
     if (!again) return out;
     var moved = Math.round(again.getBoundingClientRect().top - was);
@@ -382,9 +319,7 @@
     return out;
   }
 
-  /* ---------- what a search looked for, lit; the word it may have meant ---------- */
   var escape = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
-  // a phrase as whole words, accents counted, capitals aside
   function exact(phrase) {
     var words = String(phrase || "").split(/\s+/).filter(Boolean);
     return words.length ? new RegExp("(?<![\\p{L}\\p{N}_])" + words.map(escape).join("\\s+") + "(?![\\p{L}\\p{N}_])", "iu") : null;
@@ -396,7 +331,6 @@
     if (!root || !terms.length) return;
     [].forEach.call(root.querySelectorAll(selector), function (el) {
       var text = el.textContent, spans = [], at = [], folded = "";
-      // each folded letter knows where it came from in the text
       for (var i = 0; i < text.length; i++) { var c = fold(text[i]); for (var j = 0; j < c.length; j++) { folded += c[j]; at.push(i); } }
       at.push(text.length);
       terms.forEach(function (w) {
@@ -472,8 +406,6 @@
       return (t ? t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild.textContent : t.textContent : li.textContent).trim();
     }
     function letter(li) { var c = ds.text.fold(name(li)).charAt(0).toUpperCase(); return c >= "A" && c <= "Z" ? c : "#"; }
-    // where the letters stand: on the screen's right edge on a phone, on the list's right edge wider; the list makes
-    // room for them when they would cover its rows
     function place() {
       if (nav.hidden) return;
       var r = list.getBoundingClientRect(), wide = window.innerWidth > 768;
@@ -511,7 +443,7 @@
       watch.observe(list, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
       busy = false;
     }
-    // to the group's first row, its heading above it: the heading itself may be held at the top already
+    // to the group's first row: its heading may already be held at the top
     function go(l, focus) {
       var head = heads[l];
       if (!head) return;
@@ -553,8 +485,7 @@
     }
     nav.addEventListener("pointerup", end);
     nav.addEventListener("pointercancel", end);
-    // the keyboard and a screen reader (a click with no press before it): to the letter's heading, the focus on it; one
-    // stop for Tab, the arrows from letter to letter
+    // a click with no press before it is the keyboard or a screen reader
     nav.addEventListener("click", function (e) {
       var b = e.target.closest(".alphabet-letter");
       if (b && Date.now() - pressed > 800) go(b.getAttribute("data-letter"), true);
@@ -568,7 +499,6 @@
       j = Math.max(0, Math.min(bs.length - 1, j));
       bs[i].tabIndex = -1; bs[j].tabIndex = 0; bs[j].focus(); at = j;
     });
-    // seen only while the list is on the screen
     var view = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
       if (!list.isConnected) return a.destroy();
       seen = es[es.length - 1].isIntersecting;

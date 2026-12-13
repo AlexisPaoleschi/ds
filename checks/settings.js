@@ -1,18 +1,10 @@
-// One layout for every settings page (8.6.0, « Il faut une cohérence sur toutes les présentations de settings »): the same
-// settings drawn by ds (ds.fields, ds.notifications) and written by a server without script (Selecta's pages), in both
-// themes, on a 375px phone and a 1280px computer. Their geometry is the same: each label, help, box, unit, switch, name and
-// line where the other one has it, to the pixel. A text and a choice written by the server keep the rows' columns (their
-// label where the others' are, their control at the row's end, under the label on a phone), a refusal under its help; a
-// switch is before its name, its column's name above it (on a phone, with a column per way, above its name, which takes
-// the row, 8.7.2); the notifications' list takes its card's whole width.
-// usage: node checks/settings.js (Playwright installed); it serves the repository itself on a free port
+// « Il faut une cohérence sur toutes les présentations de settings » (8.6.0)
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const server = serve();
 const assert = (ok, what, got) => { if (!ok) { console.log('ÉCHEC', what, JSON.stringify(got)); process.exitCode = 1; } else console.log('ok  ', what); };
 
-// runs in the page: each piece of a card, where it stands from its card's left and from its part's top
 function geometry() {
   const parts = card => {
     const c = card.getBoundingClientRect();
@@ -27,41 +19,31 @@ function geometry() {
   return { drawn: parts(document.getElementById('drawn')), written: parts(document.getElementById('written')) };
 }
 
-// runs in the page: the order of a row, the text, the choice and the refusal, the switches, the list's width
 function layout() {
   const r = e => e.getBoundingClientRect(), phone = innerWidth < 769, out = {};
   const written = document.getElementById('written'), group = written.querySelector('.group'), g = r(group);
   const number = written.querySelector('.field'), lab0 = r(number.querySelector('.lab'));
-  // a figure: its label, then its box, then its unit (on one line); its help under its label
   out.numbers = [...document.querySelectorAll('.set-fields .field')].filter(f => f.querySelector('input:is([inputmode=numeric], [inputmode=decimal])')).every(f => {
     const l = r(f.querySelector('.lab')), i = r(f.querySelector('input')), u = f.querySelector('.unit'), h = r(f.querySelector('.help'));
     return l.left < i.left && (!u || i.right <= r(u).left) && h.top >= l.bottom - 1 && Math.abs(l.left - lab0.left) < 1;
   });
-  // a text and a choice: their label where the figures' labels are; on a computer, their control in the row's end
-  // column, ending with the row; on a phone, under their label across the row, their help under it
   out.controls = ['#w-text', '#w-choice', '#w-wrong', '#w-long'].map(id => {
     const f = written.querySelector(id), l = r(f.querySelector('.lab')), c = r(f.querySelector('.inp > :is(input, select, textarea)')), h = r(f.querySelector('.help'));
     const sameLabel = Math.abs(l.left - lab0.left) < 1, end = Math.abs(c.right - g.right) < 1.5;
-    // a long text under its label at any width
     return phone || id === '#w-long' ? sameLabel && end && Math.abs(c.left - g.left) < 1.5 && c.top >= l.bottom - 1 && h.top >= c.bottom - 1
       : sameLabel && end && c.left > l.right && c.left > h.right - 1 && c.width > 200 && c.width < 320;
   });
-  // the refusal under its help, in red, the box's edge in red
   const wrong = written.querySelector('#w-wrong'), note = wrong.querySelector('.field-note'), help = r(wrong.querySelector('.help'));
   const color = name => { const i = document.createElement('i'); i.style.color = 'var(' + name + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
   out.refusal = r(note).top >= help.bottom - 1 && Math.abs(r(note).left - lab0.left) < 1 && getComputedStyle(note).color === color('--bad')
     && getComputedStyle(wrong.querySelector('input')).borderTopColor !== getComputedStyle(written.querySelector('#w-to')).borderTopColor;
-  // a switch before its name, its column's name above it, in both cards; on a phone, with a column per way, the
-  // switches on their line and the name under them, across the row (8.7.2)
   out.switches = [...document.querySelectorAll('.notify-kind')].every(li => {
     const name = r(li.querySelector('.notify-kind-name')), cells = [...li.querySelectorAll('.notify-cell')];
     const heads = [...li.closest('.notify').querySelectorAll('.notify-col')], under = phone && li.closest('.notify.is-cols');
     return cells.every((c, k) => (under ? r(c).bottom <= name.top + 1 && Math.abs(name.left - r(li).left) < 1 : r(c).right <= name.left)
       && r(heads[k]).bottom <= r(c).top + 1 && Math.abs((r(heads[k]).left + r(heads[k]).right) / 2 - (r(c).left + r(c).right) / 2) < 1.5);
   });
-  // ds.notifications writes the switches first, as the server does
   out.order = [...document.querySelectorAll('#drawn .notify-kind')].map(li => [...li.children].map(e => e.className.split(' ')[0]).join(',')).join(' | ');
-  // the list across its card, with a column per way and with one switch
   const one = document.createElement('div'); document.querySelector('#drawn .set-notify').append(one);
   ds.notifications(one, { kinds: [{ key: 'a', name: 'Synchro en panne', level: 'urgent', on: true }] });
   const inner = c => { const s = getComputedStyle(c); return r(c).width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth); };

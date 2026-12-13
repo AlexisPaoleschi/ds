@@ -1,14 +1,4 @@
-/* The table of a list to read, sort and pick from (Bank's operations, Studio's people): <table class="tbl"> in a
-   .tbl-wrap, which scrolls sideways when the table is wider than the page. Figures are right-aligned (.is-num); the
-   column titles are buttons that sort (th > button.sort, ds.sortable), the one in use showing its way; a box per row
-   picks it (.tbl-ck, ds.selection). A row that opens something (a sheet) is .is-link.
-   On a phone, a table .is-cards turns each row into a small card: its box on the left, its name (.tbl-main) and its
-   figure (.tbl-end) on the first line, then its other cells one under the other, each named by its data-label. What
-   only a wide screen shows (.tbl-wide) goes, what only a phone shows (.tbl-phone, e.g. the date and the bank under the
-   name) comes, and the column titles give way to a menu that sorts (.tbl-sortmenu, a pill). */
   .tbl-wrap { overflow-x: auto; }
-  /* a table in a card of its own (Selecta's lists): its frame and its shadow are a card's, its titles on the band, its
-     cells roomier, no line under its last row; on a phone, its rows' cards (.is-cards) stand on the page, without it */
   .tbl-wrap.is-card { background: var(--card-bg); border: 1px solid var(--card-line); border-radius: var(--r-l); box-shadow: var(--card-shadow); }
   .tbl-wrap.is-card .tbl :is(th, td) { padding: var(--s-12) var(--s-20); border-top: 0; border-bottom: 1px solid var(--line); }
   .tbl-wrap.is-card .tbl th { background: var(--band); }
@@ -17,81 +7,56 @@
   .tbl th { padding: var(--s-8); border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: middle; white-space: nowrap; color: var(--faint);
     font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .tbl td { padding: var(--s-8); border-top: 1px solid var(--line); vertical-align: middle; }
-  /* a quieter cell (an operation's category beside its name, 4.26.1) */
   .tbl td.is-quiet { color: var(--faint); font-size: var(--type-small-size); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  /* a cell's small line under its figure, in gold (« prévu 28 nov. »), or beside it (.is-inline: « · à publier ») (4.26.1) */
   small.cell-note { display: block; font-size: var(--type-caption-size); color: var(--accent); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   small.cell-note.is-inline { display: inline; margin-left: var(--s-6); }
-  /* a row that goes on from the one above it (an operation's category under it, 4.26.0): no room above, close to it */
   .tbl tr.is-cont > td { padding-top: 0; }
   .tbl .is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  /* a dense table of figures (Studio's people, a column a network): tighter rows, its cells in the quieter mono, flush
-     left; the name column stays in the words' font (.tbl-name) */
   .tbl.is-dense :is(th, td) { padding: var(--s-6) var(--s-10) var(--s-6) 0; }
   .tbl.is-dense td { font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--mono); white-space: nowrap; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  /* its cells are grey unless they say something: a tone (.is-good, .is-bad, .is-mid, .tone.is-gold, .tone.is-ink) wins over
-     the grey, which weighs nothing (5.8.1: the grey had hidden Studio's colours since 4.14.0) */
+  /* a tone wins over the grey, which weighs nothing: the grey hid Studio's colours */
   :where(.tbl.is-dense) td { color: var(--dim); }
-  /* a cell's note under its figure, in the same mono as its figure (« 3j » over « prévu 28 nov. ») */
   .tbl.is-dense small.cell-note { font-family: var(--mono); }
   .tbl.is-dense td.tbl-name { color: var(--ink); font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  /* the names kept in sight while a wide table scrolls sideways (9.0.0, Studio's people on a phone): its first column held
-     on the left, on the card's ground, so that the figures pass under it */
+  /* the names kept in sight while a wide table scrolls sideways, on the card's ground so that the figures pass under it
+     */
   .tbl.is-held:not(.is-cards) tr > :first-child { position: sticky; left: 0; z-index: var(--z-raise); background: var(--card-bg); }
   .tbl-wrap.is-card .tbl.is-held:not(.is-cards) th:first-child { background: var(--band); }
   @media (hover: hover) { .tbl.is-held:not(.is-cards) tbody tr:not(.tbl-group):hover > :first-child { background: linear-gradient(var(--row-lit), var(--row-lit)), var(--card-bg); } }
   .tbl.is-held:not(.is-cards) tbody tr.is-selected > :first-child { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--card-bg); }
-  /* money in and money out, what is fresh and what is late */
   .tbl .is-good { color: var(--good); }
   .tbl .is-bad { color: var(--bad); }
   .tbl .is-mid { color: var(--mid); }
-  /* a group's head over its rows (a day over its operations: its box for all of them, its name, what it comes to on the
-     right; ds.date(day, "heading")); a phone's cards take it as a heading */
   .tbl tr.tbl-group > td { padding: var(--s-16) var(--s-8) var(--s-6); border-bottom: 1px solid var(--line-2); }
   @media (hover: hover) { .tbl tbody tr.tbl-group:hover > td { background: none; } }
   .tbl-group-head { display: flex; justify-content: space-between; gap: var(--s-12); color: var(--dim); font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .tbl-group-sum { font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--mono); white-space: nowrap; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  /* the total under its columns (the workshop tool's planned costs under « Prévu » and « Réel », 8.24.0): a last row in
-     <tfoot>, its name in a th (« Total »), each figure under its own column; a stronger line over it, its figures in the
-     strong text, so that the eye reads down a column to its total. A phone's cards take it as a last card */
+  /* a stronger line over it, so that the eye reads down a column to its total */
   .tbl tfoot :is(th, td) { padding: var(--s-12) var(--s-8) var(--s-8); border-top: 1px solid var(--line-2); border-bottom: 0; vertical-align: baseline; }
   .tbl tfoot td { color: var(--ink); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-ui) var(--type-strong-font); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   .tbl-wrap.is-card .tbl tfoot :is(th, td) { background: none; border-top: 1px solid var(--line-2); border-bottom: 0; }
-  /* nothing yet (« jamais »): quieter than the row */
   .tbl .is-faint { color: var(--faint); }
   .tbl .tbl-ck { width: 28px; }
-  /* a row's box on its row's middle, not on the line of its own cell (icon audit, 22 November 2026); a phone's cards keep
-     theirs, already right (below) */
+  /* on its row's middle, not on its cell's line (icon audit, 22 November 2026) */
   .tbl td.tbl-ck > input { display: block; }
   .tbl .tbl-main { min-width: 0; font-weight: var(--type-strong-weight); overflow-wrap: break-word; }
-  /* in vitrine, a row's name keeps the weight of its text */
   .tbl .tbl-phone { display: none; }
   .tbl tbody tr.is-link { cursor: pointer; }
-  /* a row reached with Tab (one that opens a sheet, tabindex="0"): the focus ring inside it, along the table's lines */
   .tbl tbody tr:focus-visible { outline: var(--focus); outline-offset: calc(-1 * var(--focus-offset)); }
   @media (hover: hover) { .tbl tbody tr:hover > td { background: var(--row-lit); } }
-  /* a row being saved steps back whole until it is (--o-busy) */
   .tbl tbody tr.is-busy > td { opacity: var(--o-busy); transition: opacity var(--t-fast) ease; }
-  /* a row's link (a table's row, a tile, a row that opens): in the row's text, the whole row opening it (ds.js); Tab
-     reaches it */
   a.row-link { color: inherit; text-decoration: none; }
   a.row-link:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); border-radius: var(--r-s); }
   .tbl tbody tr.is-selected > td { background: var(--accent-soft); }
-  /* a title that sorts: in ink while its column is the one in use, its way in a gold arrow (aria-sort on the th) */
-  /* a finger finds it: its target reaches above and under the short line of capitals */
+  /* its target reaches above and under the short line of capitals, so that a finger finds it */
   .tbl th .sort::before { content: ""; position: absolute; inset: calc(-1 * var(--s-8)) calc(-1 * var(--s-4)); }
   .tbl th .sort { position: relative; display: inline-flex; align-items: center; gap: var(--s-4); margin: 0; padding: 0; background: none; border: 0; border-radius: var(--r-s); cursor: pointer;
     color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; }
   .tbl th[aria-sort="ascending"] .sort, .tbl th[aria-sort="descending"] .sort { color: var(--ink); }
   @media (hover: hover) { .tbl th .sort:hover { color: var(--ink); } }
-  /* the arrow's room is kept in every title, so that the columns do not move when another one sorts */
+  /* the arrow's room kept in every title, so that the columns do not move when another one sorts */
   .tbl th .sort::after { content: "\00a0"; content: "\00a0" / ""; display: inline-block; min-width: 0.75em; }
-  /* a row of column groups over the titles (Studio's « Dernière publication », « Vues et likes par post », « Argent »):
-     quieter, the titles under it a little apart. The first cell of each group, in every row, is .tbl-colgroup-start: the
-     group stands apart from the one before it (--s-40 more), and its name has its own line under it, from its first
-     word to its last column, broken where the next group begins; an unnamed group has none. Its columns keep together:
-     the table takes its own width, not the page's, the room left going to its right (8.15.0: « 3 groupes de colonnes »,
-     the four columns of a group close, the groups apart) */
+  /* the table at its own width, not the page's, so that a group's columns keep together (« 3 groupes de colonnes ») */
   .tbl:has(> thead > tr.is-group) { width: auto; --tbl-cell-end: var(--s-8); --tbl-colgroup-start: calc(var(--s-8) + var(--s-40)); }
   .tbl.is-dense:has(> thead > tr.is-group) { --tbl-cell-end: var(--s-20); --tbl-colgroup-start: var(--s-40); }
   .tbl.is-dense:has(> thead > tr.is-group) :is(th, td) { padding-right: var(--tbl-cell-end); }
@@ -100,22 +65,16 @@
   .tbl thead tr.is-group th.tbl-colgroup-start:not(:empty) { position: relative; }
   .tbl thead tr.is-group th.tbl-colgroup-start:not(:empty)::after { content: ""; position: absolute; left: var(--tbl-colgroup-start); right: var(--tbl-cell-end); bottom: 0; border-bottom: 1px solid var(--line); }
   .tbl thead tr.is-group + tr th { padding-top: var(--s-8); }
-  /* over figures, the arrow goes before the title, whose words stay in line with the figures under it */
+  /* over figures the arrow goes first, so that the title's words stay in line with the figures */
   .tbl th.is-num .sort { flex-direction: row-reverse; }
-  /* the arrow is not read out: aria-sort says it */
+  /* not read out: aria-sort says it */
   .tbl th[aria-sort="descending"] .sort::after { content: "↓"; content: "↓" / ""; color: var(--accent-text); }
   .tbl th[aria-sort="ascending"] .sort::after { content: "↑"; content: "↑" / ""; color: var(--accent-text); }
-  /* Archivo's arrows stand on the base line, under the capitals' middle: up to it (icon audit, 22 November 2026) */
+  /* Archivo's arrows stand on the base line, under the capitals' middle (icon audit, 22 November 2026) */
   .tbl th:where(:not([data-theme="vitrine"] *)) .sort::after { translate: 0 -0.08em; }
-  /* the menu is a .pill too: hidden by a rule that outweighs the pill's, wherever the pill comes in the cascade */
+  /* outweighs the pill's rule wherever the pill comes in the cascade */
   .tbl-sortmenu, .pill.tbl-sortmenu { display: none; }
 
-/* The bar of a multiple choice: how many rows are picked (.selbar-n), what they add up to (.selbar-sum, given by the
-   page) and a cross that drops them all (.selbar-x, [data-sel-clear]); then what to do with all of them at once in
-   .selbar-acts (a category, a name, a trip): pills of one rank on the gold tint, each with its icon, a list being a pill
-   holding its menu (.btn.is-select). On a phone the count, the total and the cross make the first line and the pills
-   share the second, as wide as each other, icons kept; on a computer all is on one line. It stays at the top while the
-   list scrolls; hidden while nothing is picked. ds.selection runs it. */
   .selbar {--field-py: var(--selbar-field-py); --field-px: var(--selbar-field-px);
     position: sticky; top: var(--safe-top); z-index: var(--z-raise); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8) var(--s-10);
     padding: var(--s-10) var(--s-12); background: var(--panel-2); border: 1px solid var(--accent-line); border-radius: var(--r-l); box-shadow: var(--shadow-pop); }
@@ -126,18 +85,15 @@
   .selbar select { flex: 0 1 auto; min-width: 0; max-width: 100%; background-color: var(--panel); }
   .selbar-acts { display: flex; flex: 0 1 auto; order: 1; flex-wrap: wrap; gap: var(--s-8); }
   .selbar-x { order: 2; }
-  /* a phone: the pills on their own line, as wide as each other, a little less padding */
   @media (max-width: 768px) {
     .selbar-acts { flex: 1 1 100%; order: 0; }
     .selbar-x { order: 0; }
     .selbar-acts > * { flex: 1 1 0; min-width: 0; }
     .selbar-acts > .btn { padding-left: var(--s-6); padding-right: var(--s-6); }
-    /* never cut: on a phone too narrow, a list's word ends with « … » (3.7.0) */
     .selbar-acts > .btn > span { min-width: 0; padding-block: var(--glyph-room); margin-block: calc(-1 * var(--glyph-room)); overflow: hidden; text-overflow: ellipsis; }
   }
   @media (max-width: 480px) {
     .selbar-acts > .btn { gap: var(--s-4); padding-left: var(--s-4); padding-right: var(--s-4); }
-    /* the Vitrine's capitals, spaced out, keep a narrower spacing there */
     /* the site's capitals are wider: a pill that cannot keep its word goes to the next line rather than being cut */
     [data-theme="vitrine"] .selbar-acts > * { min-width: max-content; }
   }
@@ -158,29 +114,22 @@
   .tbl.is-cards td.tbl-main { grid-column: main; grid-row: 1; }
   .tbl.is-cards td.tbl-end { grid-column: end; grid-row: 1; }
   .tbl.is-cards td[colspan] { grid-column: 1 / -1; }
-  /* a group's head among the cards: a heading on the page, not a card (its box on the left, its words across) */
   .tbl.is-cards tbody tr.tbl-group { align-items: center; padding: var(--s-24) 0 var(--s-8); border: 0; background: none; box-shadow: none; }
   .tbl.is-cards tbody tr.tbl-group:first-child { padding-top: var(--s-8); }
   .tbl.is-cards tr.tbl-group > td { padding: 0; border: 0; }
   .tbl.is-cards tr.tbl-group > td[colspan] { grid-column: main-start / end-end; grid-row: 1; }
-  /* the total's card: its name where a row's name is, its figures where a row's are, a stronger line over it */
   .tbl.is-cards tfoot { display: block; }
   .tbl.is-cards tfoot tr { border-top-color: var(--line-2); }
   .tbl.is-cards tfoot th { display: block; grid-column: main; grid-row: 1; padding: 0; border: 0; }
-  /* a cell named by its column: the name on the left, the value on the right */
   .tbl.is-cards td[data-label] { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-8); }
-  /* a cell with nothing in it takes no line, its label neither (8.23.0: the workshop tool's « Compte » left empty) */
   .tbl.is-cards td[data-label]:empty { display: none; }
   .tbl.is-cards td[data-label]::before { content: attr(data-label); color: var(--faint);
     font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-ui) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
-  /* a card is lit whole, not cell by cell; in a .card, out to its edges (over its padding, --card-pad), so that the gold
-     takes the whole width of the screen's line */
+  /* out to the card's edges, so that the gold takes the screen's whole line */
   .tbl.is-cards tbody tr > td, .tbl.is-cards tbody tr.is-selected > td { background: none; }
-  /* a table in a card of its own: its rows' cards stand on the page */
   .tbl-wrap.is-card:has(> .tbl.is-cards) { background: none; border: 0; border-radius: 0; box-shadow: none; }
   .tbl-wrap.is-card .tbl.is-cards :is(th, td) { padding: 0; border: 0; background: none; }
   .tbl.is-cards tbody tr.is-selected { background: var(--accent-soft); }
   .card .tbl.is-cards tbody tr.is-selected { box-shadow: calc(-1 * var(--card-pad)) 0 var(--accent-soft), var(--card-pad) 0 var(--accent-soft); }
-  /* what only a wide screen shows stays hidden in a card too */
   .tbl.is-cards td.tbl-wide { display: none; }
 }

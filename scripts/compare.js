@@ -1,21 +1,7 @@
 #!/usr/bin/env node
-// Captures every page of an app before and after a change, on a computer and on a phone, and writes a page that shows
-// them side by side with what changed in red: the before/after that comes before anything goes online.
-//
-//   node scripts/compare.js config.json
-//
-// The config (see scripts/compare.example.json) names the two servers, the pages and the screen sizes:
-//   before, after   where each version runs ("http://127.0.0.1:8090"); they may be the same server when "ds" is set
-//   ds              a folder holding a candidate ds.css and ds.js: the "after" pages load them instead of their own copy,
-//                   so an app can be seen with a new version of the design system before it gets it
-//   pages           [{name, path, click?, wait?, full?}]: click opens something first (a menu, a photo); full: false
-//                   captures the screen only, for a page that scrolls by screens
-//   sizes           [{name, width, height}], a computer and a phone by default
-//   login           {path, fill: {selector: value}, submit}; a value "$NAME" is read from the environment, never written down
-//   prepare         a script run on every page before its capture (to take a loading screen away, for instance)
-//   javascript      false to capture the pages without their scripts: a page that waits for its server is then the same twice
-//   out             the folder to write to
-// Needs Node 18 and Playwright (require('playwright')); behind a proxy, HTTPS_PROXY is used for outside addresses.
+// node scripts/compare.js config.json (docs/dans-une-appli.md, scripts/compare.example.json). Besides before, after, ds
+// and pages: sizes, login {path, fill, submit} (a value "$NAME" is read from the environment, never written down),
+// prepare (a script run before each capture), javascript: false, out.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -31,7 +17,6 @@ fs.mkdirSync(path.join(out, 'img'), { recursive: true });
 async function context(browser, size, swapDs) {
   const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 1, javaScriptEnabled: config.javascript !== false });
   if (swapDs) {
-    // the app's own copy of the design system is answered by the candidate
     for (const kind of ['css', 'js']) {
       const file = path.resolve(path.dirname(process.argv[2]), swapDs, 'ds.' + kind);
       await ctx.route(new RegExp(`(/ds/ds-[0-9.]+|/dist/ds)\\.${kind}(\\?.*)?$`), (r) =>
@@ -51,15 +36,16 @@ async function context(browser, size, swapDs) {
 async function shoot(ctx, base, item) {
   const page = await ctx.newPage();
   await page.goto(base + item.path, { waitUntil: 'networkidle' });
-  // the fonts: asked again and again from here, for 10s at most, since a page without its scripts never answers a promise
+  // asked again and again, for 10s at most: a page without its scripts never answers a promise
   for (let i = 0; i < 100 && (await page.evaluate(() => document.fonts.status)) !== 'loaded'; i++) await page.waitForTimeout(100);
   if (config.prepare) await page.evaluate(config.prepare);
   if (item.click) { await page.locator(item.click).first().scrollIntoViewIfNeeded(); await page.locator(item.click).first().click(); }
   await page.waitForTimeout(item.wait || 600);
-  // what moves is stopped at its start, and the caret hidden, so that two captures of the same page are the same
+  // so that two captures of the same page are the same
   await page.evaluate(() => { const s = document.createElement('style'); s.textContent = '*, *::before, *::after { caret-color: transparent !important; }'; document.head.append(s); });
   await page.evaluate(() => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; }));
-  // a PNG to compare exactly, taken again until two in a row are the same: a font arriving late cannot slip in; then a JPEG to show, lighter
+  // taken again until two in a row are the same, so that a font arriving late cannot slip in; then a JPEG to show,
+  // lighter
   let png = await page.screenshot({ fullPage: item.full !== false });
   for (let i = 0; i < 8; i++) {
     await page.waitForTimeout(300);
@@ -68,7 +54,7 @@ async function shoot(ctx, base, item) {
     png = again;
   }
   const jpg = await page.screenshot({ fullPage: item.full !== false, type: 'jpeg', quality: 80 });
-  // every element's computed style, to tell a change of the design system from a pixel the browser drew differently
+  // to tell a change of the design system from a pixel the browser drew differently
   const styles = await page.evaluate(() => {
     const out = [];
     const walk = (el, at) => {
@@ -84,7 +70,6 @@ async function shoot(ctx, base, item) {
   return { png, jpg, styles };
 }
 
-// what changed in the computed styles, element by element, when both pages have the same elements
 function styleChanges(a, b) {
   if (a.length !== b.length) return { comparable: false, changes: [] };
   const changes = [];
@@ -95,7 +80,6 @@ function styleChanges(a, b) {
   return { comparable: true, changes };
 }
 
-// the share of pixels that changed, and an image of the "after" greyed with what changed in red; done in a browser page
 async function diff(browser, a, b) {
   const page = await browser.newPage();
   const result = await page.evaluate(async ([a, b]) => {
@@ -136,7 +120,7 @@ async function diff(browser, a, b) {
       let b = await shoot(after, config.after, item);
       let d = await diff(browser, a.png, b.png);
       if (d.share > 0) {
-        // a difference is confirmed by a second pair of captures: one that came from a late font goes away, a real one stays
+        // confirmed by a second pair of captures: one that came from a late font goes away, a real one stays
         a = await shoot(before, config.before, item);
         b = await shoot(after, config.after, item);
         d = await diff(browser, a.png, b.png);
@@ -158,7 +142,6 @@ async function diff(browser, a, b) {
   console.log(`\n${rows.length} captures comparées, ${rows.filter((r) => r.share > 0).length} avec des différences → ${path.join(out, 'index.html')}`);
 })();
 
-// the page to review: a summary, then each page and size with its before, its after and what changed
 function page(rows) {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const pct = (r) => (r.share === 0 ? 'identique' : `${(r.share * 100).toFixed(2).replace('.', ',')}% de pixels changés`);

@@ -1,10 +1,6 @@
-// Studio's components in a real browser: the calendar and its views, the charts and their marks, the rankings, mini-tiles,
-// verdicts and period selector, the « new version » light, the live stream and the device's copy.
-// usage: node checks/studio.js (Playwright installed); it serves the repository itself on a free port
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-// the server's live stream: refused once (a restart), then open, telling the version on line and a change
 let streams = 0, polls = 0;
 const server = serve((req, res) => {
   if (req.url === '/api/stream') {
@@ -30,7 +26,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.goto(base + '/checks/studio.html');
   await p.waitForFunction(() => window.ready);
 
-  // the calendar: a month of cells from Monday, today and the selected day, a cell's lines and its « +N »
   const month = await p.evaluate(() => {
     const cells = [...document.querySelectorAll('#cal .cal-cell')], t = document.querySelector('#cal .cal-cell.is-today'), busy = document.querySelector('.cal-cell[data-day="2026-11-12"]');
     const nine = document.querySelector('.cal-cell[data-day="2026-11-09"]');
@@ -49,8 +44,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     && JSON.stringify(month.codes) === '["P","IG"]' && month.count === '2/4' && month.late === 'Preview Léa' && month.color === 'rgb(73, 143, 238)',
     'les marques : carré plein ou vide, barre fine ou épaisse, point ; les codes, le compte, le retard en rouge, la couleur du jeton');
   assert(month.timed.includes('10h00 Shooting Zoé') && month.timed.includes('Série Irina') && month.label === 'lundi 9 novembre, 5 éléments', 'dans une case, l’heure des seules barres ; la case dit son jour et combien');
-  // what runs over several days: one bar across its days, at the same height in each, its title where it starts and on the
-  // Monday it goes on to, reaching over the gap between two cells
   const run = await p.evaluate(() => {
     const bar = k => document.querySelector(`.cal-cell[data-day="${k}"] .cal-line.is-run`), box = k => bar(k).getBoundingClientRect();
     return { kinds: ['2026-11-13', '2026-11-14', '2026-11-15'].map(k => bar(k).className.replace('cal-line is-run', '').trim()),
@@ -68,7 +61,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     done: document.querySelectorAll('#cal .cal-day li.is-done').length, sel: document.querySelector('.cal-cell.is-selected').dataset.day, focus: document.activeElement.dataset.day, change: changes[changes.length - 1] }));
   assert(panel2.t === 'jeudi 12 novembre' && panel2.rows === 10 && panel2.done === 5 && panel2.sel === '2026-11-12' && panel2.focus === '2026-11-12'
     && JSON.stringify(panel2.change) === JSON.stringify({ view: 'month', value: '2026-11-12', from: '2026-10-26', to: '2026-12-07' }), 'un clic sur une case ouvre son jour en dessous, garde le curseur, et dit la période à lire');
-  // the arrows, « Aujourd’hui », the month picker
   const title = () => p.evaluate(() => document.querySelector('#cal .periodtitle h3').textContent);
   await p.locator('#cal button[aria-label="Suivant"]').click();
   const next = await title();
@@ -80,7 +72,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.locator('#cal .periodtitle').click();
   const open = await p.evaluate(() => [!document.querySelector('.cal-jump').hidden, document.querySelector('#cal .periodtitle').getAttribute('aria-expanded'), document.querySelectorAll('.cal-months button').length,
     document.querySelector('.cal-months button[aria-pressed="true"]').textContent]);
-  // the year, written between its arrows: the one before goes to 2025
   await p.locator('.cal-jump [data-dp="prev"]').click();
   await p.locator('.cal-months button', { hasText: 'mars' }).click();
   const jumped = await p.evaluate(() => [document.querySelector('#cal .periodtitle h3').textContent, document.querySelector('.cal-jump').hidden, cal.state().value]);
@@ -92,7 +83,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const outside = await p.evaluate(() => document.querySelector('.cal-jump').hidden);
   assert(open[0] && open[1] === 'true' && open[2] === 12 && open[3] === 'nov.' && jumped[0] === 'mars 2025' && jumped[1] && jumped[2] === '2025-03-01' && shut[0] && shut[1] && outside,
     'le titre ouvre le choix du mois : l’année, douze mois ; un mois y mène, Échap et un clic ailleurs le ferment');
-  // the week and the list
   await p.evaluate(() => cal.set({ value: '2026-11-09' }));
   await p.locator('#cal .tabs button', { hasText: 'Semaine' }).click();
   const week = await p.evaluate(() => ({ title: document.querySelector('#cal .periodtitle h3').textContent, cols: document.querySelectorAll('.cal-wcol').length, today: document.querySelector('.cal-wcol.is-today').dataset.day,
@@ -109,8 +99,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(list1.length === 8 && list1[0] === '2026-11-09' && list1[7] === '2026-11-16' && list2.days.length === 15 && list2.days[0] === '2026-11-02' && list2.state.from === '2026-11-02'
     && list2.focus && list2.open === 'true' && list2.none === 'Rien ce jour-là.', 'la liste : huit jours depuis le jour choisi, la semaine d’avant dépliée au-dessus');
 
-  // a group (an item with a count): its title, its count, then its codes, which a narrow cell lets go; ready: a page
-  // still reading the days asked for keeps the month on screen, and moves once it has them
   const held = await p.evaluate(() => {
     const box = document.createElement('div');
     box.id = 'cal2';
@@ -139,13 +127,11 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(held.during[0] === 'novembre 2026' && held.during[1] === '2026-12-01' && held.during[2] === 1 && held.still === 'novembre 2026'
     && held.after[0] === 'décembre 2026' && held.after[1] === 1, 'ready : le mois affiché reste tant que l’appli lit le suivant, puis le calendrier y passe');
 
-  // the curve: one point per day, the highest and lowest values, the first and last days
   const ln = await p.evaluate(() => ({ points: document.querySelector('#line polyline').getAttribute('points').split(' ').length, rules: document.querySelectorAll('#line .chart-rule').length,
     y: [...document.querySelectorAll('#line .chart-line-y span')].map(s => s.textContent), x: [...document.querySelectorAll('#line .chart-line-x span')].map(s => s.textContent),
     stroke: getComputedStyle(document.querySelector('#line polyline')).stroke, label: line.getAttribute('aria-label'), none: lineNone === null && !document.getElementById('line-none').children.length }));
   assert(ln.points === 30 && ln.rules === 2 && JSON.stringify(ln.y) === '["1 258","1 200"]' && JSON.stringify(ln.x) === '["1er oct.","30 oct."]' && ln.stroke === 'rgb(73, 143, 238)'
     && /^Courbe du 1er oct\. au 30 oct\. : de 1 200 à 1 258, au plus haut [\d ]+, au plus bas [\d ]+\.$/.test(ln.label) && ln.none, 'la courbe : un point par jour, le plus haut et le plus bas, le premier et le dernier jour, la couleur de la série, et la phrase lue ' + JSON.stringify([ln.y, ln.label]));
-  // tall: its ground filled, the dashed level and its name, a dot on each day given, its middle day; the bubble follows the pointer
   const pr = await p.evaluate(() => ({ tall: price.classList.contains('is-tall'), area: !!document.querySelector('#price .chart-area'), ref: document.querySelector('#price .chart-ref-l').textContent,
     marks: document.querySelectorAll('#price .chart-mark').length, x: [...document.querySelectorAll('#price .chart-line-x span')].map(s => s.textContent),
     height: Math.round(document.querySelector('#price .chart-line-svg').getBoundingClientRect().height), hidden: document.querySelector('#price .chart-tip').hidden }));
@@ -159,7 +145,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(pr.tall && pr.area && pr.ref === 'prix de revient 6,05€' && pr.marks === 2 && JSON.stringify(pr.x) === '["1er oct.","15 oct.","30 oct."]' && pr.height === 180 && pr.hidden
     && tip.shown && tip.text === '30 oct. · 6,29€' && tip.inside && gone,
     'la courbe haute : son fond, son niveau en pointillé et son nom, un point par achat, son jour du milieu ; la bulle suit le pointeur, dans la courbe ' + JSON.stringify([pr, tip]));
-  // a price every 15 minutes (8.17.0): its days under the curve and in the sentence read, its day and time in the bubble
   const pw = await p.evaluate(() => ({ x: [...document.querySelectorAll('#price-week .chart-line-x span')].map(s => s.textContent), label: priceWeek.getAttribute('aria-label') }));
   await p.locator('#price-week').scrollIntoViewIfNeeded();
   const wplot = await p.locator('#price-week .chart-line-plot').boundingBox();
@@ -170,7 +155,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.mouse.move(0, 0);
   assert(JSON.stringify(pw.x) === '["2 nov.","4 nov.","6 nov."]' && /^Courbe du 2 nov\. au 6 nov\. : /.test(pw.label) && wfirst === '2 nov. à 9h00 · 6,10€' && wlast === '6 nov. à 17h30 · 6,27€',
     'un cours toutes les 15 minutes : ses jours sous la courbe et dans la phrase lue, le jour et l’heure dans la bulle ' + JSON.stringify([pw, wfirst, wlast]));
-  // floor: the scale goes down to 0, the level (Bank's margin) above it at its true height
   const fl = await p.evaluate(() => {
     const h = document.createElement('div'); h.style.maxWidth = '600px'; document.body.appendChild(h);
     ds.chart.line(h, [{ x: '2026-11-01', v: 1000 }, { x: '2026-11-02', v: 400 }, { x: '2026-11-03', v: 800 }], { tall: true, floor: 0, ref: { v: 100, label: 'marge 100' }, format: v => v + ' €' });
@@ -179,7 +163,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     return out;
   });
   assert(JSON.stringify(fl.y) === '["1000 €","0 €"]' && fl.ref > 80 && fl.ref < 95, 'floor : l’échelle descend jusqu’à 0, la marge posée à sa vraie hauteur au-dessus ' + JSON.stringify(fl));
-  // what is foreseen: the curve solid up to today, dashed after, on a paler ground; today a rule with its name
   const ah = await p.evaluate(() => {
     const lines = [...document.querySelectorAll('#ahead polyline')], rule = document.querySelector('#ahead .chart-now');
     return { lines: lines.map(l => l.getAttribute('points').split(' ').length), dash: lines.map(l => getComputedStyle(l).strokeDasharray),
@@ -188,13 +171,11 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(JSON.stringify(ah.lines) === '[12,19]' && ah.dash[0] === 'none' && ah.dash[1] !== 'none' && ah.grounds === 2 && ah.paler === 1 && ah.at === 38 && ah.name === 'aujourd’hui',
     'ce qui est prévu : la courbe pleine jusqu’à aujourd’hui, en pointillé après, sur un fond plus pâle ; aujourd’hui un trait et son nom ' + JSON.stringify(ah));
-  // the bars: one per month, a round scale, the average, the figures, the parts, the month running, a click
   const br = await p.evaluate(() => {
     const cols = [...document.querySelectorAll('#bars .chart-bar')], avg = document.querySelector('#bars .chart-bars-avg i');
     return { n: cols.length, buttons: cols.every(c => c.tagName === 'BUTTON'), ticks: [...document.querySelectorAll('#bars .chart-bars-axis span')].map(s => s.textContent), avg: avg.style.bottom,
       on: document.querySelector('#bars .chart-bar.is-on').title, live: document.querySelectorAll('#bars .chart-bar.is-live').length, parts: document.querySelectorAll('#bars .chart-bar-stack i').length,
       fig: cols[0].querySelector('.chart-bar-v').textContent, h: cols[11].querySelector('.chart-bar-fill').style.height, labels: cols.map(c => c.querySelector('.chart-bar-l').textContent), dense: bars.classList.contains('is-dense'),
-      // the average's value at the end of its line, beyond the last bar and within the chart (8.27.0)
       avgv: [...document.querySelectorAll('#bars .chart-bars-avg > span > span')].map(s => s.textContent).join(' '),
       avgClear: (() => { const v = document.querySelector('#bars .chart-bars-avg > span').getBoundingClientRect(), last = cols[11].getBoundingClientRect(), box = bars.getBoundingClientRect(), line = avg.getBoundingClientRect();
         return v.left >= last.right && v.right <= box.right + 0.5 && v.top < line.top && v.bottom > line.top && line.right <= last.right + 0.5; })() };
@@ -208,8 +189,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const long = await p.evaluate(() => ({ n: barsLong.querySelectorAll('.chart-bar').length, dense: barsLong.classList.contains('is-dense'), divs: barsLong.querySelectorAll('div.chart-bar').length,
     labels: [...barsLong.querySelectorAll('.chart-bar-l')].map(l => l.textContent).filter(Boolean) }));
   assert(long.n === 30 && long.dense && long.divs === 30 && JSON.stringify(long.labels) === '["2025","2026"]', 'trente mois : serrés, les chiffres au survol, seules les années nommées, sans clic sans pick');
-  // several curves: one path each, its last value on its right, the months under them, a legend that calls back,
-  // the pointer showing the day and each value (8.2.0)
   const many = await p.evaluate(() => ({ paths: lines.querySelectorAll('.chart-path').length, areas: lines.querySelectorAll('.chart-area').length,
     ends: [...lines.querySelectorAll('.chart-lines-end')].map(e => e.textContent).join('|'), months: [...lines.querySelectorAll('.chart-lines-x span')].map(m => m.textContent).join('|'),
     keys: lines.querySelectorAll('.chart-lines-key[aria-pressed="true"]').length, label: lines.getAttribute('aria-label') }));
@@ -219,8 +198,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const tipLines = await p.evaluate(() => [toggled.join(), lines.querySelectorAll('.chart-lines-tip > span').length, !lines.querySelector('.chart-lines-tip').hidden]);
   assert(many.paths === 2 && many.areas === 1 && many.ends.split('|').length === 2 && /sept\|oct\|nov/.test(many.months) && many.keys === 2 && /2\scourbes/.test(many.label)
     && JSON.stringify(tipLines) === '["b",2,true]', 'plusieurs courbes : une échelle, leurs dernières valeurs, les mois, la légende qui rappelle la page, le jour sous le pointeur ' + JSON.stringify([many, tipLines]));
-  // points other than days (8.11.0): weeks over eight years mark each year where its first week is; months over a year
-  // mark the months, the bubble saying a point's date as the page writes it
   const span = await p.evaluate(() => {
     const at = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
     const weeks = Array.from({ length: 52 * 8 }, (_, i) => at(2018, 0, 3 + i * 7)), months = Array.from({ length: 12 }, (_, i) => at(2025, 11 + i, 1));
@@ -231,7 +208,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     ds.chart.lines(b, [{ key: 'in', label: 'Entrées', color: '--good', points: months.map((x, i) => ({ x, v: 2000 + i * 10 })) },
       { key: 'out', label: 'Sorties', color: '--bad', points: months.map((x, i) => ({ x, v: 1800 - i * 10 })) }], { format: v => v + '€', formatDay: x => x.slice(0, 7) });
     const marks = el => [...el.querySelectorAll('.chart-lines-x span')].map(m => m.textContent).join('|');
-    // laid out (8.11.1): no shown mark touches the one before it, all one step apart (8.11.2)
     return new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
       const all = [...a.querySelectorAll('.chart-lines-x span')], kept = all.filter(m => !m.hidden);
       const shown = kept.map(m => m.getBoundingClientRect()), at = kept.map(m => all.indexOf(m));
@@ -244,8 +220,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(span[0] === '2018|2019|2020|2021|2022|2023|2024|2025' && span[1] === 'déc|févr|avr|juin|août|oct' && span[2] && span[3] >= 4,
     'des semaines sur huit ans : chaque année à sa première semaine, aucune ne touchant la précédente, d’un pas égal ; des mois sur un an : les mois ' + JSON.stringify(span));
-  // drawn hidden, in a tab not open yet: its marks are thinned once it shows (8.12.0: they were thinned only when drawn
-  // shown, Bank's Analyse being drawn before it is opened)
+  // Bank's Analyse is drawn before it is opened (8.12.0)
   const late = await p.evaluate(() => {
     const at = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
     const c = document.createElement('div');
@@ -264,8 +239,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     })));
   });
   assert(late[0] && late[1] >= 2 && late[1] < 8, 'dessiné caché, dans un onglet pas encore ouvert : ses marques s’espacent une fois qu’il se montre ' + JSON.stringify(late));
-  // eleven curves packed under 10k: their last values stay beside the plot, never on one another, the largest kept; one
-  // with no room near its curve is left to the legend (8.3.1). Bank's accounts on a phone ran down onto the legend
+  // Bank's accounts on a phone ran down onto the legend (8.3.1)
   const crowd = await p.evaluate(() => {
     const holder = document.createElement('div');
     holder.style.width = '358px';
@@ -283,10 +257,8 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(crowd.inside && crowd.apart && crowd.texts.length < 11 && crowd.texts.length >= 4 && crowd.texts[0] === '28004' && crowd.texts.includes('23056') && crowd.texts.includes('9848'),
     'onze courbes serrées : leurs dernières valeurs restent à côté du graphique, sans se toucher, les plus grandes gardées ' + JSON.stringify(crowd));
-  // two accounts side by side: given the same top, the smaller takes the larger's scale (8.1.0)
   const sh = await p.evaluate(() => [barsSmall, barsShared, bars].map(b => [...b.querySelectorAll('.chart-bars-axis span')].map(s => s.textContent).join('|')));
   assert(sh[0] !== sh[2] && sh[1] === sh[2], 'deux graphiques côte à côte : avec le même top, la même échelle ' + JSON.stringify(sh));
-  // the year of days: a square per day, coloured by count, the future left out, the weeks' figures, the legend
   const ht = await p.evaluate(() => {
     const days = [...document.querySelectorAll('#heat .chart-heat-days .heat-day')];
     return { n: days.length, one: days.filter(d => d.classList.contains('is-1')).map(d => d.dataset.day), two: days.filter(d => d.classList.contains('is-2')).map(d => d.dataset.day),
@@ -299,7 +271,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(ht.n === 371 && ht.first === '2025-11-10' && ht.last === '2026-11-15' && JSON.stringify(ht.one) === '["2025-11-10","2026-11-02","2026-11-08"]' && JSON.stringify(ht.two) === '["2026-06-01","2026-11-09"]'
     && ht.future === 6 && ht.out === 172 && ht.below === 6 && ht.months === 12 && ht.legend === 3 && ht.title === '9 nov. · 2' && ht.color === 'rgb(241, 69, 63)',
     'l’année de jours : 53 semaines de 7 cases, pâles, colorées, pleines ; l’avenir laissé de côté, le chiffre des semaines, la légende');
-  // a week's figure can say more on hover: {text, title}
   const said = await p.evaluate(() => {
     const box = document.createElement('div');
     ds.chart.heat(box, counts, { to: '2026-11-09', below: ws => ws === '2026-11-02' ? { text: '+12', title: 'semaine du 2 nov. · +12' } : null });
@@ -312,7 +283,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(sk.n === 3 && JSON.stringify(sk.h) === '["25%","50%","75%"]' && JSON.stringify(sk.split) === '["75%","25%"]' && sk.legend[0] === 'Abonnements750€75%',
     'les petites barres des stories, à leur hauteur ; la barre partagée et sa légende ' + JSON.stringify(sk));
 
-  // rankings, mini-tiles, verdicts
   const rk = await p.evaluate(() => {
     const cols = document.querySelectorAll('#ranks .rank-col');
     return { cols: cols.length, rows: cols[0].querySelectorAll('li').length, top: cols[0].querySelectorAll('li.is-top').length, n: [...cols[0].querySelectorAll('.rank-n')].map(x => x.textContent).join(''),
@@ -328,11 +298,9 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     'les verdicts en rapport (8.9.0, « ×1,4 ») : vert, jaune, rouge, la place gardée sans chiffre, et celui à venir ' + JSON.stringify(vd));
   const vw = await p.evaluate(() => [new Set(verdicts.slice(0, 3).map(v => Math.round(v.getBoundingClientRect().width))).size, Math.round(verdicts[0].getBoundingClientRect().width), verdicts[0].title]);
   assert(vw[0] === 1 && vw[1] > 0 && vw[2] === 'fort par rapport à un post habituel', 'les trois cases aussi larges l’une que l’autre, « fort par rapport à un post habituel » sous le pointeur ' + JSON.stringify(vw));
-  // the one still to come: in gold, as large as a tall one beside it
   const soon = await p.evaluate(() => { const a = verdicts[3].getBoundingClientRect(), b = verdicts[5].getBoundingClientRect(), c = getComputedStyle(verdicts[5]);
     return [Math.round(a.width) === Math.round(b.width), c.color === getComputedStyle(document.documentElement).getPropertyValue('--accent-text').trim() || c.color, verdicts[5].title]; });
   assert(soon[0] && soon[2] === 'prévu le 28 novembre', 'un verdict à venir : son mot en or, aussi large qu’un grand verdict ' + JSON.stringify(soon));
-  // the figure under the ratio (8.10.0): on its own small line, inside a box as wide as the others, read out with it
   const of = await p.evaluate(() => { const v = verdicts[6], s = v.querySelector('small'), a = v.getBoundingClientRect(), b = s.getBoundingClientRect();
     return [Math.round(a.width) === Math.round(verdicts[3].getBoundingClientRect().width), b.top >= v.firstChild.parentNode.getBoundingClientRect().top + 8, b.left >= a.left && b.right <= a.right,
       v.scrollWidth <= v.clientWidth, v.getAttribute('aria-label')]; });
@@ -341,18 +309,15 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const mt = await p.evaluate(() => { const box = document.querySelector('#mini .minitiles'), t = box.querySelector('.tile');
     return { n: box.querySelectorAll('.tile').length, flow: getComputedStyle(box).gridAutoFlow, tiles: box.matches('dl.tiles.is-compact.is-fit'),
       unit: !!t.querySelector('dd .tile-unit'), note: !!box.querySelector('.tile .tile-note'), widths: [...box.querySelectorAll('.tile')].map(x => Math.round(x.getBoundingClientRect().width)),
-      // the room between the unit's icon and its words, as a row's figure (.fig) leaves it
       gap: (() => { const u = t.querySelector('.tile-unit'), i = u.querySelector('.ico').getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(u.lastChild);
         return Math.round(r.getBoundingClientRect().left - i.right); })() }; });
   assert(mt.n === 4 && mt.flow === 'column' && mt.tiles && mt.unit && mt.note && new Set(mt.widths).size === 1 && mt.gap === 4,
     'les mini-tuiles sont les petites cases (.tiles.is-compact.is-fit), sur une ligne sur ordinateur, toutes aussi larges, 4px entre l’icône de l’unité et ses mots ' + JSON.stringify(mt));
-  // the period selector: buttons on a computer
   await p.locator('#period .tabs button', { hasText: '1 an' }).click();
   const pp = await p.evaluate(() => ({ periods, pressed: document.querySelector('#period [aria-pressed="true"]').textContent, list: getComputedStyle(document.querySelector('.periodpick-list')).display,
     value: document.querySelector('.periodpick-list select').value, shown: document.querySelector('.periodpick-list .pill-value').textContent }));
   assert(JSON.stringify(pp.periods) === '[365]' && pp.pressed === '1 an' && pp.list === 'none' && pp.value === '365' && pp.shown === '1 an', 'le choix de période : des boutons sur ordinateur, le choisi allumé');
 
-  // the « new version » light, then the live stream: refused once, open again, its events read
   const v1 = await p.evaluate(() => [light.seen('2.17.0'), document.getElementById('reload').classList.contains('is-on'), getComputedStyle(document.querySelector('.newver-pip')).display,
     document.getElementById('reload').getAttribute('aria-label')]);
   await p.evaluate(() => {
@@ -371,10 +336,9 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.waitForTimeout(700); // two rounds of the regular reading (every: 300)
   const polled = polls;
   await p.evaluate(() => live.close());
-  await p.waitForTimeout(700); // and none after close()
+  await p.waitForTimeout(700);
   assert(streams === 3 && polled >= 2 && polls <= polled + 1, 'fermé en arrière-plan, rouvert quand la page revient ; la relève régulière ; close() arrête tout ' + JSON.stringify([streams, polled, polls]));
 
-  // the device's copy: kept, read back, gone; then a page opening on it before the server answers
   const kp = await p.evaluate(async () => {
     const value = { rows: [{ title: 'Série Irina', at: new Date(Date.UTC(2026, 10, 9)) }], n: 3 };
     const out = { put: await ds.keep.put('agenda', value), ok: await ds.keep.ok(), missing: await ds.keep.get('none') };
@@ -399,7 +363,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     'la copie de l’appareil : gardée et relue telle quelle, à part d’une autre base, effacée ; une valeur impossible à garder répond false ' + JSON.stringify(kp));
   assert(kp2.draws === '[[1,true,"number"],[2,false,null]]'.replace('null', '"undefined"') && kp2.v === 2 && kp2.kept === 2,
     'à la visite suivante, la page s’ouvre tout de suite sur la copie, puis sur la réponse du serveur, qui est gardée ' + kp2.draws);
-  // a device that keeps nothing: no IndexedDB, or one that never answers (some private windows)
   const none = await b.newPage();
   await none.addInitScript(() => { Object.defineProperty(window, 'indexedDB', { value: undefined, configurable: true }); });
   await none.goto(base + '/checks/studio.html'); await none.waitForFunction(() => window.ready);
@@ -418,7 +381,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(JSON.stringify(nk) === '[false,null,false,"[[9,false]]"]' && hk[0] === null && hk[1] >= 2900 && hk[1] < 4500,
     'sans IndexedDB, ou avec un qui ne répond jamais : rien de gardé, la page attend le serveur, comme à une première visite ' + JSON.stringify([nk, hk]));
 
-  // on a phone: the dots, the week stacked, the period list, the year scrolled to its end, two rows of mini-tiles
   await p.setViewportSize({ width: 375, height: 812 });
   await p.evaluate(() => cal.set({ view: 'month', value: '2026-11-12' }));
   await still(p);
@@ -446,9 +408,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await still(p);
   const sc = await p.evaluate(() => { const s = document.querySelector('#heat .chart-heat-scroll'); return [s.scrollLeft, s.scrollWidth - s.clientWidth]; });
   assert(sc[1] > 0 && Math.abs(sc[0] - sc[1]) <= 1 && ph.mini === 2 && ph.ranks === 'row' && ph.wide <= 375, 'sur téléphone, l’année défile de côté, ouverte sur ses dernières semaines ; deux rangs de mini-tuiles, les classements l’un sous l’autre, rien ne dépasse');
-  // on a phone the last values keep their column, as wide as the longest of them, nothing blank on its right; the months
-  // under the plot, as wide as it; no mark passes the right edge (8.12.1: six characters of the page's font left a
-  // blank on the right of « 93k€ »)
+  // six characters of the page's font left a blank on the right of « 93k€ » (8.12.1)
   await p.bringToFront();
   await still(p);
   const lw = await p.evaluate(() => {
@@ -465,7 +425,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.evaluate(() => cal.set({ view: 'week' }));
   const wk = await p.evaluate(() => getComputedStyle(document.querySelector('.cal-week')).gridTemplateColumns.split(' ').length);
   assert(wk === 1, 'sur téléphone, les jours de la semaine l’un sous l’autre');
-  // in English: the calendar's and the verdicts' words
   const en = await p.evaluate(() => {
     document.documentElement.lang = 'en';
     const holder = document.createElement('div'); document.body.append(holder);

@@ -1,7 +1,4 @@
-/* Headings for a page's parts, the same in every app (the audit of 23 November 2026: Selecta wrote seven): .title-1 a
-   page's title, .title-2 a section, .title-3 a block (a column, a panel, a side panel), each in its text role (5.0.0). A page's head (.page-head): its small gold word above (.eyebrow), its
-   title, what it does on the right on a computer; a sentence under it at reading width (.lede). The spaces that grow a
-   step on a computer (--space-md, --space-lg, --space-xl) set a page's room. */
+/* The same headings in every app: the audit of 23 November 2026 found seven in Selecta. */
   .title-1, .title-2, .title-3 { margin: 0; min-width: 0; color: var(--ink);
     line-height: var(--title-wrap-lh); padding-block: var(--title-wrap-pad); overflow-wrap: anywhere; text-wrap: balance; }
   .title-1 { font-size: var(--type-title-1-size); text-transform: var(--type-title-1-case); font-family: var(--type-title-1-font); font-weight: var(--type-title-1-weight); letter-spacing: var(--type-title-1-ls); }
@@ -12,12 +9,9 @@
   .lede { max-width: var(--read-m); margin: 0 0 var(--space-lg); color: var(--lede-color); font-size: var(--type-text-size); line-height: var(--text-lh); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-12) var(--s-16); margin-bottom: var(--space-lg); }
   .page-head > .eyebrow { flex: 0 0 100%; margin: 0 0 calc(-1 * var(--s-8)); }
-  /* on a phone, the page's actions take the whole line under its title, their buttons sharing it (8.18.1) */
   @media (max-width: 480px) { .page-head > .acts { flex: 1 1 100%; } }
-  /* a page's tools as icons alone (8.28.0, the workshop tool's analysis on a phone: Infos, Dupliquer, Supprimer « qu'une
-     icône et tout en haut à droite », 8 December 2026): <div class="page-tools"> with its .btn.is-icon, each saying its
-     name in aria-label and title. In a page's head, on the right of its title and on the title's line, even on a phone
-     (a long title goes on two lines instead); over a hero, in its top right corner (hero.css) */
+  /* « qu'une icône et tout en haut à droite » (8 December 2026); on the title's line even on a phone, a long title
+     going on two lines instead */
   .page-tools { display: flex; flex: none; gap: var(--s-8); }
   .page-head > .page-tools { margin-left: auto; }
   .page-head:has(> .page-tools):not(:has(> .eyebrow)) { flex-wrap: nowrap; }

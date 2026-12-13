@@ -1,8 +1,3 @@
-// The gestures (ds 4.20.0) in a real browser: one bubble per subject (key), undo and redo with their keys and buttons, a
-// box ticked at once and back when saving fails, copying, opening several tabs, the panel under a button and its figure,
-// arriving and going, drawing again only when something changed, the words lit and the word meant, the search language
-// (ds.query), the filter panel and the filters in use.
-// usage: node checks/gestures.js (Playwright installed); it serves the repository itself on a free port
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
@@ -21,13 +16,11 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await p.waitForFunction(() => window.ready);
   const toasts = () => p.evaluate(() => [...document.querySelectorAll('.toast:not(.is-leaving)')].map(t => [t.className.replace('toast ', ''), t.querySelector('.txt').textContent]));
 
-  // one bubble per subject
   await p.evaluate(() => { ds.toast({ key: 'k', type: 'busy', text: 'Lecture…' }); ds.toast({ key: 'k', type: 'good', text: 'À jour' }); ds.toast({ key: 'other', type: 'info', text: 'Autre' }); });
   let r = await toasts();
   assert(same(r, [['is-good', 'À jour'], ['is-info', 'Autre']]), 'ds.toast: la même clé change la même bulle', r);
   await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
 
-  // undo and redo
   await p.evaluate(() => {
     window.runs = []; window.fail = false;
     window.u = ds.undo({ undo: '#undo', redo: '#redo', key: 'page', run: (step, redo) => new Promise((ok, no) => setTimeout(() => { window.runs.push([step.id, redo]); window.fail ? no(new Error('x')) : ok(step.label + (redo ? ' rétabli' : ' annulé')); }, 20)) });
@@ -54,7 +47,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(same(r, [false, 'Rétablissement impossible : réessaie']), 'ds.undo: un échec remet le pas sur sa liste et le dit', r);
   await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
 
-  // ticked at once, back when saving fails
   r = await p.evaluate(async () => {
     const t = { done: false }, seen = [];
     const go = ok => ds.optimistic('a', { change: () => { t.done = !t.done; }, revert: () => { t.done = !t.done; }, after: () => seen.push(t.done),
@@ -66,7 +58,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(same(r, [true, null, false, false, [true, false], 'Refusé par le serveur']), 'ds.optimistic: coché à l’instant, une fois à la fois, revenu et dit quand ça échoue', r);
   await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
 
-  // copying
   await p.fill('#field', 'IMG_1.jpg OR IMG_2.jpg');
   await p.click('#copy');
   await p.waitForFunction(() => document.querySelector('.toast .txt'), null, { timeout: 3000 }).catch(() => {});
@@ -74,7 +65,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(same(r, ['IMG_1.jpg OR IMG_2.jpg', 'Copié !']), 'ds.copy: [data-copy="#champ"] copie sa valeur, la bulle le dit', r);
   await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
 
-  // several tabs: the browser here blocks none, but window.open giving null is counted
+  // the browser here blocks none, but window.open giving null is counted
   r = await p.evaluate(async () => { const real = window.open; let n = 0; window.open = () => (n++ === 1 ? null : { focus() {}, opener: 1 }); const out = await ds.openAll(['a', 'b', 'c'], { ask: 10 }); window.open = real; return [out, document.querySelector('.toast .txt').textContent.slice(0, 34)]; });
   assert(same(r, [{ opened: 2, blocked: 1 }, 'Le navigateur a bloqué un onglet :']), 'ds.openAll: les onglets bloqués sont comptés et dits', r);
   r = await p.evaluate(() => { ds.openAll(['1', '2', '3'], { ask: 2 }); return new Promise(ok => setTimeout(() => ok(!!document.querySelector('.dialog-veil .dialog')), 50)); });
@@ -82,7 +73,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await p.keyboard.press('Escape');
   await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
 
-  // the panel under a button
   await p.evaluate(() => { window.opened = 0; ds.pop('#bell-b', '#bell-p', { onOpen: () => window.opened++ }); ds.pop.count('#bell-n', 120); });
   await p.click('#bell-b');
   r = await p.evaluate(() => [document.getElementById('bell-p').hidden, document.getElementById('bell-b').getAttribute('aria-expanded'), opened, document.getElementById('bell-n').textContent,
@@ -94,7 +84,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await p.keyboard.press('Escape');
   r = await p.evaluate(() => [document.getElementById('bell-p').hidden, document.activeElement.id]);
   assert(same(r, [true, 'bell-b']), 'ds.pop: Échap le ferme et rend le focus au bouton', r);
-  // 8.23.0: a press in the panel let go elsewhere, or elsewhere let go in it, is no click elsewhere
   await p.click('#bell-b');
   const inPanel = await p.locator('#bell-all').boundingBox(), slip = [];
   for (const [a, b] of [[[inPanel.x + 4, inPanel.y + 4], [600, 600]], [[600, 600], [inPanel.x + 4, inPanel.y + 4]]]) {
@@ -106,8 +95,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   r = await p.evaluate(() => { ds.pop.count('#bell-n', 0); return [document.getElementById('bell-p').hidden, document.getElementById('bell-n').hidden]; });
   assert(same(r, [true, true]), 'ds.pop: un clic ailleurs le ferme ; à 0 le chiffre se cache', r);
 
-  // its height (8.7.1): it grows down to the bottom of the screen, its lines whole when the screen holds them; when it
-  // does not, its list scrolls, stopped halfway through a line under a fade, never flush against the foot
   const panelOf = async (w, h, n, words) => {
     const c = await b.newContext({ viewport: { width: w, height: h } });
     const q = await c.newPage(); q.on('pageerror', e => errors.push(String(e)));
@@ -144,9 +131,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(first.whole === 5 && !first.scrolls && first.height > 560 && first.inside,
     'ds.pop: sur un ordinateur, cinq lignes sur trois lignes se voient entières, au-delà des 560px d’avant', first);
 
-  // its head (8.7.2): the title whole, on one line, beside a long action (Selecta's « Tout marquer comme lu »), which goes
-  // on two lines at the head's end, on a phone and on a computer, in both themes; a bell's lines laid out outside a bar too,
-  // their « Marquer comme lue » a gold dot without the browser's grey box
   for (const [w, theme] of [[375, 'atelier'], [375, 'vitrine'], [1280, 'vitrine']]) {
     const c = await b.newContext({ viewport: { width: w, height: 800 } }), q = await c.newPage(); q.on('pageerror', e => errors.push(String(e)));
     await q.goto(base + '/checks/gestures.html'); await q.waitForFunction(() => window.ready);
@@ -169,11 +153,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await c.close();
   }
 
-  // arriving and going
   r = await p.evaluate(async () => { const one = document.getElementById('one'); const a = ds.enter(one); const anims = one.getAnimations().length; await a; await ds.leave('#two', { kind: 'fade' }); return [anims, !!document.getElementById('two'), !!document.getElementById('one')]; });
   assert(same(r, [1, false, true]), 'ds.enter, ds.leave: une animation, puis retiré', r);
 
-  // drawing again only when something changed, the scroll and the focus kept
   r = await p.evaluate(() => {
     const holder = document.getElementById('holder'); let built = 0;
     const build = n => () => { built++; holder.innerHTML = Array.from({ length: n }, (_, i) => '<p><button type="button" id="b' + i + '">' + i + '</button></p>').join(''); };
@@ -187,13 +169,11 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   });
   assert(same(r, [false, 3, [120, 'b5'], 0]), 'ds.redraw: rien quand rien n’a changé ; le défilement et le focus gardés pour la même clé', r);
 
-  // the words lit, the word meant
   r = await p.evaluate(() => { ds.highlight('#hl', '.row-title, .row-note', [{ t: 'word', v: 'cafe' }, { t: 'phrase', v: 'la Gare' }, 'ŒUF']); return [...document.querySelectorAll('#hl mark.hit')].map(m => m.textContent); });
   assert(same(r, ['Café', 'la Gare', 'œuf', 'café']), 'ds.highlight: accents et majuscules à part, une phrase en mots entiers', r);
   r = await p.evaluate(() => { const v = ds.suggest.vocabulary(['Amazon Prime', 'Amazon', 'Boulangerie Paul']); return [ds.suggest('amazn', v), ds.suggest('boulangrie', v), ds.suggest('xyzzy', v), v.get('amazon')]; });
   assert(same(r, ['amazon', 'boulangerie', null, 2]), 'ds.suggest: le mot le plus proche, null sinon', r);
 
-  // the search language
   r = await p.evaluate(() => {
     const q = ds.query({ fields: { nom: ['name'], note: ['note'] }, every: ['name', 'note'], date: x => x.day });
     const items = [{ id: 1, name: 'Café de la Gare', note: 'avec Léa', amount: -12.5, day: '2026-03-15' }, { id: 2, name: 'Amazon', note: 'livre', amount: -23.4, day: '2026-04-02' }, { id: 3, name: 'Salaire', amount: 2000, day: '2026-03-31' }];
@@ -203,7 +183,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   });
   assert(same(r, [[1], [2, 3], [1, 2], [1], [1], [1], [3], [2], [1, 3], [3], [3], ['cafe', 'la gare'], null]), 'ds.query: mots, -sans, OU, « phrase », champ:, montants, dates, parenthèses', r);
 
-  // the filter panel and the filters in use
   r = await p.evaluate(() => {
     window.changes = [];
     ds.store.set('check-filters', null);
@@ -230,7 +209,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   assert(!errors.length, 'aucune erreur dans la page', errors);
 
-  // the letters of a long list (ds.alphabet), on the showcase's directory, on a phone then wider
   for (const [w, touch] of [[375, true], [1280, false]]) {
     const q = await b.newPage({ viewport: { width: w, height: 800 }, isMobile: touch, hasTouch: touch });
     const errs = []; q.on('pageerror', e => errs.push(String(e)));
@@ -251,7 +229,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     r = await look();
     assert(r.heads === 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#' && r.letters === r.heads && r.e.startsWith('Élodie'), w + 'px ds.alphabet: un titre par lettre, É sous E, « # » à la fin, les seules lettres présentes', r);
     assert(r.clear && r.inside && r.tabs === 1 && r.label === 'Lettres' && same(r.names, ['Aller à la lettre A', 'Aller aux autres (#)']), w + 'px ds.alphabet: les lettres ne couvrent aucune ligne, restent dans l’écran, un seul arrêt de Tab, des noms à lire', r);
-    // a tap on a letter, then back up: the letter's heading at the top, its group under it
     const at = l => q.evaluate(l => { const h = [...document.querySelectorAll('[data-studio="annuaire"] > .alphabet-head')].find(x => x.textContent === l);
       return [Math.round(h.getBoundingClientRect().top), Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom)]; }, l);
     const box = async l => (await q.locator(nav + ' [data-letter="' + l + '"]').boundingBox());
@@ -265,7 +242,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await q.waitForFunction(() => { const h = [...document.querySelectorAll('[data-studio="annuaire"] > .alphabet-head')].find(x => x.textContent === 'C'); return Math.abs(h.getBoundingClientRect().top) < 1; });
     r = await q.evaluate(() => { scrollBy(0, 60); const h = [...document.querySelectorAll('[data-studio="annuaire"] > .alphabet-head')].find(x => x.textContent === 'C'); return Math.round(h.getBoundingClientRect().top); });
     assert(r === 0, w + 'px ds.alphabet: remonter à C, dont le titre reste en haut pendant que son groupe défile', r);
-    // a thumb sliding from D to K: each letter on the way, K big while it slides, gone after
     const d = await box('D'), k = await box('K');
     await q.mouse.move(d.x + d.width / 2, d.y + d.height / 2); await q.mouse.down();
     await q.mouse.move(k.x + k.width / 2, k.y + k.height / 2, { steps: 6 });
@@ -273,27 +249,23 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await q.mouse.up();
     assert(same(r, [[0, 0], [false, 'K']]), w + 'px ds.alphabet: glisser de D à K mène à K et le montre en grand', r);
     await q.waitForFunction(() => !document.querySelector('.alphabet-shown:not([hidden])'));
-    // the keyboard: the arrows go from letter to letter, Enter takes the focus to the heading
     await q.evaluate(() => document.querySelector('.alphabet:not([hidden]) .alphabet-letter[tabindex="0"]').focus());
     await q.keyboard.press('Home'); await q.keyboard.press('ArrowDown'); await q.keyboard.press('ArrowDown'); await q.keyboard.press('ArrowDown');
     await q.keyboard.press('Enter');
     await q.waitForFunction(() => document.activeElement.classList.contains('alphabet-head'));
     r = [await q.evaluate(() => document.activeElement.textContent), await at('D')];
     assert(same(r, ['D', [0, 0]]), w + 'px ds.alphabet: au clavier, Origine puis trois flèches, Entrée mène au titre D', r);
-    // a search that leaves a few rows: no letters, no headings; cleared, all back
     await q.fill('[data-studio="annq"]', 'Zoé');
     await q.waitForFunction(() => !document.querySelector('[data-studio="annuaire"]').querySelector('.alphabet-head'));
     r = await look();
     assert(r.hidden && r.heads === '' && r.letters === '', w + 'px ds.alphabet: une recherche qui laisse peu de lignes enlève lettres et titres', r);
     await q.fill('[data-studio="annq"]', '');
     await q.waitForFunction(() => document.querySelector('[data-studio="annuaire"]').querySelectorAll('.alphabet-head').length === 27);
-    // rows gone from the list: their letter goes too
     await q.evaluate(() => { const l = document.querySelector('[data-studio="annuaire"]'); [...l.children].filter(li => /^Q/.test(li.textContent) && !li.classList.contains('rows-head')).forEach(li => li.remove()); });
     await q.waitForFunction(() => !document.querySelector('.alphabet:not([hidden]) [data-letter="Q"]'));
     r = await look();
     assert(r.heads === 'ABCDEFGHIJKLMNOPRSTUVWXYZ#' && r.letters === r.heads, w + 'px ds.alphabet: redessinées quand la liste change', r);
     if (touch) {
-      // a phone's bar fixed at the bottom: the letters stop above it
       r = await q.evaluate(() => new Promise(ok => { const bar = document.querySelector('.tabs.is-bar'); bar.style.position = 'fixed'; dispatchEvent(new Event('resize'));
         requestAnimationFrame(() => { const n = document.querySelector('.alphabet:not([hidden])').getBoundingClientRect(); ok([Math.round(n.bottom), Math.round(bar.getBoundingClientRect().top)]); bar.style.position = ''; }); }));
       assert(r[0] < r[1], '375px ds.alphabet: les lettres s’arrêtent au-dessus de la barre du bas', r);
@@ -301,7 +273,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       r = await q.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-studio="annuaire"]')).paddingRight));
       assert(r > 20, '1280px ds.alphabet: la liste fait place aux lettres, à son bord', r);
     }
-    // the list out of sight: the letters go
     await q.evaluate(() => scrollTo(0, 0));
     await q.waitForFunction(() => !document.querySelector('.alphabet:not([hidden])'));
     assert(!errs.length, w + 'px ds.alphabet: aucune erreur', errs);

@@ -1,7 +1,5 @@
-// What build.sh writes in dist/ without the comments of src/ (9.0.0): src/ keeps them, an app's copy is lighter.
 // A comment that opens with /*! stays (the icons' licences). Strings, template literals and regular expressions are
 // read as such, so that a // in an address or a /* in a string is kept.
-// usage: node scripts/strip.js css|js < file > file
 const kind = process.argv[2];
 if (kind !== 'css' && kind !== 'js') { console.error('usage: node scripts/strip.js css|js'); process.exit(2); }
 const src = require('fs').readFileSync(0, 'utf8');
@@ -11,10 +9,8 @@ const before = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'de
 
 function strip(s) {
   let out = '', i = 0;
-  // one count of open braces for each ${…} of a template literal we are in
   const open = [];
   const quoted = q => { let j = i + 1; while (j < s.length && s[j] !== q && !(kind === 'js' && s[j] === '\n')) { if (s[j] === '\\') j++; j++; } return j + 1; };
-  // a template literal's text from j, up to its end or its next ${
   const text = j => {
     while (j < s.length && s[j] !== '`') {
       if (s[j] === '\\') { j += 2; continue; }

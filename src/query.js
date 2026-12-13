@@ -1,24 +1,3 @@
-/* Searching and filtering a list, in ds-tools.js (the audit of 23 November 2026: Bank and Studio wrote them).
-   ds.query({fields, every, values, amount, date, months}): a search language. Words in any order and any field, accents
-   and capitals aside; "an exact phrase" (whole words); -without, -(…), -"…"; OU, OR, |, || between two choices (ET, AND,
-   & are the default); (parentheses); field:word and field:"a phrase" (fields: {name: [the item's keys]}); an amount
-   (23,40 · +100 · -23,40 · 20-30 · 20..30 · « 20 à 30 » · >100 · <50, « 1 407,60 » as one number); a date (2026 ·
-   03/2026 · 2026-03 · 15/03 · 15/03/2026 · 2026-03-15 · « mars 2026 » · « mars »). every: the keys a word without a field
-   looks in; values(item, field): the texts to look in, when an app reads a field its own way (null: the default);
-   amount(item) and date(item) ("2026-03-15"): the item's figure and day (item.amount and item.date unless given); months:
-   the months' names (French unless given). Gives back {parse(q) (its tree, null for an empty search), match(tree, item),
-   terms(tree) (the words and phrases it looks for, not those it excludes: ds.highlight lights them), fold, exact}.
-   An app whose server reads the same language keeps both in step with shared cases (Bank's tests/search_cases.json).
-   ds.filters(holder, groups, {off, key, onChange}): the filter panel (.fgroup, .fhead, .frow, button.chip, its eye
-   « Seulement », « Tout »): groups [{title, items: [{key, label, color, lead, icon, only}]}]; every item is on until
-   switched off; off is the object of those switched off ({key: true}), kept on the device under key; the eye keeps an
-   item alone in its group, « Tout » (shown once something in it is off) switches the group back on; onChange(off) after
-   each click. lead: a node or a function giving one (a mark before the label); color: its swatch; icon: a sprite name.
-   ds.filters.row(o) and ds.filters.group(o) write the same as HTML for a page that keeps its filters elsewhere (in its
-   address): row({group, value, on, label, color, only, more}) (data-g and data-v on the chip, data-only on its eye, more:
-   HTML before the eye), group({title, all, rows}) (all: the name « Tout » carries in data-all, none without it).
-   ds.filterChips(holder, chips, {onRemove, onClear}): the filters in use, each a gold pill with its cross
-   (.btn.is-pill.fchip, data-k), then « Tout effacer »; the row (.filter-chips) is hidden when there are none. */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._;
@@ -27,7 +6,6 @@
     en: { only: "Only ", all: "All", remove: "Remove this filter", removeThis: function (t) { return "Remove the filter “" + t + "”"; }, clear: "Clear all" }
   });
 
-  /* ---------- the search language ---------- */
   var OR_WORDS = { OU: 1, ou: 1, OR: 1, "|": 1, "||": 1 };
   var AND_WORDS = { ET: 1, et: 1, AND: 1, "&&": 1, "&": 1 };
   var MONTHS = {
@@ -44,7 +22,6 @@
     var FIELDS = c.fields || {}, EVERY = c.every || [], months = c.months || MONTHS;
     var amountOf = c.amount || function (x) { return x.amount; }, dateOf = c.date || function (x) { return x.date; };
 
-    // an amount, [low, high, sign] with sign "+", "-" or null, or null
     function amount(token) {
       var text = token.replace(/€/g, "").replace(/[   ]/g, "").toLowerCase(), m;
       var to = function (v) { return parseFloat(v.replace(",", ".")); };
@@ -56,7 +33,6 @@
       if (m) return m[1] === ">" ? [to(m[2]), 1e9, null] : [0, to(m[2]), null];
       return null;
     }
-    // a date, [year, month, day], each null when not said, or null
     function date(token) {
       var m = token.match(/^(199\d|20\d\d)$/);
       if (m) return [+m[1], null, null];
@@ -74,7 +50,6 @@
       if (m) return [+m[1], +m[2], +m[3]];
       return null;
     }
-    // the pieces of a search: [kind, text, field], kind "(" ")" "or" "and" "not" "word" "phrase"
     function tokens(q) {
       // « 1 407,60 »: a number written with spaces between its thousands is one number
       q = String(q || "").replace(/(?<!\S)(\d{1,3}(?:[   ]\d{3})+)(?=(?:[.,]\d{1,2})?€?(?!\S))/g, function (s) { return s.replace(/\s/g, ""); });
@@ -92,7 +67,6 @@
         else {
           var word = q.slice(i).match(/^[^\s()"]+/)[0];
           i += word.length;
-          // field:"a phrase"
           if (word.slice(-1) === ":" && i < n && q[i] === '"' && has(FIELDS, fold(word.slice(0, -1)))) {
             end = q.indexOf('"', i + 1);
             if (end < 0) end = n;
@@ -102,14 +76,13 @@
           }
           if (has(OR_WORDS, word)) out.push(["or", word, null]);
           else if (has(AND_WORDS, word)) out.push(["and", word, null]);
-          // -livret, -2025 (not that year), but -23,24 (an amount paid)
+          // -2025 is not that year, but -23,24 an amount paid
           else if (word.charAt(0) === "-" && word.length > 1 && (date(word.slice(1)) || !amount(word))) { out.push(["not", "-", null]); out.push(["word", word.slice(1), null]); }
           else if (word !== "-") out.push(["word", word, null]);
         }
       }
       return out;
     }
-    // the words read as what they say: a field, an amount (« 20 à 30 » too), a date (« mars 2026 » too)
     function atoms(toks) {
       var out = [], num = new RegExp("^" + NUM + "€?$");
       for (var i = 0; i < toks.length;) {
@@ -139,7 +112,6 @@
       }
       return out;
     }
-    // the search as a tree, null for an empty search
     function parse(q) {
       var items = atoms(tokens(q)), pos = 0;
       function peek() { return pos < items.length ? items[pos] : null; }
@@ -204,7 +176,6 @@
       }
       return true;
     }
-    // the words and phrases it looks for, not those it excludes
     function terms(node, out, negated) {
       out = out || [];
       if (!node) return out;
@@ -216,7 +187,6 @@
     return { parse: parse, match: match, terms: function (node) { return terms(node, [], false); }, fold: fold, exact: exact };
   }
 
-  /* ---------- the filter panel ---------- */
   function swatchHtml(color) { return color ? '<i class="swatch" style="--n:' + ds.esc(color) + '"></i>' : ""; }
   function rowHtml(o) {
     var w = _.words(WORDS), g = ds.esc(o.group || ""), v = ds.esc(o.value == null ? "" : o.value), label = ds.esc(o.label);
@@ -261,7 +231,6 @@
   filters.row = rowHtml;
   filters.group = groupHtml;
 
-  /* ---------- the filters in use ---------- */
   function chipsHtml(chips) {
     var w = _.words(WORDS);
     if (!chips || !chips.length) return "";

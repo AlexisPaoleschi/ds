@@ -1,38 +1,3 @@
-/* The site kit's behaviours (dist/ds-site.js), for alexispaoleschi.com's pages; the apps do not load it.
-   <div id="nav" data-title data-links='[{"href": "#models", "label": "Models"}]' data-cta-href data-cta-label> becomes
-   the bar of an event page (the design system's .topbar.is-site, here .sticky-nav), shown once the page's first hero
-   is passed, with its phone menu (.mobile-menu, its button, its veil; Escape, the veil or a link close it). On that
-   page a link to #something scrolls there smoothly (at once when the device asks for less motion), just below the bar.
-   Hidden, the bar and the closed menu cannot be reached with Tab; the menu's button says whether it is open, opening it
-   takes the keyboard to its first link, and Escape or the veil take it back to the button.
-   <div id="back-button" data-href data-label> becomes the way back over the hero's photo (.back-link.on-photo); with a
-   bar, the same way back, framed alike, is at the bar's far left on a computer (.topbar-back) and first in its phone menu, in the words
-   of data-menu-label if it has them (« All events »), so that it is at hand however far down the page (5.19.0).
-   window.hideLoader() takes the page loader (.page-loader, written in the page so that it shows at once) away; it goes
-   by itself after 5s if a page never calls it.
-   window.dsLandscapeWarning = true, set before this script, puts the prompt to turn a phone upright over the page held
-   sideways; without it the page scrolls held sideways too (.landscape-warning-disabled on <html>).
-   The galleries of an event page (.gallery-item, each .model-gallery's .model-gallery-item, .portfolio-item, each with
-   its <img data-full>) open in the photo viewer when ds-photo.js is on the page too, with a click, or Enter or Space.
-   ds.icon(name, cls) writes an icon of the sprite file that sits beside this script (icons-X.Y.Z.svg). ds.h(tag, attrs, kids)
-   builds a node and ds.esc(text) makes a text harmless in HTML (the core's, src/core.js), for what a page writes from a Gist.
-   ds.json(url) reads a JSON file (the site's Gists), asked for afresh on every visit (?t=…) and once per page however
-   many scripts ask for it. ds.photo(src) and ds.images(root) settle once a photo, or every <img> under root, has loaded
-   or failed. ds.ready(...waits) takes the page loader away once these, the photo the page gives its header
-   (--hero-photo) and the photos the first screen shows (7.3.0) have settled, failed or not.
-   ds.screens(), once the screens are written: a page that scrolls by screens (.scroll-container of .scroll-section, the
-   home page) gets a dot per screen in .scroll-dots (the first one may be in the page already), the dot of the screen shown lit, the dots shown once
-   past the first screen, the hint (.scroll-hint) on the first screen when there are more, a dot or the hint going to its
-   screen, and an address with #screen going there.
-   ds.newsletter(form, {url, fields, check, sending, done, input, honeypot, feedback, button}): a form that signs up to the
-   newsletter (the events' banner, the newsletter page), the one way for both. Its address is checked first (unless
-   check() says not this time), then sent to url (or what url() gives) as a form's fields: fields(), else the address and
-   the honeypot (email, email_address_check). Meanwhile its button is busy (.btn.is-busy: it turns, keeps its colours, and
-   a second click sends nothing) and the line under the field (.field-note) says sending (its words, or a function that
-   gives them and may change the page). Then the line says the server's own words ({ok, message}), in gold when it went
-   well, in red when not, or that the server could not be reached. done(answer, ok) follows (answer null when the server
-   could not be reached); without it, the form is emptied when it went well and the field takes the focus when not.
-   The form's parts, unless given: its input[type=email], input[name=email_address_check], .field-note, submit button. */
 (function () {
   "use strict";
   var _ = window.ds._, esc = window.ds.esc;
@@ -44,7 +9,7 @@
     return '<svg aria-hidden="true" class="' + (cls || "ico") + '"><use href="' + sprite + "#i-" + name + '"></use></svg>';
   }
 
-  // the prompt to turn a phone upright, written at once so that it covers the page from the first paint
+  // written at once, so that it covers the page from the first paint
   if (window.dsLandscapeWarning) {
     document.body.insertAdjacentHTML("afterbegin",
       '<div aria-hidden="true" class="landscape-warning">' +
@@ -60,16 +25,14 @@
   };
   setTimeout(window.hideLoader, 5000);
 
-  // smooth scrolling, unless the device asks for less motion
   function glide() { return _.reduced() ? "auto" : "smooth"; }
-  // the element an address's #part names, read as an id, so that « #2026 » works where a selector would fail
+  // read as an id, so that « #2026 » works where a selector would fail
   function byHash(hash) {
     if (!hash || hash.length < 2) return null;
     try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { return null; }
   }
 
 
-  // the bar and its menu, from <div id="nav">
   function bar() {
     var target = document.getElementById("nav");
     if (!target) return;
@@ -77,7 +40,6 @@
     var ctaHref = esc(target.dataset.ctaHref || "#booking"), ctaLabel = esc(target.dataset.ctaLabel || "Book Now");
     var navLinks = links.map(function (l) { return '<a class="topbar-link" href="' + esc(l.href) + '">' + esc(l.label) + "</a>"; }).join(" ");
     var menuLinks = links.map(function (l) { return '<a class="mobile-menu-link" href="' + esc(l.href) + '">' + esc(l.label) + "</a>"; }).join(" ");
-    // the page's way back, if it has one: at the bar's far left, and first in the menu
     var way = document.getElementById("back-button"), wayBar = "", wayMenu = "";
     if (way) {
       var wayHref = esc(way.dataset.href || "/");
@@ -98,7 +60,6 @@
       '<div aria-hidden="true" class="mobile-menu-overlay"></div>';
   }
 
-  // the way back over the hero's photo, from <div id="back-button">
   function back() {
     var target = document.getElementById("back-button");
     if (!target) return;
@@ -107,7 +68,6 @@
       icon("arrow-left") + " " + esc(target.dataset.label || "Back") + "</a>";
   }
 
-  // the bar shown once the hero is passed, the menu, and the links to a part of the page
   function behave() {
     var stickyNav = document.querySelector(".sticky-nav");
     if (!stickyNav) return;
@@ -122,7 +82,7 @@
       stickyNav.classList.toggle("is-visible", top > hero.offsetHeight);
     }, { passive: true });
 
-    // a link to a part of the page: there smoothly, just below the bar (1px less on a phone, over the menu's border)
+    // 1px less on a phone, over the menu's border
     document.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest('a[href^="#"]');
       if (!a) return;
@@ -140,7 +100,6 @@
 
     if (!menu || !toggle || !veil) return;
     var locked = false;
-    // open, the menu is the top layer: Escape closes it (the photo viewer, over it, first), and takes the keyboard back to its button
     var cover = { el: menu, trap: false, close: function () { close(true); } };
     function flip() {
       if (locked) return;
@@ -150,7 +109,7 @@
       toggle.setAttribute("aria-expanded", String(on));
       document.body.style.overflow = on ? "hidden" : "";
       if (on) _.layer(cover); else _.unlayer(cover);
-      // opened, the keyboard goes to its first link (the menu is shown at once, it only unrolls)
+      // at once: the menu is shown at once, it only unrolls
       if (on) {
         var first = menu.querySelector("a");
         if (first) requestAnimationFrame(function () { first.focus({ preventScroll: true }); });
@@ -164,7 +123,6 @@
       toggle.classList.remove("is-open");
       toggle.setAttribute("aria-expanded", "false");
       document.body.style.overflow = "";
-      // closed with Escape or the veil while the keyboard was in it, the keyboard goes back to its button
       if (back && inside) toggle.focus({ preventScroll: true });
       // a tap that closes the menu (a link) does not reopen it through the button underneath
       locked = true;
@@ -177,8 +135,6 @@
     });
   }
 
-  // the galleries of an event page, each in the photo viewer, which turns round its own photos; each photo is a button
-  // the keyboard reaches and opens with Enter or Space. An item without a photo is left out, and the others still work
   function galleries() {
     if (!window.ds || !window.ds.viewer) return;
     function wire(items, label) {
@@ -203,7 +159,6 @@
     wire(document.querySelectorAll(".portfolio-item"), "Portfolio");
   }
 
-  // the site's Gists: each read once per page, afresh on every visit
   var asked = {};
   function json(url) {
     if (!asked[url]) {
@@ -232,9 +187,7 @@
     }));
   }
 
-  // the loader goes once the page's waits and its header photo have settled, whichever comes last
   function ready() {
-    // the page's own waits, its header's photo, and the photos the first screen shows (7.3.0)
     var waits = Array.prototype.slice.call(arguments).concat([window.ds._.screenImages(document)]);
     var el = document.querySelector('[style*="--hero-photo"]');
     var m = el && el.getAttribute("style").match(/--hero-photo:\s*url\((['"]?)([^'")]+)\1\)/);
@@ -242,7 +195,6 @@
     return Promise.all(waits.map(function (w) { return Promise.resolve(w).catch(function () {}); })).then(function () { window.hideLoader(); });
   }
 
-  // a page that scrolls by screens: its dots, its hint, its address
   function screens() {
     var container = document.querySelector(".scroll-container"), nav = document.querySelector(".scroll-dots");
     var hint = document.querySelector(".scroll-hint");
@@ -307,7 +259,7 @@
   function newsletter(form, o) {
     form = _.find(form);
     if (!form) return null;
-    // called again on the same form: the same one, never a second sending
+    // called again on the same form: never a second sending
     if (form._dsNewsletter) return form._dsNewsletter;
     o = o || {};
     var w = function () { return _.words(WORDS); };
@@ -340,7 +292,7 @@
       var fields = o.fields ? o.fields() : { email: input ? input.value.trim() : "", email_address_check: trap ? trap.value : "" };
       busy(true);
       say(typeof o.sending === "function" ? o.sending() : o.sending || w().sending, null);
-      // the endpoint decides both the words and whether it went well; an answer that is not JSON did not go well
+      // the endpoint decides both the words and whether it went well
       fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" }, body: new URLSearchParams(fields) })
         .then(function (r) { return r.json(); })
         .then(function (answer) {

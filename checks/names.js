@@ -1,9 +1,3 @@
-// ds 3.0, one way to call and to name (points 48 to 51 of the study), in a real browser: every component is
-// ds.thing(holder, data, options) and a second call on the same holder gives back the same one, never a second; none
-// breaks without a holder (a builder then only returns its element); ds.today() is Paris's day; the options are value
-// for the choice, onPick when one chooses, format to write a figure, tip for the words on hover; and no old name is
-// left in dist (the states in is-…, the tones is-good, is-bad, is-mid, the long names of 3.0).
-// usage: node checks/names.js (Playwright installed); it serves the repository itself on a free port
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
@@ -11,7 +5,6 @@ const server = serve();
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
-// the names 3.0 took away (CHANGELOG.md, 3.0.0): none may be left in a stylesheet or a script of dist
 const OLD = ['on', 'active', 'open', 'is-active', 'is-sel', 'visible', 'hidden', 'loading', 'loading-done', 'gone', 'failed', 'off', 'out', 'run',
   'good', 'bad', 'ok', 'up', 'down', 'neg', 'n', 'is-weak', 'warn', 'lwarn', 'lbad', 't', 'v', 'x', 'pl', 'ttl', 'late', 'empty', 'kv', 'u', 'h', 'd',
   'dot', 'sn', 'sw', 'sf', 'sd', 'sl', 'okc', 'pc', 'bt', 'boot-t', 'boot-s', 'boot-p', 'boot-x', 'dialog-x', 'sheet-x', 'll', 'lt', 'lx', 'mx', 'sum',
@@ -43,9 +36,8 @@ function leftInJs() {
   return left;
 }
 
-// a class's name is words (docs/regles.md): no part of one or two letters, but for a word (is-on, go-link, topbar-in),
-// and no word cut short (9.0.0). The names that break it today are listed: the list can only get shorter, each one
-// taken off when it is renamed
+// a class's name is words (docs/regles.md, 9.0.0): the names that break it today are listed, and the list can only get
+// shorter
 const WORDS = ['is', 'on', 'in', 'go', 'of', 'by', 'ok', 'no', 'up', 'to', 'at'];
 const CUT = ['act', 'avg', 'conn', 'cont', 'cta', 'def', 'det', 'dest', 'dow', 'err', 'img', 'inp', 'lab', 'mem', 'num', 'opt', 'prev', 'ref', 'sep',
   'txt', 'fgroup', 'fhead', 'fsub', 'frow', 'fchip', 'hacts', 'tabn', 'wcol', 'wdate', 'newver', 'selbar'];
@@ -82,7 +74,6 @@ function classNames() {
   await p.goto(base + '/checks/names.html');
   await p.waitForFunction(() => window.ready);
 
-  // a second call on the same holder: the same component, never a second one
   const same = await p.evaluate(() => {
     const $ = s => document.querySelector(s), out = {};
     const pairs = {
@@ -97,13 +88,11 @@ function classNames() {
     };
     for (const k in pairs) { const a = pairs[k](), b = pairs[k](); out[k] = !!a && a === b; }
     out.oneCalendar = $('#cal').children.length === 1 && $('#period').children.length === 1 && $('#status').children.length === 1;
-    // the date picker given a new value on a second call shows it
     out.dpValue = ds.datePick('#dp', { value: { from: '2026-10-01', to: '2026-10-31' } }).get().from === '2026-10-01';
     return out;
   });
   assert(Object.values(same).every(Boolean), 'un deuxième appel sur le même conteneur rend le même composant, sans en ajouter un second ' + JSON.stringify(same));
 
-  // no holder: nothing breaks; a builder only returns its element
   const none = await p.evaluate(() => {
     const out = {}, tryIt = (k, f) => { try { out[k] = f(); } catch (e) { out[k] = 'plante : ' + e.message; } };
     ['datePick', 'calendar', 'picker', 'selection', 'sortable', 'reorder', 'sheet', 'photogrid', 'foldCard', 'version', 'drawer', 'status', 'jobs', 'newsletter']
@@ -123,11 +112,9 @@ function classNames() {
   assert(Object.entries(none).every(([k, v]) => k === 'viewerBind' ? v === 'function' : builders.includes(k) ? v === 'élément' : v === 'null'),
     'sans conteneur rien ne plante : un composant rend null, un dessin rend seulement son élément ' + JSON.stringify(none));
 
-  // Paris's day, and the old one gone
   const today = await p.evaluate(() => [ds.today(), ds.day.today(), typeof ds.datePick.today]);
   assert(/^\d{4}-\d{2}-\d{2}$/.test(today[0]) && today[0] === today[1] && today[2] === 'undefined', 'ds.today() dit le jour de Paris ; ds.datePick.today n’existe plus ' + JSON.stringify(today));
 
-  // the new names of the options: value, onPick, format, formatDay, tip; a tone for a mini tile
   const opts = await p.evaluate(() => {
     const $ = s => document.querySelector(s), got = [];
     ds.chart.bars('#bars', [{ key: 'a', label: 'A', value: 1 }, { key: 'b', label: 'B', value: 2 }], { value: 'b', onPick: k => got.push('bars:' + k) });
@@ -149,7 +136,6 @@ function classNames() {
     && opts.heat && opts.spark && opts.period === '90 jours' && JSON.stringify(opts.tones) === '["tile is-good","tile is-bad"]' && opts.cal === '2026-11-09',
     'les options : value et onPick (barres, anneau, période, sélection), format et formatDay (courbe), tip (jours, petites barres), le ton d’une mini-case, calendar().state().value ' + JSON.stringify(opts));
 
-  // the states drawn by ds: the drawer's layout is-open, its tab aria-expanded; a sync's dot in its tone
   await p.locator('[data-drawer-toggle="names-side"]').click();
   const states = await p.evaluate(() => {
     ds.jobs('#jobs', [{ key: 'a', label: 'Banques', state: true, run: () => Promise.resolve() }, { key: 'b', label: 'Notion', state: false, bad: true, summary: 'refusé' }, { key: 'c', label: 'Patreon', state: 'run' }]);

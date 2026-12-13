@@ -8,25 +8,18 @@
 <link rel="stylesheet" href="dist/ds.css">
 <script src="dist/ds.js" defer></script>
 <style>
-  /* the page itself: one example per state, each under a line that says what it is */
   body { margin: 0; background: var(--bg); }
   .kit { max-width: var(--page-max); margin: 0 auto; padding: var(--space-md) var(--space-md) var(--space-xl); }
   .kit > .lede { margin-top: var(--s-8); }
-  /* what a state is, in a line, the class it shows small after it */
   .state { margin: var(--space-lg) 0 var(--s-10); color: var(--ink); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-ui) var(--type-strong-font); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   .state code, .kit-pages code { margin-left: var(--s-8); color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .kit > h2 { margin-top: var(--space-xl); }
-  /* the bell's panel shown open under its bar, as Selecta opens it: the page leaves it its room (the script below) */
   .bell-demo { position: relative; }
-  /* Selecta lays a gallery's lines out itself: here each on its own line */
   .kit .pending-gallery-row > .note { display: block; }
   .kit-pages { margin: 0; padding-left: var(--s-20); }
   .kit-pages li { margin: var(--s-4) 0; }
 </style>
 </head>
-<!-- The gallery kit (src/gallery.css) in the Vitrine theme, which Selecta wears: each state its Selecta pages have, one
-     example each under a line that says what it is, in Selecta's own words (its messages.properties), then the way to a
-     copy of each of its pages (scripts/gallery-pages.py). -->
 <body>
 <main class="kit">
   <a class="back-link" href="index.html"><svg class="ico" aria-hidden="true"><use href="dist/icons.svg#i-arrow-left"/></svg>Design system</a>
@@ -99,7 +92,6 @@
   <p class="empty-note is-box">Aucune notification pour l’instant.</p>
 </main>
 <script>
-  // each open bell keeps room under its bar for its panel, which hangs over what follows as it does in Selecta
   function room() { document.querySelectorAll(".bell-demo").forEach(d => { const p = d.querySelector(".pop-panel"), bar = d.querySelector(".topbar");
     d.style.paddingBottom = Math.ceil(p.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom) + "px"; }); }
   addEventListener("load", room); addEventListener("resize", room);

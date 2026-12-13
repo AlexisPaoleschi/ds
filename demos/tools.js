@@ -1,13 +1,10 @@
-// The showcase demos of a page's tools (index.html): the drawer, the sources' state, the syncs, the address, the live
-// feed, the formats and the avatars, in each column.
 (function () {
   "use strict";
   function each(name, fn) { document.querySelectorAll('[data-tools="' + name + '"]').forEach(fn); }
   function theme(e) { return e.closest(".theme").dataset.theme; }
   function node(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-  /* the filters' drawer of each column: open on a computer the first time, as the page has always shown it; on a phone
-     it waits for its tab, since open it covers the page */
+  /* on a phone it waits for its tab, since open it covers the page */
   document.querySelectorAll("[data-drawer]").forEach(function (layout) {
     var name = layout.getAttribute("data-drawer"), first = true;
     try { first = localStorage.getItem(name) == null; } catch (e) { first = true; }
@@ -15,7 +12,6 @@
     if (d && first && !window.matchMedia("(max-width: 768px)").matches) d.set(true);
   });
 
-  /* the sources' state: one line that says it all, opening on a row per source */
   each("status", function (footer) {
     ds.status(footer, { summary: "2 sources à jour sur 3", late: true, link: { href: "#", text: "Tout sur Render ↗" }, rows: [
       { icon: "wallet", name: "BoursoBank", state: "lu à 6h02", every: "4 fois par jour", ok: true },
@@ -23,7 +19,6 @@
       { icon: "wallet", name: "Revolut", state: "lu à 6h04", every: "4 fois par jour", ok: true }] });
   });
 
-  /* the syncs of a settings page: their state in a dot (and in words for a screen reader), what they did, their buttons */
   each("jobs", function (holder) {
     var t = theme(holder);
     ds.jobs(holder, [
@@ -39,9 +34,6 @@
       { key: "demo-relay-" + t, label: "Relais de l’ODROID", state: null, when: "Chaque matin à 5h45 · rien reçu pour l’instant" }]);
   });
 
-  /* the notifications' list, with a column of switches per way (Selecta's « Téléphone » and « Mail »): the phone not
-     linked yet says what is missing and where, a kind that never goes by mail has no switch there; nothing sent yet in
-     the Vitrine column */
   each("notify", function (holder) {
     var t = theme(holder), now = Date.now(), wait = function () { return new Promise(function (ok) { setTimeout(ok, 400); }); };
     ds.notifications(holder, {
@@ -58,13 +50,11 @@
     }, { onToggle: wait, onSave: wait, onTest: wait });
   });
 
-  /* the address after #: what the page reads of it, a link that writes it without jumping, and a card found again */
   var routes = document.querySelectorAll('[data-tools="route"]');
   function shown(r) {
     var said = r.parts.length ? r.parts.join(" / ") + (Object.keys(r.query).length ? " · " + JSON.stringify(r.query) : "") : "—";
     routes.forEach(function (c) { c.textContent = said; });
   }
-  // a link changes the address: ds.route reads it; ds.route.go writes it quietly, the page saying itself what it shows
   if (routes.length) ds.route(shown);
   document.querySelectorAll("[data-tools-go]").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -80,8 +70,7 @@
     b.addEventListener("click", function () { ds.seek("agenda-" + theme(b)); });
   });
 
-  /* the live feed: what the server sends, as it comes; a page served without a server (this one, on line) waits and
-     tries again by itself */
+  /* a page served without a server (this one, on line) waits and tries again by itself */
   var streams = {};
   each("stream", function (b) {
     var t = theme(b), list = b.closest(".card").querySelector('[data-tools="streamed"]');
@@ -100,7 +89,6 @@
     });
   });
 
-  /* the formats: dates in Paris's time, figures in French, a time in words */
   var now = Date.now();
   var formats = [
     ["ds.date(\"2026-11-09\")", ds.date("2026-11-09")],
@@ -124,13 +112,10 @@
     });
   });
 
-  /* two tables one under the other whose columns line up (8.23.0): the entrées and the sorties of a workshop */
   each("samecols", function (box) { ds.sameCols(box.querySelectorAll("table")); });
 
-  /* a table sorted by its column titles on a computer, by the menu in its card's title on a phone (8.29.0) */
   each("sortmenu", function (card) { ds.sortable(card.querySelector("table"), { by: "date", up: true, menu: card.querySelector(".tbl-sortmenu select") }); });
 
-  /* the logos with their initial */
   each("avatars", function (row) {
     ["BoursoBank", "Revolut", "Fortuneo", "Hello bank!"].forEach(function (name) { row.append(ds.avatar(null, { name: name })); });
   });

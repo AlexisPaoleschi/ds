@@ -1,5 +1,3 @@
-/* The period header, the same in Bank's operations and Studio's calendar: a big title that opens a picker,
-   and the arrows (and « Aujourd'hui ») on the right; on a phone the arrows go under the title. */
   .periodhead { position: relative; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s-14); }
   .periodleft { position: relative; display: flex; align-items: center; gap: var(--s-12); min-width: 0; }
   .periodtitle { display: inline-flex; align-items: baseline; gap: var(--s-8); min-width: 0; min-height: var(--s-24); padding: 0; background: none; border: 0; color: var(--ink); cursor: pointer; text-align: left;
@@ -9,38 +7,26 @@
   @media (hover: hover) { .periodtitle:hover, .periodtitle:hover h3 { color: var(--accent-text); } }
   .periodtitle .periodtitle-year { color: var(--faint); }
   .periodtitle :is(.caret, .chev):not(.ico) { align-self: center; color: var(--faint); font: var(--type-text-weight) var(--type-text-size)/var(--lh-tight) var(--type-text-font); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  /* the chevron that says the title opens a picker: the sprite's chevron-down (<svg class="ico chev">), small and on the
-     title's middle; a « ▾ » in text, which no ds font draws, sat on the big title's base line, 3px low (icon audit,
-     22 November 2026) */
+  /* the sprite's chevron: a « ▾ » in text, which no ds font draws, sat 3px low (icon audit, 22 November 2026) */
   .periodtitle > .ico { align-self: center; width: var(--ico-m); height: var(--ico-m); color: var(--faint); }
-  /* the middle of the title's line is not its capitals' middle: in Vitrine's capitals (Gilda) the chevron goes up by
-     0.075em of the title (2px at 28px); in Atelier, a month in small letters is fine, a year alone in figures on a phone
-     gets 0.06em (measured in Chromium, 22 November 2026) */
+  /* the middle of the title's line is not its capitals': up by 0.075em in Gilda, 0.06em for a year in figures (measured
+     in Chromium, 22 November 2026) */
   [data-theme="vitrine"] .periodtitle > .ico { translate: 0 -0.075em; }
   .periodnav { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-6); }
-  /* a finger's room on a touch screen, no further than half the gap (buttons.css) */
+  /* no further than half the gap (buttons.css) */
   @media (pointer: coarse) { .periodnav, .cal-arrows { --touch-x: calc(var(--s-4) / 2); --touch-y: calc(var(--s-6) / 2); } }
-  /* an arrow that leads nowhere is gone, and the row with it when both are */
   .periodnav .is-off { display: none; }
   .periodnav:not(:has(> :not(.is-off))) { display: none; }
-  /* steady (Bank's operations): the arrows keep their room when they lead nowhere, so that choosing a period that has
-     some moves nothing under the title; on a phone they stay on the title's line */
+  /* the arrows keep their room, so that choosing a period moves nothing under the title */
   .periodhead.is-steady .periodnav:not(:has(> :not(.is-off))) { display: flex; visibility: hidden; }
   .periodhead.is-steady .periodnav .is-off { display: inline-flex; visibility: hidden; }
-  /* a month between the arrows to the month before and the month after (Bank's spending and bills account), the three on
-     one line: <span class="periodnav is-step ct-tools"><button class="btn is-icon">…</button><label class="pill">…</label>
-     <button class="btn is-icon">…</button></span>. At the end of a card's title it stands on the title's right; on a phone,
-     where a long title and the month do not fit side by side, it takes a line of its own under the title, the arrows at
-     its two ends and the month between them (5.20.0) */
   .periodnav.is-step { flex-wrap: nowrap; }
   .periodnav.is-step > .pill { margin-left: 0; }
-  /* the picker under the title: a panel, and buttons that light up in gold when chosen */
   .periodpop { position: absolute; top: calc(100% + var(--s-8)); left: 0; z-index: var(--z-bar); width: min(340px, calc(100vw - 32px)); box-sizing: border-box;
     background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-l); box-shadow: var(--shadow-sheet); padding: var(--s-12); }
   .periodpop button:not(:where(.tabs button)) { background: transparent; border: 1px solid var(--line); border-radius: var(--r-m); color: var(--dim); cursor: pointer; font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); padding: var(--s-8) var(--s-10); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .periodpop button:not(:where(.tabs button)):active { border-color: var(--accent-line); color: var(--accent-text); }
   @media (hover: hover) { .periodpop button:not(:where(.tabs button)):hover { border-color: var(--accent-line); color: var(--accent-text); } }
-  /* the tabs inside the picker are tabs, only a little tighter */
   .periodpop .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: auto; --tab-py: var(--s-6); --tab-px: var(--s-10); }
 @media (max-width: 768px) {
     .periodhead { flex-direction: column; align-items: stretch; gap: var(--s-10); }

@@ -8,7 +8,6 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# family: weights, as the pages asked for them
 FAMILIES = {
     "Archivo": [600, 700, 800],
     "IBM Plex Sans": [400, 500, 600, 700],
@@ -35,8 +34,8 @@ def main():
     for family, weights in FAMILIES.items():
         query = family.replace(" ", "+") + (":wght@" + ";".join(map(str, weights)) if weights != [400] else "")
         css = get(f"https://fonts.googleapis.com/css2?family={query}&display=swap").decode()
-        # Google writes each block after a comment that names its alphabet: /* latin */ @font-face {…}; a variable
-        # font gives every weight the same file, kept once, for the range of weights it draws
+        # Google names each block's alphabet in a comment before it (/* latin */); a variable font gives every weight
+        # the same file, kept once
         files = {}
         for subset, block in re.findall(r"/\* ([a-z-]+) \*/\s*(@font-face \{.*?\})", css, re.S):
             if subset not in SUBSETS:

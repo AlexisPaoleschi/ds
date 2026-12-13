@@ -1,36 +1,10 @@
-/* Builders for pieces ds draws but each app wrote by hand, markup and all (the audit of 23 November 2026).
-   ds.tile({label, color, swatch, value, unit, delta, tone, note, href, kids, cls}): a full tile, its label (with its
-   colour's swatch when swatch is true; color is a token's name, "--c-bleu", or a value), its figure and unit, its change
-   under it (a text, a node or several, in tone "good", "bad" or "mid"), what is drawn under it (kids: a curve, a list),
-   its note (a link to another site with href). ds.tiles(holder, items, {cls}): a row of them (dl.tiles). ds.tile.html(o):
-   the same as HTML, for a page that writes strings (label, value and delta are then HTML).
-   ds.card({icon, title, kids, tools, fold, open, anchor, cls}): a card, its title with its icon and its tools on the
-   right (a period selector, tabs: using them never folds the card), folded and kept so under fold (a key), found by its
-   anchor (the title's slug unless given; ds.seek goes there).
-   ds.tabs(holder, items, {value, onPick, scroll, bar, label, key}): tabs, items [[value, label, icon]]; bar: the app's
-   bar of views (an icon, its word under it on a phone); scroll: they scroll sideways on a narrow screen, keep their place
-   when drawn again (key, or the holder) and bring the chosen one into view. The arrow keys, Home and End go from one to
-   the next, as a tab list does.
-   ds.meter(value, of, {label, color, cls}): a bar of value against of (.meter); ds.legend(items): the legend under a gauge,
-   [{label, value, color, open}] (open: the part still to come, a ring); both have .html(…) for strings.
-   ds.median(list) and ds.mean(list): of the figures in a list (null when there is none).
-   ds.seeAll(holder, {count, shown, words, text, onOpen}) (8.6.0): the link at the foot of a list cut at a few lines,
-   « Tout voir, 48 arrivées → » (a button.go-link and the sprite's arrow), only when the list holds more than it shows
-   (count over shown); words: the lines' noun, [one, many] or one word (its plural by ds.plural); text: other words in
-   place of « Tout voir, 48 arrivées »; onOpen(button): what it opens, the whole list in a sheet (ds.listSheet). Gives
-   back the button, or null when there is nothing more to see (the holder then emptied).
-   ds.lists.rows (8.7.0): how many lines a cut list shows, the app's own setting (« Lignes par liste »), set once by the page
-   when it loads (ds.lists.rows = 8); 5 when it sets none. ds.cut(rows, n) (8.7.0): the lines of a cut list to show:
-   every one when they are no more than n + 1 (never a single line hidden behind « Tout voir »), else the first n; n is
-   ds.lists.rows when left out, twice it with "wide" (a list alone on its card's whole width, in a tab: the latest posts
-   of a network), or a figure. ds.cut.rows(n): that number of lines, 5 or 10 by default. */
+/* Builders for pieces each app wrote by hand, markup and all (the audit of 23 November 2026). */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._, h = ds.h;
   function tone(c) { return c == null ? null : _.tone(c); }
   function list(x) { return x == null ? [] : Array.isArray(x) ? x : [x]; }
 
-  /* ---------- tiles ---------- */
   function tile(o) {
     o = o || {};
     var dd = h("dd", {}, [o.value == null ? "—" : String(o.value), o.unit != null ? h("span", { class: "tile-unit", text: o.unit }) : null]);
@@ -55,7 +29,6 @@
     return box;
   }
 
-  /* ---------- cards ---------- */
   function card(o) {
     o = o || {};
     var tools = o.tools ? h("span", { class: "ct-tools" }, list(o.tools)) : null;
@@ -65,14 +38,12 @@
     return el;
   }
 
-  /* ---------- tabs ---------- */
   var scrolled = {};
   function tabs(holder, items, o) {
     o = o || {};
     holder = _.find(holder);
-    // drawn again in the same holder, the same tab list (its keys and its focus stay)
+    // the same tab list, so that its keys and its focus stay
     var memo = o.key || holder, nav = holder && (holder.classList.contains("tabs") ? holder : holder.querySelector(":scope > .tabs")) || h("div", {});
-    // o.sub: a second level under a view's tabs (.tabs.is-sub, 8.35.0)
     nav.className = "tabs" + (o.bar ? " is-bar" : "") + (o.sub ? " is-sub" : "") + (o.scroll ? " is-scroll" : "") + (o.cls ? " " + o.cls : "");
     nav.setAttribute("role", "tablist");
     if (o.label) nav.setAttribute("aria-label", o.label);
@@ -80,8 +51,6 @@
     function pick(v) { if (o.onPick) o.onPick(v); }
     (items || []).forEach(function (x) {
       var on = String(x[0]) === String(o.value);
-      /* o.dots ({key: what waits}): a tab where something waits carries the gold dot (.tabn), what waits on hover and read
-         with the tab's name (8.16.0) */
       var wait = o.dots ? o.dots[x[0]] : null, name = wait ? x[1] + ", " + wait : x[1];
       var dot = wait ? h("i", { class: "tabn", role: "img", "aria-label": wait, title: wait }) : null;
       nav.append(h("button", { type: "button", role: "tab", "aria-selected": on ? "true" : "false", tabindex: on ? null : "-1", "data-v": String(x[0]),
@@ -90,7 +59,6 @@
     });
     // none chosen: the first can still be reached with Tab
     if (!nav.querySelector('[aria-selected="true"]') && nav.firstElementChild) nav.firstElementChild.removeAttribute("tabindex");
-    // the arrow keys, Home and End: from one tab to the next, chosen at once (a tab list's way)
     if (!nav._dsTabs) {
       nav._dsTabs = true;
       nav.addEventListener("keydown", function (e) {
@@ -120,7 +88,6 @@
     return nav;
   }
 
-  /* ---------- a gauge and its legend ---------- */
   function share(value, of) { return Math.max(0, Math.min(100, of ? value / of * 100 : 0)); }
   function meter(value, of, o) {
     o = o || {};
@@ -144,7 +111,6 @@
     }).join("") + "</div>";
   };
 
-  /* ---------- a list's middle ---------- */
   function figures(xs) { return (xs || []).filter(function (x) { return typeof x === "number" && !isNaN(x); }); }
   function median(xs) {
     var a = figures(xs).sort(function (x, y) { return x - y; });
@@ -154,8 +120,7 @@
   }
   function mean(xs) { var a = figures(xs); return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
 
-  /* ---------- how many lines a cut list shows (8.7.0, the study of the cut lists) ---------- */
-  // the app's setting, read at each call: a page may set it, or replace ds.lists, at any time before it draws
+  // read at each call, so that a page may set it at any time before it draws
   ds.lists = ds.lists || {};
   function rowsOf(n) {
     var base = Math.round(+(ds.lists || {}).rows);
@@ -171,7 +136,6 @@
   }
   cut.rows = rowsOf;
 
-  /* ---------- the foot of a cut list ---------- */
   var WORDS = _.table({ fr: { all: "Tout voir, " }, en: { all: "See all, " } });
   function seeAll(holder, o) {
     o = o || {};

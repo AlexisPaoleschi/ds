@@ -1,4 +1,3 @@
-/* The message: a sentence in a box, with its icon, good or bad, and its action. */
   .msg { align-items: var(--msg-align); background: var(--box-bg); border-radius: var(--r-m); border: 1px solid var(--line); color: var(--dim); display: flex; font-size: var(--type-text-size); gap: var(--msg-gap); padding: var(--msg-py) var(--msg-px); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .msg .ico { color: var(--accent); margin-top: var(--msg-icon-top); flex: none; height: var(--msg-icon); width: var(--msg-icon); }
   .msg.is-bad { background: var(--bad-soft); border-color: var(--bad-line); color: var(--bad); }
@@ -6,12 +5,10 @@
   .msg.is-good { background: var(--good-soft); border-color: var(--good-line); }
   .msg.is-good .ico { color: var(--good); }
   .msg > .txt { flex: 1 1 auto; min-width: 0; }
-  /* a table or a list right under a message keeps some air from it, instead of its titles against its edge (the
-     workshop tool's « Le partage »: « Kat doit … à Alex », then who received and paid what; « trop collé », 6 December 2026) */
+  /* air between a message and a table under it (« trop collé », 6 December 2026) */
   .msg + :is(.tbl-wrap, .tbl, ul.rows) { margin-top: var(--s-16); }
-  /* what to do about it, as the page's own buttons under the message rather than its small .act squeezed beside the
-     words (8.29.0: the workshop tool's « Noter le transfert », « le bouton est trop gros par rapport au texte qui est
-     écrasé »): a row of actions just under it, then the table or the list with the same air as under a message */
+  /* the page's own buttons under the message rather than its small .act squeezed beside the words (« le bouton est trop
+     gros par rapport au texte qui est écrasé ») */
   .msg + .acts { margin-top: var(--s-12); }
   .msg + .acts + :is(.tbl-wrap, .tbl, ul.rows) { margin-top: var(--s-16); }
   .msg .txt b { color: var(--ink); font-weight: var(--type-strong-weight); }

@@ -1,27 +1,8 @@
-/* The behaviour of src/pick.css.
-   ds.pills(root): each pill of root (or the page, or root itself when it is one) says its menu’s choice in its .pill-value,
-   and a .pill.is-filter is lit (.is-on) while its menu holds a value. Done on its own when the page is ready and on
-   every change of a pill's menu; a page that sets a menu itself (select.value = …) calls it after.
-   ds.picker(holder, items, {value, first, limit, placeholder, label, empty, onPick, opener, check}) draws a search picker
-   in holder: a field, then the choices that match what is typed, accents and capitals aside, every word of it.
-     items: [{value, label, sub (a word in small after it), group (its heading), color (its --n), initial or icon,
-     cta (what a tap does), href (a link: a tap goes there), keywords (more words it is found by)}], or null while they
-     are read (« Chargement… »); value: the current choice, in gold; first: the values shown before anything is typed
-     (the banks most people have), else every choice; limit: how many at most (12); empty: the words when nothing
-     matches; onPick(item, {checked}) on a tap or Enter; opener: a button that shows and hides it (aria-expanded), the
-     search taking the focus, and one such picker open at a time (opening one closes the other: a sheet with a
-     category's and a trip's would grow too tall); check: a box at its foot ({label, checked}, Bank's « Seulement cette opération »), its state
-     given to onPick (checked) and read by checked(). ↑ and ↓ go through the choices, Enter takes one, Escape empties the search, then closes it.
-     hideEmpty (9.0.0, Studio's search of its previews): the list stays hidden while it has nothing to show (nothing
-     typed and no first, nothing found, still loading), and Escape hides it without emptying the search; typing, or the
-     field taking the focus again, shows it.
-     Returns {open(), close(), toggle(), set(items, options), draw(), checked(), input}; set takes the list once read, and
-     may change the options with it (first, empty…). */
 (function () {
   "use strict";
   var _ = window.ds._, find = _.find, tag = _.el;
-  // the picker with an opener open now: opening another closes it (« quand j'ouvre la recherche de la catégorie, ça
-  // ferme celle de voyage », 22 November 2026)
+  // opening another closes it (« quand j'ouvre la recherche de la catégorie, ça ferme celle de voyage », 22 November
+  // 2026)
   var shown = null;
   var WORDS = _.table({
     fr: { search: "Chercher…", none: "Rien ne correspond.", loading: "Chargement de la liste…", clear: "Effacer" },
@@ -46,7 +27,7 @@
     var p = e.target.closest && e.target.closest(".pill");
     if (p) pills(p);
   });
-  // now, for what is on the page already, and once it is all there, for what a page's first script drew
+  // again once the page is all there, for what its first script drew
   pills();
   document.addEventListener("DOMContentLoaded", function () { pills(); });
 
@@ -56,7 +37,6 @@
     holder = find(holder);
     if (!holder) return null;
     o = Object.assign({}, o);
-    // called again on the same holder: the same picker, with the items given
     if (holder._dsPicker) { if (items !== undefined) holder._dsPicker.set(items); return holder._dsPicker; }
     var w = words(), id = "ds-picker-" + (++made), p = { items: items === undefined ? [] : items, shown: [], active: -1 };
     holder._dsPicker = p;
@@ -73,7 +53,6 @@
     input.setAttribute("aria-controls", id);
     list.id = id;
     list.setAttribute("role", "listbox");
-    // the field with its cross (.search-field): emptied in one tap, the whole list is back
     var field = tag("span", "search-field"), clear = tag("button", "search-clear");
     clear.type = "button";
     clear.setAttribute("aria-label", w.clear);
@@ -81,7 +60,6 @@
     field.append(input, clear);
     holder.replaceChildren(field, list);
     p.input = input;
-    // its box, under the choices: what a choice is for
     var box = null;
     if (o.check) {
       var foot = tag("label", "picker-check");
@@ -115,7 +93,6 @@
       if (x.initial || x.icon || x.color) {
         var av = tag("span", "picker-av" + (x.initial || x.icon ? "" : " is-dot"), x.initial || null);
         av.setAttribute("aria-hidden", "true");
-        // a colour given as a token's name ("--c-bleu") or as a value, as in the charts and the calendar
         if (x.color) av.style.setProperty("--n", _.tone(x.color));
         if (x.icon) av.appendChild(window.ds.ico(x.icon));
         opt.appendChild(av);
@@ -135,7 +112,6 @@
       if (!p.items) kids.push(tag("p", "picker-none", w.loading));
       else if (!p.shown.length) kids.push(tag("p", "picker-none", o.empty || w.none));
       p.shown.forEach(function (x, i) {
-        // a heading each time the group changes: a category, then its subcategories
         if (x.group && x.group !== group) kids.push(tag("p", "picker-g", x.group));
         group = x.group || null;
         kids.push(option(x, i));
@@ -144,7 +120,6 @@
       if (o.hideEmpty) quiet(!p.shown.length);
       return p;
     };
-    // the list hidden (hideEmpty): nothing to show, or put away by Escape
     function quiet(off) {
       list.hidden = off;
       input.setAttribute("aria-expanded", off ? "false" : "true");
@@ -168,14 +143,12 @@
     input.addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); light(p.active < 0 && e.key === "ArrowUp" ? -1 : p.active + (e.key === "ArrowDown" ? 1 : -1)); }
       else if (e.key === "Enter") {
-        // Enter takes the lit choice, or the first one once something is typed
         var x = p.shown[p.active >= 0 ? p.active : input.value.trim() ? 0 : -1];
         if (!x) return;
         e.preventDefault();
         if (x.href) { if (o.onPick) o.onPick(x); location.href = x.href; } else pick(x);
       } else if (e.key === "Escape") {
-        // first the search, then the picker itself; with nothing left to do, Escape goes on to the sheet around it. A
-        // list hidden when empty is put away first, what was typed kept
+        // with nothing left to do, Escape goes on to the sheet around it
         if (o.hideEmpty && !list.hidden) { e.preventDefault(); quiet(true); }
         else if (o.hideEmpty && input.value) e.preventDefault();
         else if (input.value) { e.preventDefault(); input.value = ""; p.draw(); }

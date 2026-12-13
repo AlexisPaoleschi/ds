@@ -1,7 +1,3 @@
-// The mail kit (ds 4.22.0; the look of the site's workshop confirmation since 8.8.0): its parts write only its values.
-// Every colour of mail.html is one of mail.json's, its card is mail.json's width, the fonts of its inline styles
-// mail.json's, its button a cell outlined in gold that Outlook draws too.
-// usage: node checks/mail.js
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const assert = (ok, what, got) => { if (!ok) { console.log('ÉCHEC', what, JSON.stringify(got)); process.exitCode = 1; } else console.log('ok  ', what); };

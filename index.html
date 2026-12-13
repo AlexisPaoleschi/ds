@@ -12,8 +12,7 @@
 <script src="dist/ds-photo.js" defer></script>
 <script src="demos/bank.js" defer></script>
 <script>
-// the demos that ds draws or wires, once in each theme's column: every id of a column ends in its theme (-atelier,
-// -vitrine), so that both columns work, the Vitrine one as the Atelier one
+// every id of a column ends in its theme (-atelier, -vitrine), so that both columns work
 document.addEventListener("DOMContentLoaded", () => {
   const today = ds.day.today();
   for (const col of document.querySelectorAll("#themes > .theme")) {
@@ -21,7 +20,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $('[data-kit="relative"]').textContent = ds.date(ds.day.add(today, 3), "relative");
     $('[data-kit="heading"]').textContent = ds.date(ds.day.add(today, -1), "heading") + " · " + ds.date("2026-11-06", "heading");
     let tab = "x"; const tabs = () => ds.tabs($('[data-build="tabs"]'), [["x", "X"], ["bsky", "Bluesky"], ["ig", "Instagram"]], { value: tab, dots: { ig: "2 posts sans modèle" }, onPick: v => { tab = v; tabs(); } }); tabs();
-    // a second level under them (sub): an account's networks, lighter than the tabs above
     let net = "patreon"; const subtabs = () => ds.tabs($('[data-build="subtabs"]'), [["patreon", "Patreon"], ["x", "X"], ["bsky", "Bluesky"], ["ig", "Instagram"], ["models", "Modèles"]],
       { value: net, sub: true, scroll: true, label: "Réseau", dots: { models: "3 posts sans modèle" }, onPick: v => { net = v; subtabs(); } }); subtabs();
     ds.tiles($('[data-build="tiles"]'), [{ label: "Abonnés", color: "--c-bleu", swatch: true, value: "1 234", unit: "payants", delta: "+12 en 7 jours", tone: "good", note: "@lea ↗", href: "https://x.com" },
@@ -30,7 +28,6 @@ document.addEventListener("DOMContentLoaded", () => {
     ds.password(id("demo-pw"), { toggle: $('[data-forms="show"]'), generate: $('[data-forms="gen"]') });
     ds.stepper($('[data-forms="sold"]'), { value: 4, max: 6, of: true, label: "Places vendues, Photographe 2:1",
       onChange: n => { $('[data-forms="sold-note"]').firstChild.textContent = n === 6 ? "Tout est vendu. " : ds.count(6 - n, "place reste", "places restent") + " à vendre. "; } });
-    // a figure read as people write it (8.23.0): « 1 250 », « 1250,5 », « 1,250.50 »; FCFA at its fixed rate
     const euros = () => { const n = ds.parseNumber(id("demo-amount").value), fcfa = id("demo-cur").value === "FCFA";
       $('[data-forms="euros"]').textContent = n == null ? "Le montant, puis sa devise" : Number.isNaN(n) ? "Un montant que ds ne sait pas lire" : "Soit " + ds.money(fcfa ? n / 655.957 : n); };
     id("demo-amount").addEventListener("input", euros); id("demo-cur").addEventListener("change", euros); euros();
@@ -47,7 +44,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $('[data-rest="confirm"]').addEventListener("click", () => ds.confirm({ title: "Renommer le marchand", text: "Le nouveau nom vaut pour ses autres opérations.", value: "Boulangerie Paul", ok: "Renommer", check: { label: "Seulement cette opération" } }));
     ds.picker($('[data-rest="picker"]'), [{ value: "lyon", label: "Lyon 2026", sub: "juin" }, { value: "dakar", label: "Sénégal 2027", sub: "février" }, { value: "new", label: "Nouveau voyage", cta: "Créer" }],
       { placeholder: "Chercher un voyage…", opener: $('[data-rest="pick"]'), onPick: x => ds.toast({ type: "info", text: x.label }) });
-    // photos received: landscapes and portraits, one chosen, one at work, one with a caption (demos/photos)
     const pkGrid = id("pk-grid"), pkPhotos = ["venue-17", "portrait-64", "venue-106", "portrait-325", "venue-255"];
     pkPhotos.forEach((name, i) => {
       const img = ds.h("img", { alt: "Photo " + (i + 1), width: "300", height: i % 2 ? "400" : "225", src: "demos/photos/" + name + ".jpg" });
@@ -63,7 +59,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const undo = ds.undo({ undo: id("g-undo"), redo: id("g-redo"), key: "showcase-" + theme, keys: false, run: (step, redo) => new Promise(ok => setTimeout(ok, 400)) });
     $('[data-gestures="change"]').addEventListener("click", () => ds.toast({ key: "showcase-" + theme, type: "good", text: "Catégorie enregistrée · Boulangerie Paul", action: undo.remember({ label: "Catégorie · Boulangerie Paul" }) }));
     const bell = ds.pop(id("g-bell"), id("g-panel")), lines = id("g-lines"), bellLines = [...lines.children];
-    // twenty lines, « Lignes par liste » at its most, which a phone no longer holds: they scroll under their fade
     id("g-twenty").addEventListener("click", e => { const twenty = e.currentTarget.getAttribute("aria-pressed") !== "true";
       e.currentTarget.setAttribute("aria-pressed", String(twenty)); e.currentTarget.textContent = twenty ? "Cinq lignes" : "Vingt lignes";
       lines.replaceChildren(...(twenty ? Array.from({ length: 20 }, (_, i) => bellLines[i % 5].cloneNode(true)) : bellLines));
@@ -76,9 +71,8 @@ document.addEventListener("DOMContentLoaded", () => {
     id("g-q").addEventListener("input", find); find();
     id("forms-demo").querySelectorAll("[aria-pressed]").forEach(b => b.addEventListener("click", () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true")));
   }
-  // a card's title and a tile's figure made to fit (ds does it on its own; called here as an app may after drawing)
+  // ds fits them on its own; called here as an app may after drawing
   ds.fitFigures(document.body);
-  // ds.keepPlace: rows that come in above the one being read do not push it
   document.querySelectorAll('[data-keep]').forEach(card => { const list = card.querySelector('ul.rows'); let n = 0;
     card.querySelector('.ct-tools').addEventListener("click", () => ds.keepPlace(() => { n++;
       list.prepend(...[1, 2].map(i => ds.h("li", {}, [ds.h("span", { class: "row-date", text: "0" + (6 + i) + "h00" }), ds.h("span", { class: "row-title", text: "Arrivée " + n + "." + i })])));
@@ -90,28 +84,24 @@ document.addEventListener("DOMContentLoaded", () => {
 <script src="demos/date.js" defer></script>
 <script src="demos/tools.js" defer></script>
 <style>
-  /* the page itself: every token and component of the design system, in both themes side by side */
   body { margin: 0; background: var(--bg); color: var(--ink); font: var(--type-text-weight) var(--type-text-size)/var(--lh-text) var(--type-text-font); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  /* the whole screen's width: the two themes side by side each get the room of a real page, not a squeezed column */
+  /* the two themes side by side each get the room of a real page, not a squeezed column */
   .page { padding: var(--s-32) var(--s-20) var(--s-48); }
   @media (min-width: 1280px) { .page { padding-inline: var(--s-32); } }
   .page > h1 { margin: 0 0 var(--s-6); font: var(--type-title-1-weight) var(--type-title-1-size)/var(--lh-tight) var(--type-title-1-font); letter-spacing: var(--type-title-1-ls); text-transform: var(--type-title-1-case); }
   .page > p { margin: 0 0 var(--s-24); color: var(--dim); max-width: 780px; }
-  /* both themes side by side from 1400px (the menu on the left, a scroll bar on the right: 1137px at 1440, 2 × 558px);
-     one at a time when the page shows one */
+  /* from 1400px: the menu on the left, a scroll bar on the right, 1137px at 1440, 2 × 558px */
   .themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr)); gap: var(--s-20); }
   .themes[data-show="atelier"], .themes[data-show="vitrine"] { grid-template-columns: minmax(0, 1fr); }
   .themes[data-show="atelier"] > .theme[data-theme="vitrine"], .themes[data-show="vitrine"] > .theme[data-theme="atelier"] { display: none; }
-  /* the choice of the theme shown, under the page's words: Atelier, Vitrine or both */
   .theme-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8) var(--s-12); margin: 0 0 var(--s-16); }
   .theme-pick-k { color: var(--dim); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   @media (max-width: 768px) { .themes { grid-template-columns: 1fr; } }
   .theme { background: var(--bg); color: var(--ink); font: var(--type-text-weight) var(--type-text-size)/var(--lh-text) var(--type-text-font); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); border: 1px solid var(--line); border-radius: var(--r-l); padding: var(--s-20); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s-16); min-width: 0;
-    /* each part of one theme in line with the same part of the other: both columns share the page's rows (subgrid), the
-       shorter one keeping some room below it; --rows is the count of parts, set by the script that builds them */
+    /* both columns share the page's rows (subgrid), so that each part is in line with the other theme's; --rows is set
+       by the script that builds them */
     grid-row: span var(--rows, 1); grid-template-rows: subgrid; row-gap: var(--s-16); }
-  /* a phone: the page's gutter and the theme's frame as thin as an app's, so that a card shown here is as wide as in an
-     app (the selection bar's three pills fit as they do in Bank) */
+  /* so that a card shown here is as wide as in an app (the selection bar's three pills fit as they do in Bank) */
   @media (max-width: 480px) { .page { padding-inline: var(--s-16); } .theme { padding: var(--s-8) 0; border-inline: 0; } }
   .icons-g { margin: var(--s-16) 0 var(--s-8); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); color: var(--accent-text); }
   .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--s-10) var(--s-8); }
@@ -120,31 +110,25 @@ document.addEventListener("DOMContentLoaded", () => {
   .theme > h2 { margin: 0; font: var(--type-title-2-weight) var(--type-title-2-size)/var(--lh-tight) var(--type-title-2-font); letter-spacing: var(--type-title-2-ls); text-transform: var(--type-title-2-case); }
   .theme > h2 small { display: block; margin-top: var(--s-4); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); color: var(--dim); }
   .row { display: flex; flex-wrap: wrap; gap: var(--s-8); align-items: center; }
-  /* a component's kinds, each beside its class in gold and what it is for, so that two alike are told apart (the
-     buttons, the titles); .is-stack puts each under its words, as a phone does for every one. .spec-k names the piece
-     that follows it in a card that shows several */
+  /* each beside its class, so that two alike are told apart (the buttons, the titles) */
   .spec { display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr); align-items: center; gap: var(--s-16) var(--s-20); margin: 0; }
   .spec > dt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8); min-width: 0; }
   .spec > dt > :is(.page-head, .lede) { margin: 0; }
   .spec > dd { margin: 0; min-width: 0; }
   .spec > dd, .spec-k { color: var(--dim); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .spec code, .spec-k code { color: var(--accent-text); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* the words first, then the technical name under them, small (« le nom technique après, en petit ») */
+  /* « le nom technique après, en petit » */
   .spec > dd > code:last-child { display: block; margin-top: var(--s-2); }
   .spec.is-stack { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-8); }
   .spec.is-stack > dd:not(:last-child) { margin-bottom: var(--s-16); padding-bottom: var(--s-16); border-bottom: 1px solid var(--line); }
   .spec-k { margin: var(--s-32) 0 var(--s-10); }
   .spec-k code + code { margin-left: var(--s-6); }
-  /* a line over a piece shown alone in a column (a message, the bubbles, a window): close to it */
   .theme > .spec-k { margin: var(--s-16) 0 calc(-1 * var(--s-6)); }
-  /* a technical name after the words of a note, small and quiet */
   code.k { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* the whole pages, under the page's words: links that show they are links */
   .page > .page-links a { color: var(--accent-text); }
-  /* a link elsewhere at the foot of « Ce qui a marché », set apart from the columns above it */
   [data-studio="worked"] > .go-links { margin-top: var(--s-14); padding-top: var(--s-6); border-top: 1px solid var(--line); }
   .spec-k:first-child, .ct + .spec-k { margin-top: 0; }
-  /* a card that piles several pieces, one under the other: room between them, as an app's own layout gives them */
+  /* room between them, as an app's own layout gives them */
   .card.demo-flow > * + :not(.note) { margin-top: var(--s-16); }
   @media (max-width: 480px) {
     .spec { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-8); }
@@ -161,16 +145,13 @@ document.addEventListener("DOMContentLoaded", () => {
   .bar { height: 10px; background: var(--accent); border-radius: var(--r-s); }
   .boxes { display: flex; gap: var(--s-12); flex-wrap: wrap; }
   .boxes div { width: 76px; height: 48px; background: var(--panel-2); border: 1px solid var(--line-2); display: grid; place-items: center; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); color: var(--dim); }
-  /* the sheet's name, and its square pencil beside it */
   .demo-sheet-head { display: flex; align-items: center; gap: var(--s-8); }
   .demo-sheet-head .sheet-t { min-width: 0; }
-  /* the panel and the picker, shown in place instead of over the page */
   .demo .side-layout.is-open { grid-template-columns: 230px minmax(0, 1fr); }
-  /* on a phone the panel's demo stacks, as a real drawer would leave the page: side by side it made the column wider
-     than the screen, and every card of the page with it */
+  /* side by side it made the column wider than the screen, and every card of the page with it */
   @media (max-width: 768px) { .demo .side-layout.is-open { grid-template-columns: minmax(0, 1fr); } }
   .demo .side-layout.is-open .side { position: static; width: auto; height: auto; border-radius: var(--r-l); }
-  /* the open drawer shown here sits in the page: on a phone it must not hold the page still, as a real one does */
+  /* on a phone it must not hold the page still, as a real one does */
   :root:has(.demo .side-layout.is-open) { overflow: visible; }
   .demo .scrim { display: none !important; }
   .demo button.edgetab { position: static; }
@@ -178,22 +159,17 @@ document.addEventListener("DOMContentLoaded", () => {
   .demo .toasts { position: static; pointer-events: auto; }
   .demo .toast { animation: none; }
   .demo .dialog { width: 100%; }
-  /* the main views' bar shown in place on a phone, where a real page puts it at the bottom */
   .demo header.top .tabs.is-bar, .demo .tabs.is-bar { position: static; transform: none; }
-  /* in place, on a narrow phone the bar takes a row of its own under the brand and the header's buttons, and the
-     passing messages the column's width: a real page puts both at the foot of the screen */
+  /* in place, where a real page puts them at the foot of the screen */
   @media (max-width: 480px) { .demo header.top { flex-wrap: wrap; } .demo header.top .tabs.is-bar { order: 1; width: 100%; } }
   .demo .toasts { width: auto; }
-  /* the site's bar in a column narrower than a phone's screen is drawn as a phone draws it: its links go to its menu
-     (.is-wide), as they do under 768px; both themes side by side leave each column 558px */
+  /* both themes side by side leave each column 558px: drawn as a phone draws it */
   .bar-demo { container-type: inline-size; min-width: 0; }
   @container (max-width: 768px) { .bar-demo .topbar .is-wide { display: none; } }
   .demo .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-6); margin-top: var(--s-8); }
-  /* the index of the categories, kept at the top of the screen: one pill per category, its part's name before them */
   .cat-nav { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--s-8); margin: 0 0 var(--s-24);
     padding: var(--s-12) 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
   .cat-nav > * { flex: none; }
-  /* on a wide screen, a column of its own on the left that stays in sight: it never covers the page */
   @media (min-width: 1280px) {
     .page { display: grid; grid-template-columns: calc(var(--s-80) * 2.5) minmax(0, 1fr); column-gap: var(--s-24); align-items: start; }
     .page > :not(.cat-nav) { grid-column: 2; }
@@ -205,12 +181,10 @@ document.addEventListener("DOMContentLoaded", () => {
   .cat-nav b { margin: 0 var(--s-4) 0 var(--s-8); color: var(--accent-text); font: var(--type-caps-weight) var(--type-caps-size)/var(--lh-tight) var(--type-caps-font);
     letter-spacing: var(--type-caps-ls); text-transform: var(--type-caps-case); }
   .cat-nav b:first-child { margin-left: 0; }
-  /* a category: a title across its column, in line with the other theme's (a row of the shared grid), a gold line above */
   .theme > .cat { margin: var(--s-32) 0 0; padding-top: var(--s-16); border-top: 2px solid var(--accent); color: var(--ink);
     font: var(--type-title-2-weight) var(--type-title-2-size)/var(--lh-tight) var(--type-title-2-font); letter-spacing: var(--type-title-2-ls); text-transform: var(--type-title-2-case); }
   .theme > .cat small { display: block; margin-top: var(--s-4); color: var(--dim);
     font: var(--type-small-weight) var(--type-small-size)/var(--lh-text) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  /* a part (the components, then the situations): a larger title, set further apart */
   .theme > .cat.is-part { margin-top: var(--s-48); padding: var(--s-20) 0 var(--s-8); border-top-width: var(--s-4);
     font: var(--type-title-1-weight) var(--type-title-1-size)/var(--lh-tight) var(--type-title-1-font); letter-spacing: var(--type-title-1-ls); text-transform: var(--type-title-1-case); }
   .theme > .cat.is-part[data-cat="composants"] { margin-top: var(--s-8); }
@@ -218,7 +192,7 @@ document.addEventListener("DOMContentLoaded", () => {
   .rules ul { margin: 0; padding-left: var(--s-20); }
   .rules li { margin: var(--s-4) 0; color: var(--dim); }
   .rules b { color: var(--ink); }
-  /* the demos' buttons side by side reach no further than half their gap on a touch screen, as in a row of ds's */
+  /* no further than half their gap on a touch screen, as in a row of ds's */
   @media (pointer: coarse) { .spec > dt, p:has(> .btn) { --touch-x: calc(var(--s-4) / 2); --touch-y: calc(var(--s-6) / 2); } }
 </style>
 </head>
@@ -325,10 +299,6 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <div class="card"><h3 class="ct">Étiquettes, cases et onglets</h3>
       <div class="row"><span class="tag">bientôt</span><span class="tag is-good">+12,40 %</span><span class="tag is-mid">à classer</span><span class="tag is-bad">en retard</span><span class="tag" style="--a: var(--c-bleu)">Revolut</span><a class="tag" href="#">2 à faire</a></div>
-      <!-- a tile's anatomy (8.6.0): its title, its figure in ink, the line that compares (alone in a colour), its bottom
-           line; a tile that opens draws its own arrow, one that shows only part of a list an eye under the pointer
-           (.is-see, 8.14.0); the figures of a row in line when a title takes two lines; a tile alone on a phone's row
-           across it (.is-wide) -->
       <dl class="tiles is-compact is-cols" style="--tile-cols: 3; margin-top: var(--s-14)" data-demo-tiles>
         <div class="tile is-link"><dt><a class="row-link" href="#">Placements</a></dt><dd>48 210,55€</dd><span class="tile-note">Compte titres · PEA</span></div>
         <div class="tile"><dt>Fin du mois estimée</dt><dd>412,34€<span class="tile-delta is-good">+142,80€ par rapport à la marge</span></dd><span class="tile-note">marge 300€</span></div>
@@ -339,7 +309,6 @@ document.addEventListener("DOMContentLoaded", () => {
         <nav class="tabs" aria-label="Langue"><a href="#" aria-current="page">FR</a><a href="#">EN</a></nav>
         <div class="tabs" role="radiogroup" aria-label="Disposition par défaut"><label><input type="radio" class="visually-hidden" name="demo-lay" value="grid" checked>Grille</label><label><input type="radio" class="visually-hidden" name="demo-lay" value="masonry">Mosaïque</label></div>
       </div>
-      <!-- a view's tabs and what acts on the whole view, on one line (.tabs-line, 8.23.0) -->
       <div class="tabs-line" style="margin-top: var(--s-14)" id="demo-tabs-line">
         <div class="tabs" role="tablist" aria-label="Montrer"><button type="button" role="tab" aria-selected="true">Prévu</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Réel</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Comptes</button></div>
         <div class="acts"><button class="btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg>Infos</button><button class="btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>Dupliquer</button><button class="btn is-danger" type="button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Supprimer</button></div>
@@ -954,16 +923,12 @@ document.addEventListener("DOMContentLoaded", () => {
   </section>
 </template>
 <script>
-  // one column per theme, from the same template; the swatches and scales read the tokens themselves
   const themes = [["atelier", "Atelier", "Les outils\u00a0: Bank, Studio. Sombre, à l’or du site."], ["vitrine", "Vitrine", "Les sites publics\u00a0: alexispaoleschi.com, Selecta. Clair, à l’or du site, aux angles carrés."]];
   for (const [id, name, what] of themes) {
     const node = document.getElementById("theme").content.cloneNode(true), sec = node.querySelector(".theme");
     sec.dataset.theme = id;
-    // each column's radio buttons are a group of their own
     node.querySelectorAll('input[name="demo-lay"]').forEach(i => { i.name = "demo-lay-" + id; });
-    // each column's drawer is a drawer of its own
     for (const a of ["data-drawer", "data-drawer-toggle", "data-drawer-close"]) node.querySelectorAll("[" + a + "]").forEach(e => e.setAttribute(a, e.getAttribute(a) + "-" + id));
-    // each column's ids its own (« g-bell-vitrine »), and what names them: a label, a description, what a button opens
     node.querySelectorAll("[id]").forEach(e => { e.id += "-" + id; });
     for (const a of ["for", "aria-labelledby", "aria-describedby", "aria-controls"])
       node.querySelectorAll("[" + a + "]").forEach(e => e.setAttribute(a, e.getAttribute(a).split(" ").map(x => x + "-" + id).join(" ")));
@@ -972,7 +937,6 @@ document.addEventListener("DOMContentLoaded", () => {
     node.querySelector(".t-name small").textContent = what;
     for (const t of node.querySelector("[data-swatches]").dataset.swatches.split(" "))
       node.querySelector("[data-swatches]").insertAdjacentHTML("beforeend", `<div><i style="background:var(${t})"></i><span>${t}</span></div>`);
-    // the sixteen text roles, each drawn by its own tokens
     for (const [r, words] of node.querySelector("[data-roles]").dataset.roles.match(/[a-z0-9-]+:[^:]+?(?= [a-z0-9-]+:|$)/g).map(x => x.split(":")))
       node.querySelector("[data-roles]").insertAdjacentHTML("beforeend", `<div><code>${r}</code><span class="role-x" style="font: var(--type-${r}-weight) var(--type-${r}-size)/var(--lh-tight) var(--type-${r}-font); letter-spacing: var(--type-${r}-ls); text-transform: var(--type-${r}-case)">${words}</span></div>`);
     for (const n of node.querySelector("[data-sp]").dataset.sp.split(" "))
@@ -980,15 +944,11 @@ document.addEventListener("DOMContentLoaded", () => {
     sec.style.setProperty("--rows", sec.children.length);
     document.getElementById("themes").append(node);
   }
-  // each category has its place in both columns: « #cat-site » in Atelier, « #cat-vitrine-site » in Vitrine
   document.querySelectorAll("#themes > .theme > .cat").forEach(h => { h.id = "cat-" + (h.closest(".theme").dataset.theme === "vitrine" ? "vitrine-" : "") + h.dataset.cat; });
-  // the theme shown: Atelier, Vitrine, or both side by side where the screen holds them (from 1400px); chosen at the top,
-  // by ?theme= in the address or by an anchor into one column, and kept on this device
   const box = document.getElementById("themes"), picks = document.querySelectorAll("[data-theme-pick]");
   function show(which) {
     box.dataset.show = which;
     picks.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themePick === which)));
-    // the index leads to the categories of the column shown, Atelier's when both are
     document.querySelectorAll('.cat-nav a[data-cat]').forEach(a => { a.href = "#cat-" + (which === "vitrine" ? "vitrine-" : "") + a.dataset.cat; });
     window.dispatchEvent(new Event("resize"));
   }
@@ -996,7 +956,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!first) try { first = localStorage.getItem("ds-showcase-theme"); } catch (e) {}
   show(first || (matchMedia("(min-width: 1400px)").matches ? "both" : "atelier"));
   picks.forEach(b => b.addEventListener("click", () => { show(b.dataset.themePick); try { localStorage.setItem("ds-showcase-theme", b.dataset.themePick); } catch (e) {} }));
-  // an anchor into the column not shown shows it first (« #cat-vitrine-site », « #theme-vitrine »)
   function reach() {
     const to = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))), col = to && to.closest(".theme");
     if (col && box.dataset.show !== "both" && box.dataset.show !== col.dataset.theme) show(col.dataset.theme);
@@ -1004,7 +963,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   addEventListener("hashchange", reach);
   if (/^#(cat|theme)-/.test(location.hash)) addEventListener("load", reach);
-  // the demo form that deletes: once confirmed, it says so instead of leaving the page
   document.addEventListener("submit", e => {
     if (!e.target.matches("[data-demo-form]") || !e.target.dataset.confirmed) return;
     e.preventDefault();
@@ -1012,7 +970,6 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => { delete e.target.dataset.confirmed; });
     ds.toast({ type: "good", text: "Client supprimé (démonstration)" });
   });
-  // try the header's wheel and a failing source's bubble, in the column of the button
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-demo]");
     if (!b) return;
@@ -1031,7 +988,6 @@ document.addEventListener("DOMContentLoaded", () => {
         check: () => (++tries < 2 ? "Elle ne répond toujours pas." : null) });
     }
   });
-  // the cards that fold by their title, and the tabs that take a choice, once ds.js is there
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-demo-foldcard]").forEach(c => ds.foldCard(c, "demo-card-" + c.closest(".theme").dataset.theme));
     document.addEventListener("click", e => {
@@ -1040,7 +996,6 @@ document.addEventListener("DOMContentLoaded", () => {
       for (const x of b.parentElement.children) x.setAttribute("aria-pressed", x === b ? "true" : "false");
     });
   });
-  // the icons: every symbol of the sprite ds-icons.js puts in the page, with its name, by group
   document.addEventListener("DOMContentLoaded", () => {
     const groups = new Map();
     for (const s of document.querySelectorAll("#ds-icons symbol")) {

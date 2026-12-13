@@ -38,7 +38,6 @@
       "2026-11-12": Array.from({ length: 10 }, (_, i) => ({ title: "Post " + (i + 1), color: "--c-ciel", open: i % 2 === 0, done: i % 2 === 1 })),
       "2026-11-02": [{ title: "Rendez-vous imprimeur", mark: "bar", color: "--c-bleu", time: "14h00" }]
     };
-    // a stay of three days and a trip across two weeks, given on each of their days
     [["Paris avec Jules", "2026-11-13", "2026-11-15", "--c-bleu"], ["Berlin", "2026-11-20", "2026-11-24", "--c-rose"]].forEach(([title, from, to, color]) => {
       for (let d = from; d <= to; d = new Date(Date.parse(d + "T12:00:00Z") + 864e5).toISOString().slice(0, 10))
         (agenda[d] = agenda[d] || []).unshift({ title, color, mark: "bar", span: { from, to } });
@@ -48,15 +47,12 @@
     const pts = Array.from({ length: 30 }, (_, i) => ({ x: "2026-10-" + String(i + 1).padStart(2, "0"), v: 1200 + i * 2 + (i === 10 ? 30 : 0) }));
     window.line = ds.chart.line(document.getElementById("line"), pts, { color: "--c-bleu" });
     window.lineNone = ds.chart.line(document.getElementById("line-none"), [{ x: "2026-10-01", v: 3 }]);
-    // tall, a share's price: its cost price, two purchases, the day and value under the pointer
     window.price = ds.chart.line(document.getElementById("price"), pts.map(p => ({ x: p.x, v: p.v / 200 })), { tall: true, area: true, hover: true,
       ref: { v: 6.05, label: "prix de revient 6,05€" }, marks: [{ x: "2026-10-05", label: "achat" }, { x: "2026-10-20", label: "achat" }], format: v => ds.number(v, 2) + "€" });
-    // a price every 15 minutes, from 9:00 to 17:30, from Monday 2 to Friday 6 November 2026 (8.17.0)
     const week = [];
     for (const d of ["02", "03", "04", "05", "06"])
       for (let i = 0; i < 35; i++) week.push({ x: `2026-11-${d}T${String(9 + Math.floor(i / 4)).padStart(2, "0")}:${String(i % 4 * 15).padStart(2, "0")}+01:00`, v: 6.1 + week.length / 1000 });
     window.priceWeek = ds.chart.line(document.getElementById("price-week"), week, { tall: true, area: true, hover: true, format: v => ds.number(v, 2) + "€" });
-    // a month's balance: as it was up to the 12th, then as it should go, the margin dashed
     window.ahead = ds.chart.line(document.getElementById("ahead"), pts.map((p, i) => ({ x: p.x, v: 3000 - i * 60 })), { tall: true, area: true,
       now: "2026-10-12", nowLabel: "aujourd’hui", ref: { v: 100, label: "marge 100€" } });
 
@@ -66,11 +62,9 @@
     window.bars = ds.chart.bars(document.getElementById("bars"), months, { color: "--c-bleu", average: 1200, unit: "€", value: "2026-11", onPick: k => picked.push(k) });
     const long = Array.from({ length: 30 }, (_, i) => { const d = new Date(Date.UTC(2024, 5 + i, 15)); return { key: d.toISOString().slice(0, 7), value: 500 + i * 10 }; });
     window.barsLong = ds.chart.bars(document.getElementById("bars-long"), long);
-    // a smaller account alone, then on the scale it shares with the first (top: the larger of their tallest bars)
     const small = months.map(x => ({ key: x.key, value: Math.round(x.value / 2) }));
     window.barsSmall = ds.chart.bars(document.getElementById("bars-small"), small, { unit: "€" });
     window.barsShared = ds.chart.bars(document.getElementById("bars-shared"), small, { unit: "€", top: Math.max(...months.map(x => x.value)) });
-    // two balances over 90 days: two curves on one fitted scale, a legend that switches them (8.2.0)
     const days90 = Array.from({ length: 90 }, (_, i) => { const d = new Date(Date.UTC(2026, 8, 1 + i)); return d.toISOString().slice(0, 10); });
     window.toggled = [];
     window.lines = ds.chart.lines(document.getElementById("lines"), [

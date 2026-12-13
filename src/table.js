@@ -1,26 +1,9 @@
-/* The behaviour of the table of src/table.css.
-   ds.sortable(table, {by, up, key, menu, onSort}) sorts it by its column titles, <th><button class="sort"
-   data-sort="date">Date</button></th>. A click on a title sorts by that column; again, the other way. A new column
-   starts the way one expects: names from A, figures and dates from the biggest and latest (or as its data-first says,
-   "up" or "down"). The th in use carries aria-sort, which draws its arrow.
-     by, up: the column and the way to start with (up: from the smallest, A, the oldest), unless the device remembers
-     another choice under key (localStorage, as [by, up]); menu: a <select> that sorts too, the phone's menu, whose
-     options say "by|1" (up) or "by|0" (down); it follows the titles and the titles follow it.
-     onSort(by, up): the page sorts its own list and draws it again (it holds more rows than are shown, say); without
-     it, the rows of the tbody are put in order here, by each cell's data-value or else its text, figures as figures,
-     names in French order, empty cells last whichever the way.
-   Returns {by, up, set(by, up)}; called again on the same table it gives the same, so a page that draws its table anew
-   (Studio) calls it again on the new one and finds its choice under key, and the new table's box keeps the place it
-   was scrolled to sideways (a wide table, « ça me remet à gauche », 23 November 2026) and its title the focus.
-   ds.sameCols(tables): tables one under the other whose columns line up (see below).
-   ds.selection, which picks rows, is in ds.js (selection.js) since 4.21.0: tiles of photos use it too. */
 (function () {
   "use strict";
   var _ = window.ds._, find = _.find;
   function store(key, v) { window.ds.store.set(key, v); }
   function stored(key) { return window.ds.store.get(key, null); }
 
-  // a cell's place in its row, its colspans counted, and the cell at that place in another row
   function place(cell) {
     var at = 0, c = cell.parentNode.firstElementChild;
     for (; c && c !== cell; c = c.nextElementSibling) at += c.colSpan || 1;
@@ -33,7 +16,6 @@
     }
     return null;
   }
-  // what a cell holds: its data-value, else its text; « −1 234,50€ » and « 12% » are figures
   function value(cell) {
     if (!cell) return null;
     var raw = cell.hasAttribute("data-value") ? cell.getAttribute("data-value") : cell.textContent;
@@ -44,7 +26,6 @@
   }
   var ISO = /^\d{4}-\d{2}(-\d{2})?/;
 
-  // a sort the page draws again: where its table's box was scrolled sideways, and whether its title had the focus, by key
   var carry = {};
   function scroller(t) {
     for (var e = t.parentElement; e && e !== document.body; e = e.parentElement) if (/(auto|scroll)/.test(getComputedStyle(e).overflowX)) return e;
@@ -54,7 +35,6 @@
     table = find(table);
     if (!table) return null;
     if (table._dsSort) { if (o) table._dsSort.o = o; return table._dsSort; }
-    // the table drawn anew after a sort: its box goes back where the last one was, once it is on the page
     var back = carry[(o && o.key) || ""];
     if (back) {
       delete carry[(o && o.key) || ""];
@@ -72,7 +52,6 @@
     function buttons() { return [].slice.call(table.querySelectorAll("thead .sort[data-sort]")); }
     function button(by) { return buttons().filter(function (b) { return b.getAttribute("data-sort") === by; })[0]; }
     function rows() { return [].slice.call(table.tBodies).reduce(function (all, b) { return all.concat([].slice.call(b.rows)); }, []); }
-    // a new column's first way: its data-first, else from the biggest for figures and dates, from A for words
     function first(b) {
       var f = b.getAttribute("data-first");
       if (f) return f === "up";
@@ -118,7 +97,6 @@
         var k = s.o.key || "", sc = scroller(table), at = document.activeElement;
         carry[k] = { left: sc ? sc.scrollLeft : 0, by: s.by, focus: !!(at && table.contains(at)) };
         s.o.onSort(s.by, s.up);
-        // the page sorted the rows of this same table: nothing moved
         if (table.isConnected && carry[k]) delete carry[k];
       } else order();
       return s;
@@ -129,7 +107,7 @@
       var by = b.getAttribute("data-sort");
       s.set(by, by === s.by ? !s.up : first(b));
     });
-    // the menu sorts the last table given to it: a page that draws its table anew keeps one menu, and one listener
+    // a page that draws its table anew keeps one menu, and one listener
     var menu = find(s.o.menu);
     if (menu) {
       if (!menu._dsSort) menu.addEventListener("change", function () {
@@ -138,19 +116,14 @@
       });
       menu._dsSort = s;
     }
-    // drawn as chosen from the start; a page that sorts itself has drawn its list already
     mark();
     if (s.by && !s.o.onSort) order();
     return s;
   }
 
-  /* ds.sameCols(tables) (8.23.0): tables one under the other with the same columns (the workshop tool's entrées and
-     sorties) take the same widths, so that their columns line up: each column as wide as the table that needs it widest
-     draws it, as a share of the width, the same in each. tables: a selector or a list of tables. A table drawn as
-     cards (a phone) keeps its cards, and the widths come once it is a table again; tables drawn while the page is still
-     hidden (behind its first loader) take them once they are shown; a page that draws its tables anew calls it again. */
+  /* the same widths, so that the columns of tables one under the other line up (the workshop tool's entrées and
+     sorties) */
   var same = null, waiting = null;
-  // tables not laid out yet (no width at all): their widths are taken once they have one, if nothing came since
   function later(tables) {
     if (waiting) { waiting.disconnect(); waiting = null; }
     if (!window.ResizeObserver) return;
@@ -176,7 +149,7 @@
     if (waiting) { waiting.disconnect(); waiting = null; }
     if (tables.length < 2 || !n || heads.some(function (h) { return h.length !== n; })) return;
     if (!tables[0].offsetWidth) return later(tables);
-    // two tables at least, the same number of columns, and drawn as tables (a phone's cards hide their titles)
+    // drawn as tables: a phone's cards hide their titles
     if (heads.some(function (h) { return !h[0].offsetWidth; })) return;
     var widths = [];
     for (var i = 0; i < n; i++) widths.push(Math.max.apply(null, heads.map(function (h) { return h[i].getBoundingClientRect().width; })));
@@ -193,7 +166,6 @@
       t.style.tableLayout = "fixed";
     });
   }
-  // from a phone's cards back to tables (a phone turned, a window widened): the widths are taken then
   if (window.matchMedia) {
     var wide = window.matchMedia("(min-width: 769px)");
     var follow = function () { if (wide.matches && same && same.length && same.every(function (t) { return t.isConnected && !t.querySelector(":scope > colgroup[data-same]"); })) sameCols(same); };

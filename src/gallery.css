@@ -1,12 +1,5 @@
-/* The gallery kit (4.26.0): what an app that shows a photographer's galleries to clients draws, taken from Selecta as it
-   drew it, so that nothing moved on its pages. Its page (main.page: a <main> only, so that no other page's .page takes its width) and its sign-in page (.auth-page, .auth-form);
-   the galleries waiting (.pending-gallery-*: the name over the whole card row, its clients that fold); a row's error
-   (.row-error), an address's last part (.slug-value); a cover's buttons while it
-   works (.cover-preview); a toolbar's quiet icon (.toolbar-icon); the client's tiles to choose from (.photo-select-*)
-   and their heart (.like-btn, .liked, .lightbox-like, its beat); the photos chosen (.selection-panel-*); the export of a
-   selection (.export-*); a tile with a note (.has-comment), the client's note (.client-note-body) and the notes on
-   photos (.photo-note-*, .notes-none, .notes-count); the bell's notices (.bell-*); a filter of notices
-   (.notification-filter); a gallery's cover with no photo yet (.gallery-cover). */
+/* Taken from Selecta as it drew it, so that nothing moved on its pages. main.page only, so that no other page's .page
+   takes its width. */
 main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space-lg); padding-right: calc(var(--space-md) + var(--safe-right)); padding-bottom: var(--space-lg); padding-left: calc(var(--space-md) + var(--safe-left)); }
 @media (min-width: 769px) {
   main.page { padding-top: var(--space-xl); padding-right: calc(var(--space-lg) + var(--safe-right)); padding-bottom: var(--space-xl); padding-left: calc(var(--space-lg) + var(--safe-left)); }
@@ -32,7 +25,6 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   .photo-select-tile:hover img { transform: scale(1.04); }
 }
 .like-btn { position: absolute; top: var(--s-12); right: var(--s-12); z-index: 1; width: 36px; height: 36px; padding: 0; background: none; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; filter: drop-shadow(var(--shadow-pop)); }
-/* the heart of the sprite, white over the photo, filled red once chosen */
 .like-btn .ico { width: var(--picto-s); height: var(--picto-s); color: var(--white); transition: transform var(--t-fast) ease; }
 .like-btn.liked .ico { color: var(--bad); fill: currentColor; }
 @media (hover: hover) {
@@ -42,8 +34,6 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
 .like-btn.lightbox-like .ico { width: var(--picto-m); height: var(--picto-m); }
 .like-btn.liked { animation: heartBeat calc(var(--t-mid) * 2) ease; }
 .like-btn:disabled { cursor: not-allowed; opacity: 0.6; }
-/* the photos chosen: a column of small photos with their names on a computer, a row of larger ones that scrolls sideways
-   on a phone and a tablet */
 .selection-panel-list { display: flex; flex-direction: column; gap: var(--s-6); margin: 0; padding: 0 var(--s-12) 0 0; overflow-x: hidden; overflow-y: auto; scroll-snap-type: none; scrollbar-gutter: stable; list-style: none; }
 .selection-panel-thumb { flex: 0 0 auto; width: 48px; height: 48px; object-fit: cover; }
 .selection-panel-name { display: none; flex: 1; min-width: 0; overflow: hidden; font-size: var(--type-caption-size); text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
@@ -71,10 +61,9 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
 }
 .export-count { margin: 0; font-size: var(--type-small-size); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); color: var(--faint); font-family: var(--type-small-font); font-weight: var(--type-small-weight); }
 .export-option { display: flex; align-items: center; gap: var(--s-8); font-size: var(--type-text-size); cursor: pointer; font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-/* A short field beside a label: 8px inside, for an extension to fit in its 90px. */
+/* 8px inside, so that an extension fits in its 90px */
 .export-raw-extension { --field-py: var(--s-8); --field-px: var(--s-10); width: 90px; letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); font-family: var(--type-smallcaps-font); font-size: var(--type-smallcaps-size); font-weight: var(--type-smallcaps-weight); }
 .export-text { flex: 1; width: 100%; min-height: 96px; padding: var(--s-12) var(--s-14); font-family: var(--mono); line-height: var(--lh-text); resize: vertical; font-size: var(--type-small-size); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-/* --- Touch targets: 44px floor on coarse pointers. */
 @media (max-width: 768px), (pointer: coarse) {
   .pending-gallery-name { display: flex; align-items: center; min-height: var(--touch-target); }
   .pending-gallery-clients > details > summary { min-height: var(--touch-target); }
@@ -91,14 +80,10 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
 .photo-note-text { margin: 0; font-size: var(--type-text-size); line-height: var(--lh-text); color: var(--ink); white-space: pre-wrap; font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
 .notes-none { color: var(--faint); }
 .notes-count { color: var(--ink); }
-/* --- Bell, notifications page, settings screen. The bell is the design system's panel under a button of the top bar
-   (.pop, .pop-panel, .pop-head, .pop-foot, its figure .pop-count), which also makes its list take the room left and
-   scroll with its fade (8.7.1); Selecta draws only its lines. */
 .bell-list .bell-item-body { display: flex; flex: 1; flex-direction: column; gap: var(--s-2); min-width: 0; padding: var(--s-12) var(--space-md); font-size: var(--type-text-size); line-height: var(--lh-text); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); text-align: left; color: inherit; text-decoration: none; font-family: var(--type-text-font); font-weight: var(--type-text-weight); }
-/* a line that opens its gallery is not underlined: its title turns gold under the mouse, as a row of a list does */
+/* not underlined: its title turns gold under the mouse, as a row of a list does */
 @media (hover: hover) { a.bell-item-body:hover .bell-item-title { color: var(--accent-text); } }
-/* its lines laid out wherever the list stands, under a bar or not (8.7.2: only under .topbar-nav, a line elsewhere was a
-   link run on one line); « Marquer comme lue », its gold dot alone, without the browser's grey box (a ds button) */
+/* wherever the list stands: only under .topbar-nav, a line elsewhere ran on one line */
 .bell-list .bell-item-read { flex: none; width: var(--touch-target); height: var(--touch-target); margin: 0; padding: 0; background: none; border: 0; border-radius: 0; cursor: pointer; }
 .bell-list { margin: 0; padding: 0; list-style: none; }
 .bell-item { position: relative; display: flex; align-items: flex-start; border-bottom: 1px solid var(--line); }
@@ -111,27 +96,18 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   .bell-item-read:hover::before { background: transparent; box-shadow: inset 0 0 0 1px var(--accent); }
 }
 .bell-empty { padding: var(--space-lg) var(--space-md); font-size: var(--type-small-size); text-align: center; color: var(--faint); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-/* a footer's contact link, its icon then its words, as tall as a finger */
 .site-footer .footer-link { display: inline-flex; align-items: center; min-height: var(--touch-target); }
 .footer-link .ico { flex: none; width: var(--ico-m); height: var(--ico-m); margin-right: var(--s-8); }
 .notification-filter { font-size: var(--type-smallcaps-size); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); text-decoration: none; color: var(--accent-strong); font-family: var(--type-smallcaps-font); font-weight: var(--type-smallcaps-weight); }
-/* On a computer, Selecta's tables sit in a card of their own (the design system's .tbl-wrap.is-card: a white panel, its
-   column titles on the beige band, a row lit in beige under the pointer), every column after the first centred. */
-/* Selecta's gallery cover: the design system's short hero (.hero.is-short.is-bottom) at Selecta's heights, room and
-   title size, its date in the hero's own small capitals; without a photo, a beige light. */
 .hero.gallery-cover { --hero-h: 220px; --hero-pad: var(--space-md); --hero-pad-end: var(--space-md); --hero-side: 0px; --hero-in-max: var(--page-max); --hero-in-pad: 0 var(--space-md); --hero-veil: linear-gradient(to top, var(--overlay-black-medium), transparent 60%); background: var(--band); }
-/* its words start where the page's column does (main.page: --page-max, the same room on each side), so its title has
-   the column's width before it wraps */
+/* its words start where the page's column does, so that its title has the column's width before it wraps */
 .hero.gallery-cover .hero-in { margin-inline: auto; }
 @media (min-width: 769px) {
   .hero.gallery-cover { --hero-in-pad: 0 var(--space-lg); }
 }
 .gallery-cover--placeholder { background: linear-gradient(135deg, var(--band), var(--accent-soft)); }
-/* the sign-in page */
 .auth-page { width: 100%; max-width: calc(420px + 2 * var(--space-md)); margin: auto; padding-top: calc(var(--space-md) + var(--safe-top)); padding-right: calc(var(--space-md) + var(--safe-right)); padding-bottom: var(--space-md); padding-left: calc(var(--space-md) + var(--safe-left)); }
-/* The design system's lasting message, centred in the form. */
 .auth-form .msg { margin: 0; justify-content: center; text-align: center; line-height: var(--lh-ui); }
-/* a gallery's cover on a computer: taller, more room, a larger title */
 @media (min-width: 769px) {
   .hero.gallery-cover { --hero-h: 320px; --hero-pad: var(--space-lg); --hero-pad-end: var(--space-lg); }
 }

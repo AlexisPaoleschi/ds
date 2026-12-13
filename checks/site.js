@@ -1,11 +1,3 @@
-// The site kit in a real browser (dist/ds-site.css, dist/ds-site.js, dist/icons.svg): the bar built from <div id="nav">,
-// hidden over the hero and shown past it, its phone menu (the button, Escape, the veil, a link), a link to a part of the
-// page landing just below the bar, the way back built with its icon from the sprite file, the loader taken away, the
-// galleries opened in the viewer (with a click, or Enter), the hidden bar and the closed menu out of Tab's reach, ds.h and
-// ds.esc, every icon the kit and the site name present in the sprite file, a newsletter's form (ds.newsletter: the address
-// checked, the button busy while it sends, the server's words under the field); and the kit's
-// stylesheets, which name a token for every colour.
-// usage: node checks/site.js (Playwright installed); it serves the repository itself on a free port
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
@@ -13,7 +5,6 @@ const photo = n => `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="
 const hits = { json: 0 };
 const server = serve((req, res) => {
   const url = new URL(req.url, 'http://x');
-  // the newsletter's endpoint: it answers after a moment, {ok, message}, from what the form sent
   if (url.pathname === '/subscribe') {
     let body = ''; req.on('data', c => { body += c; });
     req.on('end', () => setTimeout(() => {
@@ -30,7 +21,6 @@ const server = serve((req, res) => {
 });
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 
-// the kit's stylesheets: no colour written out, every colour is a token
 function stylesheets() {
   const wrong = [];
   for (const f of ['sitebase', 'sitebar', 'banners', 'event'].map(n => 'src/' + n + '.css')) {
@@ -65,7 +55,6 @@ function stylesheets() {
     icon: window.ds.icon('mail', 'ico x'), land: document.documentElement.classList.contains('landscape-warning-disabled'),
     visible: document.querySelector('.sticky-nav').classList.contains('is-visible') }));
   assert(built.bar && built.links === 2 && built.menu === 3 && built.cta === 'Book Now', 'the bar and its phone menu are built from <div id="nav">');
-  // the page's way back, in the bar and first in the menu, in the menu's own words (5.19.0)
   const way = await phone.evaluate(() => ({ bar: (document.querySelector('.sticky-nav.has-back > a.back-link.on-photo.topbar-back.is-wide') || {}).textContent,
     barHref: (document.querySelector('.topbar-back') || { getAttribute: () => '' }).getAttribute('href'),
     menu: (document.querySelector('.mobile-menu-links > .mobile-menu-link:first-child.is-back') || {}).textContent,
@@ -73,13 +62,11 @@ function stylesheets() {
     shown: getComputedStyle(document.querySelector('.topbar-back')).display }));
   assert(way.bar && way.bar.trim() === 'Events' && way.barHref === '/' && way.menu && way.menu.trim() === 'All events' && way.arrow && way.shown === 'none',
     'the way back is at the bar\'s far left, framed as over the photo, hidden on a phone, and first in its menu, in data-menu-label\'s words ' + JSON.stringify(way));
-  // the bar's action spaced as every button (the button role, the large gap in Vitrine since 5.9.0: .15em, 2.1px at 14px)
   const ctaLs = await phone.evaluate(() => getComputedStyle(document.querySelector('.sticky-nav .btn')).letterSpacing);
   assert(ctaLs === '2.1px', 'the bar\'s « Book Now » spaced as every button ' + ctaLs);
   assert(/\/dist\/icons\.svg#i-arrow-left$/.test(built.back) && built.backText.trim() === 'Events', 'the way back is built with the sprite file\'s arrow');
   assert(/<use href="[^"]*\/dist\/icons\.svg#i-mail"><\/use>/.test(built.icon) && /class="ico x"/.test(built.icon), 'ds.icon names the sprite file beside the script');
   assert(built.land, 'without window.dsLandscapeWarning the page scrolls held sideways (landscape-warning-disabled)');
-  // what a page writes from a Gist: escaped, or built as nodes, never run
   const safe = await phone.evaluate(() => {
     window.ran = 0;
     const p = ds.h('p', { class: 'x', text: '<img src=x onerror="window.ran++">' }, [ds.h('b', { text: 'b' }), ' & c', null]);
@@ -97,11 +84,10 @@ function stylesheets() {
   const waited = await phone.evaluate(async () => { const loader = document.querySelector('.page-loader'); let early;
     const slow = new Promise(r => setTimeout(() => { early = loader.classList.contains('is-hidden'); r(); }, 150)); await ds.ready(slow); return [early, loader.classList.contains('is-hidden')]; });
   assert(waited[0] === false && waited[1] === true, 'ds.ready takes the loader away once what the page waits for has come');
-  // hidden, the bar and the closed menu are out of Tab's reach, and no longer hidden from screen readers for good
   const reach = [];
   for (let i = 0; i < 10; i++) {
     await phone.keyboard.press('Tab');
-    // the bar slides away in .3s when Tab goes back up to the top: on screen meanwhile, it is still reachable
+    // it slides away in .3s: on screen meanwhile, it is still reachable
     await still(phone);
     reach.push(await phone.evaluate(() => { const a = document.activeElement, bar = a.closest('.sticky-nav'), menu = a.closest('.mobile-menu');
       return bar && !bar.classList.contains('is-visible') ? 'hidden bar' : menu && !menu.classList.contains('is-open') ? 'closed menu' : 'ok'; }));
@@ -138,7 +124,7 @@ function stylesheets() {
   await phone.evaluate(() => document.querySelector('.mobile-menu-overlay').click());
   await phone.waitForFunction(() => !document.querySelector('.mobile-menu').classList.contains('is-open'), null, { timeout: 3000 }).catch(() => {});
   assert(await phone.evaluate(() => !document.querySelector('.mobile-menu').classList.contains('is-open')), 'the veil closes the menu');
-  await phone.waitForTimeout(700); // its lock again
+  await phone.waitForTimeout(700);
   await phone.click('.mobile-menu-toggle');
   await phone.waitForFunction(() => document.querySelector('.mobile-menu').classList.contains('is-open'), null, { timeout: 3000 }).catch(() => {}); await still(phone);
   await phone.click('.mobile-menu-link >> text=FAQ');
@@ -156,7 +142,6 @@ function stylesheets() {
   await phone.keyboard.press('Escape');
   await phone.waitForFunction(() => !document.querySelector('.viewer.is-open'), null, { timeout: 3000 }).catch(() => {}); await still(phone);
 
-  // a gallery with a photo-less item still works, and its photos open with the keyboard
   const venue = phone.locator('.gallery-grid .gallery-item').nth(1);
   await venue.scrollIntoViewIfNeeded();
   const wired = await phone.evaluate(() => [...document.querySelectorAll('.gallery-grid .gallery-item')].map(g => [g.getAttribute('role'), g.tabIndex, g.getAttribute('aria-label')]));
@@ -169,7 +154,6 @@ function stylesheets() {
   await phone.keyboard.press('Escape');
   await phone.waitForFunction(() => !document.querySelector('.viewer.is-open'), null, { timeout: 3000 }).catch(() => {}); await still(phone);
 
-  // a link to an id a selector cannot read (#2026) lands below the bar; with less motion, at once
   await phone.emulateMedia({ reducedMotion: 'reduce' });
   await phone.evaluate(() => scrollTo(0, document.querySelector('.hero').offsetHeight + 200));
   await phone.waitForFunction(() => document.querySelector('.sticky-nav').classList.contains('is-visible'), null, { timeout: 3000 }).catch(() => {}); await still(phone);
@@ -183,7 +167,6 @@ function stylesheets() {
   assert(arrow[0] && arrow[1] === 14 && arrow[2] === 'absolute', 'a schedule line opens with the sprite\'s arrow, 14px, drawn from the file');
   assert(errors.length === 0, 'no error on the page ' + errors.join(' | '));
 
-  // a page that scrolls by screens: a dot per screen, lit as one scrolls, the dots shown past the first
   const screens = await browser.newPage({ viewport: { width: 390, height: 600 } });
   await screens.setContent(`<link rel="stylesheet" href="${base}/dist/ds.css"><link rel="stylesheet" href="${base}/dist/ds-site.css">
     <body class="home"><nav class="scroll-dots"></nav><div class="scroll-hint">Scroll</div><div class="scroll-container">
@@ -197,15 +180,12 @@ function stylesheets() {
   assert(before[0] === 3 && !before[1] && before[2] === '1', `ds.screens writes a dot per screen, the hint on the first (${before})`);
   assert(after[0] === 2 && after[1] && after[2] === '0', `ds.screens lights the screen shown and shows the dots past the first (${after})`);
 
-  // a page that asks for the prompt to turn the phone upright
   const side = await browser.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   await side.addInitScript(() => { window.dsLandscapeWarning = true; });
   await side.goto(base + '/checks/site.html', { waitUntil: 'networkidle' });
   const prompt = await side.evaluate(() => { const w = document.querySelector('.landscape-warning'); return w && getComputedStyle(w).display === 'flex' && !!w.querySelector('use[href$="#i-reload"]'); });
   assert(prompt, 'window.dsLandscapeWarning puts the prompt over a phone held sideways');
 
-  // a newsletter's form: a wrong address said at once, then the button busy (turning, its colours kept) while it sends,
-  // and the server's words in gold, the form emptied
   const nl = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await nl.goto(base + '/checks/site.html', { waitUntil: 'networkidle' });
   const news = await nl.evaluate(async () => {
@@ -227,7 +207,6 @@ function stylesheets() {
   assert(JSON.stringify(news) === JSON.stringify({ invalid: ['Please enter a valid email address.', true, true], busy: [true, true, true, 'Signing you up…'],
     done: [false, false, 'You are on the list.', true, ''] }), 'ds.newsletter : l’adresse vérifiée, le bouton occupé pendant l’envoi, les mots du serveur ' + JSON.stringify(news));
 
-  // an airport's name: its whole form from 481px, its short one on a phone, its code beside it on the same line
   const airport = async page => page.evaluate(() => { const n = document.querySelector('#airport .location-dest-name'), k = n.querySelector('.location-dest-code');
     const shown = [...n.querySelectorAll('.is-long, .is-short')].filter(x => x.getClientRects().length).map(x => x.textContent);
     const a = n.getClientRects(), kr = k.getBoundingClientRect(); return [shown, a.length === 1 && Math.abs((a[0].top + a[0].bottom) / 2 - (kr.top + kr.bottom) / 2) < 6]; });
@@ -237,8 +216,6 @@ function stylesheets() {
   assert(JSON.stringify(onPhone[0]) === '["Dakar Airport"]' && onPhone[1] && JSON.stringify(onWide[0]) === '["Dakar-Blaise Diagne Airport"]' && onWide[1],
     'le nom d’un aéroport : entier dès 481px, court sur un téléphone, son code sur la même ligne ' + JSON.stringify([onPhone, onWide]));
 
-  // the bar's way back on a computer: at the screen's edge where there is room, the content staying where the page's is;
-  // just before the name where there is not, never over it, and nothing pushed off the screen (5.19.0)
   const places = [];
   for (const w of [1720, 1280, 1024, 800]) {
     await wide.setViewportSize({ width: w, height: 900 });
@@ -251,7 +228,6 @@ function stylesheets() {
   assert(places.every(p => p.gap >= 16 && p.edge <= 40 && p.fits) && places[0].centred && places[0].gap > 100,
     'the bar\'s way back sits at the screen\'s edge, the content centred where there is room, before the name where there is not ' + JSON.stringify(places));
 
-  // a short page keeps the site's footer at the screen's foot; a long one leaves it where it is (5.19.2)
   const foot = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
   const footAt = async lines => {
     await foot.setContent(`<link rel="stylesheet" href="${base}/dist/ds.css"><link rel="stylesheet" href="${base}/dist/ds-site.css">
@@ -263,8 +239,6 @@ function stylesheets() {
   assert(short.bottom === short.screen && short.page === short.screen && long.bottom === long.page && long.page > long.screen,
     'a short page keeps its footer at the screen\'s foot, a long one ends with it ' + JSON.stringify([short, long]));
 
-  // a workshop's application (the form card across its width): its big button a step further from the boxes than two
-  // fields are from each other, the line under it as far, nothing for the empty line of the sending (7.1.3)
   const room = async width => { const form = await browser.newPage({ viewport: { width, height: 900 } });
     await form.goto(base + '/site-senegal.html', { waitUntil: 'networkidle' });
     const got = await form.evaluate(() => { const f = document.getElementById('request-form'), r = el => el.getBoundingClientRect();
@@ -279,7 +253,6 @@ function stylesheets() {
   assert(near(big.fields, 20) && near(big.above, 32) && near(big.under, 32) && near(big.text, 32) && near(small.fields, 16) && near(small.above, 24) && near(small.under, 24) && near(small.text, 24),
     'le gros bouton d’un formulaire : à un cran de plus des cases que deux champs entre eux, le trait aussi loin dessous, sans place pour la ligne vide de l’envoi ' + JSON.stringify([big, small]));
 
-  // a model's words start where the small photos under them start, and end where they end the other way round (8.13.2)
   {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await page.goto(base + '/site-senegal.html', { waitUntil: 'networkidle' });
@@ -292,9 +265,6 @@ function stylesheets() {
     assert(JSON.stringify(mo) === '[0,0]', 'un modèle : ses mots commencent où commencent les petites photos dessous, et finissent où elles finissent dans l’autre sens ' + JSON.stringify(mo));
   }
 
-  // a choice among a few in boxes (7.8.0): across a wide form as a long text, the boxes side by side and alike, one under
-  // the other on a phone, no round to tick (7.8.1), the chosen one gold as a gold button; ds.validate says it once under
-  // the boxes, in the words of .choices, and is quiet once one is chosen
   const boxes = async width => { const page = await browser.newPage({ viewport: { width, height: 900 } });
     await page.goto(base + '/site-senegal.html', { waitUntil: 'networkidle' });
     const got = await page.evaluate(() => { const f = document.getElementById('request-form'), r = el => el.getBoundingClientRect();

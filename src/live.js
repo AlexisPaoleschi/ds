@@ -1,19 +1,3 @@
-/* Keeping up with the server, taken from Studio.
-   ds.keep: a copy of the last data kept on the device (IndexedDB has room for all of it), so that a page opens at once on
-     it, then refreshes. ds.keep.get(key), put(key, value) and del(key) answer with promises that never fail: where the
-     device keeps nothing (IndexedDB missing, refused, or not answering within 3 s, as in some private windows), get
-     answers null and put false, and the page simply waits for the server, as on a first visit. ds.keep.ok() says
-     whether copies are kept. ds.keep.open(name) is a store of its own (a database name; "ds" for ds.keep itself).
-     ds.keep.fresh(key, load, draw): draws the copy at once if there is one, draw(value, {copy: true, at}), unless the
-     server answers first; then draws what load() answers, draw(value, {copy: false}), and keeps it.
-   ds.stream(url, events, {open, poll, every, retry}): follows the server live through its event stream (EventSource):
-     events {name: function (data)} receive each named event, its data read as JSON when it is. A dropped stream comes
-     back by itself; one the server closed (it was restarting) is opened again after retry ms (2 s, doubling up to a
-     minute), and at once when the page is seen again (a phone closes it in the background). open() is called at each
-     connection, to catch up on what was missed; poll(), if given, every `every` ms (5 min) while the page is seen, as a
-     backup, or instead of the stream where the browser has none. Returns {close(), source()}.
-   ds.version(button, {mine, text}): the « new version » light on a page's reload button (.newver): seen(v) lights it when
-     the server says a version other than this page's own (mine, or <meta name="version">); the button reloads the page. */
 (function () {
   "use strict";
   var _ = window.ds._;
@@ -40,7 +24,6 @@
       });
       return db;
     }
-    // one transaction, answered once it is written (or read): its request, or a refusal
     function ask(mode, run) {
       return base().then(function (d) {
         return new Promise(function (res, rej) {
@@ -54,8 +37,7 @@
     }
     var s = stores[name] = {
       get: function (key) { return ask("readonly", function (st) { return st.get(key); }).then(function (req) { return req.result === undefined ? null : req.result; }, function () { return null; }); },
-      // a full device (its quota reached) or a value that cannot be kept answers false too: the page keeps working on
-      // what the server sends
+      // a full device or a value that cannot be kept answers false too: the page keeps working on what the server sends
       put: function (key, value) { return ask("readwrite", function (st) { return st.put(value, key); }).then(function () { return true; }, function () { return false; }); },
       del: function (key) { return ask("readwrite", function (st) { return st.delete(key); }).then(function () { return true; }, function () { return false; }); },
       ok: function () { return base().then(function () { return true; }, function () { return false; }); },
@@ -87,7 +69,7 @@
       src = new EventSource(url);
       src.onopen = function () { wait = o.retry || 2000; if (o.open) o.open(); };
       src.onerror = function () {
-        // EventSource tries again by itself while it is CONNECTING; CLOSED means the server refused it (a restart)
+        // EventSource tries again by itself while CONNECTING; CLOSED means the server refused it (a restart)
         if (src.readyState !== 2 || closed) return;
         clearTimeout(timer);
         timer = setTimeout(connect, wait);

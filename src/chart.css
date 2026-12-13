@@ -1,7 +1,3 @@
-/* Charts, taken from Studio's analysis (ds.chart): a curve with its scale, bars on a scale with the average, a year of days,
-   small bars side by side, one bar split by share; from Bank, paired bars and the donut. A series takes its colour from
-   --n (a palette token), the rest from the theme: rules and scales in its lines, labels in its quiet grey. */
-/* the curve: the highest and lowest values on its right, its first and last days under it */
   .chart-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-4) var(--s-8); min-width: 0; }
   .tile .chart-line { margin-top: var(--s-12); }
   .chart-line-svg { display: block; width: 100%; height: 40px; overflow: visible; }
@@ -10,14 +6,11 @@
   .chart-line-y, .chart-line-x { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-line-y { display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
   .chart-line-x { display: flex; justify-content: space-between; }
-  /* tall, a chart of its own: room above it for the bubble; the dashed level and its name, the dots of the days given,
-     the cursor and its bubble over the curve */
   .chart-line-plot { position: relative; min-width: 0; }
   .chart-line.is-tall { padding-top: var(--s-24); }
   .chart-line.is-tall .chart-line-svg { height: 180px; }
   .chart-line.is-hover .chart-line-plot { cursor: crosshair; touch-action: pan-y; }
   .chart-area { fill: color-mix(in srgb, var(--n, var(--accent)) var(--tint-soft), transparent); stroke: none; }
-  /* what is foreseen, after today: dashed, on a paler ground, today a thin rule with its name over it */
   .chart-path.is-ahead { stroke-dasharray: 4 3; opacity: .8; }
   .chart-area.is-ahead { fill: color-mix(in srgb, var(--n, var(--accent)) 5%, transparent); }
   .chart-now { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--line-2); pointer-events: none; }
@@ -32,19 +25,15 @@
   .chart-tip { position: absolute; top: 0; z-index: var(--z-raise); transform: translate(-50%, calc(-100% - var(--s-4))); padding: var(--s-4) var(--s-8);
     background: var(--panel-2); border: 1px solid var(--pop-line); border-radius: var(--r-s); box-shadow: var(--shadow-pop); color: var(--ink);
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--type-caption-font); white-space: nowrap; pointer-events: none; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-/* several curves (8.2.0, Bank's balances): the plot and the column of last values side by side, the months under them,
-   the legend that switches each curve under all; --lines-h the plot's height */
   .chart-lines { --lines-h: 240px; display: grid; gap: var(--s-8); min-width: 0; }
-  /* the plot and the column of last values on their right, the months under the plot (8.12.1: in the same grid, so that
-     they keep the plot's width whatever the column's) */
+  /* in the plot's grid, so that the months keep its width whatever the column's */
   .chart-lines-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-8) var(--s-10); min-width: 0; padding-top: var(--s-14); }
   .chart-lines-plot { position: relative; min-width: 0; cursor: crosshair; touch-action: pan-y; }
   .chart-lines-svg { display: block; width: 100%; height: var(--lines-h); overflow: visible; }
-  /* a step's figure on the card's ground, so that a curve passing under it does not cross it out (8.3.1) */
+  /* on the card's ground, so that a curve passing under it does not cross the figure out */
   .chart-lines-y { position: absolute; left: 0; transform: translateY(calc(-100% - var(--s-2))); color: var(--faint); pointer-events: none; background: var(--card-bg); padding-right: var(--s-4);
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* the column is as wide as its longest figure, an unseen copy of it holding the width (8.12.1: six characters of the
-     page's font left a blank on the right of « 93k€ ») */
+  /* an unseen copy of the longest figure holds the width: six characters left a blank right of « 93k€ » */
   .chart-lines-ends { position: relative; }
   .chart-lines-end { position: absolute; left: 0; transform: translateY(-50%); color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink), var(--ink)); }
   .chart-lines-end, .chart-lines-ends-size { white-space: nowrap;
@@ -54,7 +43,6 @@
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-lines-x span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
   .chart-lines-x span.is-edge { transform: none; }
-  /* a mark that would pass the plot's right edge is laid from it (8.12.0) */
   .chart-lines-x span.is-end { transform: translateX(-100%); }
   .chart-lines-tip { top: var(--s-4); display: grid; gap: var(--s-2); text-align: left; transform: none; }
   .chart-lines-tip > span { display: flex; align-items: center; gap: var(--s-6); }
@@ -70,25 +58,19 @@
   @media (hover: hover) { .chart-lines-key:not(:disabled):hover { color: var(--ink); } }
   .chart-lines-key:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); border-radius: var(--r-s); }
 @media (max-width: 768px) { .chart-lines { --lines-h: 200px; } }
-/* the bars: a round scale on the left, its dashed lines behind the bars, the average as a lighter dashed line;
-   --bars-h is the tallest step, --bars-room the room above it for the figures. The scale's gutter is --axc characters
-   of its own figures (1ch in its font) */
   .chart-bars { --bars-h: 120px; --bars-room: 18px; position: relative; min-width: 0; padding: var(--bars-room) 0 0 calc(var(--axc, 4) * 1ch + var(--s-6));
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* the scale's box stops on the bars' base line, so that its 0 sits on it */
+  /* so that the scale's 0 sits on the bars' base line */
   .chart-bars-axis, .chart-bars-grid, .chart-bars-avg { position: absolute; top: var(--bars-room); height: calc(var(--bars-h) - 1px); pointer-events: none; }
   .chart-bars-axis { left: 0; width: calc(var(--axc, 4) * 1ch); }
   .chart-bars-axis span { position: absolute; right: 0; color: var(--faint); white-space: nowrap; transform: translateY(50%); }
   .chart-bars-grid, .chart-bars-avg { left: calc(var(--axc, 4) * 1ch + var(--s-6)); right: 0; }
   .chart-bars-grid i, .chart-bars-avg i { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--line-2); }
   .chart-bars-avg i { border-top-color: var(--dim); opacity: .8; }
-  /* the average's value at the end of its line (8.27.0): « moy. » over the figure, the line pointing between them, in a
-     gutter on the right as wide as the longer of the two (--avc characters); the scale's lines stop where the bars do */
   .chart-bars.has-avg { padding-right: calc(var(--avc) * 1ch + var(--s-6)); }
   .chart-bars.has-avg .chart-bars-grid, .chart-bars.has-avg .chart-bars-avg { right: calc(var(--avc) * 1ch + var(--s-6)); }
   .chart-bars-avg > span { position: absolute; left: calc(100% + var(--s-6)); display: flex; flex-direction: column; color: var(--dim); white-space: nowrap; transform: translateY(50%); }
   .chart-bars-cols { position: relative; display: grid; grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)); }
-  /* a column keeps its share of the chart: its figure and its name may overflow it, its bar never */
   .chart-bar { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--bars-h) auto; gap: var(--s-6); justify-items: center; min-width: 0;
     padding: 0; background: none; border: 0; color: inherit; font: inherit; }
   button.chart-bar { cursor: pointer; letter-spacing: inherit; }
@@ -100,18 +82,14 @@
   .chart-bar-stack i { display: block; min-height: 0; background: var(--n, var(--accent)); }
   .chart-bar.is-on .chart-bar-stack { opacity: 1; }
   @media (hover: hover) { .chart-bar:hover .chart-bar-stack { opacity: 1; } }
-  /* a period still running is hatched */
   .chart-bar.is-live .chart-bar-stack i { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bg) 32%, transparent) 0 1px, transparent 1px 6px); }
-  /* the figure sits on its bar; past a year the columns are too narrow: on hover or when chosen only */
+  /* past a year the columns are too narrow for their figures */
   .chart-bar-v { position: absolute; bottom: calc(100% + var(--s-4)); left: 50%; color: var(--dim); white-space: nowrap; transform: translateX(-50%); }
   .chart-bars.is-dense .chart-bar-v { visibility: hidden; }
   .chart-bar.is-on .chart-bar-v { visibility: visible; color: var(--ink); font-weight: var(--type-strong-weight); }
   @media (hover: hover) { .chart-bar:hover .chart-bar-v { visibility: visible; color: var(--ink); font-weight: var(--type-strong-weight); } }
   .chart-bar-l { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); white-space: nowrap; }
   .chart-bar.is-on .chart-bar-l { color: var(--accent-text); }
-/* paired bars (Bank's money in and out): a bar per series side by side in each column, each in its colour; their figures
-   stacked over the tallest, in the same colours, on hover, under the keys or when chosen. The room above the scale holds
-   two lines of figures */
   .chart-bars.is-pairs { --bars-room: 30px; }
   .chart-bars.is-pairs .chart-bar-area { position: relative; gap: var(--s-2); }
   .chart-bars.is-pairs .chart-bar-fill { width: calc(70% / var(--pairs, 2)); max-width: 20px; }
@@ -122,10 +100,8 @@
   .chart-bar.is-on .chart-bar-vs, .chart-bar:focus-visible .chart-bar-vs, .chart-bars.is-pairs .chart-bar:focus-visible .chart-bar-v { visibility: visible; }
   @media (hover: hover) { .chart-bar:hover .chart-bar-vs { visibility: visible; } }
   .chart-bars-legend { margin-top: var(--s-12); font-family: var(--type-caption-font); line-height: var(--lh-ui); font-size: var(--type-caption-size); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-/* a year of days: one square per day, a column per week, Monday on top; pale, coloured, full */
   .chart-heat { --heat-gap: var(--s-2); min-width: 0; }
-  /* a narrow card scrolls the year sideways, opened on its latest weeks, instead of shrinking the squares below the size
-     of their labels; the year's width never widens the page around it (contain) */
+  /* scrolls rather than shrink the squares below their labels' size; contain keeps the year from widening the page */
   .chart-heat-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: var(--s-4); contain: inline-size; }
   .chart-heat-year { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-8); min-width: 740px; }
   .chart-heat-year + .chart-heat-year { margin-top: var(--s-14); }
@@ -140,7 +116,6 @@
   .heat-day.is-2 { background: var(--n, var(--accent)); }
   .heat-day.is-out { opacity: .3; }
   .heat-day.is-future { visibility: hidden; }
-  /* a week's figure under its column, upright: what it gained */
   .chart-heat-below { height: 34px; margin-top: var(--heat-gap); padding-top: var(--s-4); }
   .chart-heat-below span { justify-self: center; color: var(--good); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-heat-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-6) var(--s-14); margin-top: var(--s-12); color: var(--dim); font-size: var(--type-caption-size); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
@@ -148,36 +123,29 @@
   .chart-heat-legend .heat-day { width: var(--swatch-size, 10px); height: var(--swatch-size, 10px); }
   .chart-heat-note { color: var(--good); }
 @media (max-width: 768px) {
-  /* the bars: smaller figures, and one month name in two where twelve would touch */
+  /* one month name in two where twelve would touch */
   .chart-bar-yr { display: none; }
   .chart-bars:not(.is-dense) .chart-bar.is-alt .chart-bar-l { visibility: hidden; }
   .chart-bars:not(.is-dense) .chart-bar.is-alt:not(.is-on):not(:hover) .chart-bar-v { visibility: hidden; }
 }
-/* small bars side by side, as tall as their value: a day's stories */
   .chart-spark { display: inline-flex; align-items: flex-end; gap: var(--s-2); height: 24px; }
   .chart-spark i { display: block; width: 5px; min-height: 2px; background: var(--n, var(--accent)); border-radius: calc(var(--r-s) / 4); opacity: var(--o-muted); }
-/* one bar split by share, then its legend: a colour, a name, an amount, a share */
   .chart-split { display: grid; gap: var(--s-6); min-width: 0; }
   .chart-split-bar { display: flex; gap: calc(var(--s-2) / 2); height: 8px; overflow: hidden; background: var(--panel-2); border-radius: var(--r-s); }
   .chart-split-bar i { display: block; height: 100%; }
   .chart-split-legend, .chart-bars-legend { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-16); color: var(--dim); font-size: var(--type-caption-size); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* on one baseline: the smaller figures would otherwise sit too high */
+  /* on one baseline: the smaller figures would sit too high */
   .chart-split-legend span, .chart-bars-legend span { display: inline-flex; align-items: baseline; gap: var(--s-6); }
-  /* a legend right under a bar (ds.meter then ds.legend): the room a split chart gives it (8.0.1) */
   .meter + .chart-split-legend { margin-top: var(--s-6); }
   .chart-key, :is(.chart-split-legend, .chart-bars-legend) .swatch { align-self: center; }
   .chart-split-legend b, .chart-bars-legend b { color: var(--ink); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-split-legend em { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-style: normal; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-/* the donut, taken from Bank's spending: the ring on the left, its total in the hole, the legend on its right (under it on
-   a phone), one row per slice: its colour, its name, its share, its amount. With pick, slices and rows are buttons: the
-   chosen slice moves out, the others fade, its row is in gold */
   .chart-donut { display: grid; grid-template-columns: minmax(160px, 200px) minmax(0, 1fr); gap: var(--s-16) var(--s-20); align-items: center; min-width: 0; }
   .chart-donut-ring { position: relative; aspect-ratio: 1; min-width: 0; }
   .chart-donut-svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .chart-donut-slice { fill: var(--n, var(--accent)); transition: opacity var(--t-fast), transform var(--t-fast); }
   .chart-donut.is-pick .chart-donut-slice { cursor: pointer; }
   .chart-donut.has-on .chart-donut-slice:not(.is-on) { opacity: .35; }
-  /* --dx and --dy are a slice's way out, in the ring's own units */
   .chart-donut-slice.is-on { opacity: 1; transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)); }
   @media (hover: hover) { .chart-donut.is-pick .chart-donut-slice:hover { opacity: 1; transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)); } }
   .chart-donut-slice:focus { outline: none; }
@@ -192,10 +160,8 @@
   .chart-donut-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: baseline; gap: var(--s-10); width: 100%; box-sizing: border-box; margin: 0;
     padding: var(--s-8) 0; background: none; border: 0; color: var(--dim); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); text-align: left; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   button.chart-donut-row { cursor: pointer; }
-  /* what the chosen row opens, under it, the row's line over it */
   .chart-donut-open { min-width: 0; padding: var(--s-4) 0 var(--s-16); }
   .chart-donut-l { min-width: 0; color: var(--ink); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); overflow-wrap: anywhere; }
-  /* a word under a row's name (a row's note): grey, or red when it says what rose, green what fell */
   .chart-donut-n { display: block; margin-top: var(--s-2); color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-donut-n.is-bad { color: var(--bad); } .chart-donut-n.is-good { color: var(--good); }
   .chart-donut-row em { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-style: normal; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }

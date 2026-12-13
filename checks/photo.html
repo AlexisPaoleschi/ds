@@ -20,7 +20,7 @@
   <div style="height: 1600px"></div>
 </div>
 <script>
-  // the grid: twelve photos of every shape, three of them without their width and height (their shape comes when they load)
+  // three of them without their width and height: their shape comes when they load
   const SHAPES = [[300, 200], [200, 300], [300, 300], [300, 169], [240, 300], [300, 225], [200, 300], [300, 200], [300, 400], [300, 188], [225, 300], [300, 300]];
   document.addEventListener("DOMContentLoaded", () => {
     window.log = [];
@@ -29,7 +29,6 @@
       `<img src="/photo/${i + 1}.svg?w=${w}&h=${h}" ${i % 4 === 3 ? "" : `width="${w}" height="${h}"`} alt="Photo numéro ${i + 1}"></a>`).join("");
     window.pg = ds.photogrid("#grid", { sizes: [140, 190, 240, 300], size: 190, key: "check-zoom", slider: "#zoom" });
     window.bound = ds.viewer.bind("#grid", { label: "La grille", onChange: i => log.push("change:" + i), onClose: i => log.push("close:" + i) });
-    // the viewer from code: plain items, one as a function that asks for its address, one caption
     window.items = [{ src: "/photo/31.svg?w=1200&h=800&ms=400", alt: "Trente et un" }, "/photo/32.svg?w=800&h=1200",
       () => new Promise(r => setTimeout(() => r({ src: "/photo/33.svg?w=1200&h=800", caption: "Une légende sous la photo" }), 50)),
       { src: "/photo/34.svg?w=1200&h=900" }, { src: "/photo/35.svg?w=900&h=1200" }];

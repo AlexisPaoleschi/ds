@@ -1,26 +1,3 @@
-/* Calendar, taken from Studio's agenda: ds.calendar(holder, opts) draws the period head (the month's name, which opens a
-   month picker, ds.datePick on months; the views; ‹ Aujourd’hui ›) and under it one of three views: a month of day
-   cells, with the panel of the selected day below; a week of columns; a list of days, each in its panel.
-   opts: view ("month", "week" or "list"), value (the chosen day, "2026-11-09": today by default), items(key) (the day's
-   items, in the order they are shown), panel(key, items) (what the day's panel holds under its title: one or more nodes;
-   by default one row per item), row(item, key) (a row of a week's column or of the default panel), body (where the view
-   goes: holder by default, after the head; a page may put it beside its filters), lines (lines in a cell, 8 by default),
-   years ([first, last] in the picker), today (the day taken as today, for a page's checks), onChange(state),
-   ready(state) (false while the page has yet to read the days asked for: the calendar keeps showing what it showed,
-   with what the page now holds, and moves once a later draw() finds them ready; without it, it moves at once).
-   An item: {title, color ("--c-bleu": its mark), mark ("square", "dot", "bar" or "thick"), open (an empty mark: not done
-   yet), codes ([{text, color, title}] or "IG": small coloured labels), count ("2/4": a group, one title on several codes,
-   which gives its title first and its codes last, the ones a narrow cell drops), time ("10h00": in a cell for a bar
-   only), place, href, done (greyed), late (in red; lateText adds a red badge to its row), note (said on hover),
-   span ({from, to}, its first and last days: what runs over several days, given on each of them)}.
-   In the month, what runs over several days is one bar in its colour across them, at the same height in every cell it
-   crosses, its title on its first day and on each Monday it goes on to, as Google's agenda draws a stay or a trip.
-   On a phone, a cell shows a dot per item, three at most, then « +N ». The views are one stop of the keyboard, as in
-   the date picker: ← and → (Home, End) go from one to the next.
-   Returns {draw(), set({view, value}), go(step), today(), state()}: state() is {view, value, from, to}, the days shown
-   (to excluded), what a page reads to load them; onChange receives it after each move, then the page calls draw()
-   once it has what those days hold. ds.calendar.row(item) and ds.calendar.mark(item) build a default row and a mark,
-   for a page that fills the panels itself. */
 (function () {
   "use strict";
   var DOTS = 3, VIEWS = ["month", "week", "list"];
@@ -55,14 +32,13 @@
     });
   }
   function isBar(it) { return it.mark === "bar" || it.mark === "thick"; }
-  // a cell's line: its mark, its codes, its title, its count; on a phone the mark alone, for the first three
   function line(it, i) {
     var ln = el("span", "cal-line" + (isBar(it) ? " is-bar" : "") + (it.done ? " is-done" : "") + (it.late ? " is-late" : "") + (i >= DOTS ? " is-extra" : ""));
     ln.title = it.note || it.title || "";
     ln.append(mark(it));
-    // a group's codes come after its title and its count: in a narrow cell they would otherwise hide the title
+    // a group's codes after its title: in a narrow cell they would hide it
     if (!it.count) codes(it).forEach(function (c) { ln.append(c); });
-    // a cell is narrow: only what happens at an hour (a bar) gives it there; the rows say every time
+    // a cell is narrow: only a bar gives its hour there; the rows say every time
     ln.append(el("span", "cal-lt", (it.time && isBar(it) ? it.time + " " : "") + (it.title || "")));
     if (it.count) {
       ln.append(el("span", "cal-count", it.count));
@@ -70,7 +46,6 @@
     }
     return ln;
   }
-  // a row of a day: its time, its mark and codes, its title (a link when it has one), its place
   function defaultRow(it) {
     var li = el("li", it.done ? "is-done" : "");
     li.append(el("span", "row-date", it.time || "—"), mark(it));
@@ -83,7 +58,6 @@
     return li;
   }
 
-  // the runs of a week: what runs over several days and crosses it, each in a lane, the same in every cell it crosses
   function runsOf(keys, itemsOf) {
     var runs = {}, order = [];
     keys.forEach(function (key, i) {
@@ -94,7 +68,6 @@
         if (!runs[id]) { runs[id] = { id: id, it: it, a: i, b: i }; order.push(runs[id]); } else runs[id].b = i;
       });
     });
-    // the longest first among those starting the same day; each takes the first lane free over its days
     order.sort(function (x, y) { return x.a - y.a || (y.b - y.a) - (x.b - x.a); });
     var lanes = [];
     order.forEach(function (r) {
@@ -106,14 +79,12 @@
     return { keys: keys, order: order };
   }
   function runId(it) { return it.span ? it.span.id || (it.title || "") + "|" + it.span.from + "|" + it.span.to : null; }
-  // a run's piece in a cell: its title where it starts, and on the first day of each week it goes on to
   function runLine(r, key, i) {
     var it = r.it, first = key === it.span.from || i === 0, last = key === it.span.to || i === 6;
     var ln = el("span", "cal-line is-run" + (first ? " is-first" : "") + (last ? " is-last" : "") + (it.done ? " is-done" : ""));
     ln.title = it.note || it.title || "";
     if (it.color) ln.style.setProperty("--n", tone(it.color));
     if (first) {
-      // how many of this week's days it still crosses, for its title to run over them
       ln.style.setProperty("--run", String(r.b - i + 1));
       ln.append(el("span", "cal-lt", it.title || ""));
     }
@@ -124,7 +95,6 @@
     holder = _.find(holder);
     if (!holder) return null;
     opts = opts || {};
-    // called again on the same holder: the same calendar, moved to the view and day given
     if (holder._dsCalendar) { holder._dsCalendar.set({ view: opts.view, value: opts.value }); return holder._dsCalendar; }
     var st = { view: VIEWS.indexOf(opts.view) >= 0 ? opts.view : "month", day: opts.value || null, before: false };
     var lines = opts.lines || 8;
@@ -133,7 +103,7 @@
     function itemsOf(key) { var x = opts.items ? opts.items(key) : null; return Array.isArray(x) ? x : []; }
     function rowOf(it, key) { var r = opts.row ? opts.row(it, key) : null; return r || defaultRow(it); }
 
-    // the head, made once: a redraw keeps the focus on the button just used
+    // made once, so that a redraw keeps the focus on the button just used
     var w = words(), root = el("div", "cal"), head = el("div", "periodhead cal-head"), left = el("div", "periodleft");
     var title = el("button", "periodtitle"), h3 = el("h3"), pop = el("div", "cal-jump");
     title.type = "button";
@@ -142,9 +112,6 @@
     var first = +today().slice(0, 4) - 10, last = +today().slice(0, 4) + 2;
     if (opts.years) { first = opts.years[0]; last = opts.years[1]; }
     left.append(title, pop);
-    // the month picker is the design system's date picker on months alone: the year's menu between its arrows, then the
-    // twelve months, which keep the name the calendar gave them (.cal-months); a month leads there, Escape or a tap
-    // elsewhere closes it
     var jump = window.ds.datePick(pop, { modes: ["month"], value: window.ds.datePick.of("month", st.day), years: [first, last], today: opts.today, label: w.pick,
       opener: title, onPick: function (v) { move(v.from); },
       onDraw: function (box) { var g = box.querySelector(".dp-grid"); if (g) g.classList.add("cal-months"); } });
@@ -159,7 +126,6 @@
       b.addEventListener("click", function () { if (st.view !== v) { st.view = v; changed(); } });
       tabs.append(b);
     });
-    // the views are one stop of the keyboard, like the date picker's: ← and → (Home, End) go to the next one and show it
     tabs.addEventListener("keydown", function (e) {
       var i = VIEWS.indexOf(st.view), n = VIEWS.length;
       var to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: n - 1 }[e.key];
@@ -170,7 +136,6 @@
       var b = tabs.querySelector('[data-view="' + v + '"]');
       if (b) b.focus();
     });
-    // the arrows are the sprite's chevrons (ds-icons.js)
     var prev = el("button", "btn is-icon", window.ds.ico("chevron-left")), now = el("button", "btn", w.today), next = el("button", "btn is-icon", window.ds.ico("chevron-right"));
     [prev, now, next].forEach(function (b) { b.type = "button"; });
     prev.setAttribute("aria-label", w.prev);
@@ -178,7 +143,6 @@
     prev.addEventListener("click", function () { go(-1); });
     next.addEventListener("click", function () { go(1); });
     now.addEventListener("click", goToday);
-    // the arrows and « Aujourd’hui » stay together when a narrow row sends them under the views
     var arrows = el("span", "cal-arrows");
     arrows.append(prev, now, next);
     nav.append(tabs, arrows);
@@ -201,7 +165,6 @@
       if (opts.onChange) opts.onChange(state());
     }
     function move(key) { st.day = key; changed(); }
-    // a step: a month in the month view (to its first day), a week otherwise
     function go(step) {
       if (st.view === "month") {
         var y = +st.day.slice(0, 4), mo = +st.day.slice(5, 7) - 1 + step;
@@ -215,7 +178,6 @@
     function titleText() {
       if (st.view === "month") return [fmt(st.day, { month: "long" }), el("span", "periodtitle-year", " " + st.day.slice(0, 4))];
       var a = st.view === "week" ? weekStart(st.day) : st.day, b = addDays(a, st.view === "week" ? 6 : 7);
-      // a year said once, at the end, when both days are in it
       return [shortDay(a, a.slice(0, 4) === b.slice(0, 4) ? false : null) + " – " + shortDay(b)];
     }
     function panel(key) {
@@ -235,11 +197,9 @@
       b.type = "button";
       b.dataset.day = key;
       b.setAttribute("aria-pressed", key === st.day ? "true" : "false");
-      // what the cell holds is told in the panel it opens: the cell says its day and how much is on it
       b.setAttribute("aria-label", longDay(key) + (items.length ? ", " + words().count(items.length) : ""));
       if (key === t) b.setAttribute("aria-current", "date");
       b.append(el("span", "cal-n", String(+key.slice(8))));
-      // the runs first, each in its lane (an empty line where a lane is free that day), then the day's own items
       var i = week ? week.keys.indexOf(key) : -1, here = week ? week.order.filter(function (r) { return r.a <= i && r.b >= i; }) : [];
       var deepest = here.reduce(function (m, r) { return Math.max(m, r.lane); }, -1);
       for (var l = 0; l <= deepest; l++) {
@@ -266,8 +226,6 @@
       var week = null;
       for (var j = 0; j < 42; j++) {
         var key = addDays(start, j);
-        // five weeks are enough for most months: a sixth row only when the month reaches it, and then a whole week,
-        // its last days those of the next month, as on the rows above
         if (j === 35 && key.slice(0, 7) !== mo) break;
         if (j % 7 === 0) week = runsOf([0, 1, 2, 3, 4, 5, 6].map(function (n) { return addDays(key, n); }), itemsOf);
         grid.append(cell(key, key.slice(0, 7) === mo, week));
@@ -279,7 +237,6 @@
       for (var i = 0; i < 7; i++) {
         var key = addDays(ws, i), items = itemsOf(key), col = el("div", "cal-wcol" + (key === t ? " is-today" : "")), h = el("h3", "", fmt(key, { weekday: "long" }));
         col.dataset.day = key;
-        // the week's title says the year: its columns do not
         h.append(el("span", "cal-wdate", shortDay(key, false)));
         col.append(h);
         if (items.length) { var ul = el("ul", "rows"); items.forEach(function (it) { ul.append(rowOf(it, key)); }); col.append(ul); }
@@ -288,7 +245,6 @@
       }
       return [out];
     }
-    // the list starts on the selected day and runs a week ahead; the week before stays folded above
     function list() {
       var w = words(), out = [], toggle = el("button", "cal-prev");
       toggle.type = "button";
@@ -304,7 +260,6 @@
       for (var i = st.before ? -7 : 0; i < 8; i++) out.push(panel(addDays(st.day, i)));
       return out;
     }
-    // what is on screen; a page still reading the days asked for (ready) keeps it there, drawn again with what it holds
     var shown = null;
     function draw() {
       var want = st, hold = shown && opts.ready && !opts.ready(state());
@@ -317,7 +272,7 @@
     function paint() {
       h3.replaceChildren.apply(h3, titleText());
       [].forEach.call(tabs.children, function (b) { var on = b.dataset.view === st.view; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
-      // the month picker follows the day while it is shut; open, it keeps what one is looking at
+      // open, it keeps what one is looking at
       if (pop.hidden) jump.set(window.ds.datePick.of("month", st.day));
       body.dataset.view = st.view;
       body.replaceChildren.apply(body, st.view === "month" ? month() : st.view === "week" ? week() : list());
@@ -333,7 +288,6 @@
     return holder._dsCalendar;
   }
 
-  // a day's default row, for a page that fills its panels itself (panel) and still wants the calendar's rows
   calendar.row = defaultRow;
   calendar.mark = mark;
   window.ds = window.ds || {};

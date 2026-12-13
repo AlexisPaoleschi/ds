@@ -1,10 +1,3 @@
-// ds 5.0, fifteen text roles (the price left in 6.0.0) and nothing else. In the sources: every size, weight, letter spacing, case and font of a
-// rule comes from a role (var(--type-…)), a figure's mono (var(--mono)) or the logo's own (var(--brand-…), on .brand and
-// .topbar-brand alone), or inherits; the raw values live in tokens.css, fifteen roles in each theme. On the screen: every
-// text the showcase draws, in both themes, wears the size, the spacing and the case of one role of its theme, in that
-// role's weight or the strong weight (a word put forward), in its font or in mono; the logo, and a tile's figure made
-// smaller to fit its tile (ds.fitFigures), are the only ones apart.
-// usage: node checks/roles.js (Playwright installed); it serves the repository itself on a free port
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
@@ -13,8 +6,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
 const ROLES = ['display', 'cover', 'cover-line', 'title-1', 'title-2', 'title-3', 'figure', 'subtitle', 'text', 'strong', 'small', 'caption', 'caps', 'smallcaps', 'button'];
 const PARTS = ['font', 'size', 'weight', 'ls', 'case'];
 
-// italics carry a meaning, never a look (5.7.0): someone speaking (a quote), one's own words (a note), the title of a work
-// (a photo band's line is upright since 5.13.0). Every rule that puts a text in italics is one of these
+// italics carry a meaning, never a look (5.7.0): a quote, a note, the title of a work
 const ITALIC = ['.testimonial-text', '.row-note', '.gallery-publication cite'];
 function italicFaults() {
   const faults = [];
@@ -32,7 +24,6 @@ function italicFaults() {
   return faults;
 }
 
-// the sources: each text declaration and what it is made of
 function sourceFaults() {
   const faults = [];
   const dir = path.join(root, 'src');
@@ -47,7 +38,6 @@ function sourceFaults() {
         const mm = d.match(/^\s*(font|font-size|font-weight|letter-spacing|text-transform|font-family)\s*:\s*([\s\S]+?)\s*$/);
         if (!mm) continue;
         const [, prop, val] = mm;
-        // what may stand in it: a role's, mono, a line height in a shorthand, italic, and the words that change nothing
         const brand = /(^|[\s,])\.(top)?bar-brand|(^|[\s,])\.brand\b/.test(sel) || /\.topbar-brand|\.brand\b/.test(sel);
         let rest = val.replace(/var\(--type-[a-z0-9-]+\)/g, '').replace(/var\(--mono\)/g, '');
         if (brand) rest = rest.replace(/var\(--brand-[a-z]+\)/g, '');
@@ -60,13 +50,11 @@ function sourceFaults() {
   }
   return faults;
 }
-// tokens.css: each theme gives the fifteen roles their five parts, and no other role is made
 function tokenFaults() {
   const css = fs.readFileSync(path.join(root, 'src/tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const made = new Set([...css.matchAll(/--type-([a-z0-9-]+)-(font|size|weight|ls|case)\s*:/g)].map(x => x[1]));
   const faults = [...made].filter(r => !ROLES.includes(r) && r !== 'card-title').map(r => 'un rôle de trop : ' + r);
   for (const r of ROLES) for (const p of PARTS) if (!css.includes(`--type-${r}-${p}:`)) faults.push(`--type-${r}-${p} manque`);
-  // five gaps between letters, and every role takes one of them (5.9.0)
   for (const m of css.matchAll(/--type-([a-z0-9-]+)-ls\s*:\s*([^;]+);/g)) if (m[1] !== 'card-title' && !/^var\(--track-(0|s|m|l|xl)\)$/.test(m[2].trim())) faults.push(`--type-${m[1]}-ls hors des cinq écarts : ${m[2].trim()}`);
   return faults;
 }
@@ -88,12 +76,11 @@ server.listen(0, async () => {
     await still(p);
     await p.evaluate(() => document.fonts.ready);
     const r = await p.evaluate(([ROLES]) => {
-      // each theme's roles, read from an element of that theme
       const looks = {};
       for (const th of ['atelier', 'vitrine']) {
         const el = document.createElement('div'); el.dataset.theme = th; el.style.position = 'absolute'; document.body.append(el);
         const cs = getComputedStyle(el), v = n => cs.getPropertyValue(n).trim();
-        // a role's size and spacing as the browser draws them (a size may be a clamp() on a phone)
+        // as the browser draws them: a size may be a clamp() on a phone
         looks[th] = ROLES.map(r => { const s = document.createElement('span'); s.style.fontSize = `var(--type-${r}-size)`; s.style.letterSpacing = `var(--type-${r}-ls)`;
           el.append(s); const c = getComputedStyle(s), size = parseFloat(c.fontSize), ls = c.letterSpacing === 'normal' ? 0 : parseFloat(c.letterSpacing) / size; s.remove();
           return { r, size, weight: v(`--type-${r}-weight`), ls: Math.round(ls * 1000) / 1000 + 'em', case: v(`--type-${r}-case`) }; });
@@ -108,14 +95,12 @@ server.listen(0, async () => {
         const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
         if (!own) continue;
         const rc = el.getBoundingClientRect(); if (!rc.width || !rc.height) continue;
-        // a tile's figure made smaller to fit its tile
         if (el.closest('dd[style*="font-size"], .big-fig-value[style*="font-size"]')) continue;
         const th = el.closest('[data-theme]')?.dataset.theme || 'atelier';
         const cs = getComputedStyle(el), raw = parseFloat(cs.fontSize), fs = raw;
         const look = looks[th];
         const same = x => Math.abs(x.size - fs) < .5 && Math.abs(lsOf(x.ls) - em(cs.letterSpacing, raw)) < .006
           && (x.case === cs.textTransform || (x.case === 'none' && cs.textTransform === 'capitalize'));
-        // its role's own weight first, then any role's look in the strong weight
         const hit = look.find(x => same(x) && cs.fontWeight === x.weight) || look.find(x => same(x) && cs.fontWeight === look.strong);
         // two roles may look alike in a theme (Vitrine's buttons and capitals): the text shows both
         if (hit) look.filter(x => same(x) && x.weight === hit.weight).forEach(x => used.push(th + ' ' + x.r));

@@ -1,21 +1,14 @@
-/* The top bar, taken from alexispaoleschi.com: a name on the left, then links in capitals underlined in gold on hover,
-   or buttons with an icon (Selecta's bell, settings, sign-out), and room for one action (« Book now »).
-   Its content lines up with the page under it: 1500px for a tool, 1200px on a site's page (.is-site).
-   What a single app needs stays in it: the site's phone menu and its bar that appears on scrolling, Selecta's languages and bell. */
   .topbar { position: relative; z-index: var(--z-bar); background: var(--topbar-bg); border-bottom: 1px solid var(--line); box-shadow: var(--topbar-shadow);
     backdrop-filter: var(--topbar-blur); -webkit-backdrop-filter: var(--topbar-blur); }
   .topbar.is-site { --topbar-max: var(--page-site); }
-  /* a bar on the page's own ground rather than over a photo (Selecta's admin and galleries): solid, without the glass, its
-     soft shadow kept */
   .topbar.is-solid { --topbar-bg: var(--panel); --topbar-blur: none; }
   .topbar-in { display: flex; align-items: center; justify-content: space-between; gap: var(--topbar-gap); max-width: var(--topbar-max, var(--page-max)); margin: 0 auto;
     padding: calc(var(--topbar-py) + var(--safe-top)) max(var(--topbar-px), var(--safe-right)) var(--topbar-py) max(var(--topbar-px), var(--safe-left)); }
   .topbar-brand { flex: none; color: var(--brand-color); text-decoration: none; white-space: nowrap; transition: color var(--t-fast) ease;
     font: var(--brand-weight) var(--brand-size)/var(--lh-tight) var(--brand-font); letter-spacing: var(--brand-ls); text-transform: uppercase; }
   .topbar-nav { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: var(--topbar-gap); min-width: 0; }
-  /* centred while it holds, never pushed over the name when it does not */
   .topbar-nav.is-center { justify-content: safe center; }
-  /* nothing in the bar shrinks: a choice of language keeps its two letters */
+  /* nothing shrinks, so that a choice of language keeps its two letters */
   .topbar-nav > * { flex: none; }
   .topbar-link { position: relative; padding: var(--s-8) 0; color: var(--ink); text-decoration: none; white-space: nowrap; transition: color var(--t-fast) ease;
     font: var(--type-caps-weight) var(--type-caps-size)/var(--lh-ui) var(--type-caps-font); letter-spacing: var(--type-caps-ls); text-transform: var(--type-caps-case); }
@@ -28,17 +21,12 @@
     .topbar-brand:hover, .topbar-link:hover, .topbar-icon:hover { color: var(--accent-text); }
     .topbar-link:hover::after { width: 100%; }
   }
-/* the way back at the bar's far left (.topbar.has-back, a .back-link.topbar-back before .topbar-in, 5.19.0, framed as over a photo with .on-photo since 5.19.1): on a wide
-   screen it sits at the screen's edge, outside the content's width, which stays where the page's is; where there is no
-   room for it there, the content moves aside and it comes just before the name */
   .topbar.has-back { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, var(--topbar-max, var(--page-max))) 1fr; align-items: center; }
   .topbar.has-back > .topbar-in { grid-row: 1; grid-column: 2; width: 100%; }
   .topbar-back { grid-row: 1; grid-column: 1; justify-self: start; margin: var(--safe-top) 0 0 max(var(--topbar-px), var(--safe-left)); }
 @media (max-width: 768px) {
-  /* on a phone, what is marked .is-wide leaves the bar: the site puts its links and its action in its own menu */
   .topbar .is-wide { display: none; }
 }
-/* a compact bar, for an app on a public theme (Selecta): less room, its name in ink, smaller than the site's (4.26.1) */
   .topbar.is-compact { --topbar-py: var(--s-12); --topbar-px: var(--space-md); --topbar-gap: var(--space-md); --brand-color: var(--ink); }
 @media (min-width: 769px) {
   .topbar.is-compact { --topbar-px: var(--space-lg); }

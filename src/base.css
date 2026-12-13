@@ -1,87 +1,56 @@
-/* Base of every page: the boxes to tick, the fields and the focus, drawn the same in every app. */
   a:focus-visible:where(:not([data-theme="vitrine"] *)), button:focus-visible:where(:not([data-theme="vitrine"] *)), select:focus-visible:where(:not([data-theme="vitrine"] *)), input:focus-visible:where(:not([data-theme="vitrine"] *)), textarea:focus-visible:where(:not([data-theme="vitrine"] *)) { outline: var(--focus); outline-offset: var(--focus-offset); border-radius: var(--r-s); }
-  /* a field taken: its own edge turns gold, the ring drawn on its line rather than around it (8.7.3). Nothing passes its
-     box, so a box that scrolls (a table's .tbl-wrap, a sheet, a list) never cuts it: Studio's « Chercher un nom », over a
-     first column flush with the table's edge, lost its left side */
+  /* the ring on the field's own edge, not around it: a box that scrolls cut it (Studio's « Chercher un nom ») */
   :is(input:not([type=checkbox]):not([type=radio]), select, textarea):focus-visible:where(:not([data-theme="vitrine"] *)) { outline-offset: calc(-1 * var(--focus-offset)); }
-  /* the focus given back after a tap or a click, to what opened a sheet or a window, draws no ring (core.js, giveBack) */
   :is(a, button, [tabindex])[data-quiet-focus]:focus-visible { outline: none; }
   input:not([type=checkbox]):not([type=radio]), select, textarea { font: var(--type-text-weight) var(--type-text-size)/var(--field-lh) var(--type-text-font); letter-spacing: var(--type-text-ls); color: var(--ink); background: var(--field-bg); border: 1px solid var(--field-line); border-radius: var(--r-m); padding: 0 var(--field-px); min-width: 0; text-transform: var(--type-text-case); }
-  /* a field's text is centred in its height; only a textarea, which grows, takes room above and under its lines */
   textarea { padding-block: var(--field-py); }
   input::placeholder, textarea::placeholder { color: var(--faint); }
-  /* a field that cannot be changed (a finished selection), greyed; a textarea grows only downwards */
   :is(input:not([type=checkbox]):not([type=radio]), select, textarea):disabled { color: var(--faint); background: var(--band); cursor: not-allowed; }
   textarea { resize: vertical; }
-  /* a box the focus is moved into (a sheet, the photo viewer, a drawer on a phone, tabindex -1) shows no text cursor:
-     the browser's text cursor mode (F7) put one blinking at its first word, as if one could write there; a field keeps
-     its own, which it does not inherit while it has the focus */
+  /* no text cursor in a box the focus moves into: the browser's caret mode (F7) blinked one at its first word */
   [tabindex="-1"]:focus:not(input, textarea, select, [contenteditable]) { caret-color: transparent; }
-  /* what a search looked for, lit in a list (ds.highlight) */
   mark.hit { background: var(--accent-soft); color: var(--accent-text); border-radius: var(--r-xs); }
-/* a field and a menu are as high as a button beside them (--control-h); a textarea and a list of several lines keep theirs */
   :where(input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=color], [type=hidden], [type=image]), select:not([multiple], [size])) { box-sizing: border-box; height: var(--control-h); }
-/* a menu looks like every list that opens (a pill, a search's button, .combo): a field, the sprite's chevron on its
-   right instead of the browser's arrow, which each browser draws its own way (« un seul look pour la combo box »,
-   22 November 2026) */
+/* the sprite's chevron rather than the browser's arrow, which each browser draws its own way (« un seul look pour la
+   combo box », 22 November 2026) */
   select:where(:not([multiple], [size])) { appearance: none; padding-right: calc(var(--field-px) + var(--ico-s) + var(--s-8));
     background-image: var(--chev-faint); background-repeat: no-repeat; background-position: right var(--field-px) center; background-size: var(--ico-s); }
-/* the boxes to tick: in the accent, the same size everywhere, a little bigger under a finger (--check-box, which also
-   sets the hint's indent under a box, 6.7.1) */
   input[type=checkbox] { accent-color: var(--accent); width: var(--check-box); height: var(--check-box); margin: 0; cursor: pointer; vertical-align: middle; }
-/* a box ticked by a click that saves at once (Studio's Planning), a button drawn as the boxes above, filled with the
-   accent and its tick once on: <button class="box" aria-pressed="false"><svg class="ico"><use href="#i-check"/></svg></button> */
   button.box { display: inline-grid; place-items: center; flex: none; width: var(--check-box); height: var(--check-box); margin: 0; padding: 0; box-sizing: border-box; cursor: pointer;
     background: transparent; border: 1.5px solid var(--line-2); border-radius: var(--r-xs); color: transparent; }
   button.box .ico { width: var(--ico-s); height: var(--ico-s); stroke-width: 2.8; }
   button.box[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   @media (hover: hover) { button.box:hover { border-color: var(--accent); } }
   button.box.is-busy { opacity: var(--o-busy); cursor: progress; }
-/* a link inside running words (a person's name in a row's line, a day, a site): the words' own colour, gold under the
-   pointer, as a row's title: <a class="link"> */
   a.link { color: inherit; text-decoration: none; }
   @media (hover: hover) { a.link:hover { color: var(--accent-text); } }
-/* its second line, in small under it (a linked operation's kind, 4.25.0): <a class="link">Le nom<small>remboursement</small></a> */
   a.link > small { display: block; color: var(--faint); font-size: var(--type-caption-size); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-/* a quiet link of one icon beside a name (a person's profile on a network, 4.25.0): faint, gold on a gold ground under
-   the pointer or the focus, its icon the small one: <a class="icon-link" href="…" aria-label="…"><svg class="ico">…
-   Its ground spills over the line instead of making it taller (8.16.1): a table row with profiles is as high as one without. */
+/* its ground spills over the line rather than making it taller: a row with profiles stays as high as one without */
   a.icon-link { display: inline-flex; margin-block: calc(-1 * var(--s-2)); padding: var(--s-2); border-radius: var(--r-s); color: var(--faint); }
   a.icon-link:focus-visible { color: var(--accent); background: var(--accent-soft); }
   @media (hover: hover) { a.icon-link:hover { color: var(--accent); background: var(--accent-soft); } }
   a.icon-link .ico { width: var(--ico-sm); height: var(--ico-sm); }
-/* a field in use, on the public sites: the full gold edge and a faint gold halo, as on alexispaoleschi.com */
   :where([data-theme="vitrine"]) :where(input:not([type=checkbox]):not([type=radio]), select, textarea) { transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease; }
   :where([data-theme="vitrine"]) input:not([type=checkbox]):not([type=radio]):focus, :where([data-theme="vitrine"]) select:focus, :where([data-theme="vitrine"]) textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--field-halo); }
-/* running text on the public sites: paragraphs at 85%, their links in gold, a little heavier and underlined */
   :where([data-theme="vitrine"]) p { color: var(--dim); }
-  /* a link in a sentence, or in a box's words (« I accept the Terms and Conditions », 6.1.0): gold, underlined */
   :where([data-theme="vitrine"]) :is(p, .check) a { color: var(--accent-text); font-weight: var(--type-strong-weight); text-decoration: underline; transition: color var(--t-fast) ease; }
   @media (hover: hover) { :where([data-theme="vitrine"]) :is(p, .check) a:hover { color: var(--accent-strong); } }
-/* A field's label over it, in the theme's small capitals (Selecta's sign-in): <label class="field-label" for="…"> */
   .field-label { display: block; color: var(--faint); font-family: var(--type-smallcaps-font); font-size: var(--type-smallcaps-size); font-weight: var(--type-smallcaps-weight);
     letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
-/* a field that must be filled says so after its label, or after a box's words, with a gold star that a screen reader
-   leaves out (the field's own required says it): .field-label.is-required, <span class="is-required"> in a .check (6.2.0) */
+/* the star is left out by screen readers: the field's own required says it */
   :is(.field-label, .check > span).is-required::after { content: "\a0*"; content: "\a0*" / ""; color: var(--accent-text); }
-/* The line under a field: what happened to it, in gold for a success, in red for a refusal (the field then takes a red edge).
-   .is-reserved keeps its line's height while it is empty, so that the message appearing moves nothing under it. */
+/* .is-reserved keeps the line's height while it is empty, so that a message appearing moves nothing under it */
   .field-note { display: block; margin: var(--s-12) 0 0; color: var(--dim);
     font: var(--type-small-weight) var(--type-small-size)/var(--field-note-lh) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .field-note.is-good { color: var(--good); }
   .field-note.is-bad { color: var(--bad); }
   .field-note.is-reserved { min-height: calc(var(--type-small-size) * var(--field-note-lh)); }
-  /* the line ds.validate writes under a field that had none takes no room while it has nothing to say */
   .field-note[data-validate]:empty { display: none; }
   :where(:has(> .field-note.is-bad)) :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { border-color: var(--bad-line); }
-/* Something being saved or worked on (.is-busy on a photo's tile, a cover, a row): its picture steps back while it lasts;
-   a button that works shows its wheel (buttons.css), a table's row steps back whole (table.css) */
   :where(.is-busy) > :is(img, video) { opacity: var(--o-busy); transition: opacity var(--t-fast) ease; }
-/* A search field and its cross (.search-field > input + .search-clear): the cross shows once something is typed, on a
-   phone too, where the browser drew none, and empties the field (ds.js tells the page, as typing would). The browser's
-   own cross goes. The field needs a placeholder: an empty field is one that shows it, whoever emptied it. */
-  /* as wide as its placeholder at the least (--search-min, 8.6.0: « Chercher un nom » was cut in a narrow column), never
-     wider than its place */
+/* a cross on a phone too, where the browser draws none; the field needs a placeholder, since an empty field is one that
+   shows it */
+  /* as wide as its placeholder at least: « Chercher un nom » was cut in a narrow column */
   .search-field { position: relative; display: block; min-width: min(100%, var(--search-min)); }
   .search-field > input { width: 100%; padding-right: calc(var(--field-px) + var(--field-btn-h)); }
   .search-field > input::-webkit-search-cancel-button, .search-field > input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
@@ -91,11 +60,7 @@
   .search-field > .search-clear:active, .search-field > .search-clear:focus-visible { color: var(--accent); }
   @media (hover: hover) { .search-field > .search-clear:hover { color: var(--accent); } }
   .search-field > input:placeholder-shown ~ .search-clear { display: none; }
-/* What a search understands, under an « i » beside its cross (Bank's): <span class="search-field has-help"><input
-   aria-describedby="h"><button class="search-clear">…<button class="search-info" aria-expanded="false" aria-label="Aide"><svg
-   class="ico"><use href="#i-info"/></svg></button><span class="search-help" id="h" role="tooltip">…</span></span>. The help
-   opens under the field on hover, on focus or on a tap (ds.js sets .is-open), a strip above it keeping it open while the
-   mouse goes down to it; inside it, the forms and what they do as pairs (<dl>, a form in the mono, then its words) */
+/* a strip above the help keeps it open while the mouse goes down to it */
   .search-field.has-help > input { padding-right: calc(var(--field-px) + 2 * var(--field-btn-h)); }
   .search-field > .search-info { position: absolute; top: 0; bottom: 0; right: var(--s-4); display: flex; align-items: center; justify-content: center;
     width: var(--field-btn-h); height: var(--field-btn-h); margin: auto 0; padding: 0; border: 0; border-radius: var(--r-m);
@@ -114,26 +79,19 @@
   .search-help dd { margin: 0; }
   @media (max-width: 480px) { .search-help dl { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-2); } .search-help dd { margin-bottom: var(--s-6); } }
 
-/* a live thing's beat (a sync under way, a client looking at a gallery now): its mark fades and comes back. In ds.css,
-   which every app loads, so that a page without the tools can use it (4.0.1) */
+/* in ds.css, so that a page without the tools can use it */
 @keyframes pulse { 50% { opacity: .35; } }
-/* a figure's tone in a sentence or a row, outside a table or a tile: .tone.is-good (money in, a rise), .is-bad, .is-mid;
-   a change, signed and in its tone (ds.delta): .delta, its figures aligned and a little bolder, on one line */
   :is(.tone, .delta).is-good { color: var(--good); }
   :is(.tone, .delta).is-bad { color: var(--bad); }
   :is(.tone, .delta).is-mid { color: var(--mid); }
   .tone.is-faint { color: var(--faint); }
-/* and a word put forward (4.25.0): .tone.is-gold (a planned day, « en attente », a gift), .tone.is-ink (a figure among
-   quieter ones), .tone.is-strong (the same, bold: a month's net) */
   .tone.is-gold { color: var(--accent-text); }
   .tone.is-ink { color: var(--ink); }
   .tone.is-strong { color: var(--ink); font-weight: var(--type-strong-weight); }
-/* a line cut short with « … » that keeps its letters whole (9.0.0): the room an accent or a foot needs given inside
-   (--glyph-room) and taken back outside, so that nothing moves. <span class="one-line">…</span>: a block, or a flex item.
-   ds's own short lines take the same rule */
+/* the room an accent or a foot needs, given inside and taken back outside, so that nothing moves */
   .one-line { display: block; }
   .one-line, .pill .pill-value, .combo-value, .tiles.is-compact .tile dd, .tabs.is-bar:has(> button:nth-of-type(5)) .tab-label {
     min-width: 0; padding-block: var(--glyph-room); margin-block: calc(-1 * var(--glyph-room)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* a country's flag, an emoji, in the body's font so that a line in mono still draws it (4.26.1) */
+/* in the body's font, so that a line in mono still draws a flag */
   .flag { font-family: var(--type-text-font); }
   .delta { font-variant-numeric: tabular-nums; font-weight: var(--type-strong-weight); white-space: nowrap; }

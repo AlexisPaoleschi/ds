@@ -1,7 +1,3 @@
-/* The site kit: the banners at the foot of the site's pages, its networks and its newsletter (the words and the
-   links are the site's, written by its own scripts). */
-  /* the bands at the foot of the site's pages (its networks, its testimonials): the outer wrapper takes the page's column,
-     the inner one carries the border (1120px); their titles alike */
   .social-banner, .testimonials-banner { max-width: var(--page-site); margin: 0 auto; padding: 0 var(--site-gutter); }
   .social-banner-inner, .testimonials-banner-inner { padding: var(--s-80) 0; border-top: 1px solid var(--line); }
   .social-banner-inner--no-border { border-top: none; }
@@ -11,12 +7,10 @@
   .social-banner-text { margin-bottom: var(--s-32); font-family: var(--type-text-font); font-weight: var(--type-text-weight); line-height: var(--lh-airy); color: var(--faint); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .social-banner-links { display: flex; justify-content: center; gap: var(--s-24); }
   .social-banner-icon { width: var(--ico-m); height: var(--ico-m); }
-  /* Responsive - Tablet */
   @media (max-width: 768px) {
     .social-banner-inner, .testimonials-banner-inner { padding: var(--s-60) 0; }
     .social-banner-links { gap: var(--s-16); }
   }
-  /* Responsive - Mobile */
   @media (max-width: 480px) {
     .social-banner-inner, .testimonials-banner-inner { padding: var(--s-48) 0; }
   }
@@ -31,32 +25,24 @@
   .signup-banner-subtitle { font-family: var(--type-text-font); font-size: var(--type-text-size); font-weight: var(--type-text-weight); line-height: var(--lh-loose); color: var(--dim); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .signup-banner-form { flex: 1; min-width: 0; }
   .signup-banner-field { display: flex; gap: var(--s-12); }
-  /* the newsletter's banner: its field written as long as the design system's field rule, so that the site's field keeps its own size; its text is the
-     design system's, 16px, the least that keeps an iPhone from zooming in on it */
-  /* the same field in the banner and on the newsletter's page (newsletter.css) */
+  /* 16px, the least that keeps an iPhone from zooming into the field */
   .signup-banner input.signup-banner-input, .newsletter-field input.newsletter-input { height: auto; flex: 1; min-width: 0; padding: var(--s-14) var(--s-20); color: var(--ink);
     background: var(--white); border: 1px solid var(--line); transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease; }
   .signup-banner-input::placeholder, .newsletter-input::placeholder { color: var(--faint); }
   .signup-banner input.signup-banner-input:focus, .newsletter-field input.newsletter-input:focus { outline: none; border-color: var(--accent); box-shadow: var(--field-halo); }
-  /* as high as the field beside it: 8px lower than the site's large buttons */
   .signup-banner-button, .newsletter-form .btn { --btn-h: calc(var(--btn-l-h) - var(--s-8)); --btn-px: var(--btn-l-px); }
-  /* Honeypot: moved off-screen rather than display:none, because some bots skip
-     fields that are explicitly hidden and would give themselves away less. */
+  /* off-screen rather than display:none, which some bots skip */
   .signup-banner-honeypot, .newsletter-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  /* its message: the design system's line under a field (.field-note.is-reserved, is-good or is-bad) */
-  /* Responsive - Large tablet / landscape phone */
   @media (max-width: 1024px) {
     .signup-banner { padding: var(--s-36) 0; }
     .signup-banner-inner { flex-direction: column; align-items: stretch; gap: var(--s-28); }
     .signup-banner-form { max-width: none; }
   }
-  /* Responsive - Tablet */
   @media (max-width: 768px) {
     .signup-banner { padding: var(--s-28) 0; }
     .signup-banner-inner { flex-direction: column; align-items: stretch; gap: var(--s-28); }
     .signup-banner-form { max-width: none; }
   }
-  /* Responsive - Mobile */
   @media (max-width: 480px) {
     .signup-banner { padding: var(--s-24) 0; }
     .signup-banner-text { gap: var(--s-14); }

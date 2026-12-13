@@ -1,18 +1,13 @@
-// The showcase shows everything ds has (« la page onrender doit représenter tout ce qui existe », 23 November 2026): every
-// class of its stylesheets and every function of its scripts is seen on one of the showcase's pages, drawn or called,
-// once what opens is opened. EXCEPT says what is left out, and why.
-// usage: node checks/coverage.js (Playwright installed); it serves the repository itself on a free port
+// « la page onrender doit représenter tout ce qui existe » (23 November 2026)
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const server = serve();
 const assert = (ok, what, got) => { if (!ok) { console.log('ÉCHEC', what, JSON.stringify(got)); process.exitCode = 1; } else console.log('ok  ', what); };
-// what no page shows, and why
 const EXCEPT = {
   'newsletter-honeypot': 'a hidden field that only robots fill', 'signup-banner-honeypot': 'a hidden field that only robots fill',
   'landscape-warning': 'only on a phone held sideways, and the site has it off', 'landscape-warning-icon': 'idem', 'landscape-warning-text': 'idem',
   'social-banner-inner--no-border': 'the band without its line, written by the site\'s own script on the event pages that ask for it (data-no-border)',
-  // Selecta's slider and its magnifier in its settings, until 8.6.0: its slider is now a .field's box (.inp), as every setting
   'api': 'asks the app’s server', 'json': 'reads a file from the server (the site’s Gist)', 'newsletter': 'posts to the newsletter’s server',
   'ready': 'the site’s first drawing, done before the copy was taken', 'screens': 'idem', 'photo': 'idem',
   'icon': 'the site kit draws its icons with it from inside (its own calls are not counted)'
@@ -26,7 +21,6 @@ const EXCEPT = {
     const p = await b.newPage({ viewport: { width: w, height: 900 } });
     await p.addInitScript(() => {
       window.__calls = new Set();
-      // every function of ds counts its calls, wrapped once the bundles are in
       document.addEventListener('DOMContentLoaded', () => {
         for (const k of Object.keys(window.ds || {})) {
           const f = window.ds[k];
@@ -37,7 +31,6 @@ const EXCEPT = {
       }, true);
     });
     await p.goto(base + '/' + page); await p.waitForLoadState('networkidle'); await still(p);
-    // what opens: a fold, a tool, a sheet, the loading screen, a sync's journal, a photo in the viewer, a week view
     for (const sel of ['summary', '[data-tools]', '[data-studio="listopen"]', '[data-rest="boot"]', '.job button', '[data-viewer] > *', '[data-view]', '.chart-donut-row', '[data-bank]', '[data-job="journal"]', '[data-rest="confirm"]', '[data-rest="pick"]']) {
       const n = await p.locator(sel).count();
       for (let i = 0; i < Math.min(n, 10); i++) {

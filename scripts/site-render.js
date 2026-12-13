@@ -1,6 +1,5 @@
-// The site's pages as a browser draws them, for scripts/site-pages.py: the home builds its screens from the site's data,
-// an event page its testimonials and its badges. Serves the site's checkout and writes each page's drawn HTML.
-// usage: node scripts/site-render.js /path/to/the/site/checkout /path/to/out (Playwright installed)
+// for scripts/site-pages.py: the home and an event page are drawn by the site's scripts. usage: node
+// scripts/site-render.js <site checkout> <out>
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const [root, out] = process.argv.slice(2);

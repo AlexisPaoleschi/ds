@@ -1,9 +1,5 @@
-/* The pill: a short menu that says its choice (« 12 mois », « Récentes d’abord »), drawn as every list that opens: a
-   field's frame and ground, the sprite's chevron on its right (4.7.0). The real <select> lies over it,
-   unseen, so that a tap opens the phone's own picker and the keyboard works as on any menu:
-   <label class="pill"><span class="pv"></span><select>…</select></label>. ds.pills writes the choice in .pill-value.
-   A filter in use is lit in gold (.is-on; on its own for a .pill.is-filter whose menu holds a value). In a card's title
-   (.ct) it sits on the right. */
+/* The real <select> lies unseen over it, so that a tap opens the phone's own picker and the keyboard works as on any
+   menu. */
   .pill {--pill-py: var(--s-8); --pill-px: var(--s-12);
     position: relative; display: inline-flex; align-items: center; max-width: 100%; box-sizing: border-box; min-height: var(--btn-h); padding: var(--pill-py) var(--pill-px);
     gap: var(--s-8); border: 1px solid var(--field-line); border-radius: var(--r-m); color: var(--ink); background: var(--field-bg); cursor: pointer;
@@ -13,23 +9,18 @@
     -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
   /* 16px, the least that keeps an iPhone from zooming in on the menu it opens */
   .pill select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; font-size: var(--type-text-size); }
-  /* on a touch screen the unseen menu, which a tap must reach to open, takes a finger's room around the pill (9.0.0) */
+  /* a tap must reach the unseen menu to open it */
   @media (pointer: coarse) { .pill select {
     top: max(calc(-1 * var(--touch-y, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2))); bottom: auto;
     left: max(calc(-1 * var(--touch-x, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2))); right: auto;
     width: calc(100% - 2 * max(calc(-1 * var(--touch-x, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2))));
     height: calc(100% - 2 * max(calc(-1 * var(--touch-y, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2)))); } }
   @media (hover: hover) { :is(.pill, .combo):hover { border-color: var(--line-2); } }
-  /* .pill.is-on takes the chosen gold (chosen.css), its chevron too */
   .pill.is-on::after { background: currentColor; }
   /* the menu is unseen: the pill shows where the keyboard is */
   .pill:has(select:focus-visible):where(:not([data-theme="vitrine"] *)) { outline: var(--focus); outline-offset: var(--focus-offset); }
   [data-theme="vitrine"] .pill:has(select:focus-visible) { border-color: var(--accent); box-shadow: var(--field-halo); }
   .pills { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-6); }
-/* The combo: a list whose choices are searched (ds.picker under it, opened by it), saying its choice: the same look as a
-   menu and a pill. <button type="button" class="combo" aria-haspopup="listbox"><span class="combo-value">Loisirs ›
-   Restaurant</span></button>. Nothing chosen yet (Bank's « À classer »): .is-empty, in gold dashes. In a dense list's
-   rows (Bank's operations): .is-compact, smaller. */
   .combo { display: inline-flex; align-items: center; gap: var(--s-8); max-width: 100%; min-width: 0; box-sizing: border-box; min-height: var(--control-h); padding: 0 var(--field-px);
     font: var(--type-text-weight) var(--type-text-size)/var(--field-lh) var(--type-text-font); letter-spacing: var(--type-text-ls); text-align: left; text-transform: var(--type-text-case);
     color: var(--ink); background: var(--field-bg); border: 1px solid var(--field-line); border-radius: var(--r-m); cursor: pointer; }
@@ -39,15 +30,11 @@
   .combo.is-compact { min-height: 0; gap: var(--s-4); padding: var(--s-4) var(--s-6); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); border-radius: var(--r-s); text-transform: var(--type-caption-case); }
   .ct .pill { margin-left: auto; }
 
-/* The search picker: a field to type in, then the choices that match it, one tap away (Bank: a bank to connect, a
-   category for an operation). A choice may carry its colour's initial or icon (.picker-av, coloured by --n), a word in
-   small after its name, and what a tap does (.picker-cta, « Connecter → »); choices may stand under headings (a
-   category, then its subcategories). ds.picker draws it in its holder and follows the keys. */
   .picker { display: grid; gap: var(--s-6); margin-top: var(--s-10); padding: var(--s-10); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-l); }
   .picker-q { width: 100%; box-sizing: border-box; }
   .picker .picker-q { background: var(--panel); }
   .picker-list { display: grid; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
-  /* its box, under the choices (ds.picker's check): what a choice is for, always in sight under a long list */
+  /* always in sight under a long list */
   .picker-check { display: flex; align-items: center; gap: var(--s-8); margin-top: var(--s-4); padding: var(--s-10) var(--s-6) var(--s-2);
     border-top: 1px solid var(--line); color: var(--dim); font: var(--type-text-weight) var(--type-text-size)/var(--lh-ui) var(--type-text-font); cursor: pointer; letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .picker-check input { margin: 0; flex: none; }
@@ -56,7 +43,7 @@
   .picker-g:first-child { margin-top: var(--s-6); }
   .picker-opt { position: relative; display: flex; align-items: center; gap: var(--s-12); width: 100%; box-sizing: border-box; margin: 0; padding: var(--s-8) var(--s-6);
     background: none; border: 0; border-radius: var(--r-m); color: var(--ink); cursor: pointer; font: inherit; text-align: left; text-decoration: none; }
-  /* a straight line between two choices, clear of the rounded corners a lit choice has */
+  /* clear of the rounded corners a lit choice has */
   .picker-opt + .picker-opt::before { content: ""; position: absolute; top: 0; left: var(--s-6); right: var(--s-6); border-top: 1px solid var(--line); }
   .picker-opt.is-focused::before, .picker-opt.is-focused + .picker-opt::before { border-top-color: transparent; }
   @media (hover: hover) { .picker-opt:hover::before, .picker-opt:hover + .picker-opt::before { border-top-color: transparent; } }
@@ -67,17 +54,12 @@
     color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink-on-tint), var(--ink)); background: color-mix(in srgb, var(--n, var(--accent)) var(--tint-soft), transparent);
     font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .picker-av .ico { width: var(--ico-m); height: var(--ico-m); }
-  /* a colour alone: the small square of the filters */
   .picker-av.is-dot { margin-inline: var(--s-4); }
   .picker-name { flex: 1; min-width: 0; font-weight: var(--type-strong-weight); overflow-wrap: anywhere; font-family: var(--type-strong-font); font-size: var(--type-strong-size); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   .picker-name small { margin-left: var(--s-6); color: var(--faint); font-weight: var(--type-small-weight); font-family: var(--type-small-font); font-size: var(--type-small-size); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .picker-cta { color: var(--accent-text); font: var(--type-button-weight) var(--type-button-size)/var(--lh-tight) var(--type-button-font); white-space: nowrap; letter-spacing: var(--type-button-ls); text-transform: var(--type-button-case); }
   .picker-none { margin: var(--s-8) var(--s-6); color: var(--dim); font-size: var(--type-small-size); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
 
-/* The dashed button that adds one more (Bank: « Connecter une banque »): the page's width, a gold + in its ring, what
-   it adds in bold and a line under it. Lit while what it opened is open (aria-expanded="true"), or while what it turns
-   on stays on (aria-pressed="true": the workshop tool's « Changer l'ordre », beside « Ajouter une ligne », 8.24.0); its
-   ring may hold another icon than the + (a grip). */
   .add-btn { display: flex; align-items: center; gap: var(--s-12); width: 100%; box-sizing: border-box; margin: 0; padding: var(--s-12) var(--s-14);
     background: none; border: 1px dashed var(--line-2); border-radius: var(--r-l); color: var(--ink); cursor: pointer; font: inherit; text-align: left; }
   .add-btn[aria-expanded="true"], .add-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); }

@@ -1,5 +1,3 @@
-/* The passing message: at the bottom right on a computer, above the tab bar on a phone; three at most, the newest at the bottom.
-   ds.js puts it on the page (ds.toast). */
   .toasts { position: fixed; z-index: var(--z-toast); right: max(var(--s-16), var(--safe-right)); bottom: max(var(--s-16), var(--safe-bottom));
     display: flex; flex-direction: column; align-items: flex-end; gap: var(--s-8); pointer-events: none; }
   .toast { pointer-events: auto; display: flex; align-items: center; gap: var(--s-10); box-sizing: border-box; max-width: min(400px, calc(100vw - 32px));
@@ -12,21 +10,17 @@
   .toast.is-busy .mark { --spin-size: 12px; }
   .toast .txt { flex: 1 1 auto; min-width: 0; }
   .toast .act, .toast .toast-close { flex: none; min-width: var(--s-24); min-height: var(--s-24); background: none; border: 0; border-radius: var(--r-s); cursor: pointer; padding: var(--s-4) var(--s-6); }
-  /* its action looks the same at every moment: the gold word in its thin gold frame (7.7.2; it was a bare word that took
-     its frame under the pointer, and an iPhone keeps that state after a tap, so a new bubble under the finger showed it
-     framed and the next one not) */
+  /* the same at every moment: framed only under the pointer, an iPhone kept that state after a tap, so a new bubble
+     under the finger showed it framed and the next one not */
   .toast .act { padding-inline: var(--s-8); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-line); font: var(--type-button-weight) var(--type-button-size)/var(--lh-tight) var(--type-button-font); letter-spacing: var(--type-button-ls); text-transform: var(--type-button-case); }
-  /* its cross: the sprite's, in the middle of a square */
   .toast .toast-close { display: inline-grid; place-items: center; width: var(--s-24); height: var(--s-24); padding: 0; color: var(--faint); }
   .toast .toast-close .ico { width: var(--ico-s); height: var(--ico-s); }
-  /* pressed, and under a real pointer only (a touch screen keeps the hover after a tap): the cross in gold with the action's
-     frame, the action's frame in full gold */
+  /* under a real pointer only: a touch screen keeps the hover after a tap */
   .toast .toast-close:active, .toast .act:active { color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
   @media (hover: hover) { .toast .toast-close:hover, .toast .act:hover { color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); } }
   @keyframes toast-in { from { opacity: 0; transform: translateY(var(--s-8)); } }
   @media (prefers-reduced-motion: reduce) { .toast, .toast.is-leaving { animation: none; transition: none; transform: none; } }
 @media (max-width: 768px) {
-    /* as wide as the tab bar under them, and centred like it */
     .toasts { left: 0; right: 0; margin-inline: auto; width: var(--tabbar-w); align-items: stretch; bottom: calc(var(--tabbar-bottom) + var(--tabbar-h) + var(--s-12)); }
     .toast { max-width: none; }
 }

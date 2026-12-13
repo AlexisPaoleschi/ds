@@ -1,19 +1,12 @@
-/* The photo viewer, taken from alexispaoleschi.com: a photo over a black veil, a cross to close it, an arrow on each side,
-   all three square buttons in the dark glass of its count, the cross and the arrows those of the icons (Lucide's, as the
-   site's « ← Home »), filled with gold on hover as the site's buttons are. Under the photo, room for an app's own bar
-   (Selecta's name, heart and note). The position (.viewer-count) sits in that bar, on the right of the photo's title
-   (.viewer-name), as in Selecta's: ds.viewer builds the same bar when the page has none, so the count never covers the
-   photo. Alone in the stage's bottom right corner, the pill keeps its old place.
-   It sits over a photo, so it looks the same in both themes. Opening, closing and the keys stay with each app for now. */
-  /* the room the photo leaves above and under it (--viewer-top, --viewer-bottom): the stage's padding, and the box of the
-     next photo while a finger drags it, so that both are at the same height */
+/* The count sits in the bar, so that it never covers the photo. Over a photo, it looks the same in both themes. */
+  /* the stage's padding and the next photo's box alike, so that both are at the same height while a finger drags */
   .viewer { --viewer-gap: var(--s-24); --viewer-btn: var(--touch-target); --viewer-side: calc(var(--viewer-btn) + 2 * var(--viewer-gap));
     --viewer-top: var(--s-48); --viewer-bottom: var(--s-48);
     position: fixed; inset: 0; z-index: var(--z-viewer); display: grid; grid-template-rows: minmax(0, 1fr) auto;
-    /* one column as wide as the screen: a long title in the bar is cut, it does not widen the viewer past the screen */
+    /* a long title is cut rather than widen the viewer past the screen */
     grid-template-columns: minmax(0, 1fr); padding-top: var(--safe-top); }
   .viewer-veil { position: absolute; inset: 0; background: var(--overlay-black-strong); }
-  /* a flex box, so that the photo can be as high as the room it has, and no higher */
+  /* a flex box, so that the photo can be as high as its room and no higher */
   .viewer-stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; padding: var(--viewer-top) var(--viewer-side) var(--viewer-bottom); }
   .viewer-stage img { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: var(--shadow-sheet); user-select: none; -webkit-user-select: none; }
   .viewer-stage .spinner { position: absolute; }
@@ -26,31 +19,23 @@
   .viewer-prev, .viewer-next { top: 50%; transform: translateY(-50%); }
   .viewer-prev { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 19-7-7 7-7M19 12H5'/%3E%3C/svg%3E"); left: calc(var(--viewer-gap) + var(--safe-left)); }
   .viewer-next { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5l7 7-7 7'/%3E%3C/svg%3E"); right: calc(var(--viewer-gap) + var(--safe-right)); }
-  /* the position, « 2 / 9 », in a blurred pill in the bottom right corner, in line with the cross and the arrows */
   .viewer-count { position: absolute; z-index: var(--z-raise); right: calc(var(--viewer-gap) + var(--safe-right)); bottom: calc(var(--viewer-gap) + var(--safe-bottom)); padding: var(--s-12) var(--s-28);
     color: var(--viewer-ink); background: var(--overlay-black-medium); border: 1px solid var(--viewer-line); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
     font: var(--type-small-weight) var(--type-small-size)/var(--lh-loose) var(--type-small-font); letter-spacing: var(--type-small-ls); white-space: nowrap; text-transform: var(--type-small-case); }
-  /* in an app's tools (Selecta's bar), beside the heart: the same pill, in the bar's row instead of the corner */
   .viewer-tools .viewer-count { position: static; }
-/* a web app on an iPhone's home screen: iOS shades the top of the screen under its status bar, a little lower than its
-   safe area; the cross and the photo start below that shade */
+/* iOS shades the top of a home-screen web app a little below its safe area */
 @media (display-mode: standalone) {
   .viewer { padding-top: calc(var(--safe-top) + var(--s-24)); }
   .viewer-close { top: calc(var(--viewer-gap) + var(--safe-top) + var(--s-24)); }
 }
 @media (max-width: 768px) {
-  /* on a phone the photo takes the width, and the arrows sit over it */
-  /* the photo takes the width: it starts under the cross, not beside it; at its foot, the count is in the bar */
   .viewer { --viewer-gap: var(--s-16); --viewer-side: var(--s-10); --viewer-btn: var(--s-40);
     --viewer-top: calc(var(--viewer-gap) + var(--viewer-btn) + var(--s-8)); --viewer-bottom: var(--s-16); }
 }
-/* What ds.viewer (src/viewer.js) adds to its look: it fades in, the page behind
-   stays still while it is open, the photo hides behind the spinner while it loads (or shows its thumbnail, blurred),
-   follows the finger that swipes it, and a caption can sit under it. */
   .viewer.is-open { animation: viewer-in var(--t-fast) ease-out; }
-  /* the focus goes to the viewer itself, which needs no ring: its buttons have theirs */
+  /* the viewer needs no ring: its buttons have theirs */
   .viewer:focus { outline: none; }
-  /* the finger is the viewer's: no page scrolls and no page reloads under it; two fingers still zoom */
+  /* no page scrolls or reloads under the finger; two fingers still zoom */
   .viewer { touch-action: pinch-zoom; }
   :root:has(.viewer.is-open) { overflow: hidden; overscroll-behavior: none; }
   .viewer-veil { transition: opacity var(--t-fast) ease; }
@@ -58,18 +43,12 @@
   .viewer-stage img:not([src]) { visibility: hidden; }
   .viewer-stage img.is-loading { opacity: 0; }
   .viewer-stage img.is-placeholder { filter: blur(var(--blur-m)); }
-  /* while a finger holds it, the photo follows it at once */
   .viewer.is-dragging .viewer-stage img, .viewer.is-dragging .viewer-veil { transition: none; }
-  /* the next photo, beside it while a finger drags it, at the same size in the same room (the stage's padding) */
   .viewer-stage .viewer-peek { position: absolute; inset: var(--viewer-top) var(--viewer-side) var(--viewer-bottom); margin: auto; max-width: calc(100% - 2 * var(--viewer-side));
     max-height: calc(100% - var(--viewer-top) - var(--viewer-bottom)); pointer-events: none; }
   .viewer-stage .viewer-peek[hidden] { display: none; }
-  /* let go: both go on to their place, a little slower, slowing down at the end */
   .viewer.is-sliding .viewer-stage img { transition: transform var(--t-mid) ease-out; }
-  /* under the photo, in the row viewer.css keeps for it: the bar, an app's (Selecta's) or the one ds.viewer builds the same
-     way (.viewer-bar.is-tools, the photo's title on the left and the count on the right, src/photokit.css) */
   .viewer-bar { position: relative; touch-action: auto; padding: var(--s-12) var(--s-24) calc(var(--s-20) + var(--safe-bottom)); text-align: center; }
-  /* a field in the bar (Selecta's note on a photo), light on the dark veil, and the line under it */
   .viewer-bar :is(input:not([type=checkbox]):not([type=radio]), textarea) { width: 100%; color: var(--white); background: var(--overlay-black-soft); border-color: var(--viewer-line); }
   .viewer-bar :is(input, textarea)::placeholder { color: var(--viewer-ink); }
   .viewer-bar .field-note:not(.is-bad) { color: var(--viewer-ink); }

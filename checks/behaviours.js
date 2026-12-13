@@ -1,13 +1,6 @@
-// The shared behaviour of ds.js in a real browser: the drawer, the sources' state, the time in words, the header's
-// loading wheel, a failing source's bubble, the main views' bar; and with the keyboard and a screen reader in mind: Tab
-// inside ds.confirm, a bubble that waits under the keyboard, a loading heard twice, the titles fitted only when they
-// change, an unreadable date, the wheels standing still when the device asks for less motion; a redraw that keeps the
-// row one reads where it was (ds.keepPlace, 7.4.0).
-// usage: node checks/behaviours.js (Playwright installed); it serves the repository itself on a free port
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-// the server of a settings page, as far as the checks need it: a job's lines, an error, an ended session
 let served = 0, flaky = 0, app502 = 0, etagSeen = [];
 const server = serve((req, res) => {
   const json = (code, body) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
@@ -18,8 +11,6 @@ const server = serve((req, res) => {
     served += 1;
     return json(200, { lines, last: after + lines.length });
   }
-  // a journal in parts (8.4.0, docs/journaux.md): a run by the clock with nothing new, then one by hand with a detail,
-  // a warning and an error
   if (req.url.startsWith('/api/jobs/claude/logs')) {
     const after = +new URL(req.url, 'http://x').searchParams.get('after'), t = 1794200000;
     const lines = after ? [] : [
@@ -36,16 +27,12 @@ const server = serve((req, res) => {
   if (req.url === '/api/refused') return json(400, { detail: 'Refusé par le serveur' });
   if (req.url === '/api/studio-refused') return json(400, { error: { code: 'tool_error', message: 'Notion a répondu 502' } });
   if (req.url === '/api/echo') return json(200, { header: req.headers['x-test'] || null });
-  // a server restarting answers 503 once, then comes back; a Spring page's token; an ended session
-  // the platform's own page while the app restarts (not JSON); the app's own error, JSON, is not a restart
   if (req.url === '/api/flaky') { flaky += 1; if (flaky === 1) { res.writeHead(503, { 'Content-Type': 'text/html' }); return res.end('<html>Service Unavailable</html>'); } return json(200, { ok: flaky }); }
   if (req.url === '/api/app-502') { app502 += 1; return json(502, { error: { code: 'tool_error', message: 'Notion ne répond pas' } }); }
-  // a form's fields or a file go as they are; what the server says of a refusal is kept whole
   if (req.url === '/api/upload') { let n = 0; req.on('data', c => { n += c.length; }); req.on('end', () => json(200, { type: (req.headers['content-type'] || '').split(';')[0], bytes: n })); return; }
   if (req.url === '/api/locked') return json(409, { reason: 'locked', message: 'La sélection est terminée' });
   if (req.url === '/api/csrf') return json(200, { token: req.headers['x-xsrf-token'] || null });
   if (req.url === '/api/ended') return json(401, {});
-  // Studio's bases: an ETag with "no-cache", an unchanged answer back as a 304
   if (req.url.startsWith('/api/etag')) {
     etagSeen.push(req.headers['if-none-match'] || null);
     const head = { ETag: 'W/"v1"', 'Cache-Control': 'private, no-cache' };
@@ -82,18 +69,13 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const seen = await p.evaluate(() => JSON.stringify(changes)); console.log('      onChange :', seen); assert(seen === '[true,false,true,false,true,false,true]', 'onChange suit chaque changement (4 ouvertures, 3 fermetures)');
   await p.reload(); await p.waitForFunction(() => window.side);
   assert(await p.evaluate(() => side.open && document.querySelector('[data-drawer]').classList.contains('is-open')), 'le tiroir resté ouvert l’est encore au retour');
-  // the drawer's gold dot while a filter hides something
   await p.evaluate(() => side.mark(true));
   const dot1 = await p.evaluate(() => document.querySelectorAll('[data-drawer-toggle] .filter-pip').length);
-  // it says what it means when hovered (8.13.1)
   assert(await p.evaluate(() => document.querySelector('[data-drawer-toggle] .filter-pip').title) === 'Un filtre cache des lignes', 'le point d’or du tiroir dit ce qu’il veut dire au survol');
   await p.evaluate(() => side.set(!side.open));
   const dot2 = await p.evaluate(() => document.querySelectorAll('[data-drawer-toggle] .filter-pip').length);
   await p.evaluate(() => { side.set(!side.open); side.mark(false); });
   assert(dot1 === 1 && dot2 === 1 && await p.evaluate(() => !document.querySelector('[data-drawer-toggle] .filter-pip')), 'le point d’or du tiroir : mis, gardé quand il s’ouvre, ôté');
-  // the main views on a phone: a bar at the bottom, the icon above the name, the dot on the icon's corner; 14px from the
-  // edge without a home bar, its corners and the open view's a button's (8.30.0, 8.30.2), 8px from each side whatever
-  // the number of views (8.30.3)
   const bar = await p.evaluate(() => { const t = document.querySelector('.tabs.is-bar'), r = t.getBoundingClientRect(), ico = t.querySelector('.ico'), dot = t.querySelector('.tabn'),
       on = t.querySelector('[aria-selected="true"]'), ro = on.getBoundingClientRect();
     return { fixed: getComputedStyle(t).position, bottom: Math.round(innerHeight - r.bottom), h: Math.round(r.height), ico: getComputedStyle(ico).display, dot: getComputedStyle(dot).position,
@@ -101,7 +83,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
       inside: Math.round(r.bottom - ro.bottom), sides: [Math.round(r.left), Math.round(innerWidth - r.right)] }; });
   assert(bar.fixed === 'fixed' && bar.bottom === 14 && bar.h === 58 && bar.ico === 'block' && bar.dot === 'absolute' && bar.round && bar.inside === 5 && bar.sides[0] === 8 && bar.sides[1] === 8,
     'sur téléphone, les vues en bas, à 8px des bords, icône au-dessus du nom, les coins d’un bouton ' + JSON.stringify(bar));
-  // on an iPhone, its home bar's 34px: the bar 34px from the edge, the passing messages above it, the page's foot clear of it
   await p.addStyleTag({ content: ':root { --safe-bottom: 34px; }' });
   const low = await p.evaluate(() => { const r = document.querySelector('.tabs.is-bar').getBoundingClientRect();
     ds.toast({ type: 'info', text: 'Bonjour' }); const m = document.querySelector('.toasts').getBoundingClientRect();
@@ -109,7 +90,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
   await p.addStyleTag({ content: ':root { --safe-bottom: 0px; }' });
   assert(low.bottom === 34 && low.gap === 12 && low.room >= 24, 'avec la barre d’accueil d’un iPhone : la barre à 34px du bord, le message 12px au-dessus, le bas de la page dégagé ' + JSON.stringify(low));
-  // a tap on the view already shown brings the page back to its top; a tap on another one leaves the page to the app
   await p.evaluate(() => { document.body.style.minHeight = '4000px'; window.scrollTo(0, 1500); });
   await p.waitForFunction(() => Math.round(scrollY) === 1500);
   await p.evaluate(() => document.querySelectorAll('.tabs.is-bar button')[1].click());
@@ -119,7 +99,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.waitForFunction(() => scrollY === 0, null, { timeout: 3000 }).catch(() => {});
   const top = await p.evaluate(() => { const y = Math.round(scrollY); document.body.style.minHeight = ''; window.scrollTo(0, 0); return y; });
   assert(other === 1500 && top === 0, 'sur téléphone, un tap sur la vue déjà ouverte remonte en haut de la page, pas sur une autre ' + JSON.stringify([other, top]));
-  // the header's loading wheel: 0 %, climbing on its own, never back, 100 % then the tick
   await p.evaluate(() => ds.busy.start('Lecture des banques…', { expected: 400 }));
   const b1 = await p.evaluate(() => ({ on: ds.busy.active(), seen: getComputedStyle(document.querySelector('.busy')).visibility, bt: document.querySelector('.busy .busy-text').textContent }));
   await p.waitForTimeout(700);
@@ -131,8 +110,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const b4 = await p.evaluate(() => ({ on: ds.busy.active(), done: document.querySelector('header.top').classList.contains('is-loaded'), pc: document.querySelector('.busy .busy-share').textContent }));
   assert(b1.on && b1.seen === 'visible' && b1.bt === 'Lecture des banques…' && b2.pc > 10 && b2.boot === b2.pc + '%' && b3 >= b2.pc && !b4.on && b4.done && b4.pc === '',
     'la roue de l’en-tête : visible, le pourcentage monte seul et ne recule jamais, puis la coche ' + JSON.stringify([b1, b2, b3, b4]));
-  // an even speed: over a loading foreseen to last 2 s, the share climbs by the same steps; work read ahead of time (half
-  // of it at 0.6 s) bends the speed gently, without a jump
   await p.waitForTimeout(2100);
   const even = await p.evaluate(async () => {
     const pc = () => parseInt(document.querySelector('.busy .busy-share').textContent), wait = ms => new Promise(r => setTimeout(r, ms)), a = [], b = [];
@@ -145,14 +122,11 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     const steps = x => x.slice(1).map((v, i) => v - x[i]);
     return { a, b, sa: steps(a), sb: steps(b) };
   });
-  // while it climbs (below 99%, where it waits for the end), each step differs from the one before by 4 points at most
   const climbing = even.sb.filter((d, i) => even.b[i + 1] < 99);
   const flat = even.sa.every(d => d >= 7 && d <= 12), gentle = climbing.length >= 4 && climbing.every(d => d >= 0 && d <= 20) && climbing.slice(1).every((d, i) => Math.abs(d - climbing[i]) <= 4);
   assert(flat && gentle, 'le pourcentage monte à vitesse régulière, et l’avance des sources lues la corrige en douceur ' + JSON.stringify(even));
-  // a word in place of the share (Studio's « calcul… »): it stays while the time passes and a share is given, until the end
   await p.waitForTimeout(2100);
-  // a loading that fails says so (7.5.0, « il a fait de 0 à 12 % et a disparu ») : « Échec » in red where the share
-  // was, heard once, gone after four seconds; the next loading starts clean
+  // a loading that fails says so (« il a fait de 0 à 12 % et a disparu », 7.5.0)
   await p.evaluate(() => { ds.busy.start('Lecture des banques…', { expected: 3000 }); });
   await p.waitForTimeout(300);
   await p.evaluate(() => ds.busy.fail());
@@ -171,7 +145,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.waitForFunction(() => !ds.busy.active() && document.querySelector('header.top').classList.contains('is-loaded'), null, { timeout: 3000 }).catch(() => {});
   const w2 = await p.evaluate(() => [ds.busy.active(), document.querySelector('header.top').classList.contains('is-loaded')]);
   assert(w1[0] === 'calcul…' && w1[1] === 'calcul…' && !w2[0] && w2[1], 'un mot à la place du pourcentage (« calcul… ») reste jusqu’à la fin, puis la coche ' + JSON.stringify([w1, w2]));
-  // a source that failed: told once, Réessayer, then how it went
   const told = await p.evaluate(async () => {
     window.fails = 1;
     const o = { name: 'BoursoBank', text: 'la banque n’a pas répondu.', retry: () => Promise.resolve(), check: () => (fails-- > 0 ? 'Elle ne répond toujours pas.' : null) };
@@ -190,18 +163,16 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   console.log('      ' + JSON.stringify(told));
   assert(told.first && !told.again && told.shown.includes('BoursoBank : la banque n’a pas répondu.') && told.still.includes('BoursoBank : toujours impossible. Elle ne répond toujours pas.')
     && told.back.includes('BoursoBank : à jour') && told.afterOk, 'une source en panne : dite une fois, « Réessayer », puis « toujours impossible » ou « à jour »');
-  // the first loading's place, and the scroll bar's room kept by the tools
   const shell = await p.evaluate(() => { const d = document.createElement('div'); d.className = 'boot'; document.body.append(d); const s = getComputedStyle(d).display; d.remove();
     return { boot: s, gutter: getComputedStyle(document.documentElement).scrollbarGutter }; });
   assert(shell.boot === 'grid' && shell.gutter === 'stable', 'le premier chargement au milieu, la place de la barre de défilement gardée ' + JSON.stringify(shell));
-  // the sources' state
   const st = await p.evaluate(() => { const d = document.querySelector('#footer details.status'); return { rows: d.querySelectorAll('li').length, late: d.querySelectorAll('li.is-late').length, dot: !!d.querySelector('.status-dot.is-mid'), sd: d.querySelector('li.is-late .status-detail').textContent, link: d.querySelector('li.status-link a').getAttribute('href'), open: d.open }; });
   assert(st.rows === 3 && st.late === 1 && st.dot && st.sd === 'Compte joint : refusé' && st.link === '/settings' && !st.open, 'la liste des sources : lignes, retard, détail, lien');
   await p.evaluate(() => { document.querySelector('#footer details').open = true; });
   await still(p);
   await p.reload(); await p.waitForFunction(() => window.side);
   assert(await p.evaluate(() => document.querySelector('#footer details').open), 'ouverte, elle le reste au retour');
-  // the time in words, on Paris's days whatever the device's zone (New York here), at 22h30 in Paris on 9 November
+  // the device in New York: the days are Paris's whatever its zone
   const words = await p.evaluate(() => {
     const now = Date.parse('2026-11-09T21:30:00Z'), real = Date.now; Date.now = () => now;
     const out = [ds.when(now - 3600e3), ds.when(Date.parse('2026-11-08T08:05:00Z')), ds.when(Date.parse('2026-11-01T08:00:00Z')),
@@ -213,8 +184,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   console.log('     ', words.join(' | '));
   assert(JSON.stringify(words) === JSON.stringify(["aujourd'hui à 21h30", "hier à 9h05", "le 1er nov. à 9h00", "aujourd'hui à 6h00", "à l’instant",
     "il y a 3 min", "il y a 2 h 5 min", "dans 12 min", "demain à 9h04", "jamais", "today at 21:30", "3 min ago"]), 'les heures en mots, à l’heure de Paris');
-  // a span rounded to the minute first, then split (8.5.1), written as the journal writes a duration: never « il y a
-  // 1h00 » in the half-minute after the hour, nor « 1h60 » in the one before the next, nor « dans 60 min »
+  // split first, it wrote « 1h00 » in the half-minute after the hour and « 1h60 » in the one before the next (8.5.1)
   const spans = await p.evaluate(() => {
     const now = Date.parse('2026-11-09T21:30:00Z'), real = Date.now; Date.now = () => now;
     const s = (m, sec) => (m * 60 + (sec || 0)) * 1e3;
@@ -228,33 +198,28 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
       'il y a 1 h 30 min', 'il y a 1 h 59 min', 'il y a 2 h', 'il y a 2 h', 'il y a 2 h 5 min', 'il y a 5 h 59 min', "aujourd'hui à 16h30"],
     soon: ['dans 59 min', 'aujourd\'hui à 23h29', 'aujourd\'hui à 23h30'], since: ['1 h', '1 h', '1 h 30 min', '2 h', null], en: ['1 h 30 min ago', '1 h ago'] }),
     'un temps arrondi à la minute avant d’être coupé en heures : « il y a 1 h », « il y a 1 h 30 min », jamais « 1h00 » ni « 1h60 » ' + JSON.stringify(spans));
-  // the long style (8.5.0), for a settings page: the month whole, the year of another year; ago and soon fall back on it
   const longWords = await p.evaluate(() => {
     const now = Date.parse('2026-11-09T21:30:00Z'), real = Date.now; Date.now = () => now;
     const out = [ds.when(Date.parse('2026-11-01T05:05:00Z'), 'long'), ds.when(Date.parse('2027-01-03T05:05:00Z'), 'long'), ds.when(now - 3600e3, 'long'),
       ds.ago(Date.parse('2026-10-30T14:02:00Z'), 'long'), ds.ago(now - 180e3, 'long'), ds.soon(Date.parse('2026-11-20T05:05:00Z'), 'long'), ds.ago(Date.parse('2026-10-30T14:02:00Z')),
     ];
     document.documentElement.lang = 'en'; out.push(ds.when(Date.parse('2026-11-01T05:05:00Z'), 'long')); document.documentElement.lang = 'fr';
-    // « expire dans 8 jours »: a day ahead, counted from this one
     Date.now = real; out.push(ds.date(ds.day.add(ds.day.today(), 8), 'relative')); return out;
   });
   assert(JSON.stringify(longWords) === JSON.stringify(['le 1er novembre à 6h05', 'le 3 janvier 2027 à 6h05', "aujourd'hui à 21h30", 'le 30 octobre à 15h02', 'il y a 3 min',
     'le 20 novembre à 6h05', 'le 30 oct. à 15h02', 'on 1 November at 6:05', 'dans 8 jours']), 'les dates en mots, en entier pour une page de réglages ' + JSON.stringify(longWords));
-  // dates and figures
   const figures = await p.evaluate(() => [ds.date('2026-11-09'), ds.date('2026-11-01', 'weekday'), ds.date('2026-11', 'month'), ds.date('2026-11-09', 'short'),
     ds.date(Date.parse('2026-11-09T23:30:00Z')), ds.number(1061499.82, 2), ds.money(-1234.5), ds.money(12, { signed: true, decimals: 0 }),
     ds.money(12, { currency: 'USD' }), ds.money(null)]);
   console.log('     ', figures.join(' | '));
   assert(JSON.stringify(figures) === JSON.stringify(['9 novembre 2026', 'dimanche 1er novembre', 'novembre 2026', '09/11/26', '10 novembre 2026',
     '1\u00a0061\u00a0499,82', '−1\u00a0234,50€', '+12€', '12,00\u00a0USD', '—']), 'dates et nombres, avec l’espace que les polices dessinent');
-  // the server
   const asked = await p.evaluate(async () => {
     const out = [(await ds.api('GET', '/api/echo')).header];
     for (const u of ['/api/refused', '/api/studio-refused']) { try { await ds.api('GET', u); } catch (e) { out.push(e.message); } }
     return out;
   });
   assert(JSON.stringify(asked) === JSON.stringify(['1', 'Refusé par le serveur', 'Notion a répondu 502']), 'ds.api : l’en-tête de l’appli, les erreurs des deux serveurs');
-  // the syncs and their journal
   await p.setViewportSize({ width: 1280, height: 900 });
   const jobs = await p.evaluate(() => ({ blocks: document.querySelectorAll('#jobs .job').length, run: document.querySelectorAll('#jobs [data-job="run"]').length,
     bad: !!document.querySelector('#job-claude .job-sum.is-bad'), dot: document.querySelector('#job-banks .sync-dot').className }));
@@ -271,13 +236,10 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.locator('#job-banks [data-job="run"]').click();
   await p.waitForFunction(() => runs.length >= 2, null, { timeout: 3000 }).catch(() => {});
   assert(await p.evaluate(() => JSON.stringify(runs)) === '["banks","reload"]', '« Lancer » lance la tâche, puis la page relit son état');
-  // the address can ask for a job's journal (/settings#patreon/journal): opened as by its button, and it stays open
   await p.evaluate(() => ds.jobs.open('claude'));
   const opened = await p.evaluate(() => [document.querySelector('#job-claude [data-job="journal"]').getAttribute('aria-expanded'), !!document.querySelector('#job-claude .logs')]);
   await p.evaluate(() => drawJobs(false));
   assert(opened[0] === 'true' && opened[1] && !!(await p.evaluate(() => document.querySelector('#job-claude .logs'))), 'ds.jobs.open ouvre le journal d’une tâche, qui reste ouvert redessiné');
-  // its lines in parts: the runs as blocks, the latest first and open, the quiet one folded; each line in columns, its
-  // level in a word, where below the job, how long; the detail hidden until asked, « Soucis » only the warnings and errors
   await p.waitForFunction(() => document.querySelectorAll('#job-claude .log-run').length === 2);
   const parts = await p.evaluate(() => {
     const runs = [...document.querySelectorAll('#job-claude .log-run')], cells = l => [...l.children].map(c => c.textContent);
@@ -300,9 +262,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.locator('#job-claude .log-show label').nth(0).click();
   assert(JSON.stringify(issues) === '[1,"Attention,Erreur"]' && detail === 'Info,Détail,Attention,Erreur',
     '« Soucis » ne garde que les passages et les lignes en attention ou en erreur, « Détail » montre tout ' + JSON.stringify([issues, detail]));
-  // a job's settings (8.5.0): « Réglages » before « Journal » with settings and save, nothing without; opened under the job
-  // with « Avancé » folded; what is typed and the focus stay when the jobs are drawn again; « Enregistrer » sends what
-  // changed, « Enregistré. » stays when the figure saved comes back; a refusal in red; closed, the fields go
   const sj = await p.evaluate(async () => {
     const box = document.createElement('div'); box.className = 'settings'; document.body.append(box);
     const sent = [], tick = () => new Promise(ok => setTimeout(ok, 40)), $ = s => box.querySelector(s);
@@ -340,8 +299,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
       kept: ['10', 'job-kb-notion-every'], saved: ['[{"every":"10"}]', 'Enregistré.', 'msg is-good', false, true], again: [true, 'Enregistré.', '10'],
       refused: ['Refusé par le serveur', 'msg is-bad', false], closed: true }),
     'ds.jobs, les réglages d’une synchro : « Réglages » avant « Journal », ouverts sous elle, gardés et le focus aussi quand on redessine, enregistrés par la synchro ' + JSON.stringify(sj));
-  // a job of several lines (8.32.0): no rhythm line of its own, each line saying its own; its settings under their
-  // line's name (part), in the app's order; a job of one line keeps its rhythm line
   const lj = await p.evaluate(async () => {
     const box = document.createElement('div'); box.className = 'settings'; document.body.append(box);
     ds.jobs(box, [{ key: 'kb-nets', label: 'Réseaux', state: true, when: 'Toutes les 20 min', save: () => Promise.resolve(),
@@ -361,7 +318,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(JSON.stringify(lj) === JSON.stringify({ when: 0, one: 'Toutes les 5 min', lines: ['Instagram · toutes les 20 min', 'X · toutes les heures'],
       groups: ['Instagram / Toutes les / Vues relues pour les posts de moins de', 'X / Toutes les'] }),
     'ds.jobs, une synchro de plusieurs lignes : pas de ligne de rythme, chaque ligne dit le sien, ses réglages sous le nom de leur ligne ' + JSON.stringify(lj));
-  // ds 2.19: the server's calls
   await p.setViewportSize({ width: 375, height: 812 });
   const calls = await p.evaluate(async () => {
     const out = {};
@@ -376,7 +332,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(calls.flaky === 2 && calls.waited >= 2900 && calls.csrf === 'jeton-42' && calls.csrfGet === null && calls.code === 'tool_error' && calls.status === 400
     && calls.msg === 'Notion a répondu 502', 'ds.api : un nouvel essai pendant un redémarrage, le jeton de Spring, err.status et err.code ' + JSON.stringify(calls));
-  // ds 2.40: the apps' calls (Studio's own 502, Selecta's uploads and refusals, Bank's figures)
   const calls240 = await p.evaluate(async () => {
     const out = {};
     const t0 = Date.now();
@@ -402,7 +357,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     'ds.api : l’erreur JSON d’une appli n’est pas un redémarrage, un formulaire et un fichier tels quels, l’envoi suivi, le refus gardé entier');
   assert(JSON.stringify(calls240.figures) === JSON.stringify(['12,5', '12,25', '−3', '+3', '1,2346€', '1,20€', '2\u00a0500€', '+12,34\u00a0%', '−5\u00a0%', '50\u00a0%',
     '9h05', '09h05', '', '—', 23]), 'ds.number et ds.money avec {min, max, signed}, ds.percent, ds.time, ds.day.hour');
-  // ds 2.40.1: {cache: "default"} lets an unchanged read come back as a 304; without it, nothing is kept
   const etag = await p.evaluate(async () => {
     const a = [(await ds.api('GET', '/api/etag?a')).v, (await ds.api('GET', '/api/etag?a')).v];
     const b = [(await ds.api('GET', '/api/etag?b', null, { cache: 'default' })).v, (await ds.api('GET', '/api/etag?b', null, { cache: 'default' })).v];
@@ -410,8 +364,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(JSON.stringify(etag) === '[1,1,1,1]' && JSON.stringify(etagSeen) === JSON.stringify([null, null, null, 'W/"v1"']),
     'ds.api {cache: "default"} : une lecture inchangée revient en 304 avec son ETag, sans l’option rien n’est gardé ' + JSON.stringify(etagSeen));
-  // a button with only an icon is square in both themes, small or not, its icon in the middle; the crosses of a sheet,
-  // a drawer and a bubble are the sprite's, in the middle of their square
   const iconButtons = await p.evaluate(() => {
     const out = [], holder = document.createElement('div');
     holder.innerHTML = ['atelier', 'vitrine'].map(t => `<div data-theme="${t}" class="sq">` +
@@ -433,7 +385,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const atelier = iconButtons.slice(0, 4).map(s => s.w);
   assert(atelier.every(w => w === 34),
     'Atelier : une seule taille de bouton icône, celle de tout bouton (34) ' + JSON.stringify(atelier));
-  // the window's box: the answer says it, and still false when cancelled
   const boxed = await p.evaluate(async () => {
     const a = ds.confirm({ title: 'Nom', value: 'Le G5', check: { label: 'Seulement cette opération' } });
     const label = document.querySelector('.dialog-check').textContent; document.querySelector('.dialog-check input').click(); document.querySelector('.dialog-ok').click();
@@ -443,7 +394,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(JSON.stringify(boxed) === '["Seulement cette opération",{"value":"Le G5","checked":true},false,{"value":true,"checked":true}]',
     'ds.confirm {check} : une case sous le champ, la réponse la dit ' + JSON.stringify(boxed));
-  // the picker's box, at its foot: its state goes with the choice
   const picked = await p.evaluate(() => {
     const h = document.createElement('div'), got = []; document.body.appendChild(h);
     const pk = ds.picker(h, [{ value: 'a', label: 'Bar' }, { value: 'b', label: 'Restaurant' }], { check: { label: 'Seulement cette opération' }, onPick: (x, how) => got.push([x.value, how.checked]) });
@@ -453,11 +403,9 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(JSON.stringify(picked) === '{"got":[["a",false],["b",true]],"last":true,"checked":true}',
     'ds.picker {check} : une case au pied de la liste, son état suit le choix ' + JSON.stringify(picked));
-  // a window that asks for a code received by SMS
   const code = await p.evaluate(() => { ds.confirm({ title: 'Code reçu par SMS', value: '', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6 });
     const i = document.querySelector('.dialog-in'), out = [i.inputMode, i.getAttribute('autocomplete'), i.maxLength]; document.querySelector('.dialog-no').click(); return out; });
   assert(JSON.stringify(code) === '["numeric","one-time-code",6]', 'ds.confirm : un champ pour un code, clavier de chiffres, code proposé par le téléphone');
-  // a field of figures (8.23.0): what it keeps of what is typed or pasted, how a figure is read, what ds.validate says
   const typedFigures = await p.evaluate(() => {
     const typed = (attrs, text) => { const i = document.createElement('input'); Object.entries(attrs).forEach(([k, v]) => i.setAttribute(k, v)); document.body.append(i);
       i.value = text; i.dispatchEvent(new Event('input', { bubbles: true })); const v = i.value; i.remove(); return v; };
@@ -474,7 +422,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
       return [...f.querySelectorAll('.field-group')].map(g => (g.querySelector('.field-note.is-bad') || {}).textContent || ''); };
     const said = [words({ a: '150', b: '1,2,3', c: '12 34', d: '   ', e: '9' }), words({ a: '0', b: '12,5', c: '+33 6 12 34 56 78', d: 'x', e: '3' }), words({ a: '1', b: '', c: '', d: 'x', e: '' })];
     f.remove();
-    // the words go under a figure and its unit, not between them (8.23.1)
     const u = document.createElement('form');
     u.innerHTML = '<div class="field-group"><label class="field-label" for="u-n">Modèles</label><span class="field-with-unit"><input id="u-n" name="n" type="text" inputmode="numeric" min="0"><span class="field-unit">modèles</span></span></div>';
     document.body.append(u); u.elements.n.value = '-'; ds.validate(u).check();
@@ -490,7 +437,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     ['Entre 1 et 100.', '', '', '', ''], ['', '', '', '', '']]), 'ds.validate dit ce qui ne va pas dans un chiffre, sous lui ' + JSON.stringify(typedFigures.said));
   assert(JSON.stringify(typedFigures.under) === JSON.stringify(['under', 'Saisis un nombre.']),
     'ds.validate écrit sous un chiffre et son unité, pas entre les deux ' + JSON.stringify(typedFigures.under));
-  // a window that refuses a wrong text (8.23.0): its words under the field, gone as it changes; a right one answers
   const refused = await p.evaluate(async () => {
     let answer = 'none';
     ds.confirm({ title: 'Code reçu par SMS', value: '', inputmode: 'numeric', wrong: t => /^\d{4,8}$/.test(t) ? '' : 'Un code de 4 à 8 chiffres' }).then(a => { answer = a; });
@@ -504,7 +450,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(JSON.stringify(refused) === JSON.stringify([true, false, 'Un code de 4 à 8 chiffres', 'true', '12', true, '123456']),
     'ds.confirm {wrong} : la fenêtre reste ouverte, les mots sous le champ jusqu’à ce qu’il change ' + JSON.stringify(refused));
-  // short figures, nodes, logos
   const bits = await p.evaluate(() => {
     const out = [ds.compact(9850), ds.compact(57900), ds.compact(578000), ds.compact(1240000), ds.compact(-57900)];
     document.documentElement.lang = 'en'; out.push(ds.compact(57900)); document.documentElement.lang = 'fr';
@@ -520,12 +465,10 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const avatarImg = await p.evaluate(() => document.querySelector('.avatar img') === null);
   assert(JSON.stringify(bits) === JSON.stringify(['9\u00a0850', '57,9k', '578k', '1,2M', '-57,9k', '57.9k', 'listener', 1, '#i-play', 'S']) && avatarImg,
     'ds.compact, ds.h et ds.ico, ds.avatar (l’initiale reste quand l’image manque) ' + JSON.stringify(bits));
-  // a foldable section kept as left, after a reload
   await p.evaluate(() => { document.querySelector('details[data-fold="test-fold"]').open = true; });
   await still(p);
   await p.reload(); await p.waitForFunction(() => window.side);
   assert(await p.evaluate(() => document.querySelector('details[data-fold="test-fold"]').open), 'une section repliable reste comme on l’a laissée');
-  // rows that open, but not on their own buttons; a row with no link is the page's
   await p.evaluate(() => { side.set(false); location.hash = ''; window.opened = []; window.open = (u) => opened.push(u); });
   await p.locator('#rowbtn').click();
   const r1 = await p.evaluate(() => location.hash);
@@ -535,7 +478,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.locator('#row2 td').first().click();
   const r3 = await p.evaluate(() => [location.hash, opened.length]);
   assert(r1 === '' && r2 === '#ligne-1' && r3[0] === '#ligne-1' && r3[1] === 1, 'une ligne s’ouvre d’un clic, pas sur son bouton ; Ctrl ouvre un onglet ' + JSON.stringify([r1, r2, r3]));
-  // the address after #
   const routed = await p.evaluate(async () => {
     const seen = [];
     ds.route(r => seen.push(r));
@@ -549,7 +491,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(JSON.stringify(routed.first) === JSON.stringify({ parts: ['analyse', 'patreon-alexis', 'derniers-membres'], query: { compte: 'hb' } })
     && routed.now === '#operations?compte=hb&q=super%20u' && routed.read.query.q === 'super u' && routed.lit && routed.open && routed.cls,
     'ds.route et ds.seek : l’adresse lue et écrite, la cible ouverte et éclairée ' + JSON.stringify(routed));
-  // a form that deletes asks in ds.confirm; any other shows its button busy
   await p.evaluate(() => { window.sent = 0; document.getElementById('del').addEventListener('submit', e => { if (e.target.dataset.confirmed) { sent++; e.preventDefault(); } }); });
   await p.locator('#del button').click();
   const askedDel = await p.evaluate(() => [document.querySelector('.dialog-t').textContent, document.querySelector('.dialog-text').textContent, document.querySelector('.dialog-ok').textContent]);
@@ -563,7 +504,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const busy = await p.evaluate(() => [document.getElementById('sendbtn').classList.contains('is-busy'), document.getElementById('sendbtn').disabled]);
   assert(JSON.stringify(askedDel) === JSON.stringify(['Supprimer ce client ?', 'Cette action est irréversible.', 'Supprimer']) && after1 === 0 && after2[0] === 1 && !after2[1]
     && busy[0] && busy[1], 'un formulaire qui supprime demande d’abord ; un autre montre son bouton occupé ' + JSON.stringify([askedDel, after1, after2, busy]));
-  // a busy button keeps its colours, in both themes: a save button stays filled, its words readable
   const busyLook = await p.evaluate(() => {
     const probe = name => { const i = document.createElement('i'); i.style.color = 'var(' + name + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
     const bg = name => { const i = document.createElement('i'); i.style.backgroundColor = 'var(' + name + ')'; document.body.append(i); const c = getComputedStyle(i).backgroundColor; i.remove(); return c; };
@@ -575,11 +515,9 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(busyLook.atelier.filled && busyLook.atelier.words && busyLook.vitrine.filled && busyLook.vitrine.words && busyLook.vitrine.turns === 'spin',
     'un bouton occupé garde ses couleurs : « enregistrer » reste plein, ses mots lisibles, et sa roue tourne ' + JSON.stringify(busyLook));
-  // the message left after a redirect, the screen readers' words, the cards' grid
   const left = await p.evaluate(() => ({ toast: [...document.querySelectorAll('.toast .txt')].some(t => t.textContent === 'Sélection terminée'),
     vh: getComputedStyle(document.getElementById('vh')).width, gc: getComputedStyle(document.getElementById('gc')).display }));
   assert(left.toast && left.vh === '1px' && left.gc === 'grid', 'le message laissé après une redirection, le texte des lecteurs d’écran, la grille de cartes ' + JSON.stringify(left));
-  // every wheel shows its quarter turning, in both themes: its ring is never the colour of its moving quarter
   const wheels = await p.evaluate(() => {
     const box = document.createElement('div');
     box.innerHTML = '<div class="toast is-busy"><i class="mark"></i></div><div class="msg"><span class="act"><i class="spin"></i></span></div>'
@@ -597,7 +535,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     return still;
   });
   assert(wheels.length === 0, 'chaque roue montre son quart qui tourne, dans les deux thèmes ' + JSON.stringify(wheels));
-  // a settings page's bar: its message is a line of text, not a box; empty it shows nothing, filled the bar keeps its height
   const settingsBar = await p.evaluate(() => {
     document.body.classList.add('settings');
     const box = document.createElement('div'); box.className = 'bar';
@@ -611,17 +548,15 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(settingsBar.empty.w === 0 && settingsBar.filled.h === settingsBar.empty.h && settingsBar.filled.bg === 'rgba(0, 0, 0, 0)' && settingsBar.filled.border === '0px' && settingsBar.filled.pad === '0px',
     'la barre d’une page de réglages : son message est une ligne de texte, invisible vide, sans changer la hauteur une fois écrit ' + JSON.stringify(settingsBar));
-  // the form sent above loads this page again in its hidden frame, which reads what a page left for after sign in:
-  // let it finish first, so that it cannot take what the next check leaves
+  // the form sent above loads this page again in its hidden frame: let it finish first, so that it cannot take what the
+  // next check leaves
   await p.waitForFunction(() => { const f = document.querySelector('iframe[name="sink"]'); try { return f.contentWindow.ds && f.contentDocument.readyState === 'complete'; } catch (e) { return false; } });
-  // an ended session goes to sign in, and back the page opens where it was
   await p.evaluate(() => { location.hash = 'analyse/x'; });
   await p.evaluate(() => ds.api('GET', '/api/ended').catch(() => {}));
   await p.waitForURL(/\/login/);
   await p.goto(base + '/checks/behaviours.html');
   await p.waitForFunction(() => window.side);
   assert(await p.evaluate(() => location.hash) === '#analyse/x', 'une session finie mène à la connexion, puis la page rouvre où elle était');
-  // ds.confirm keeps the keyboard: Tab goes round inside, the page behind is inert, the window is named and described
   await p.evaluate(() => { window.asked = ds.confirm({ title: 'Supprimer la règle ?', text: 'Elle ne sera plus appliquée.', ok: 'Supprimer', danger: true }); });
   const inside = [];
   for (let i = 0; i < 5; i++) {
@@ -642,7 +577,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     document.querySelectorAll('.dialog-no').forEach(b => b.click()); return { t, f }; });
   assert(ids.t.length === 2 && ids.t[0] !== ids.t[1] && ids.f[0] === ids.t[0] && ids.f[1] === ids.t[1], 'deux fenêtres ont chacune leur nom, et leur champ porte leur titre ' + JSON.stringify(ids));
 
-  // a bubble waits while the keyboard is on it, is read aloud by a line that stays on the page, and goes once its fade is over
   const regions = await p.evaluate(() => [...document.querySelectorAll('.toasts > [aria-live]')].map(r => r.getAttribute('role') + ':' + r.getAttribute('aria-live')).join(' '));
   await p.evaluate(() => { window.held = ds.toast({ type: 'info', text: 'Sélection rouverte', duration: 400, action: { label: 'Annuler', run() {} } }); });
   await p.focus('.toast .act');
@@ -663,11 +597,9 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(fade[0] === true && fade[1] === false, 'en Vitrine, une bulle reste le temps de son fondu (0,3 s), puis s’en va ' + JSON.stringify(fade));
 
-  // a date that cannot be read is written « — », as a missing figure, instead of stopping the page
   const unread = await p.evaluate(() => [ds.date('pas une date'), ds.when('pas une date'), ds.ago('pas une date'), ds.soon('pas une date'), ds.date('2026-11-09')]);
   assert(unread.slice(0, 4).every(x => x === '—') && unread[4] === '9 novembre 2026', 'une date illisible s’écrit « — » ' + JSON.stringify(unread));
 
-  // a loading of 3s is heard twice, not at every step of its share: its words at the start, « Chargement terminé » at the end
   const heard = await p.evaluate(async () => {
     const region = document.querySelector('header.top .busy'), boot = document.getElementById('boot-pc');
     const exposed = el => [...el.childNodes].map(n => n.nodeType === 3 ? n.textContent : n.nodeType === 1 && n.getAttribute('aria-hidden') !== 'true' ? exposed(n) : '').join('');
@@ -686,7 +618,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     && /^\d+%$/.test(heard.shown) && heard.bootHidden === 'true',
     'un chargement de 3 s se dit au début et à la fin, sa part reste affichée sans être lue ' + JSON.stringify(heard));
 
-  // less motion: the durations are nothing and every wheel stands still, in both themes
   await p.emulateMedia({ reducedMotion: 'reduce' });
   const moving = await p.evaluate(() => {
     const box = document.createElement('div');
@@ -712,8 +643,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.emulateMedia({ reducedMotion: 'no-preference' });
   assert(moving.length === 0, 'quand l’appareil demande moins d’animations, plus de durée et chaque roue s’arrête, dans les deux thèmes ' + JSON.stringify(moving));
 
-  // one spinner: every wheel drawn by the same rule, at the same speed in both themes, its gold quarter on top (the
-  // button's in its text's colour, on its fill)
   const oneSpin = await p.evaluate(() => {
     const box = document.createElement('div');
     box.innerHTML = '<div class="toasts" style="position:static"><div class="toast is-busy"><i class="mark"></i></div></div><div class="msg"><span class="act"><i class="spin"></i></span></div>'
@@ -739,7 +668,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const oneWheel = ['atelier', 'vitrine'].every(t => oneSpin[t].every(w => w[0] === 'spin' && w[1] === '0.8s' && w[2] && w[3] === '2px'));
   assert(oneWheel, 'une seule roue : les six tournent à la même vitesse (0,8 s) dans les deux thèmes, quart doré en haut ' + JSON.stringify(oneSpin));
 
-  // one swatch: the six small squares of an item's colour, the same size and the same colour
   const squares = await p.evaluate(() => {
     const box = document.createElement('div');
     box.style.cssText = '--n: var(--c-bleu); --a: var(--c-bleu)';
@@ -756,7 +684,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(squares.res.length === 5 && squares.res.every(r => r[0] === '10px' && r[1] === '10px' && r[2] === squares.res[0][2]) && squares.hollow,
     'un seul carré de couleur : les cinq font 10px et prennent la couleur de --n, .is-open le vide ' + JSON.stringify(squares));
 
-  // the layers: a window of ds.confirm over a sheet; Escape closes the window only, then the sheet; Tab stays in each
   const layers = await p.evaluate(async () => {
     const el = document.createElement('div');
     el.className = 'sheet'; el.hidden = true;
@@ -766,7 +693,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     s.open();
     const key = (k, shift) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: k, shiftKey: !!shift, bubbles: true, cancelable: true }));
     const out = { order: [] };
-    // Tab from the last button of the sheet goes back to its first
     document.getElementById('lay-b').focus();
     key('Tab');
     out.sheetTab = el.contains(document.activeElement);
@@ -790,8 +716,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(layers.sheetTab && layers.windowTop && layers.windowTab && layers.order.join(',') === 'window,sheet' && layers.empty,
     'les couches : Échap ferme la fenêtre posée sur la fiche, puis la fiche ; Tab reste dans chacune ' + JSON.stringify(layers));
 
-  // 8.23.0: a window closes on a click around it only when the press began there too; a press inside let go outside
-  // (a word selected in a field, a slip of the hand) leaves it open
   await p.evaluate(() => {
     const el = document.createElement('div');
     el.className = 'sheet'; el.id = 'around'; el.hidden = true;
@@ -831,8 +755,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(around.sheet.join() === 'true,true,false,false' && around.dialog.join() === 'true,true,false',
     'une fenêtre ne se ferme d’un clic autour d’elle que si l’appui et le relâché sont dehors : un appui dedans relâché dehors, ou dehors relâché dedans, la laisse ouverte (fiche et question), la croix ferme ' + JSON.stringify(around));
 
-  // ds 2.40: a card folded by its title, a tile that opens, figures that fit, the tag, the header's square buttons,
-  // tabs that are links or radio buttons, the tables' sort menu
   await p.setViewportSize({ width: 1280, height: 900 });
   const pieces = await p.evaluate(async () => {
     const out = {}, cs = (el, k) => getComputedStyle(el)[k], token = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -853,7 +775,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     const again = document.createElement('section'); again.className = 'card'; again.innerHTML = '<h2 class="ct">Encore</h2><p>x</p>'; box.append(again);
     ds.foldCard(again, 'test-card');
     out.fold.push(again.classList.contains('is-folded'));
-    // a tile that opens, figures that fit with 11px at the least
     box.insertAdjacentHTML('beforeend', '<dl class="tiles is-compact is-cols" id="tl" style="--tile-cols: 3; width: 300px">' +
       '<div class="tile is-link"><dt><a class="row-link" href="#tuile">Placements</a></dt><dd>48 210,55€</dd></div>' +
       '<div class="tile"><dt>Sorties</dt><dd>−12 345 678 901,90€</dd></div><div class="tile"><dt>Entrées</dt><dd>3€</dd></div></dl>');
@@ -863,28 +784,23 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     tl.querySelector('.tile.is-link dd').click();
     out.tiles.push(location.hash);
     history.replaceState(null, '', location.pathname);
-    // the tag
     box.insertAdjacentHTML('beforeend', '<span class="tag" id="t1">bientôt</span><span class="tag is-good" id="t2">+3 %</span><span class="tag" id="t3" style="--a: var(--c-bleu)">Revolut</span>');
     const ink = c => probe('color-mix(in oklab, ' + c + ' var(--tint-ink), var(--ink))');
     out.tag = [cs(box.querySelector('#t1'), 'color') === ink('var(--accent)'), cs(box.querySelector('#t2'), 'color') === ink('var(--good)'),
       cs(box.querySelector('#t3'), 'color') === ink('var(--c-bleu)'), cs(box.querySelector('#t1'), 'fontSize'), cs(box.querySelector('#t1'), 'borderTopWidth')];
-    // the header's square buttons: the panel's ground, a faint icon, 34px
     box.insertAdjacentHTML('beforeend', '<header class="top"><button class="btn is-icon newver" id="hb" type="button"><svg class="ico"><use href="#i-reload"/></svg><i class="newver-pip"></i></button></header>');
     const hb = box.querySelector('#hb');
     out.head = [cs(hb, 'backgroundColor') === probe('var(--panel)'), cs(hb, 'color') === probe('var(--faint)'), hb.getBoundingClientRect().width, hb.getBoundingClientRect().height];
     hb.classList.add('is-on');
     out.head.push(cs(hb, 'color') === probe('var(--accent-text)'), cs(hb.querySelector('.newver-pip'), 'display'));
-    // one with nothing to do (disabled): greyed further, at --o-off
     box.insertAdjacentHTML('beforeend', '<header class="top"><button class="btn is-icon" id="hd" type="button" disabled><svg class="ico"><use href="#i-undo"/></svg></button></header>');
     out.head.push(parseFloat(cs(box.querySelector('#hd'), 'opacity')) === parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--o-off')));
-    // tabs that are links and radio buttons
     box.insertAdjacentHTML('beforeend', '<nav class="tabs" id="tn"><a href="#" aria-current="page">FR</a><a href="#">EN</a></nav>' +
       '<div class="tabs is-icons" id="tr"><label><input type="radio" class="visually-hidden" name="lay" checked><svg class="ico"><use href="#i-gallery"/></svg></label><label><input type="radio" class="visually-hidden" name="lay"><svg class="ico"><use href="#i-layout"/></svg></label></div>');
     const on = probe('var(--accent-text)'), tn = box.querySelectorAll('#tn a'), tr = box.querySelectorAll('#tr label');
     out.tabs = [cs(tn[0], 'color') === on, cs(tn[1], 'color') === on, cs(tr[0], 'color') === on, cs(tr[1], 'color') === on];
     tr[1].click();
     out.tabs.push(cs(tr[1], 'color') === on, cs(tr[0], 'color') === on);
-    // the tables' sort menu, a pill, hidden on a computer wherever the pill's rule comes
     box.insertAdjacentHTML('beforeend', '<label class="pill tbl-sortmenu" id="sm"><span class="pill-value">Date</span><select><option>Date</option></select></label>');
     out.sortmenu = cs(box.querySelector('#sm'), 'display');
     box.remove();
@@ -897,9 +813,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     'les cases : leur nombre de colonnes, un chiffre trop long rapetisse jusqu’à 11 px puis passe à la ligne, une case qui s’ouvre');
   assert(JSON.stringify(pieces.tag) === JSON.stringify([true, true, true, '12px', '1px']), 'l’étiquette : en or, dans un ton, dans la couleur donnée');
   assert(JSON.stringify(pieces.head) === JSON.stringify([true, true, 34, 34, true, 'block', true]), 'les boutons carrés de l’en-tête : discrets, 34 px comme tout bouton fait d’une icône, l’or d’une nouvelle version, grisés quand ils n’ont rien à faire');
-  // under the pointer and pressed, every button of the Atelier has its icon or its text and its edge in gold: a button, the
-  // header's square ones, a message's; the crosses with no border (the bubble's, the drawer's) get a gold edge drawn inside;
-  // a header button with nothing to do does not move
   const litHtml = '<div id="lit" data-theme="atelier">' +
     '<header class="top"><button class="btn is-icon" id="dead" type="button" disabled><svg class="ico"><use href="#i-undo"/></svg></button><button class="btn is-icon" id="live" type="button"><svg class="ico"><use href="#i-redo"/></svg></button></header>' +
     '<button class="btn" id="plain" type="button">Voir</button><div class="msg"><span>Texte</span><button class="act" id="msgact" type="button">Réessayer</button></div>' +
@@ -907,7 +820,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const gold = await p.evaluate(() => { const i = document.createElement('i'); document.body.appendChild(i);
     const read = v => { i.style.color = v; return getComputedStyle(i).color; }; const out = [read('var(--accent-text)'), read('var(--accent-line)')]; i.remove(); return out; });
   const isGold = (s, inset) => s[0] === gold[0] && (inset ? s[2].includes(gold[1]) : s[1] === gold[1]);
-  // under a mouse (a computer's page) the hover lights them; on this touch page (9.0.0) a hover left by a tap does not
   const mouse = await b.newContext({ viewport: { width: 1280, height: 800 } }), mp = await mouse.newPage();
   await mp.goto(base + '/checks/behaviours.html');
   await mp.waitForFunction(() => window.side);
@@ -928,7 +840,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
       lit[id + (touch ? '-touch' : '')] = [!isGold(rest, inset), touch ? JSON.stringify(hovered) === JSON.stringify(rest) : isGold(hovered, inset), isGold(pressed, inset)];
     }
     if (touch) break;
-    // a header button with nothing to do does not move under the pointer
     const deadBefore = await look('dead');
     await pg.hover('#dead', { force: true });
     lit.dead = JSON.stringify(await look('dead')) === JSON.stringify(deadBefore);
@@ -937,8 +848,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const look = id => p.$eval('#' + id, b => { const s = getComputedStyle(b); return [s.color, s.borderTopColor, s.boxShadow]; });
   await p.evaluate(() => document.getElementById('lit').remove());
   const toastLit = await p.evaluate(() => { const t = ds.toast({ type: 'good', text: 'Or', action: { label: 'Annuler', run() {} }, duration: 0 }); return true; });
-  // the bubble's action always in its gold frame; on a touch screen (this page), a hover left by a tap changes neither it
-  // nor the cross (7.7.2: an iPhone kept it, and a new bubble under the finger showed a frame the next one had not)
+  // an iPhone kept a hover left by a tap, and a new bubble under the finger showed a frame the next one had not (7.7.2)
   const tl = sel => p.$eval(sel, b => { const s = getComputedStyle(b); return [s.color, s.borderTopColor, s.boxShadow]; });
   const crossRest = await tl('.toast .toast-close'), actRest = await tl('.toast .act');
   await p.hover('.toast .toast-close'); const crossHover = await tl('.toast .toast-close');
@@ -950,8 +860,6 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     'au survol (sous une souris) et à l’appui, chaque bouton de l’Atelier a son icône ou son texte et son bord en or (en-tête, message, croix du tiroir) ; sur un écran tactile, rien ne reste d’un survol ; un bouton de l’en-tête sans rien à faire ne bouge pas ; l’action d’une bulle toujours dans son cadre doré ' + JSON.stringify(lit));
   assert(JSON.stringify(pieces.tabs) === JSON.stringify([true, false, true, false, true, false]), 'des onglets en liens et en boutons radio');
   assert(pieces.sortmenu === 'none', 'le menu de tri d’un tableau reste caché sur un ordinateur, après la règle des pastilles');
-  // a search field's cross: shown once something is typed, it empties the field, tells the page (« input ») and gives
-  // the focus back; gone again when the page empties the field itself
   await p.evaluate(() => document.body.insertAdjacentHTML('afterbegin', '<span class="search-field" id="sf"><input type="search" placeholder="Chercher" value="Alexis">' +
     '<button type="button" class="search-clear" aria-label="Effacer"><svg class="ico"><use href="#i-close"/></svg></button></span>'));
   await p.evaluate(() => { window.__typed = 0; document.querySelector('#sf input').addEventListener('input', () => window.__typed++); });
@@ -965,8 +873,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   clear.goneByCode = !(await p.isVisible('#sf .search-clear'));
   await p.evaluate(() => document.getElementById('sf').remove());
   assert(Object.values(clear).every(Boolean), 'la croix d’un champ de recherche : visible quand il y a du texte, elle le vide, prévient la page et rend le focus ; cachée quand la page vide le champ ' + JSON.stringify(clear));
-  // 4.2.1: a date's or a figure's formatter is made once, not at each date (Bank's Opérations tab made 386 each time it
-  // opened); drawing one set of tiles again fits those tiles only, not every set in the page
+  // Bank's Opérations tab made 386 formatters each time it opened (4.2.1)
   const quick = await p.evaluate(async () => {
     let made = 0;
     const D = Intl.DateTimeFormat, N = Intl.NumberFormat;
@@ -991,8 +898,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   });
   assert(quick.made <= 6 && quick.first !== '' && quick.left === '13px' && quick.fitted !== '',
     'un format de date ou de chiffre se fait une fois, pas à chaque date ; redessiner des cases n’ajuste que celles-là ' + JSON.stringify(quick));
-  // ds.keepPlace (7.4.0, « quand je suis en bas et que ça charge, que ça arrête de bouger »): a list emptied and drawn
-  // again with rows come in above, or a day grown taller, leaves the row one reads where it was on the screen
+  // « quand je suis en bas et que ça charge, que ça arrête de bouger » (7.4.0)
   const place = await p.evaluate(() => {
     const list = document.createElement('div'); document.body.append(list);
     const draw = extra => { list.textContent = ''; for (let d = 1; d <= 20; d++) { const sec = document.createElement('section'); sec.dataset.day = '2026-12-' + String(d).padStart(2, '0');

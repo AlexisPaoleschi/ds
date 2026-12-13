@@ -1,6 +1,3 @@
-// Every check at once (9.0.0): one browser for all of them, the scripts side by side, each one's lines together once it
-// ends, then those that failed. GitHub runs it before it sets a version's tag (.github/workflows/checks.yml).
-// usage: node checks/all.js [name…] (Playwright installed); DS_JOBS sets how many run together (4)
 const { chromium } = require('playwright');
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path');
 const names = process.argv.slice(2).length ? process.argv.slice(2)

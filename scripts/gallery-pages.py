@@ -31,12 +31,10 @@ PAGES = {
     "gallery-settings.html": ("admin-settings", "Les réglages"),
     "gallery-client.html": ("client-galleries-1", "La galerie d’une cliente : ses photos, ses cœurs, son choix"),
 }
-# a wedding's gallery: the couple, people and the day's places
 ORDER = {"portrait": ["portrait-64", "portrait-65", "portrait-399", "portrait-325", "portrait-447", "portrait-473", "portrait-22", "portrait-177"],
          "venue": ["venue-17", "venue-106", "venue-255", "venue-193", "venue-28", "venue-13", "venue-77", "venue-108"]}
 COVER = path("wide-129")
 PHOTO = re.compile(r"\.(jpe?g|webp|png|avif)(\?.*)?$|img\.selecta\.test", re.I)
-# the bell, opened and closed by the design system as Selecta's own script does
 BELL = 'document.addEventListener("DOMContentLoaded", function () { if (window.ds && ds.pop) ds.pop("#bell-toggle", "#bell-panel"); });'
 
 
@@ -82,7 +80,7 @@ for name, (source, title) in PAGES.items():
             tag["src"] = kept
         else:
             tag.decompose()
-    # a photo's place, in src or a style's url(); never a name that ends in .jpg (alt, data-photo-name)
+    # never a name that ends in .jpg (alt, data-photo-name)
     for tag in soup.find_all(True):
         for attr in ("srcset", "data-srcset", "sizes"):
             if tag.has_attr(attr):
@@ -100,14 +98,12 @@ for name, (source, title) in PAGES.items():
         attr = "href" if tag.name == "a" else "action"
         if tag.has_attr(attr) and not tag[attr].startswith("#"):
             tag[attr] = "#"
-    # a button that sends its form elsewhere (the tests at the foot of Selecta's notifications) goes nowhere either
     for tag in soup.find_all(attrs={"formaction": True}):
         tag["formaction"] = "#"
     for tag in soup.find_all("input", attrs={"name": "_csrf"}):
         tag.decompose()
     for tag in soup.find_all("meta", attrs={"name": re.compile("csrf|robots")}):
         tag.decompose()
-    # the bell's panel as it was drawn, closed, where the design system opens it
     panel = soup.find(id="bell-panel")
     if panel:
         panel["hidden"] = ""

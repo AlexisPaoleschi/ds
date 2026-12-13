@@ -1,25 +1,16 @@
-/* Lists of rows: rows split by a hairline, or drawn as small cards (.is-cards), a heading over a group of them
-   (.rows-head), a row's title and its second line, place, date and figure, a row done, a row that opens, a word in a
-   palette colour, a person's tag, the late badge (.tag.is-bad, marks.css). An empty list says so with .empty-note (card.css). */
   ul.rows { list-style: none; padding: 0; }
-  /* rows split by a hairline: ul.rows, and the lists of rows ds draws the same way (a ranking, a sheet's pairs of words, a
-     settings page's jobs, connections and fields), each with its own room above and below a row (--row-py) */
   ul.rows li, .rank li, .facts > div, :where(.settings) :is(.job, .conn, .field) { border-top: 1px solid var(--line); padding-block: var(--row-py, var(--s-8)); }
   ul.rows li { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-10); }
   ul.rows li:first-child { border-top: none; padding-top: 0; }
-  /* under a ruled heading (h4.sect.is-ruled), right after it or at the top of a sheet's list whose head ends with it, the
-     first row keeps its room above the line, as the others under theirs (« l'écart en haut de la première ligne est
-     vraiment trop petit », Studio's posts, 23 November 2026) */
+  /* the first row keeps its room above the line (« l'écart en haut de la première ligne est vraiment trop petit », 23
+     November 2026) */
   :is(h4.sect.is-ruled + ul.rows, .sheet-head:has(> h4.sect.is-ruled:last-child) + .sheet-list > ul.rows:first-child):not(.is-cards) > li:first-child:not(.rows-head) { padding-top: var(--row-py, var(--s-8)); }
   .row-title { flex: 1 1 150px; font-size: var(--type-strong-size); font-weight: var(--type-strong-weight); min-width: 0; overflow-wrap: anywhere; text-decoration: none; font-family: var(--type-strong-font); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   .row-place { font-size: var(--type-small-size); color: var(--faint); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  /* a heading over a group of rows inside the list (a year over its trips): small capitals, without the rows' line, what
-     the group comes to on its right */
   ul.rows > li.rows-head { border: 0; color: var(--dim); display: flex; font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); gap: var(--s-12); justify-content: space-between; letter-spacing: var(--type-small-ls); padding: var(--s-24) 0 var(--s-2); text-transform: var(--type-small-case); }
   ul.rows > li.rows-head:first-child { padding-top: var(--s-4); }
-  /* a long list's letters (ds.alphabet, 9.0.0): each letter's heading held at the top while its group scrolls, the
-     letters in a thin column on the screen's right edge (the list's, wider), clear of the notch and of the phone's bar,
-     the list making room for them where they would cover its rows; the letter one slides to, big in the middle */
+  /* « Il faut un moyen facile de scroller sur les lettres. »: the letters clear of the notch and the phone's bar, the
+     list making room for them */
   ul.rows > li.alphabet-head { position: sticky; top: var(--alphabet-top); z-index: var(--z-raise); background: var(--card-bg); }
   ul.rows.has-alphabet > li { scroll-margin-top: calc(var(--alphabet-top) + var(--alphabet-head-h, 0px)); }
   ul.rows > li.alphabet-head:focus-visible { outline-offset: calc(-1 * var(--focus-offset)); }
@@ -33,46 +24,29 @@
   .alphabet-shown { position: fixed; z-index: var(--z-over); inset: 0; display: grid; place-items: center; width: var(--s-80); height: var(--s-80); margin: auto;
     background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow-pop); color: var(--ink); pointer-events: none;
     font: var(--type-figure-weight) var(--type-figure-size)/var(--lh-tight) var(--type-figure-font); letter-spacing: var(--type-figure-ls); text-transform: var(--type-figure-case); }
-  /* rows drawn as small cards (a trip, and what it is made of under it): each on the lighter ground, apart from the
-     next, its name and its figure a step larger */
   ul.rows.is-cards > li:not(.rows-head) { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-l); display: block; margin-top: var(--s-8); padding: var(--s-14); }
   ul.rows.is-cards > li:not(.rows-head) .row-title { line-height: var(--lh-ui); }
-  /* a card row that starts with a small picture: the picture, then the words beside it, with room between (8.0.1: the
-     name touched the picture) */
+  /* room between: the name touched the picture */
   ul.rows.is-cards > li:not(.rows-head):has(> .row-thumb) { align-items: center; display: flex; gap: var(--s-12); }
   ul.rows.is-cards > li:not(.rows-head) .row-value { font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
-  /* a card row that opens, lit under the pointer (Selecta's galleries waiting), and one not read yet, its gold dot
-     before its title (Selecta's notifications) */
   @media (hover: hover) { ul.rows.is-cards > li.is-link:is(:hover, :focus-within) { background: var(--row-lit); } }
   ul.rows > li.is-unread .row-title::before { content: ""; display: inline-block; width: var(--pip-size, 7px); height: var(--pip-size, 7px);
     margin-right: var(--s-6); border-radius: 50%; background: var(--accent); vertical-align: middle; }
-  /* one happening right now (a client selecting in Selecta): the same dot, breathing */
   ul.rows > li.is-live .row-title::before { animation: pulse calc(var(--t-mid) * 4) ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) { ul.rows > li.is-live .row-title::before { animation: none; } }
-  /* rows under a row (a person's lessons under the person): a dashed line between them, less room, the title smaller
-     and quieter: <ul class="rows is-sub"> inside the row */
   ul.rows.is-sub > li { --row-py: var(--s-4); border-top-style: dashed; gap: var(--s-4) var(--s-8); }
   ul.rows.is-sub > li:first-child { border-top: none; padding-top: var(--s-4); }
   ul.rows.is-sub .row-title { color: var(--dim); font-size: var(--type-small-size); font-weight: var(--type-strong-weight); font-family: var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  /* a row being saved steps back until it is (--o-busy), as a table's */
   ul.rows > li.is-busy { opacity: var(--o-busy); transition: opacity var(--t-fast) ease; }
-  /* a row's second line, under its title: a detail, smaller and faint; the room of its letters kept, so that an app
-     that cuts it short with « … » keeps the accent of its É whole, the same 2px under the title (8.30.1) */
+  /* the room of its letters kept, so that an app that cuts it with « … » keeps the accent of its É whole */
   .row-title small { color: var(--faint); display: block; font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); padding-block: var(--glyph-room); margin: calc(var(--s-2) - var(--glyph-room)) 0 calc(-1 * var(--glyph-room)); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  /* two of them in a row: their two margins taken back meet as one, the second takes back both (still 2px apart) */
+  /* the second takes back both margins, so that two stay 2px apart */
   .row-title small + small { margin-top: calc(var(--s-2) - 2 * var(--glyph-room)); }
-  /* the words as a bank or a server wrote them, under a row's name, in the fixed-width font (an operation's label) */
   .row-label { color: var(--faint); display: block; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); margin-top: var(--s-2); overflow-wrap: anywhere; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* a note under a row, in gold italics (one's own words on an operation) */
   .row-note { color: var(--accent-text); display: block; font: italic var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); margin-top: var(--s-2); overflow-wrap: anywhere; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  /* a small picture at the head of a row (a photo a note is about), square, its corners the row's */
   .row-thumb { flex: none; width: var(--row-thumb, 48px); height: var(--row-thumb, 48px); object-fit: cover; border-radius: var(--r-s); background: var(--panel-2); }
-  /* the photos of a post at the head of its row (6.8.0, ds.viewer.thumb in ds-photo.js): the first one in the square, how
-     many there are in its corner, a play mark on a video's cover; a click opens them all in the viewer. A post without
-     a photo keeps an empty square with a quiet page, so that the rows stay aligned (.is-empty). Smaller in a ranking.
-     The marks are drawn here, as the viewer's: no icon sprite is needed.
-     <button class="row-thumb" type="button"><img alt="" src="…"><span class="row-thumb-n">5</span></button>,
-     .is-video on a video's cover, <span class="row-thumb is-empty" aria-hidden="true"></span> without a photo */
+  /* a post without a photo keeps an empty square, so that the rows stay aligned; the marks drawn here, so that no
+     sprite is needed */
   :is(button, span).row-thumb { position: relative; display: block; box-sizing: border-box; margin: 0; padding: 0; overflow: hidden;
     border: 1px solid var(--line); color: var(--faint); }
   button.row-thumb { cursor: zoom-in; }
@@ -82,20 +56,14 @@
     background: var(--overlay-black-strong); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); letter-spacing: var(--type-caption-ls); }
   .row-thumb.is-video::after, .row-thumb.is-empty::before { content: ""; position: absolute; inset: 0; margin: auto; background: currentColor;
     -webkit-mask: var(--sign) center / contain no-repeat; mask: var(--sign) center / contain no-repeat; }
-  /* a row of portrait tiles, one per story of a day (ds.viewer.strip): its photo at a story's shape, its figure under it,
-     a bar of its tone at its foot (a verdict's colours), the best one ringed in gold; it scrolls sideways when too long.
-     <ol class="thumb-strip"><li class="is-good is-best"><button class="thumb-strip-photo" type="button"><img alt="" src="…"></button>
-     <span class="thumb-strip-fig">1 433</span></li>…</ol>, .is-video on a video's cover, span.thumb-strip-photo.is-empty without */
   .thumb-strip { --strip-w: var(--s-56); display: flex; gap: var(--s-8); margin: 0; padding: 0 0 var(--s-4); list-style: none; overflow-x: auto; scrollbar-width: thin; }
-  /* as strong as the lines' own ul.rows li, and after it: a strip in a line (a day of stories) keeps its tiles side by side,
-     with no line's rule or room */
+  /* as strong as ul.rows li and after it, so that a strip in a line keeps its tiles side by side */
   ol.thumb-strip > li { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: var(--s-4); width: var(--strip-w); margin: 0; padding: 0; border: 0; }
   .thumb-strip-photo { position: relative; display: block; box-sizing: border-box; width: 100%; aspect-ratio: 9 / 16; margin: 0; padding: 0; overflow: hidden;
     color: var(--faint); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-s); }
   button.thumb-strip-photo { cursor: zoom-in; }
   @media (hover: hover) { button.thumb-strip-photo:hover { border-color: var(--accent); } }
   .thumb-strip-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  /* its tone: a bar at its foot */
   .thumb-strip-photo::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: var(--s-4); background: var(--strip-tone, transparent); }
   .thumb-strip > .is-good { --strip-tone: var(--good); }
   .thumb-strip > .is-mid { --strip-tone: var(--mid); }
@@ -107,7 +75,6 @@
     z-index: var(--z-raise); width: var(--ico-l); height: var(--ico-l); color: var(--white); filter: drop-shadow(0 0 var(--s-2) var(--overlay-black-strong)); }
   .thumb-strip-photo.is-empty::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E");
     width: var(--ico-m); height: var(--ico-m); }
-  /* the icon 4px before its figure, as a row's figure (.fig) and a mini tile's unit (7.7.1) */
   .thumb-strip-fig { display: flex; align-items: center; justify-content: center; gap: var(--s-4); color: var(--ink); white-space: nowrap;
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); letter-spacing: var(--type-caption-ls); }
   .thumb-strip-fig .ico { width: var(--ico-s); height: var(--ico-s); color: var(--faint); }
@@ -122,70 +89,41 @@
 @media (max-width: 768px) {
   .row-thumb { --row-thumb: var(--s-40); }
 }
-  /* rows under a row, indented (a trip's kinds of spending and their lines) */
   ul.rows.is-tree > li > ul.rows { flex-basis: 100%; margin-left: var(--s-16); }
-  /* a row done (a task ticked, a bill paid) steps back, as a done line of the calendar */
   ul.rows li.is-done :is(.row-date, .row-title, .row-value) { color: var(--faint); }
-  /* a row's mark before its title (8.23.0, what was done with a line of Bank in the workshop tool): a small icon in a
-     tone, <span class="row-mark is-good"><svg class="ico">…i-check…</svg></span> added, .is-faint set aside */
   .row-mark { display: inline-flex; flex: none; color: var(--dim); }
   .row-mark .ico { width: var(--ico-sm); height: var(--ico-sm); }
   .row-mark.is-good { color: var(--good); }
   .row-mark.is-faint { color: var(--faint); }
-  /* a row that opens something (a sheet, a trip): its title in gold under the pointer, as a link's */
   ul.rows li.is-link { cursor: pointer; }
-  /* a row that opens as a whole (a notification; since 8.33.0 a plain row too, a fiche of Studio's Annuaire): its title's
-     link covers the row, a click anywhere on it is a click on the name; what else in it a click reaches (a fold,
-     another link, a button) above it: <li class="is-link"><span class="row-title"><a href>…</a><small>…</small>… */
   ul.rows > li.is-link:has(.row-title > a) { position: relative; }
   ul.rows > li.is-link .row-title > a::after { content: ""; inset: 0; position: absolute; }
   ul.rows > li.is-link:has(.row-title > a) :is(a, button, summary, input, select, label):not(.row-title > a) { position: relative; z-index: 1; }
-  /* a row whose name is a link and whose second line holds other links (a post's, then who is on it): the title's
-     link in the row's ink, gold under the pointer: <span class="row-title"><a href>…</a><small>…</small></span> */
   .row-title > a { color: inherit; text-decoration: none; }
   @media (hover: hover) { a.row-title:hover, .row-title > a:hover, ul.rows li.is-link:hover .row-title { color: var(--accent-text); } }
-  /* a word in a palette colour (a bank's name): <span class="tint" style="--n: var(--c-ciel)">; in vitrine darkened with ink to read */
   .tint { color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink), var(--ink)); }
-  /* with its icon before it (a category's, in the head of its lines: the workshop tool, 8.24.0), the icon in its colour,
-     on the word's middle */
   .tint:has(> .ico) { display: inline-flex; align-items: center; gap: var(--s-6); }
   .tint > .ico { width: var(--ico-sm); height: var(--ico-sm); }
   .who { background: color-mix(in srgb, var(--n, var(--accent)) var(--tint-soft), transparent); border-radius: var(--r-s); color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink-on-tint), var(--ink)); flex: 0 0 auto; font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); padding: var(--s-2) var(--s-6); text-transform: var(--type-smallcaps-case); }
-  /* a list's line: its date or time, and its amount or figure */
   .row-date { color: var(--dim); flex: 0 0 auto; font-variant-numeric: tabular-nums; min-width: 7ch; font: var(--type-small-weight) var(--type-small-size)/var(--lh-text) var(--mono); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .row-value { color: var(--ink); font-variant-numeric: tabular-nums; font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--mono); min-width: 86px; text-align: right; margin-left: auto; white-space: nowrap; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   .row-value .row-sub { color: var(--faint); display: block; font-size: var(--type-caption-size); margin-top: var(--s-4); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* a short line of its own in a row, under what is above it, in small, its colour a tone (a trip's « Remboursé 120 € »,
-     .row-line.tone.is-good, 4.26.1; .row-note is an operation's note, in gold italics) */
   .row-line { display: block; font-size: var(--type-small-size); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  /* a line break inside a row, on a phone only (Studio's day: its title and whose it is on the first line, the person,
-     the place and the time on the second): <i class="row-break"></i>, the page ordering what goes on each line (4.26.1) */
   ul.rows li > .row-break { display: none; }
 @media (max-width: 768px) {
   ul.rows li > .row-break { display: block; flex: 0 0 100%; height: 0; }
-  /* a row without a time (.row-date.is-none, « — »): its column keeps the rows in line on a computer, and gives its room
-     to the title on a phone (7.4.0) */
+  /* its column keeps the rows in line on a computer and gives its room to the title on a phone */
   .row-date.is-none { display: none; }
 }
-  /* figures each behind its small icon (a post's likes, replies, reposts, views), in a row's place or at its end, the
-     same in a list, an agenda's day and a sheet: <span class="figs"><span class="fig" title="40 likes"><svg class="ico">…
-     </svg>40</span>…</span> (Studio's) */
   .figs { align-items: center; color: var(--dim); display: inline-flex; flex-wrap: wrap; font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--mono);
     font-variant-numeric: tabular-nums; gap: var(--s-4) var(--s-12); vertical-align: middle; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .fig { align-items: center; display: inline-flex; gap: var(--s-4); white-space: nowrap; }
   .fig .ico { height: var(--ico-sm); width: var(--ico-sm); }
-/* A row that is judged (Studio's posts): its photos (.row-thumb), its name and its second line (.row-title), its figures
-   (.row-figs: .figs, or a .row-value), its verdict (.verdict). On a computer on one line, the name and its line cut to
-   one line each. On a phone, every row alike: the name and its line beside the photos, the name on two lines at most,
-   the verdict on their right; the figures under them, as wide as the row beside the photos, never squeezing the name
-   (« sur mobile on voit pas les textes », 28 November 2026). A row without figures (a post still to come) keeps its
-   verdict in the verdicts' column.
-   <ul class="rows is-scored"><li><button class="row-thumb">…</button><span class="row-title"><a href>Name</a><small>27 nov. ·
-   Léa</small></span><span class="row-figs"><span class="figs">…</span></span><span class="verdict is-tall">…</span></li></ul> */
+/* the figures under the name on a phone, never squeezing it (« sur mobile on voit pas les textes », 28 November 2026)
+   */
   ul.rows.is-scored > li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s-14); }
   ul.rows.is-scored > li:has(> .row-thumb) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
-  /* the name and the line under it, cut short on a computer: the accent of its É whole, the same 2px under the name, as
-     every row's second line (8.30.0, kept by .row-title small since 8.30.1) */
+  /* the accent of its É whole */
   ul.rows.is-scored .row-title > :is(a, span), ul.rows.is-scored .row-title small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row-figs { display: grid; gap: var(--s-2); justify-items: end; min-width: 0; text-align: right; }
   .row-figs .figs { justify-content: flex-end; }
@@ -199,16 +137,12 @@
   ul.rows.is-scored > li > .row-figs { grid-area: figs; justify-items: start; text-align: left; }
   ul.rows.is-scored .row-figs .figs { justify-content: flex-start; }
   ul.rows.is-scored > li > .verdict { grid-area: verdict; align-self: start; }
-  /* the name on two lines at most, its second line whole */
   ul.rows.is-scored .row-title > :is(a, span) { display: -webkit-box; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
   ul.rows.is-scored .row-title small { white-space: normal; }
 }
-/* Key and value, one pair a row, under a line (an operation's account, its bank's label, its note): <dl class="kv">,
-   each pair in a <div> with its <dt> and <dd>; a field in a value takes the row's width. */
   .facts > div { --row-py: var(--s-10); display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: var(--s-10); align-items: start; }
   .facts dt { color: var(--faint); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-text) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  /* words as the bank wrote them */
   .facts dd.is-mono { color: var(--dim); font: var(--type-small-weight) var(--type-small-size)/var(--lh-text) var(--mono); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .facts dd :is(select, textarea, input:not([type=checkbox]):not([type=radio])) { width: 100%; max-width: 100%; box-sizing: border-box; }
   .facts dd textarea { resize: vertical; line-height: var(--lh-text); }
@@ -218,12 +152,6 @@
   .facts > div { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
 }
 
-/* What a total is made of (a trip's money, kind by kind, 4.25.0): .parts, a line each, a <div> with its words and its
-   figure; .is-head a kind and its total, in ink and bold, a little apart from the one before (its .swatch in front);
-   .is-sub a line of it, set in and quieter; .is-good what came back; .is-ruled a hairline above it all. The figures in
-   mono, on the right.
-   <div class="parts is-ruled"><div class="is-head"><span><i class="swatch"></i>Transport</span><span>−312 €</span></div>
-     <div class="is-sub"><span>Train</span><span>−212 €</span></div>… */
   .parts { display: grid; gap: var(--s-2); font-size: var(--type-small-size); font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .parts.is-ruled { padding-top: var(--s-12); border-top: 1px solid var(--line); }
   .parts > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-12); }
@@ -235,10 +163,6 @@
   .parts > .is-head > span:last-child { font-weight: var(--type-strong-weight); color: var(--ink); }
   .parts > .is-good, .parts > .is-good > span:last-child { color: var(--good); }
 
-/* Lines of pairs (a rule: the merchant and where it goes, a note under it, 4.26.0): .pair, a hairline above it; .pair-k
-   what it is, bold, its <small> in mono; .pair-v where it goes, on the right (a.pair-v a link, in gold); .pair-n the note
-   under it, small and faint (.is-wide across the line); .pair.is-off a line kept but not used, struck through.
-   <div class="pair"><span class="pair-k">Super U <small>SUPER U</small></span><span class="pair-v">Courses</span><span class="pair-n">Dépense</span></div> */
   .pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2) var(--s-12); padding: var(--s-8) 0; border-top: 1px solid var(--line); }
   .pair-k { min-width: 0; font-weight: var(--type-strong-weight); overflow-wrap: anywhere; font-family: var(--type-strong-font); font-size: var(--type-strong-size); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   .pair-k small { margin-left: var(--s-6); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); color: var(--faint); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
@@ -250,12 +174,9 @@
   .pair.is-off :is(.pair-k, .pair-v) { color: var(--faint); text-decoration: line-through; }
   .pair.is-off .pair-n { color: var(--mid); }
 @media (max-width: 768px) {
-  /* on a phone, one under the other, where it goes on the left */
   .pair { grid-template-columns: minmax(0, 1fr); }
   .pair-v { text-align: left; }
 }
-/* blocks one under the other, split by a hairline (a bank and its accounts): <div class="groups"><div>…</div><div>… ;
-   and a block set apart under a hairline (what was taken away, under the list): <div class="apart"> (4.26.0) */
   .groups > * { border-top: 1px solid var(--line); padding: var(--s-4) 0; }
   .groups > :first-child { border-top: none; }
   .apart { padding-top: var(--s-10); border-top: 1px solid var(--line); }

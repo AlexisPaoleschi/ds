@@ -1,24 +1,3 @@
-/* Behaviours of forms and lists the apps wrote each for itself (the audit of 23 November 2026).
-   ds.rows(holder, {open, row}): rows that open something (a sheet), by a click anywhere but on a control of theirs, and by
-   Enter or Space on a row reached with Tab (tabindex="0"); row: the rows' selector (tr.is-link and li.is-link unless
-   given); open(row, event). Delegated: rows drawn again need nothing more.
-   ds.password(input, {toggle, generate, length}): a password field's « Afficher » / « Masquer » button (its words from its
-   data-str-show and data-str-hide, or ds's) and its « Générer » button, a strong one of length characters (16) made by the
-   browser's crypto, shown at once.
-   ds.autosave(field, {save, note, said, pause}): a field that saves itself when left, only if it changed; save(value, {keepalive})
-   gives back (a promise of) what the server kept, which goes back in the field (null: the field stays as it is; false:
-   nothing was sent, nothing is said), called at once when the field is left; the line under it (note, a .field-note)
-   says how it works, then the error in red (is-bad) if saving failed; a bubble says « Enregistré ». said: {idle, saved,
-   error}. 9.0.0 (Studio's notes, lost when the phone put the page away before the field was left): it saves too, without
-   a bubble, after a pause in the typing (pause ms, 2000; 0 never) and when the page is hidden or closed, then with
-   keepalive: true, for ds.api to send it past the page. Gives back {save(), reset(value), stop()}.
-   ds.stepper(holder, {value, min, max, of, label, less, more, onChange}) (8.18.0, the workshop tool: the places sold of
-   each offer): a count between min (0) and max chosen with − and +, the figure between them and « sur 6 » after it when
-   of is true; a button greys at its end; the arrow keys move it too, Home and End go to its ends. label names the group
-   for screen readers; less and more name the buttons (« Moins », « Plus »). onChange(n) after each move. Gives back
-   {get(), set(n)}; set does not call onChange. Its value and its max are whole: 2,5 places are 2 (8.23.0).
-   A field of figures (inputmode="numeric" or "decimal", type="tel") keeps only what it may hold: validate.js, in ds.js
-   and ds-site.js alike (8.23.0). */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._;
@@ -88,16 +67,15 @@
     var note = _.find(o.note), w = _.words(WORDS), said = o.said || {}, idle = said.idle || (note ? note.textContent : "");
     var last = field.value, pending = null, pendingValue, timer = 0, wait = o.pause == null ? 2000 : o.pause;
     function calm() { if (note) { note.textContent = idle; note.classList.remove("is-bad"); } }
-    // quiet: a pause or a page put away, without a bubble; away: with keepalive, the page may be gone before the answer
+    // with keepalive: the page may be gone before the answer
     function save(quiet, away) {
       clearTimeout(timer);
       quiet = quiet === true;
       if (field.value === last || !o.save) return Promise.resolve(null);
       var value = field.value;
-      // the same text already on its way (the field left while it is being saved): the same answer
       if (pending && pendingValue === value) return pending;
-      // save is called at once, not later: a page that shows another item in the same field right after (a viewer
-      // moving on) has not changed what it saves for yet
+      // at once, not later: a page that shows another item in the field right after (a viewer moving on) has not yet
+      // changed what it saves for
       var sent;
       try { sent = away ? o.save(value, { keepalive: true }) : o.save(value); } catch (e) { sent = Promise.reject(e); }
       if (sent === false) return Promise.resolve(null);
@@ -162,7 +140,7 @@
       if (to == null || to === Infinity) return;
       e.preventDefault();
       move(to);
-      // the focus stays on a button that can still move, not on one just greyed
+      // the focus stays on a button that can still move: a greyed one would lose it
       if (document.activeElement && document.activeElement.disabled) (less.disabled ? more : less).focus();
     });
     show();

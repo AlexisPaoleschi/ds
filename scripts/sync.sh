@@ -1,14 +1,6 @@
 #!/bin/sh
-# Copies one version of the design system into an app, in place of the one its pages link:
-#   scripts/sync.sh 9.0.0 ../bank tools                    (Bank, Studio, the workshop tool: into static/ds)
-#   scripts/sync.sh 9.0.0 ../selecta/src/main/resources    (Selecta: into static/ds, its pages in templates/)
-#   scripts/sync.sh 9.0.0 ../bio site                      (the site: into ds/)
-# The files are those the app's pages and templates link (ds-X.Y.Z.css, ds-photo-X.Y.Z.js, icons-X.Y.Z.svg…), read
-# before anything is deleted (9.0.0: the tools' list left out ds-photo.js, which Bank, Studio and the workshop tool link),
-# with what each kind always needs, the mail kit for Selecta and the site, and the rules the app's design system tests
-# read (ds-rules.json). Then the old
-# number becomes the new one in those files' names, and nowhere else.
-# DS_CDN=file:///path/to/ds/dist takes the files from a local dist/, to try a version before its tag exists.
+# docs/dans-une-appli.md. The files the app's pages link are read before anything is deleted: the tools' fixed list
+# deleted ds-photo.js, which Bank, Studio and the workshop tool link (9.0.0).
 set -e
 version="$1"; app="$2"; kind="$3"
 [ -n "$version" ] && [ -d "$app" ] || { echo "usage: sync.sh <version> <app dir> [tools|site]"; exit 1; }
@@ -19,7 +11,6 @@ case "$kind" in
   *) dest="$app/static/ds"; always="ds.css ds.js icons.svg ds-mail.json ds-rules.json" ;;
 esac
 pattern='(ds(-[a-z]+)?|icons)-[0-9]+\.[0-9]+\.[0-9]+\.(css|js|svg|json)'
-# the pages and templates, never the copy itself
 pages=$(find "$app" \( -path "$dest" -o -name .git -o -name node_modules -o -name target \) -prune -o -type f \
   \( -name '*.html' -o -name '*.php' -o -name '*.js' \) -print | xargs grep -lE "$pattern" 2>/dev/null || true)
 linked=$( [ -z "$pages" ] || grep -ohE "$pattern" $pages | sort -u)

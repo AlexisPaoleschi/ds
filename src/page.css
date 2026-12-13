@@ -1,36 +1,26 @@
-/* The page of an app (Bank, Studio): its reset, its header and the loading in it, the first loading over the page, the
-   page's width and margins, the room of the phone's tab bar, words for screen readers only. */
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  /* the text keeps its size when a phone turns sideways, and a picture never runs wider than its room (4.27.1: Selecta's
-     and Studio's, every app's) */
+  /* the text keeps its size when a phone turns sideways */
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   img, video, canvas { max-width: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--type-text-font); font-size: var(--type-text-size); font-weight: var(--type-text-weight); line-height: var(--text-lh); -webkit-font-smoothing: antialiased; letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   a { color: inherit; }
-  /* a word put forward takes the strong weight, never the browser's bold (5.0.0) */
+  /* the strong weight, never the browser's bold */
   b, strong { font-weight: var(--type-strong-weight); }
   .ico { width: var(--ico-m); height: var(--ico-m); flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   header.top { align-items: center; border-bottom: 1px solid var(--line-2); display: flex; gap: var(--s-12); justify-content: space-between; padding-bottom: var(--s-12); position: relative; }
   .brand { font: var(--brand-weight) var(--brand-size)/var(--lh-tight) var(--brand-font); letter-spacing: var(--brand-ls); text-transform: uppercase; color: var(--accent-text); }
-  /* the header's square buttons (reload the sources, the settings, the new version): .btn.is-icon, quieter than a button
-     of the page, on the panel's ground with a faint icon; under the pointer and pressed, its icon and its edge in gold like
-     every button; a lit new version (.newver.is-on, live.css) keeps its gold. One with nothing to do (disabled: Bank's
-     undo and redo) stays in its place, greyed further (--o-off), and does not light up */
   :where(header.top) .btn.is-icon { background: var(--panel); color: var(--faint); }
   :where(header.top) .btn.is-icon:disabled { opacity: var(--o-off); }
   header.top .busy { align-items: center; color: var(--accent-text); display: inline-flex; font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); gap: var(--s-6); margin-right: auto; visibility: hidden; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   /* a whole turn in four quarters: from « none » to rotate(360deg), the same matrix at both ends, Safari on an iPhone
-     turned the header's wheel by an eighth of a turn and back, every 0.8s (Bank, 28 November 2026: « la roue ne tourne
-     pas »); a quarter at a time leaves no doubt of the way round */
+     turned the wheel by an eighth and back (« la roue ne tourne pas », 28 November 2026) */
   @keyframes spin { from { transform: rotate(0deg); } 25% { transform: rotate(90deg); } 50% { transform: rotate(180deg); }
     75% { transform: rotate(270deg); } to { transform: rotate(360deg); } }
-/* the loading, as on Studio: a spinner and how far it got, then a green tick that fades away */
-  /* ds.busy puts the class loading on header.top while something loads; .busy-text says what, for screen readers only */
   header.top.is-loading .busy { visibility: visible; }
   header.top .busy .busy-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   header.top .busy .busy-share { font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); color: var(--accent-text); min-width: 3.2ch; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* its disc on the middle of the name's capitals (1.1px low before, 22 November 2026) */
+  /* on the middle of the name's capitals: it sat 1.1px low (22 November 2026) */
   header.top .busy .busy-ok { display: none; width: 16px; height: 16px; border-radius: 50%; background: var(--good-soft); place-items: center; translate: 0 -0.1em; }
   header.top .busy .busy-ok svg { fill: none; height: var(--ico-s); stroke-dasharray: 16; stroke-dashoffset: 16; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.4; stroke: var(--good); width: var(--ico-s); }
   header.top.is-loaded .busy { visibility: visible; animation: okfade 1.9s ease forwards; }
@@ -40,32 +30,29 @@
   @keyframes okpop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   @keyframes okdraw { to { stroke-dashoffset: 0; } }
   @keyframes okfade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
-  /* a loading that failed (ds.busy.fail): its word in red where the share was, for four seconds (7.5.0) */
   header.top.is-failed .busy { visibility: visible; animation: failfade 4s ease forwards; }
   header.top.is-failed .busy .spin, header.top.is-failed .busy .busy-ok { display: none; }
   header.top.is-failed .busy .busy-share { color: var(--bad); }
   @keyframes failfade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
   
   header.top .busy .spin { --spin-size: 14px; display: block; }
-/* the first loading, in the middle of the page: what is being read, then it fades as the page is drawn */
   .boot { display: grid; place-items: center; text-align: center; min-height: 52vh; padding: var(--s-24); transition: opacity var(--t-mid) ease; }
   .boot.is-gone { opacity: 0; }
   .boot .boot-title { margin: 0; font-size: var(--type-title-3-size); font-weight: var(--type-title-3-weight); color: var(--ink); font-family: var(--type-title-3-font); letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
   .boot .boot-text { margin: var(--s-8) 0 0; font-size: var(--type-small-size); color: var(--dim); min-height: 1.3em; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .boot .boot-retry { margin-top: var(--s-16); }
-/* over the page below the header, so that nothing moves when it goes: the page is drawn under it, then it fades */
+/* over the page, so that nothing moves when it goes */
   .boot { position: fixed; inset: calc(var(--boot-top) + var(--safe-top)) 0 0 0; z-index: var(--z-over); background: var(--bg); min-height: 0; }
-/* the loading's spinner and share in the middle too, above what is being read: the eye goes there first */
+/* above what is being read: the eye goes there first */
   .boot .boot-progress { display: inline-flex; align-items: center; gap: var(--s-8); margin-bottom: var(--s-14); font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--mono); color: var(--accent-text); font-variant-numeric: tabular-nums; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .boot .boot-progress .spin { --spin-size: 18px; display: block; }
   .boot .boot-progress span { min-width: 3.2ch; text-align: left; }
   .boot .boot-progress span:empty { display: none; }
   .boot.is-failed .boot-progress { display: none; }
-/* on an iPhone app, a page shorter than the screen puts the bottom bar higher, by the status bar's height:
-     the page always fills the screen, so that the bar stays in the same place while loading and after */
+/* on an iPhone app a page shorter than the screen moved the bottom bar up by the status bar's height: the page always
+   fills the screen */
   html { min-height: calc(100% + var(--safe-top)); }
 @media (max-width: 768px) {
-    /* the room the bar of tabs takes at the foot of a phone page, only on a page that has one (not the site's, nor Selecta's) */
     body:not(.settings):has(.tabs.is-bar) { padding-bottom: calc(var(--tabbar-bottom) + var(--tabbar-h) + var(--s-24)); }
 }
 @media (max-width: 480px) {
@@ -74,27 +61,18 @@
 }
 @media (prefers-reduced-motion: reduce) {
    header.top.is-loaded .busy, header.top.is-loaded .busy .busy-ok, header.top.is-failed .busy { animation: none; }
-   /* the tick is drawn at once and stays, as Studio did (the wheels stand still through tokens.css) */
    header.top.is-loaded .busy .busy-ok svg { stroke-dashoffset: 0; animation: none; }
 }
-  /* the page: one width for every app, the margins clear of the phone's edges */
   .wrap { display: grid; gap: var(--s-14); margin: 0 auto; max-width: var(--page-max); padding-block: var(--s-24) var(--s-60); padding-left: max(var(--s-16), var(--safe-left)); padding-right: max(var(--s-16), var(--safe-right)); }
-/* an app's page keeps clear of the phone's notch and of its home bar: its root takes their room, and a jump to an anchor
-   stops under the notch; the public sites (Vitrine) draw their own top bar and footer around them */
+/* a jump to an anchor stops under the notch; the public sites draw their own bars around it */
   :root:not([data-theme="vitrine"]) { padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); scroll-padding-top: var(--safe-top); }
-/* the tools keep the scroll bar's room, so that the page never shifts sideways when a list grows longer than the screen;
-   the public sites (Vitrine) do not have this bar's room to keep */
+/* the scroll bar's room kept, so that the page never shifts sideways when a list grows past the screen */
   :root:not([data-theme="vitrine"]) { scrollbar-gutter: stable; }
-/* words for screen readers only, kept out of sight */
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* a line that goes on two on a phone, where its writer chose: what follows starts a line of its own, and the separator
-   before it (.sep, a « · ») goes; wider, all of it stays on one line */
 @media (max-width: 768px) {
   .phone-break { display: block; }
   .phone-break > .sep { display: none; }
 }
-/* a piece for a phone only (.phone-only), or for every screen but a phone (.phone-hidden) (8.28.0): the same tools
-   drawn twice, each where it fits (the workshop tool's analysis: its buttons with their words on the tabs' line on a
-   computer, their icons in the cover's corner on a phone); the other is out of sight and out of reach, as [hidden] */
+/* the same tools drawn twice, each where it fits; the other out of reach, as [hidden] */
 @media (min-width: 769px) { .phone-only { display: none !important; } }
 @media (max-width: 768px) { .phone-hidden { display: none !important; } }

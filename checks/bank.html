@@ -61,7 +61,6 @@
     window.sheet = ds.sheet("#sheet", { onClose: () => log.push("closed") });
     document.getElementById("open").onclick = e => sheet.open();
     document.querySelector("#ops tbody").addEventListener("click", e => { if (!e.target.closest("input")) sheet.open(document.getElementById("open")); });
-    // a page that draws its table anew at each sort, as Studio's people: its choice kept under a key
     window.people = [["Élisa", 12, "2026-11-01"], ["Zoé", 3, "2026-10-02"], ["Anna", null, "2026-09-03"], ["Marc", 40, ""]];
     window.drawPeople = () => {
       const holder = document.getElementById("people");

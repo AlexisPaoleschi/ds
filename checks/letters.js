@@ -1,9 +1,5 @@
-// No letter cut by its box (8.30.0): a line cut short with « … » clips at its box, and a line height of 1, or even 1.3,
-// shaved the accent of an É or the foot of a g (the g of « Voyages » under its icon in the tab bar).
-// Every shortened line of the showcase's pages, in both themes, on a phone and on a computer, and the five views of
-// Bank's tab bar, are given « Égypte » (the highest accent, the lowest feet) and drawn twice, as they are and unclipped:
-// the two drawings, half a line above and below the box, are the same.
-// usage: node checks/letters.js (Playwright installed); it serves the repository itself on a free port
+// a line height of 1, or even 1.3, shaved the accent of an É or the foot of a g (the g of « Voyages » in the tab bar,
+// 8.30.0)
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
@@ -11,7 +7,6 @@ const server = serve();
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 const PAGES = ['index.html', 'gallery-client.html', 'gallery-dashboard.html'];
 
-// runs in the page: every shortened line shown gets the word and a number
 function mark(word) {
   let n = 0;
   for (const el of document.querySelectorAll('body *')) {
@@ -23,8 +18,8 @@ function mark(word) {
   return n;
 }
 
-// two drawings differ where a pixel changes by more than a faint shade: changing how a box clips can redraw its letters a
-// shade apart (2 out of 255 on the viewer's name), a cut letter changes them whole
+// changing how a box clips can redraw its letters a shade apart (2 out of 255 on the viewer's name); a cut letter
+// changes them whole
 async function differs(page, a, b) {
   return page.evaluate(async ([a, b]) => {
     const px = async s => { const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + s)).blob());
@@ -36,7 +31,6 @@ async function differs(page, a, b) {
   }, [a.toString('base64'), b.toString('base64')]);
 }
 
-// the line drawn as it is, then clipped further out; cut when the two differ
 async function cut(page, loc) {
   await loc.scrollIntoViewIfNeeded().catch(() => {});
   const box = await loc.boundingBox(), vp = page.viewportSize();
@@ -44,14 +38,12 @@ async function cut(page, loc) {
   const info = await loc.evaluate(el => { const c = getComputedStyle(el);
     for (const [k, v] of [['background', 'none'], ['border-color', 'transparent'], ['box-shadow', 'none'], ['outline', 'none']]) el.style.setProperty(k, v, 'important');
     return { half: parseFloat(c.fontSize) / 2, what: `${el.tagName.toLowerCase()}${[...el.classList].map(k => '.' + k).join('')} dans ${el.parentElement.tagName.toLowerCase()}${[...el.parentElement.classList].map(k => '.' + k).join('')} ${c.fontSize}/${c.lineHeight}` }; });
-  // above and below the line, 1px in from its sides: the corner of an A or a V a quarter of a pixel past a box that hugs
-  // its word is not what is looked for here
+  // the corner of an A or a V a quarter of a pixel past a box that hugs its word is not what is looked for here
   const top = Math.max(0, box.y - info.half), left = Math.max(0, box.x + 1);
   const clip = { x: left, y: top, width: Math.min(box.x + box.width - 1, vp.width) - left, height: Math.min(vp.height, box.y + box.height + info.half) - top };
   const a = await page.screenshot({ clip, animations: 'disabled' });
-  // a place that changes on its own (a live part beside it) can't be compared: left out, and said
+  // a place that changes on its own (a live part beside it) can't be compared
   if (await differs(page, a, await page.screenshot({ clip, animations: 'disabled' }))) { await loc.evaluate(el => { for (const k of ['background', 'border-color', 'box-shadow', 'outline']) el.style.removeProperty(k); }); return { moving: true, what: info.what }; }
-  // the same box, still shortened, nothing moved: it only clips half a line further out
   await loc.evaluate(el => { el.style.setProperty('overflow', 'clip', 'important'); el.style.setProperty('overflow-clip-margin', '.5em', 'important'); });
   const b = await page.screenshot({ clip, animations: 'disabled' });
   await loc.evaluate(el => { for (const k of ['overflow', 'overflow-clip-margin', 'background', 'border-color', 'box-shadow', 'outline']) el.style.removeProperty(k); });
@@ -69,15 +61,12 @@ async function cut(page, loc) {
       await page.goto(base + p, { waitUntil: 'load' });
       await still(page);
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }' });
-      // a row's second lines cut short as an app does (Bank's bills and trip lists, Studio's days of stories) (8.30.1), with
-      // .one-line since 9.0.0
       await page.evaluate(() => document.querySelectorAll('ul.rows .row-title small, ul.rows .row-label').forEach(e => e.classList.add('one-line')));
-      // the check itself sees a cut: a line of height 1 clipped at its box
+      // the check itself must see a cut: a line of height 1 clipped at its box
       if (p === PAGES[0] && w === 375) {
         await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', '<p id="letters-self" style="display: block; width: 200px; margin: 40px; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Égypte</p>'));
         const self = await cut(page, page.locator('#letters-self'));
         assert(self && self.cut, 'la vérification voit une ligne de hauteur 1 qui coupe ses lettres');
-        // .one-line keeps them, even on a line of height 1 (9.0.0)
         await page.evaluate(() => document.getElementById('letters-self').insertAdjacentHTML('afterend', '<span id="letters-one" class="one-line" style="width: 200px; margin: 40px; line-height: 1">Égypte Égypte Égypte Égypte</span>'));
         const one = await cut(page, page.locator('#letters-one'));
         const shape = await page.evaluate(() => { const e = document.getElementById('letters-one'), c = getComputedStyle(e); return [c.textOverflow, c.whiteSpace, e.getClientRects().length]; });
@@ -93,7 +82,6 @@ async function cut(page, loc) {
       if (moving.length) console.log('      laissées de côté, à côté d’une partie qui bouge seule :', JSON.stringify([...new Set(moving)]));
       assert(n > 0 && moving.length < n / 10 && !bad.length, `${p} à ${w}px : ${n} lignes raccourcies, aucune ne coupe l’accent d’un É ni le pied d’un g` + (bad.length ? ' ' + JSON.stringify([...new Set(bad)]) : ''));
     }
-    // Bank's tab bar on a phone: five views, each name shortened when it must be
     if (w === 375) {
       await page.goto(base + 'checks/behaviours.html', { waitUntil: 'load' });
       await still(page);

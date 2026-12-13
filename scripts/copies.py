@@ -6,8 +6,7 @@ import datetime
 import itertools
 
 DIR = "demos/photos/"
-# by kind, as many as a page needs, each a file of demos/photos at the size the place shows it (twice, for a sharp
-# screen): a cover across the screen 1920 wide, a card's cover 16:9, a venue 4:3, a portrait 3:4, an avatar square
+# twice the size the place shows it, for a sharp screen
 KINDS = {
     "cover": ["wide-142", "wide-193", "wide-215", "wide-323", "wide-65", "wide-129", "wide-381", "wide-184"],
     "card": ["card-162", "card-142", "card-323"],

@@ -1,22 +1,12 @@
-// The photo pieces in a real browser: the viewer (open, close, keys, buttons, finger, count, neighbours loaded ahead,
-// spinner, focus, the page held still), a grid of links that opens it (ds.viewer.bind, and data-viewer with no code under
-// script-src 'self'), the masonry grid and its zoom remembered, the hero and the back link in both themes; and their
-// stylesheets, which name a token for every value.
-// usage: node checks/photo.js (Playwright installed); it serves the repository itself on a free port, and photos made up
-// on the fly at /photo/<n>.svg?w=&h=&ms= (ms: how long the server takes to send one)
-// Also ds.images.renew (in ds.js): lapsed signed addresses, a srcset's with them, asked again of a made-up server.
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const photo = (n, w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
   `<rect width="100%" height="100%" fill="hsl(${n * 47 % 360} 45% 42%)"/><text x="50%" y="50%" font-size="${Math.round(Math.min(w, h) / 4)}" fill="#fff" ` +
   `text-anchor="middle" dominant-baseline="middle" font-family="sans-serif">${n}</text></svg>`;
-// a page with no script of its own, served as the site serves its pages: only scripts from the site itself
 const cspPage = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="/dist/ds.css"><script src="/dist/ds.js" defer></script><script src="/dist/ds-photo.js" defer></script></head><body>
 <div class="photogrid" data-viewer data-viewer-label="Galerie du site"><a href="/photo/51.svg?w=900&amp;h=600"><img src="/photo/51.svg?w=300&amp;h=200" width="300" height="200" alt="Cinquante et un"></a>
 <a href="/photo/52.svg?w=600&amp;h=900"><img src="/photo/52.svg?w=200&amp;h=300" width="200" height="300" alt="Cinquante-deux"></a></div></body></html>`;
-// covers whose signed addresses have lapsed, as Selecta's: one with a srcset the server signs again, one with a srcset it
-// does not, one whose file is gone
 const renewPage = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><script src="/dist/ds.js"></script><script>ds.images.renew()</script></head><body data-image-urls="/api/image-urls">
 <img data-signed-image="a" src="/lapsed/a.svg" srcset="/lapsed/a-300.svg 300w, /lapsed/a-600.svg 600w" sizes="300px" width="300" height="200" alt="a">
 <img data-signed-image="b" src="/lapsed/b.svg" srcset="/lapsed/b-300.svg 300w" sizes="300px" width="300" height="200" alt="b">
@@ -30,8 +20,6 @@ const server = serve((req, res) => {
     const w = +url.searchParams.get('w') || 300, h = +url.searchParams.get('h') || 200;
     return setTimeout(() => { res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'max-age=600' }); res.end(photo(+m[1], w, h)); }, +url.searchParams.get('ms') || 0);
   }
-  // a server that takes a file in pieces (Studio's import): the piece it awaits, or 409 {next}; it drops the connection
-  // under the first piece 1 of « drop » and answers « lost » as if it had restarted ({next: 0}) once
   const pm = url.pathname.match(/^\/api\/parts\/(\w+)$/);
   if (pm && req.method === 'POST') {
     const id = pm[1], k = +url.searchParams.get('part'), chunks = [];
@@ -51,7 +39,6 @@ const server = serve((req, res) => {
     });
     return;
   }
-  // signed addresses that lapsed, and the server's fresh ones (ds.images.renew): a with its srcset, b without one, c gone
   if (url.pathname.startsWith('/lapsed/')) { res.writeHead(403); return res.end(); }
   if (url.pathname === '/api/image-urls') {
     const v = ++imageAsks;
@@ -65,7 +52,6 @@ const server = serve((req, res) => {
 });
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 
-// the stylesheets: a token for every colour, size, space, radius, layer, duration and shadow; only the three widths
 function stylesheets() {
   const files = ['viewer', 'photogrid', 'hero', 'backlink'].map(n => 'src/' + n + '.css');
   const props = /^(color|background(-color)?|font(-size)?|line-height|letter-spacing|margin(-\w+)*|padding(-\w+)*|gap|row-gap|column-gap|border-radius|z-index|box-shadow|transition|animation(-duration)?|text-shadow|outline-offset)$/;
@@ -100,7 +86,6 @@ function stylesheets() {
   // the 409 of a piece the server did not await and a lapsed address are the browser's lines, not the page's errors
   const watch = p => { p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/\/api\/parts\/|\/lapsed\//.test((m.location() || {}).url || '')) errors.push(m.text()); }); };
 
-  // ---------- on a computer ----------
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const p = await ctx.newPage();
   watch(p);
@@ -115,7 +100,6 @@ function stylesheets() {
       caption: cap && !cap.hidden && cap.closest('.viewer-bar').hidden === false ? cap.textContent : '', held: getComputedStyle(document.documentElement).overflow,
       viewers: document.querySelectorAll('.viewer').length }; });
 
-  // opened from code, on the third photo
   await p.click('#open');
   const v0 = await vw();
   await still(p);
@@ -136,7 +120,6 @@ function stylesheets() {
   await p.mouse.wheel(0, 800);
   await still(p);
   assert(v1.held === 'hidden' && await p.evaluate(y0 => scrollY === y0, y0), 'la page derrière ne défile pas');
-  // the keys and the buttons, round and round
   const counts = [];
   const step = async how => { await how(); counts.push((await vw()).count); };
   await step(() => p.keyboard.press('ArrowRight'));
@@ -154,7 +137,6 @@ function stylesheets() {
   const capKeep = await p.evaluate(async () => { const st = document.querySelector('.viewer-stage'), h0 = st.offsetHeight; v.go(3); await new Promise(r => setTimeout(r, 50));
     const c = document.querySelector('.viewer-name'); return { text: c.textContent, bar: !c.closest('.viewer-bar').hidden, same: st.offsetHeight === h0 }; });
   assert(capKeep.text === '' && capKeep.bar && capKeep.same, 'une photo sans légende garde la ligne vide : les photos ne changent pas de taille de l’une à l’autre ' + JSON.stringify(capKeep));
-  // Tab stays in the viewer
   const inside = [];
   for (let i = 0; i < 5; i++) { await p.keyboard.press('Tab'); inside.push(await p.evaluate(() => document.querySelector('.viewer').contains(document.activeElement))); }
   await p.keyboard.press('Shift+Tab');
@@ -171,7 +153,6 @@ function stylesheets() {
   const photoBox = await p.locator('.viewer-stage img:not(.viewer-peek)').boundingBox();
   await p.mouse.click(photoBox.x + photoBox.width / 2, photoBox.y + photoBox.height / 2);
   const onPhoto = await p.evaluate(() => !document.querySelector('.viewer').hidden);
-  // 8.23.0: a press on the photo let go on the veil is no click on the veil: the viewer stays
   await p.mouse.move(photoBox.x + photoBox.width / 2, photoBox.y + photoBox.height / 2);
   await p.mouse.down();
   await p.mouse.move(640, 18, { steps: 4 });
@@ -194,7 +175,6 @@ function stylesheets() {
   assert(failed.spin && failed.said === 'Cette photo n’a pas pu s’ouvrir.' && failed.open && failed.next === '/photo/41.svg?w=800&h=600',
     'une photo qui ne vient pas : la roue s’arrête, la bulle le dit, la visionneuse reste et passe à la suivante ' + JSON.stringify(failed));
 
-  // a grid of links: ds.viewer.bind
   await p.evaluate(() => scrollTo(0, 0));
   await p.click('#grid > a:nth-child(3)');
   const g1 = await vw();
@@ -214,7 +194,6 @@ function stylesheets() {
   assert(back1 && back2, 'fermée, le curseur revient au lien qui l’a ouverte, ou à celui de la photo où l’on s’est arrêté');
   await p.click('#grid > a:nth-child(2)', { modifiers: ['Control'] }).catch(() => {});
   assert(await p.evaluate(() => document.querySelector('.viewer').hidden), 'Ctrl-clic laisse le navigateur ouvrir la photo à part');
-  // with no code: data-viewer
   await p.click('#auto a.ph');
   const a1 = await vw();
   await p.keyboard.press('ArrowRight');
@@ -224,13 +203,11 @@ function stylesheets() {
   assert(a1.open && a1.count === '1 / 2' && a1.label === 'Sans code' && a2.count === '2 / 2' && await p.evaluate(() => document.querySelector('.viewer').hidden && location.hash === '#elsewhere'),
     'data-viewer="a.ph" : la même chose sans une ligne de code, et un autre lien reste un lien ' + JSON.stringify([a1.count, a2.count]));
 
-  // the masonry grid
   await p.evaluate(() => { location.hash = ''; scrollTo(0, 0); });
   const masonry = () => p.evaluate(() => {
     const grid = document.getElementById('grid'), gap = parseFloat(getComputedStyle(grid).columnGap), tiles = [...grid.children].filter(t => !t.hidden);
     const boxes = tiles.map(t => ({ l: t.offsetLeft, t: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight }));
     const lefts = [...new Set(boxes.map(x => x.l))].sort((a, b) => a - b), bottoms = lefts.map(l => Math.max(...boxes.filter(x => x.l === l).map(x => x.t + x.h)));
-    // within a column, each photo starts right under the one above
     const stacked = lefts.every(l => { const col = boxes.filter(x => x.l === l).sort((a, b) => a.t - b.t); return col.every((x, i) => i === 0 ? x.t === 0 : x.t === col[i - 1].t + col[i - 1].h + gap); });
     return { masonry: grid.classList.contains('is-masonry'), cols: lefts.length, said: pg.columns, size: pg.size, tile: grid.style.getPropertyValue('--tile'), width: grid.clientWidth, gap,
       stacked, even: Math.max(...bottoms) - Math.min(...bottoms) <= Math.max(...boxes.map(x => x.h)) + gap, height: grid.offsetHeight === Math.max(...bottoms),
@@ -277,7 +254,6 @@ function stylesheets() {
   await p.evaluate(() => pg.set({ masonry: true }));
   assert(!rows.cls && rows.display === 'grid' && rows.left === '' && rows.h === 140 && (await masonry()).masonry, 'masonry: false range les photos en rangs égaux, coupées à la taille ; et retour ' + JSON.stringify(rows));
 
-  // the hero and the back link, in both themes
   const looks = () => p.evaluate(() => {
     const probe = name => { const i = document.createElement('i'); i.style.color = 'var(' + name + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
     const hero = document.getElementById('hero'), cover = document.getElementById('cover'), t = hero.querySelector('.hero-t'), img = hero.querySelector('.hero-img'), back = document.getElementById('back'), over = document.getElementById('back-photo');
@@ -325,8 +301,6 @@ function stylesheets() {
   const calm = await looks();
   await p.emulateMedia({ reducedMotion: null });
   assert(calm.drift === 'none' && calm.fixed === 'scroll' && calm.covers, 'qui demande moins de mouvement : la photo du héros reste en place');
-  // a file in pieces: each one sent as it is, the first with its name; a lost connection sent again; a server that
-  // forgot the file starts it again; the file whole on the server, the row's bar at the end
   const parts = await p.evaluate(() => new Promise(ok => {
     const list = document.createElement('ul'), out = {}, size = 10 * 1024 + 7;
     const tone = name => { const t = document.createElement('span'); t.style.color = 'var(' + name + ')'; document.body.append(t); const c = getComputedStyle(t).color; t.remove(); return c; };
@@ -343,7 +317,6 @@ function stylesheets() {
   assert(parts['drop.zip'] && parts['drop.zip'].result && parts['drop.zip'].result.bytes === 10247 && parts['drop.zip'].result.next === 3 && parts['drop.zip'].bar === '100' && parts['drop.zip'].tick
     && parts['lost.zip'] && parts['lost.zip'].result && parts['lost.zip'].result.bytes === 10247 && drop.next === 3 && lost.next === 3,
     'ds.upload en morceaux (part) : chaque morceau tel quel, le premier avec son nom ; un morceau sans réponse renvoyé, un serveur qui a oublié le fichier le reprend du début ; la coche d’un fichier envoyé en vert ' + JSON.stringify({ parts, drop, lost }));
-  // the first loading (ds.boot) stays until the photo the first screen shows is in, then goes (7.3.0)
   const booting = await p.evaluate(() => new Promise(ok => {
     const b = document.createElement('div'); b.className = 'boot'; document.body.appendChild(b);
     const im = document.createElement('img'); im.src = '/photo/91.svg?w=300&h=200&ms=900'; im.style.cssText = 'position: fixed; top: 0; left: 0; width: 100px; height: 60px';
@@ -357,8 +330,6 @@ function stylesheets() {
     'le premier chargement (ds.boot.done) attend la photo du premier écran, puis s’en va ' + JSON.stringify(booting));
   await ctx.close();
 
-  // a day of stories (ds.viewer.strip), on the showcase: a tile per story at a story's shape, its figure under it, its
-  // verdict's colour at its foot, the best one in gold; a click opens them in the viewer at that one, the empty one left out
   const show = await ctx2();
   async function ctx2() { const c = await b.newContext({ viewport: { width: 1280, height: 900 } }); const pg = await c.newPage(); watch(pg);
     await pg.goto(base + '/index.html?theme=both'); await pg.waitForFunction(() => document.querySelector('.thumb-strip')); return pg; }
@@ -367,14 +338,11 @@ function stylesheets() {
     return { n: li.length, ratio: Math.round(r(ph).height / r(ph).width * 100) / 100, fig: li[1].querySelector('.thumb-strip-fig').textContent,
       best: li[1].classList.contains('is-best') && getComputedStyle(ph).borderColor === getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || getComputedStyle(ph).boxShadow !== 'none',
       tones: li.map(tone), empty: li[3].querySelector('.thumb-strip-photo').tagName, video: li[2].querySelector('.thumb-strip-photo').classList.contains('is-video') }; });
-  // in a line of a list (ul.rows, a day of stories), its tiles stay side by side, on the same top, without a line's rule
   const inRow = await show.evaluate(() => { const ul = document.createElement('ul'); ul.className = 'rows'; const li = document.createElement('li');
     li.appendChild(ds.viewer.strip([{ thumb: 'x.svg', figure: '1' }, { thumb: 'y.svg', figure: '2' }, { figure: '3' }])); ul.appendChild(li); document.body.appendChild(ul);
     const t = [...ul.querySelectorAll('.thumb-strip > li')]; const out = { tops: t.map(x => Math.round(x.getBoundingClientRect().top)), rules: t.map(x => getComputedStyle(x).borderTopWidth) };
     ul.remove(); return out; });
   assert(new Set(inRow.tops).size === 1 && inRow.rules.every(w => w === '0px'), 'ds.viewer.strip dans une ligne de liste : ses vignettes côte à côte, au même haut, sans trait ' + JSON.stringify(inRow));
-  // a photo's links (9.0.0): its post out, a page of the app in, on the name's line; changed with the photo, none on a photo
-  // without; from a link, the arrows still turn the photo; a page of the app closes the viewer, then the page goes there
   const lk = () => show.evaluate(() => { const v = document.querySelector('.viewer.is-open'), l = v && v.querySelector('.viewer-links'), n = v && v.querySelector('.viewer-name'), mid = e => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; };
     return v ? { hidden: l.hidden, count: v.querySelector('.viewer-count').textContent, line: Math.abs(mid(l) - mid(n)) < 8,
       a: [...l.children].map(a => [a.className, a.textContent, a.getAttribute('href'), a.target, a.rel, !!a.querySelector('svg.ico')]) } : null; });
@@ -398,7 +366,6 @@ function stylesheets() {
   await show.waitForFunction(() => !document.querySelector('.viewer.is-open'), null, { timeout: 3000 }).catch(() => {}); await still(show);
   const L5 = await show.evaluate(() => ({ open: !!document.querySelector('.viewer.is-open'), hash: location.hash, out: !document.activeElement.closest('.viewer'),
     held: getComputedStyle(document.documentElement).overflow, top: Math.round(document.getElementById('photokit-demo-atelier').getBoundingClientRect().top) }));
-  // a hash an app's router reads (Studio's #analyse/…), with no element of that name: the focus back on what opened it
   const L5b = await show.evaluate(async () => { const b = document.querySelector('#theme-atelier [data-photo="open"]');
     ds.viewer(null, [{ src: '/photo/8.svg?w=600&h=400', links: [{ href: '#analyse/post-1', text: 'Ses chiffres' }] }], { from: b });
     document.querySelector('.viewer.is-open .viewer-links .go-link').click(); await new Promise(ok => setTimeout(ok, 50));
@@ -417,8 +384,7 @@ function stylesheets() {
     const a = [...document.querySelectorAll('.viewer.is-open .viewer-links a')].map(x => x.getAttribute('href')); ds.viewer.close(); return a; });
   assert(L6.a[0][2] === 'https://example.com/p/aube' && L7.a[0][2] === 'https://example.com/p/post-1' && JSON.stringify(L8) === JSON.stringify(['https://a.example/1', '/b']),
     'ds.viewer : les liens d’une grille (data-links) et d’un post (ds.viewer.thumb) ; deux au plus, le post seulement en https, aucun javascript: ' + JSON.stringify([L6.a, L7.a, L8]));
-  // a photo the page has shown is put in again at once when the page is drawn again (7.5.1, Studio: « Pk ça clignote »): no
-  // lazy loading for it, decoded with the page, while a photo never shown still waits to near the screen
+  // « Pk ça clignote » (Studio, 7.5.1)
   const again = await show.evaluate(async () => {
     const src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="gray"/></svg>');
     const shown = ds.viewer.thumb([{ thumb: src }]); shown.style.position = 'fixed'; shown.style.top = '0'; document.body.appendChild(shown);
@@ -429,8 +395,6 @@ function stylesheets() {
     return { first: [first.loading, first.decoding], strip: [strip.loading, strip.decoding], fresh: [fresh.loading, fresh.decoding] }; });
   assert(again.first[0] !== 'lazy' && again.first[1] === 'sync' && again.strip[1] === 'sync' && again.fresh[0] === 'lazy',
     'ds.viewer.thumb et ds.viewer.strip : une photo déjà montrée revient sans s’effacer quand la page est redessinée ' + JSON.stringify(again));
-  // a judged row (ul.rows.is-scored, 7.6.0): on a computer its name, its figures and its verdict on one line; on a phone,
-  // every row alike, the name beside the photos and the verdict, two lines at most, its figures under it
   const scored = async () => show.evaluate(() => [...document.querySelectorAll('ul.rows.is-scored > li')].map(li => {
     const r = s => li.querySelector(s).getBoundingClientRect(), name = li.querySelector('.row-title > span');
     return { nameTop: Math.round(r('.row-title').top), figsTop: Math.round(r('.row-figs').top), nameBottom: Math.round(r('.row-title').bottom),
@@ -441,7 +405,6 @@ function stylesheets() {
   await still(show);
   const narrow = await scored();
   await show.setViewportSize({ width: 1280, height: 900 });
-  // (three rows in each theme's column)
   assert(wide.length === 6 && wide.every(x => x.figsTop < x.nameBottom && x.lines === 1)
     && narrow.every(x => x.figsTop >= x.nameBottom && x.figsLeft === x.nameLeft && Math.abs(x.verdictTop - x.nameTop) <= 1 && x.lines <= 2) && narrow[0].lines === 2 && narrow[0].cut,
     'ul.rows.is-scored : sur un ordinateur une ligne ; sur un téléphone le nom à côté des photos (deux lignes au plus), les chiffres dessous, le verdict à droite, pour chaque ligne ' + JSON.stringify({ wide, narrow }));
@@ -450,7 +413,6 @@ function stylesheets() {
   const stOpen = await show.evaluate(() => { const v = document.querySelector('.viewer.is-open'); return v && v.querySelector('.viewer-count').textContent; });
   assert(st.n === 4 && Math.abs(st.ratio - 1.78) < 0.03 && st.fig.replace(/\s/g, '') === '1433' && st.best && new Set(st.tones).size === 3 && st.tones[0] === st.tones[3] && st.empty === 'SPAN' && st.video && stOpen === '3 / 3',
     'ds.viewer.strip : une vignette par story au format d’une story, ses vues dessous, la couleur de son verdict, la meilleure en or ; un clic l’ouvre, la vide laissée de côté ' + JSON.stringify([st, stOpen]));
-  // the showcase's cover whose addresses lapse: its srcset back from demos/image-urls.json
   await show.keyboard.press('Escape'); await still(show);
   await show.click('#theme-atelier [data-photo="lapse"]');
   await show.waitForFunction(() => /renouvelées/.test(document.querySelector('#theme-atelier [data-photo="renewed"]').textContent), null, { timeout: 5000 }).catch(() => {});
@@ -461,7 +423,6 @@ function stylesheets() {
     'la vitrine : la couverture dont les adresses expirent revient avec son srcset renouvelé ' + JSON.stringify(cover));
   await show.context().close();
 
-  // ---------- on a phone ----------
   const phone = await b.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
   const q = await phone.newPage();
   watch(q);
@@ -478,13 +439,10 @@ function stylesheets() {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
     for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * i / 8, y: y0 + (y1 - y0) * i / 8 }] }); await q.waitForTimeout(16); }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    // the photo goes on out and its neighbour in (--t-mid) before the viewer turns
     await still(q);
   };
   const cnt = () => q.evaluate(() => document.querySelector('.viewer-count').textContent);
   const s0 = await cnt();
-  // under the finger, the next photo comes in from the right at the photo's own size; let go, the photo goes on out to the
-  // left (it does not come back first), then the next one is the photo, its neighbour put away
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 300, y: 400 }] });
   for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 300 - 120 * i / 8, y: 402 }] }); await q.waitForTimeout(16); }
   const held = await q.evaluate(() => { const im = document.querySelector('.viewer-stage img:not(.viewer-peek)'), pk = document.querySelector('.viewer-peek');
@@ -513,7 +471,6 @@ function stylesheets() {
   const s3 = await q.evaluate(() => ({ hidden: document.querySelector('.viewer').hidden, held: getComputedStyle(document.documentElement).overflow, log: log.filter(x => x.startsWith('v')).join(',') }));
   assert(s0 === '3 / 5' && s1 === '4 / 5' && s2 === '2 / 5' && small && btns, 'au doigt : vers la gauche la suivante, vers la droite la précédente ; un petit geste ne fait rien ' + [s0, s1, s2].join(' → '));
   assert(s3.hidden && s3.held !== 'hidden' && /vclose:1$/.test(s3.log), 'tirée vers le bas, la visionneuse se ferme ' + JSON.stringify(s3));
-  // a photo's links on a phone: under its name, inside the screen; a finger swiped on the photo still turns it
   await q.evaluate(() => ds.viewer(null, [{ src: '/photo/8.svg?w=1200&h=800', caption: 'Une photo', links: [{ href: 'https://example.com/p/1', out: true }, { href: '#ici', text: 'Ses chiffres' }] }, { src: '/photo/9.svg?w=1200&h=800' }]));
   await still(q);
   const pl = await q.evaluate(() => { const l = document.querySelector('.viewer-links').getBoundingClientRect(), n = document.querySelector('.viewer-name').getBoundingClientRect(), a = [...document.querySelectorAll('.viewer-links a')].map(x => x.getBoundingClientRect());
@@ -522,8 +479,6 @@ function stylesheets() {
   const pl2 = await cnt();
   await q.evaluate(() => ds.viewer.close());
   assert(pl.under && pl.inside && pl.side && pl2 === '2 / 2', 'sur téléphone, les liens d’une photo passent sous sa légende, côte à côte, dans l’écran ; le doigt tourne encore la photo ' + JSON.stringify([pl, pl2]));
-  // a photo as tall as the room: it starts under the cross, its count in the bar under it, neither over it
-  // and a long title: cut on its line, the count still whole on the screen
   await q.evaluate(() => ds.viewer(null, Array.apply(null, Array(60)).map((_, k) => ({ src: '/photo/7.svg?w=1000&h=2400', caption: 'FULL SERIES – Volcano with Les petits regards (60 photos)' })), { start: 11 }));
   await still(q);
   const tall = await q.evaluate(() => { const x = document.querySelector('.viewer-close').getBoundingClientRect(), i = document.querySelector('.viewer-stage img:not(.viewer-peek)').getBoundingClientRect(),
@@ -533,7 +488,6 @@ function stylesheets() {
     'sur téléphone, une photo haute commence sous la croix et finit au-dessus du compteur ; un long titre est coupé, le compteur reste entier ' + JSON.stringify(tall));
   await phone.close();
 
-  // ---------- signed addresses that lapse (ds.images.renew) ----------
   const rctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const r = await rctx.newPage();
   watch(r);
@@ -544,13 +498,11 @@ function stylesheets() {
     sizes: im.getAttribute('sizes'), current: im.currentSrc.replace(location.origin, ''), shown: im.complete && im.naturalWidth > 0 })));
   await loaded('a', 1); await loaded('b', 1);
   await r.waitForFunction(() => /v=2/.test(document.querySelector('[data-signed-image="c"]').getAttribute('src')), null, { timeout: 5000 }).catch(() => {});
-  // nothing more is asked for c once its two tries are spent
   await r.waitForTimeout(500); // long enough for a third ask, were there one
   const [ra, rb, rc] = await look(), asks = imageAsks;
   assert(ra.shown && ra.srcset === '/photo/1.svg?w=300&h=200&v=1 300w, /photo/1.svg?w=600&h=400&v=1 600w' && /^\/photo\/1\.svg\?w=300&h=200&v=1$/.test(ra.current)
     && rb.shown && rb.srcset === null && rb.sizes === null && rb.current === '/photo/2.svg?w=300&h=200&v=1' && !rc.shown && asks === 2,
     'ds.images.renew : le srcset signé de nouveau remplace l’ancien, un srcset sans nouvelles adresses s’en va, trois images en une demande, deux essais pour un fichier disparu ' + JSON.stringify({ ra, rb, rc, asks }));
-  // an address that lapses again later (a page open for hours) is renewed each time
   for (const v of [3, 4]) {
     await r.evaluate(() => { const im = document.querySelector('[data-signed-image="a"]'); im.srcset = '/lapsed/a-300.svg 300w'; im.src = '/lapsed/a.svg'; });
     await loaded('a', v);
@@ -560,7 +512,6 @@ function stylesheets() {
     'ds.images.renew : une image revenue redemande ses adresses chaque fois qu’elles expirent de nouveau ' + JSON.stringify({ lapsedAgain, asks: imageAsks }));
   await rctx.close();
 
-  // ---------- a page with no script of its own, under script-src 'self' ----------
   const sctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const s = await sctx.newPage();
   watch(s);

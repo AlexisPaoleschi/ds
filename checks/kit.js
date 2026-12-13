@@ -1,7 +1,3 @@
-// The small tools every app wrote for itself (ds 4.17.0) and the builders (4.18.0), in a real browser: ds.text, the words (plural, count, list,
-// duration, every, since), ds.date's relative and heading styles, ds.day's months and differences, ds.store, ds.poll and
-// ds.onSeen, ds.boot, ds.ext and a safe ds.h, ds.delta and the tones, the quiet note in each theme.
-// usage: node checks/kit.js (Playwright installed); it serves the repository itself on a free port
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
@@ -85,7 +81,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     return [ds.plural(0, 'item'), ds.list(['A', 'B', 'C']), ds.duration(456), ds.every(7200), ds.date(ds.day.add(t, 3), 'relative'), ds.date(t, 'heading')]; });
   assert(same(r, ['items', 'A, B, and C', '1 year and 3 months', 'every 2 h', 'in 3 days', 'Today']), 'the words in English', r);
 
-  // ds 4.18.0: the builders
   r = await p.evaluate(() => { document.documentElement.lang = 'fr'; const box = document.getElementById('build');
     const t = ds.tile({ label: 'Abonnés', color: '--c-bleu', swatch: true, value: '1 234', unit: 'payants', delta: '+12 en 7 jours', tone: 'good', note: '@lea ↗', href: 'https://x.com/lea' });
     const row = ds.tiles(box, [t, { label: 'Ventes', value: 3 }]);
@@ -95,9 +90,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(same(r, ['DL', 'tiles', 'var(--c-bleu)', true, '1 234', 'payants', 'tile-delta is-good', '_blank', 2, true,
     '<div class="tile"><dt>Solde</dt><dd>12,00€<span class="tile-delta">fin novembre</span></dd></div>']), 'ds.tile, ds.tiles and ds.tile.html', r);
 
-  // the tiles of 8.6.0: in set columns, the figures of a row in line when a title takes two lines, the bottom lines too; a
-  // tile that opens draws the sprite's arrow after its title; a tile's tone colours its line that compares, never its
-  // figure (ds.minitiles' too); a stat's unit after its figure, small and quiet; a tile alone on a phone's row across it
   const tilesNow = theme => p.evaluate(theme => { document.documentElement.dataset.theme = theme; const box = document.getElementById('build'); box.textContent = '';
     const color = name => { const i = document.createElement('i'); i.style.color = 'var(' + name + ')'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
     box.insertAdjacentHTML('beforeend', '<dl class="tiles is-compact is-cols" id="sub" style="--tile-cols: 3; width: 330px">'
@@ -111,7 +103,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const lines = e => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].map(x => Math.round(x.top))).size; };
     return { twoLines: lines(dts[1]) > 1 && lines(dts[0]) === 1, figures: new Set(tiles.map(t => Math.round(r(t.querySelector('dd')).top))).size,
       notes: new Set(tiles.slice(0, 2).map(t => Math.round(r(t.querySelector('.tile-note')).top))).size,
-      // a square of the icon's size, set in width and height (8.10.1: sized by padding, an iPhone painted a bar beside it)
+      // sized by padding, an iPhone painted a bar beside it (8.10.1)
       arrow: /svg/.test(after.maskImage || after.webkitMaskImage) && after.content === '""' && after.width === after.height && after.paddingLeft === '0px' && after.display === 'inline-block',
       ink: getComputedStyle(tiles[1].querySelector('dd')).color === getComputedStyle(tiles[0].querySelector('dd')).color,
       line: getComputedStyle(tiles[1].querySelector('.tile-delta')).color === color('--good'),
@@ -130,9 +122,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(r.wide && r.figures === 2, theme + ': on a phone, a tile .is-wide takes its row, the two above it their figures in line', r);
   await p.setViewportSize({ width: 1280, height: 900 });
   }
-  // a tile's figure on one line, never broken inside (8.7.2: « 57 / 900 » on a phone): in every .tiles, too long for its
-  // tile it gets smaller (ds.fitFigures, by itself), the line that compares still wrapping; three tiles on a phone, the
-  // last across the row rather than a hole beside it
+  // « 57 / 900 » on a phone (8.7.2)
   for (const theme of ['atelier', 'vitrine']) {
     await p.setViewportSize({ width: 375, height: 812 });
     r = await p.evaluate(async theme => { document.documentElement.dataset.theme = theme; const box = document.getElementById('build'); box.textContent = '';
@@ -142,15 +132,13 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       const tiles = [...box.querySelectorAll('#fig3 .tile')], dd = tiles[0].querySelector('dd'), delta = dd.querySelector('.tile-delta'), g = document.createRange();
       g.setStart(dd, 0); g.setEndBefore(delta);
       const rect = e => e.getBoundingClientRect();
-      // the figure and its smaller unit share one line: every box of the range overlaps every other one vertically
       const boxes = [...g.getClientRects()].filter(x => x.width);
       return { oneLine: Math.max(...boxes.map(x => x.top)) < Math.min(...boxes.map(x => x.bottom)), inside: g.getBoundingClientRect().right <= rect(dd).right + 0.5,
         wraps: delta.getClientRects().length > 1 || rect(delta).height > parseFloat(getComputedStyle(delta).lineHeight) * 1.5,
         last: Math.round(rect(tiles[2]).width) === Math.round(rect(box.querySelector('#fig3')).width) - 2 };
     }, theme);
     assert(r.oneLine && r.inside && r.wraps && r.last, theme + ': on a phone, a tile’s figure on one line inside its tile, smaller if need be, its line that compares wrapping; the third of three tiles across the row', r);
-    // in set columns (.tiles.is-cols, a subgrid in each tile) too: the tile's one column is no wider than the tile (9.0.0:
-    // it took the long figure's width, and the figure and its line that compares ran past the tile's edge)
+    // it took the long figure's width, and the figure ran past the tile's edge (9.0.0)
     r = await p.evaluate(async theme => { document.documentElement.dataset.theme = theme; const box = document.getElementById('build'); box.textContent = '';
       box.insertAdjacentHTML('beforeend', '<dl class="tiles is-cols" id="fig4" style="--tile-cols: 3; --tile-cols-phone: 3; width: 343px"><div class="tile"><dt>Vues</dt><dd>12 345 678<span class="tile-unit">vues</span><span class="tile-delta is-good">+2 400 par rapport à un post habituel</span></dd></div>'
         + '<div class="tile"><dt>Likes</dt><dd>840</dd></div><div class="tile"><dt>Posts</dt><dd>12</dd></div></dl>');
@@ -162,8 +150,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     assert(r.inside && r.dd, theme + ': on a phone, in set columns, a long figure and its line that compares stay inside their tile', r);
     await p.setViewportSize({ width: 1280, height: 900 });
   }
-  // a card and a sheet space their pieces by one step (9.0.0, --card-flow, 12px): tiles then a list, a message and its
-  // buttons 12px under it, a section's heading 6px over its list; a piece outside them keeps no margin of its own
   for (const theme of ['atelier', 'vitrine']) {
     r = await p.evaluate(theme => { document.documentElement.dataset.theme = theme; const box = document.getElementById('build'); box.textContent = '';
       const pieces = '<h4 class="sect">Une section</h4><ul class="rows"><li>Un</li></ul><dl class="tiles"><div class="tile"><dt>Vues</dt><dd>840</dd></div></dl>'
@@ -181,9 +167,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   }
   await p.evaluate(() => { document.documentElement.dataset.theme = 'vitrine'; });
 
-  // the foot of a cut list (8.6.0): ds.seeAll only when there is more to see; ds.rank's more; ds.listSheet filled and
-  // opened, the focus back on the link once closed; the notifications' last five, then « Tout voir », the test last; a
-  // search field as wide as its placeholder, never wider than its place; links at a foot one under the other
   r = await p.evaluate(() => {
     document.documentElement.lang = 'fr';
     const box = document.getElementById('build'); box.textContent = ''; box.append(document.createElement('i')); const opened = [];
@@ -219,9 +202,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     && r.back && r.few && same(r.last, [5, 'Tout voir, 7\u00a0envoyées', 'notify-acts']) && same(r.all, [['Dernières envoyées', 7]]) && r.search[0] && r.search[1] === 120 && r.stacked,
     'the foot of a cut list: ds.seeAll only when there is more, ds.rank’s more, ds.listSheet filled and opened then the focus back, the last five notifications sent and « Tout voir », the test last; a search field as wide as its placeholder; .go-links one under the other', r);
 
-  // how many lines a cut list shows (8.7.0): ds.cut, five by default and never one line hidden alone, twice it for a list
-  // alone on its card ("wide"), the app's own number (ds.lists.rows); ds.rank cutting its whole list itself when more has
-  // no count; ds.notifications through ds.cut, six sent shown whole and no link
   r = await p.evaluate(() => {
     const rows = n => Array.from({ length: n }, (_, i) => ({ name: 'Nom ' + i, t: Date.now() - i * 3600e3, title: 'n' + i, level: 'normal' }));
     const len = (n, k) => ds.cut(rows(n), k).length, was = ds.lists.rows;
@@ -229,7 +209,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const ranked = (n, o) => { const c = ds.rank(null, rows(n), Object.assign({ title: 'x', more: { words: ['arrivée', 'arrivées'] } }, o)); const b = c.querySelector(':scope > .go-link');
       return [c.querySelectorAll('ol.rank > li').length, b ? b.textContent : null]; };
     const rank = [ranked(6), ranked(8), ranked(8, { n: 3 }), ranked(14, { n: 'wide' }), ranked(11, { n: 'wide' }),
-      // with its count, it shows the rows it is given (8.6.0)
       (c => [c.querySelectorAll('ol.rank > li').length, c.querySelector('.go-link').textContent])(ds.rank(null, rows(3), { title: 'x', more: { count: 9, words: 'arrivée' } }))];
     const sent = n => { const x = ds.notifications(null, { sent: rows(n) }); const b = x.querySelector('.notify > .go-link'); return [x.querySelectorAll('.notify-sent li').length, b ? b.textContent : null]; };
     const notes = [sent(5), sent(6), sent(7), sent(20)];
@@ -261,7 +240,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       ds.tabs(null, [['x', 'Vues', 'eye']], { value: 'x', bar: true }).querySelector('.tab-label').textContent]; });
   assert(same(r, ['tablist', ['false:-1', 'false:-1', 'true:0'], ['b', 'c'], 'c', 1, 'Vues']), 'ds.tabs: one tab list, the chosen one reached by Tab, the arrows and End choose', r);
 
-  // a tab where something waits: the gold dot, what waits on hover and in the bar tab's name; the others have none
   r = await p.evaluate(() => {
     const plain = ds.tabs(null, [['x', 'X'], ['b', 'Bluesky']], { value: 'b', dots: { x: '2 posts sans modèle' } });
     const bar = ds.tabs(null, [['a', 'Agenda', 'cal'], ['n', 'Analyse', 'rise']], { value: 'a', bar: true, dots: { n: '2 posts sans modèle' } });
@@ -282,7 +260,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     return [getComputedStyle(v).fontSize, getComputedStyle(l).textTransform, getComputedStyle(v).color !== getComputedStyle(document.querySelector('.stat-value')).color]; });
   assert(same(r, ['28px', 'uppercase', true]), 'the row of figures: its value large, its word in small capitals, the one that matters in gold', r);
 
-  // ds 4.19.0: headings, forms, lists
   r = await p.evaluate(() => { const g = s => getComputedStyle(document.querySelector(s)); document.documentElement.setAttribute('data-theme', 'atelier');
     const a = [g('.title-1').fontSize, g('.title-2').fontSize, g('.title-3').fontSize, g('.title-3').textTransform, g('.page-head').display, g('.page-head > .eyebrow').flexBasis];
     document.documentElement.setAttribute('data-theme', 'vitrine');
@@ -303,7 +280,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     return [picks, shown, hidden, pw.value.length, pw.type, failed, note.value, line.classList.contains('is-bad'), line.textContent]; });
   assert(same(r, [['a', 'a', 'a'], ['text', 'Masquer'], 'password', 16, 'text', [true, true], 'deux!', false, 'Enregistré tout seul quand vous quittez le champ.']),
     'ds.rows (a click but not on its button, Enter, Space), ds.password, ds.autosave (its error, then saved and what the server kept)', r);
-  // 9.0.0: it saves after a pause in the typing, without a bubble, and when the page is put away, with keepalive
   r = await p.evaluate(async () => {
     const f = document.createElement('textarea'), calls = []; document.body.appendChild(f);
     document.querySelectorAll('.toast').forEach(t => t.remove());
@@ -338,16 +314,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       changes.map(x => x.wrong), f.edited(), field.classList.contains('is-changed'), box.querySelector('.def').textContent]; });
   assert(same(r, [false, true, false, 2, true, '_blank', 'Ouvrir ↗', [0, 1, 0], { every: '10' }, true, 'Par défaut 5 min, entre 1 et 60 min.']),
     'ds.switch goes back when refused, ds.conns, ds.fields (changed, out of bounds)', r);
-  // every box of a list of fields in one column, a figure with a unit or without, a long unit or a short one
   r = await p.evaluate(() => { const box = document.createElement('div'); box.className = 'settings'; box.style.width = '343px'; document.body.append(box);
     ds.fields(box, [{ group: 'G', key: 'a', label: 'Passage', value: 5, default: 5, min: 5, max: 240, unit: 'min' },
       { group: 'G', key: 'b', label: 'Écritures au plus', value: 700, default: 700, min: 50, max: 5000, unit: 'écritures' },
       { group: 'G', key: 'c', label: 'Vérifications ratées d’affilée avant « Échec »', value: 3, default: 3, min: 1, max: 12 }]);
     const out = [...box.querySelectorAll('input[inputmode=numeric]')].map(i => Math.round(i.getBoundingClientRect().right)); box.remove(); return out; });
   assert(new Set(r).size === 1, 'ds.fields: every box in one column, with a unit or without', r);
-  // the line under a field (8.5.0): the thousands apart, the unit after the default and after the bounds, one bound alone;
-  // a field that saves itself when left (onSave): sent within its bounds only, its figure back when refused; ids by prefix;
-  // saved() makes what was typed the fields' own
   r = await p.evaluate(async () => { const box = document.createElement('div'); document.body.append(box); const tick = () => new Promise(ok => setTimeout(ok, 30)), saved = [];
     const leave = (id, v) => { const i = box.querySelector('#' + id); i.value = v; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); return i; };
     ds.fields(box, [{ key: 'rows', label: 'Fiches', value: 1000, default: 1000, min: 100, max: 100000, unit: ['fiche', 'fiches'] },
@@ -365,8 +337,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(same(r, [['Par défaut 1\u00a0000 fiches, entre 100 et 100\u00a0000 fiches.', 'Par défaut 5 min, au moins 5 min.', 'Par défaut 1 jour, au plus 1 jour.', 'Par défaut 70 %, entre 1 et 100 %.'],
     [['rows', 2000], ['share', 13]], [false, false], ['70', false], '{"x":"4"}', ['{}', false], '{"x":"2"}']),
     'ds.fields: the thousands apart and the unit after each bound; onSave when left, within bounds, its figure back when refused; saved()', r);
-  // a figure with decimals (8.26.0): typed with a comma or a point, out of its decimals refused (letters never get in: see
-  // validate.js), sent as a number, shown with a comma, the line under it with its decimals
   r = await p.evaluate(async () => { const box = document.createElement('div'); document.body.append(box); const tick = () => new Promise(ok => setTimeout(ok, 30)), saved = [];
     ds.fields(box, [{ key: 'rate', label: 'Taux', value: 24.6, default: 28, min: 0, max: 100, unit: '%', decimals: 1 }],
       { prefix: 'dec-', onSave: (k, v) => { saved.push([k, v]); return v > 50 ? Promise.reject(new Error('non')) : Promise.resolve(); } });
@@ -378,8 +348,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     box.remove(); return [first, wrong, saved, i.value]; });
   assert(same(r, [['24,6', 'decimal', 'Par défaut 28 %, entre 0 et 100 %.'], [true, true, true, true, false, false, false], [['rate', 26.1], ['rate', 60.5]], '26,1']),
     'ds.fields: a figure with decimals, typed with a comma or a point, sent as a number, back with its comma when refused', r);
-  // a connection's links say where they go (8.5.0): « Site · page ↗ » to another site, « Verbe … → » in the app; a button
-  // that runs, busy meanwhile; several actions; the same written as HTML
   r = await p.evaluate(async () => { const box = document.createElement('div'); document.body.append(box); let ran = 0;
     ds.conns(box, [{ name: 'Render', action: { href: 'https://dashboard.render.com', site: 'Render', text: 'variables' } }, { name: 'Google', action: { href: '/renew', text: 'Renouveler l’accès' } },
       { name: 'Relais', action: [{ text: 'Demander le code', run: () => { ran++; return new Promise(ok => setTimeout(ok, 50)); } }, { href: '#capture', text: 'Voir la capture' }] }]);
@@ -390,9 +358,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(same(r, [[['Render · variables ↗', '_blank'], ['Renouveler l’accès →', ''], ['Voir la capture →', '']], [true, true], [false, 1],
     '<div class="conn"><span class="name">Notion</span><a href="https://notion.so" target="_blank" rel="noopener">Notion · page &lt;de&gt; l’appli ↗</a></div>']),
     'ds.conn: links that say where they go, a button that runs, several actions, as HTML too', r);
-  // the notifications' list (8.5.0): the phone first, a line per kind (its name, its level in a word, its switch heard by
-  // its name, greyed when off), a threshold saved when left, the last sent in words, the test; with two columns, a switch
-  // per way and per kind, « — » for a way never taken, the phone's test waiting while it is not linked
   r = await p.evaluate(async () => { const box = document.createElement('div'); box.className = 'settings'; document.body.append(box); const calls = [], tick = () => new Promise(ok => setTimeout(ok, 30));
     const opts = { onToggle: (k, on, way) => { calls.push(['toggle', k, on, way === undefined ? null : way]); return Promise.resolve(); },
       onSave: (f, v, k) => { calls.push(['save', f, v, k]); return Promise.resolve(); }, onTest: way => { calls.push(['test', way === undefined ? null : way]); return Promise.resolve(); } };
@@ -425,8 +390,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   assert(errors.length === 0, 'no error in the page', errors);
 
-  // a wide table's names kept in sight (.tbl.is-held, 9.0.0), on the showcase on a phone: scrolled sideways, its first
-  // column stays at the left on the card's ground, the others pass under it
   const hp = await b.newPage({ viewport: { width: 375, height: 800 }, isMobile: true, hasTouch: true });
   await hp.goto(base + '/index.html');
   r = await hp.evaluate(() => {
@@ -441,8 +404,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       head: getComputedStyle(head).position, top: name.contains(hit) || hit === name };
   });
   assert(r.wide && r.held && r.moved === 120 && r.ground && r.head === 'sticky' && r.top, '.tbl.is-held: on a phone, the names stay at the left on the card’s ground while the figures scroll under them', r);
-  // Studio's previews (9.0.0): three small tiles on one row of a phone, a tile that filters pressed by a click anywhere on
-  // it, edged and lit in gold, a tile's tone on its bottom line; a search whose list stays hidden while it has nothing
   r = await hp.evaluate(() => {
     const tiles = document.querySelector('#theme-atelier [data-studio="toggles"]'), t = [...tiles.children], g = e => getComputedStyle(e);
     tiles.scrollIntoView();

@@ -1,5 +1,3 @@
-// The showcase demos of Studio's components (index.html): what makes them move.
-// A photographer's agenda and figures, made up but drawn around today, the same in both columns.
 (function () {
   "use strict";
   var today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -8,13 +6,11 @@
   function addDays(k, n) { return key(num(k) + n); }
   // the same made-up figures on every visit: a seeded draw
   function rnd(n) { var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
-  // the day n days from today
   function day(n) { return new Date((num(today) + n) * 864e5 + 432e5).toISOString().slice(0, 10); }
   function pick(list, n) { return list[Math.floor(rnd(n) * list.length)]; }
   function each(name, fn) { document.querySelectorAll('[data-studio="' + name + '"]').forEach(fn); }
   function node(name, cls, text) { var e = document.createElement(name); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-  /* the agenda: publications and tasks (a square, filled once out), appointments and shootings (a bar), sport */
   var NETS = [["IG", "--c-rouge", "Instagram"], ["P", "--c-bleu", "Patreon"], ["X", "--c-emeraude", "X"], ["BS", "--c-ciel", "Bluesky"], ["NL", "--c-ambre", "Newsletter"]];
   var MODELS = ["Irina", "Léa", "Rebecca", "Maëlle", "Anouk", "Inès", "Zoé", "Clémence"];
   var KINDS = ["Série", "Preview", "Story", "Vidéo", "Making-of", "Set complet"];
@@ -35,17 +31,13 @@
     if ((n % 7 === 1 || n % 7 === 4) && d < 30) out.push({ title: "Pilates", mark: "bar", color: "--c-rouge", time: "18h30" });
     if (rnd(n * 19) > 0.82) out.push({ title: "Rendez-vous " + pick(["imprimeur", "comptable", "galerie Regard"], n), mark: "bar", color: "--c-bleu", time: "14h00", place: "Lyon" });
     if (rnd(n * 23) > 0.86) out.push({ title: "Shooting Katline · " + pick(MODELS, n * 29), mark: "thick", color: "--c-rose", time: "09h30", place: pick(PLACES, n + 1) });
-    // a grouped line with its count (Studio's tasks of a day), and a busy day whose cell cannot hold everything (« +N »)
     if (d === 2) out.push({ title: "Tâches", count: 3, color: "--c-violet", codes: [{ text: "IG", color: "--c-rose", title: "Instagram" }] });
     if (d === 3) for (var j = 0; j < 9; j++) out.push({ title: "Post " + pick(MODELS, n + j), color: pick(NETS, j)[1], codes: [{ text: pick(NETS, j)[0], color: pick(NETS, j)[1], title: pick(NETS, j)[2] }] });
-    // the publications first, then the agenda in the order of its hours
     var bars = out.filter(function (it) { return it.mark; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
-    // what runs over several days (a stay, a trip): one bar across them in the month
     var runs = [["Paris avec Jules", 2, 4, "--c-bleu"], ["Berlin", 9, 13, "--c-rose"]].filter(function (r) { return d >= r[1] && d <= r[2]; })
       .map(function (r) { return { title: r[0], mark: "bar", color: r[3], span: { from: day(r[1]), to: day(r[2]) } }; });
     return (cache[k] = runs.concat(out.filter(function (it) { return !it.mark; }), bars));
   }
-  // the day's panel as Studio draws it: what went out, what is still to publish, then the agenda
   function panel(k, items) {
     var bar = function (it) { return it.mark === "bar" || it.mark === "thick"; };
     var groups = [["Publié", "check", function (it) { return !bar(it) && !it.open; }], [k < today ? "Pas publié" : "À publier", "send", function (it) { return !bar(it) && it.open; }],
@@ -64,15 +56,12 @@
   }
   each("calendar", function (holder) { ds.calendar(holder, { items: itemsOn, panel: panel, years: [2015, +today.slice(0, 4) + 2] }); });
 
-  /* followers: a curve of 90 days, from one figure to another, with its ups and downs; the period selector */
   each("line", function (holder) {
     var from = +holder.dataset.from, to = +holder.dataset.to, pts = [];
-    // the last figure is the tile's: the days before stay under it
     for (var i = 0; i < 90; i++) pts.push({ x: addDays(today, i - 89), v: Math.min(to, Math.round(from + (to - from) * i / 89 + (rnd(from + i) - 0.5) * (to - from) * 0.12)) });
     pts[89].v = to;
     ds.chart.line(holder, pts);
   });
-  /* a share's price over a year, tall: its cost price, the months it was bought, the day and price under the finger */
   each("price", function (holder) {
     var pts = [], v = 5.1, marks = [];
     for (var i = 0; i < 250; i++) {
@@ -83,8 +72,6 @@
     ds.chart.line(holder, pts, { tall: true, area: true, hover: true, marks: marks, ref: { v: 5.56, label: "prix de revient 5,56€" },
       format: function (x) { return ds.number(x, 3) + "€"; } });
   });
-  /* a share's price over its last five sessions, every 15 minutes from 9:00 to 17:30 (Paris time, its offset that day):
-     its days under the curve, the day and time under the finger (8.17.0) */
   each("price-week", function (holder) {
     var pts = [], v = 6.2, days = [];
     for (var n = -1; days.length < 5; n--) { var k = addDays(today, n), wd = new Date(k + "T12:00:00Z").getUTCDay(); if (wd > 0 && wd < 6) days.unshift(k); }
@@ -98,9 +85,8 @@
     });
     ds.chart.line(holder, pts, { tall: true, area: true, hover: true, format: function (x) { return ds.number(x, 3) + "€"; } });
   });
-  // a month's balance (Bank's bills account): as it was up to today, then as it should go, each thing to come a dot
-  // (a month around today, two weeks before it and two after, so that today is never the last day: on the last day of a
-  // month the calendar month had nothing ahead, and the « aujourd’hui » rule did not show)
+  // two weeks before today and two after, so that today is never the last day: on the last day of a month nothing was
+  // ahead, and the « aujourd’hui » rule did not show
   each("ahead", function (holder) {
     var v = 7400, pts = [], marks = [];
     var out = { 2: 300, 4: 1040, 5: 400, 6: 2194, 9: 83, 10: 100, 14: 6, 22: 24, 26: 544, 28: 60, 30: 16 };
@@ -113,27 +99,21 @@
       ref: { v: 100, label: "marge 100€" }, format: function (x) { return ds.number(x) + "€"; } });
   });
   var SPANS = [[30, "30 jours"], [90, "90 jours"], [365, "1 an"], [0, "Tout"]];
-  // a period: the period selector, in the title's place for it (on the right)
-  // a form in its window (.sheet): of its one size, its buttons at the bottom, the room above them
   each("formopen", function (btn) {
     var card = btn.closest(".card"), s = ds.sheet(card.querySelector('[data-studio="formsheet"]'));
     btn.addEventListener("click", function () { s.open(btn); });
     card.querySelectorAll('[data-studio="formclose"]').forEach(function (b) { b.addEventListener("click", function () { s.close(); }); });
   });
-  // a short form in its window (.sheet.is-fit): as tall as its fields and buttons
   each("fitopen", function (btn) {
     var card = btn.closest(".card"), s = ds.sheet(card.querySelector('[data-studio="fitsheet"]'));
     btn.addEventListener("click", function () { s.open(btn); });
     card.querySelectorAll('[data-studio="fitclose"]').forEach(function (b) { b.addEventListener("click", function () { s.close(); }); });
   });
-  /* a list in its window (.sheet.is-list): a model's posts, 24 on Patreon, 3 on X, 1 on Bluesky; the window keeps its
-     height from one network to the other, its head stays while the list scrolls */
   each("listopen", function (btn) {
     var card = btn.closest(".card"), el = card.querySelector('[data-studio="listsheet"]'), rows = card.querySelector('[data-studio="listrows"]');
     var counts = { patreon: 24, x: 3, bluesky: 1, instagram: 0 }, s = ds.sheet(el);
     function draw(net) {
       var items = [];
-      // on X, a post planned, not out yet: its line on top, its verdict still to come
       if (net === "x") {
         var plan = node("li"), pt = node("span", "row-title", "La série d’hiver · Irina");
         pt.append(node("small", null, ds.date(addDays(today, 5), "row")));
@@ -143,7 +123,6 @@
       for (var i = 0; i < counts[net]; i++) {
         var li = node("li"), t = node("span", "row-title", pick(KINDS, i + net.length) + " · Irina");
         t.append(node("small", null, ds.date(addDays(today, -i * 9 - 2), { day: "numeric", month: "short", year: "numeric" })));
-        // its ratio, and under it the figure it comes from (8.10.0): a usual post has 1 240 likes
         var r = 0.4 + rnd(i + 3) * 2;
         li.append(t, ds.verdict(null, r, { words: true, note: ds.count(Math.round(r * 1240), "like") }));
         items.push(li);
@@ -157,7 +136,6 @@
     draw("patreon");
     btn.addEventListener("click", function (e) { s.open(e.currentTarget); });
   });
-  /* the directory (9.0.0): seventy made-up people, sorted, accents aside, one starting with a figure; a search narrows it */
   var FIRST = ["Adèle", "Alice", "Anouk", "Bérénice", "Camille", "Capucine", "Chloé", "Clémence", "Daphné", "Élodie", "Émilie", "Eva", "Fanny", "Gabrielle",
     "Hélène", "Inès", "Irina", "Jade", "Juliette", "Kenza", "Léa", "Louise", "Maëlle", "Manon", "Nina", "Noémie", "Océane", "Pauline", "Quitterie", "Rebecca",
     "Romane", "Salomé", "Sarah", "Théa", "Ursula", "Valentine", "Victoire", "Wendy", "Xénia", "Yasmine", "Zoé"];
@@ -179,7 +157,6 @@
     q.addEventListener("input", fill);
     fill();
   });
-  /* tiles that filter, pressed in turn (9.0.0), and a search whose list stays hidden while it has nothing to show */
   each("toggles", function (tiles) {
     tiles.addEventListener("click", function (e) {
       var b = e.target.closest("button.row-link[aria-pressed]");
@@ -195,7 +172,6 @@
     holder.replaceWith(ds.periodPick(null, SPANS, { value: 90, onPick: function (v) { ds.toast({ type: "info", text: "Période\u00a0: " + SPANS.filter(function (s) { return s[0] === v; })[0][1] }); } }));
   });
 
-  /* revenue: a year of months, net in euros, split between subscriptions and single purchases; the month in progress hatched */
   var months = [];
   for (var m = 11; m >= 0; m--) {
     var d = new Date(Date.parse(today.slice(0, 7) + "-15T12:00:00Z")); d.setUTCMonth(d.getUTCMonth() - m);
@@ -215,7 +191,6 @@
       ds.chart.split(split, [{ label: "Abonnements", value: x.abo, color: "--c-bleu" }, { label: "Achats uniques", value: x.achats, color: "--accent" }], { format: money });
     }
     show(months[11].key);
-    // a second account beside it, smaller: both on the scale of the taller (top), so that their bars compare
     var other = months.map(function (x, i) { return { key: x.key, value: Math.round(x.value * (0.45 + 0.02 * (i % 4))), live: x.live }; });
     var shared = Math.max.apply(null, months.concat(other).map(function (x) { return x.value; }));
     var second = node("div");
@@ -226,7 +201,6 @@
     holder.append(top, split, chart, second);
   });
 
-  /* three accounts' balances over four months: one curve each on a fitted scale, a legend that switches them (8.2.0) */
   var accounts = [["courant", "Compte courant", "--c-bleu", 3200, 1400], ["livret", "Livret A", "--c-vert", 21000, 0], ["pro", "Compte pro", "--c-violet", 7400, 2100]];
   var span = 120, start = addDays(today, -(span - 1));
   var balances = accounts.map(function (a, k) {
@@ -246,7 +220,6 @@
     draw();
   });
 
-  /* a year of Instagram posts, and the followers gained each week under it */
   var posts = {}, gains = {};
   for (var i = 0; i < 371; i++) {
     var day = addDays(today, -i), r = rnd(i * 31 + 7);
@@ -263,34 +236,28 @@
     holder.append(box);
   });
 
-  /* rankings: who worked, against the usual post (a verdict), and who brought money (amounts, a bar against the first) */
   each("worked", function (holder) {
     var people = [["Irina", 6, 1.9], ["Léa", 4, 1.5], ["Rebecca", 3, 1.2], ["Maëlle", 5, 1.05], ["Anouk", 2, 0.86], ["Inès", 3, 0.62], ["Clémence", 2, 0.55], ["Zoé", 2, 0.41]];
-    // the posts of the period, 48 of them, the best first
     var postsTop = [["Série Irina au lac", "12 oct.", 2.4], ["Preview Léa", "28 sept.", 1.7], ["Making-of Lyon", "3 nov.", 1.1], ["Set complet Inès", "19 oct.", 0.7]];
     for (var k = postsTop.length; k < 48; k++) postsTop.push(["Post " + (k + 1), (k % 28 + 1) + " sept.", Math.round((0.68 - k * 0.01) * 100) / 100]);
     var types = [["Série", 9, 1.3], ["Preview", 7, 1.0], ["Story", 12, 0.7]];
-    // a usual post (the study of the tiles: never « Médiane »), then one post against it, the line that compares alone in a colour (8.6.0)
+    // never « Médiane » (the study of the tiles)
     holder.append(ds.minitiles(null, [{ label: "Likes", value: "1 240", unit: "par post", note: "post habituel, sur 48 posts depuis mars 2026" },
       { label: "Dernier post", value: "1 480", unit: "likes", delta: "+240 par rapport à un post habituel", tone: "good" }]));
     var ranks = node("div", "ranks");
-    // a ranking given its whole list cuts it at its first five itself (8.7.0: more without its count), « Tout voir,
-    // 8 modèles → » under it opening them all in a list sheet (8.6.0), the verdicts as their ratio (« ×1,9 », 8.9.0)
     var row = function (p) { return { name: p[0], href: "#", sub: p[1] + " posts", value: ds.verdict(null, p[2]) }; };
     var sheet = ds.listSheet({ parent: holder.closest(".theme") });
     ranks.append(
       ds.rank(null, people.map(row), { title: "Par modèle", more: { words: ["modèle", "modèles"], onOpen: function (b) {
         sheet.show({ sub: "Ce qui a marché · Instagram · 90 jours", title: "Par modèle", list: ds.rank(null, people.map(row), { title: ds.count(people.length, "modèle", "modèles") }) }, b);
       } } }),
-      // the whole list of posts: ds.rank cuts it itself (ds.cut: five, or the app's own ds.lists.rows, six when there are
-      // six), « Tout voir, 48 posts → » under its own column, not at the card's foot where it read as the first one's
+      // under its own column, not at the card's foot, where it read as the first one's
       ds.rank(null, postsTop.map(function (p) { return { name: p[0], href: "https://www.instagram.com/", sub: p[1], value: ds.verdict(null, p[2]) }; }), { title: "Par post",
         more: { words: ["post", "posts"], onOpen: function (b) {
           sheet.show({ sub: "Ce qui a marché · Instagram · 90 jours", title: "Par post", list: ds.rank(null, postsTop.map(function (p) { return { name: p[0], sub: p[1], value: ds.verdict(null, p[2]) }; }), { title: ds.count(postsTop.length, "post") }) }, b);
         } } }),
       ds.rank(null, types.map(function (p) { return { name: p[0], sub: p[1] + " posts", value: ds.verdict(null, p[2]) }; }), { title: "Par type de contenu", plain: true }));
     holder.append(ranks);
-    // a link elsewhere at the card's foot (.go-links, 8.6.0), under a line that sets it apart from the columns
     var foot = node("div", "go-links"), detail = node("a", "go-link", "Voir le détail");
     detail.href = "#"; detail.append(ds.ico("arrow-right"));
     foot.append(detail);
@@ -308,7 +275,6 @@
       ds.rank(null, paid.map(function (p) { return { name: p[0], sub: p[1], value: p[2] }; }), { title: "Posts qui amènent des payants", note: "30 jours" }));
     holder.append(ranks);
   });
-  /* a day of stories: one small bar per story, as tall as its views, and the day against the usual story */
   each("stories", function (holder) {
     var med = 820, days = [];
     for (var i = 0; i < 5; i++) {
@@ -327,7 +293,6 @@
     }), { title: "Par jour", plain: true }));
   });
 
-  /* the « new version » light, and the device's copy: drawn at once, then the server's answer */
   var lights = [];
   each("version", function (b) { lights.push(ds.version(b, { mine: "2.17.0" })); });
   each("version-new", function (b) { b.addEventListener("click", function () { lights.forEach(function (l) { l.seen("2.18.0"); }); }); });
