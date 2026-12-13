@@ -1,5 +1,5 @@
 {
- "version": "9.0.4",
+ "version": "9.0.5",
  "widths": [
   480,
   768,
@@ -346,6 +346,7 @@
   "--thumb-x-ring",
   "--tile",
   "--tile-act-w",
+  "--tile-remove-disc",
   "--tint-ink",
   "--tint-ink-on-tint",
   "--tint-soft",
@@ -1117,7 +1118,9 @@
   "tile-caption",
   "tile-delta",
   "tile-list",
+  "tile-marks",
   "tile-note",
+  "tile-remove",
   "tile-unit",
   "tiles",
   "tint",

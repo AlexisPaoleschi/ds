@@ -42,10 +42,35 @@
     // a showcase column is narrower than a page: a smaller first size keeps two columns on a phone
     ds.photogrid(grid, { sizes: [120, 140, 190, 240, 300], size: 120, key: "ds-demo-zoom-" + theme, slider: col.querySelector('[data-photo="zoom"]') });
     var seen = col.querySelector('[data-photo="seen"]');
-    // what the grid's second photo cannot say in its attributes: posted twice, its figures, and an action
+    // a drop's photos as Studio's Vérifier: the logos of where each was posted, nothing when it never was, and its cross
+    var drop = col.querySelector('[data-photo="drop"]'), NETS = { patreon: "Patreon", xlogo: "X", bsky: "Bluesky", ig: "Instagram" };
+    [["IMG_0412", ["patreon", "xlogo", "ig"]], ["IMG_0413", []], ["IMG_0414", ["bsky"]], ["IMG_0415", []]].forEach(function (p, i) {
+      var name = p[0], w = 300, h = i % 2 ? 400 : 225, tile = document.createElement("div"), x = document.createElement("button");
+      var where = p[1].map(function (n) { return NETS[n]; }), said = where.length ? "postée sur " + (where.length > 1 ? where.slice(0, -1).join(", ") + " et " + where[where.length - 1] : where[0]) : "jamais postée";
+      // the whole tile opens it, its logos too, all but its cross
+      tile.setAttribute("data-src", scene(30 + i, w * 4, h * 4));
+      tile.setAttribute("data-caption", name + ".jpg · " + said);
+      tile.innerHTML = '<a href="' + tile.getAttribute("data-src") + '"><img src="' + scene(30 + i, w, h) + '" width="' + w + '" height="' + h + '" alt="' + name + '.jpg"></a>';
+      if (p[1].length) {
+        var marks = document.createElement("span");
+        marks.className = "tile-marks"; marks.setAttribute("role", "img"); marks.setAttribute("aria-label", said.charAt(0).toUpperCase() + said.slice(1));
+        p[1].forEach(function (n) { marks.append(ds.ico(n)); });
+        tile.append(marks);
+      }
+      x.type = "button"; x.className = "tile-remove"; x.setAttribute("aria-label", "Retirer " + name + ".jpg"); x.append(ds.ico("close"));
+      x.addEventListener("click", function () {
+        var at = tile.nextSibling;
+        tile.remove();
+        ds.toast({ type: "info", text: name + ".jpg retirée", action: { label: "Annuler", run: function () { drop.insertBefore(tile, at && at.parentNode === drop ? at : null); } } });
+      });
+      tile.append(x);
+      drop.append(tile);
+    });
+    ds.photogrid(drop, { sizes: [140, 190], size: 140, masonry: false });
+    // what the grid's second photo cannot say in its attributes: posted twice, its figures in the bar's corner, and an action
     ds.viewer.bind(grid, { fields: function (a, i) {
-      return i === 1 ? { caption: a.getAttribute("data-caption") + " · postée deux fois", links: [{ href: "https://example.com/x/col", out: true, icon: "i-xlogo", label: "X", text: "10 juil." },
-        { href: "https://example.com/ig/col", out: true, icon: "i-ig", label: "Instagram", text: "9 juil." }, { href: "#posts-demo-" + theme, text: "Ses chiffres" }],
+      return i === 1 ? { caption: a.getAttribute("data-caption") + " · postée deux fois", links: [{ href: "https://example.com/x/col", out: true, icon: "i-xlogo", label: "X", text: "10 juil.", title: "Le post sur X" },
+        { href: "https://example.com/ig/col", out: true, icon: "i-ig", label: "Instagram", text: "9 juil.", title: "Le post sur Instagram" }, { href: "#posts-demo-" + theme, text: "Ses chiffres", end: true }],
         actions: [wanted(a.getAttribute("data-caption") + " · postée deux fois")] } : null;
     } });
     // the app saves, then tells the viewer what changed on the photo it shows
@@ -62,10 +87,10 @@
       var it = { src: scene(20 + i, 1500, i % 3 === 1 ? 2000 : 1000), alt: "Sénégal 2027, photo " + (i + 1), caption: i % 2 ? "" : "Saly, la lagune · jour " + (i / 2 + 1) };
       if (i === 0) it.links = [{ href: "https://example.com/p/saly-1", out: true }, { href: "#photokit-demo-" + theme, text: "Recevoir des photos" }];
       if (i === 2) it.link = { href: "https://example.com/p/saly-3" };
-      // a duplicate: the same photo posted twice, its figures, and the action that says it is wanted
+      // a duplicate: the same photo posted twice, its figures in the bar's corner, and the action that says it is wanted
       if (i === 4) {
         it.links = [{ href: "https://example.com/x/saly-5", out: true, icon: "i-xlogo", label: "X", text: "10 juil." },
-          { href: "https://example.com/ig/saly-5", out: true, icon: "i-ig", label: "Instagram", text: "9 juil." }, { href: "#posts-demo-" + theme, text: "Ses chiffres" }];
+          { href: "https://example.com/ig/saly-5", out: true, icon: "i-ig", label: "Instagram", text: "9 juil." }, { href: "#posts-demo-" + theme, text: "Ses chiffres", end: true }];
         it.actions = [wanted(it.caption)];
       }
       if (i === 5) {

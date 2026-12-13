@@ -62,6 +62,24 @@
   .photogrid > * > .spinner, .photo-frame > .spinner { position: absolute; inset: 0; z-index: calc(var(--z-raise) + 2); margin: auto; visibility: hidden; pointer-events: none; }
   .is-busy > .spinner { visibility: visible; }
   .is-busy > .tile-acts, .is-busy > button.box.on-photo { opacity: 0; pointer-events: none; }
+  /* « Retirer » in the middle of a tile was in the way of the finger that opens the photo (Studio, 9.0.5): a cross in its
+     corner, a finger's size, the look of .thumb-x on a phone; dark in every theme, a photo being no page */
+  .tile-remove { --tile-remove-disc: var(--overlay-black-strong); position: absolute; top: 0; right: 0; z-index: calc(var(--z-raise) + 1); display: grid; place-items: center;
+    width: var(--touch-target); height: var(--touch-target); padding: 0; border: 0; border-radius: 50%; color: var(--accent); cursor: pointer;
+    background: radial-gradient(circle at center, var(--tile-remove-disc) 0 calc(var(--thumb-x-r) - 1px), var(--overlay-white-light) calc(var(--thumb-x-r) - 1px) var(--thumb-x-r), transparent var(--thumb-x-r)); }
+  .tile-remove .ico { width: var(--ico-s); height: var(--ico-s); }
+  /* where a pointer hovers, only on the tile it is over or under the keyboard: a cross on every photo was a crowd (Alexis, 9.0.5) */
+  @media (hover: hover) {
+    .tile-remove { opacity: 0; transition: opacity var(--t-mid) ease; }
+    :hover > .tile-remove, .tile-remove:focus-visible { opacity: 1; }
+    .tile-remove:hover { --tile-remove-disc: var(--accent); color: var(--on-accent); }
+  }
+  .is-busy > .tile-remove { opacity: 0; pointer-events: none; }
+  /* where a photo was posted, as logos in place of a caption (Studio, 9.0.5): read on any photo, and a finger on them
+     opens the photo as the rest of the tile */
+  .tile-marks { position: absolute; bottom: var(--s-8); left: var(--s-8); z-index: var(--z-raise); display: flex; gap: var(--s-6); max-width: calc(100% - 2 * var(--s-8));
+    padding: var(--s-4) var(--s-6); overflow: hidden; color: var(--white); background: var(--overlay-black-medium); border-radius: var(--r-l); pointer-events: none; }
+  .tile-marks .ico { flex: none; width: var(--ico-s); height: var(--ico-s); }
   .photo-frame { position: relative; min-width: 0; }
   .photo-frame > img, .photo-frame > .photo-frame-empty { display: block; width: 100%; height: var(--photo-frame-h); object-fit: cover; border: 1px solid var(--line); border-radius: var(--r-l); }
   .photo-frame > .photo-frame-empty { background: var(--band); }
@@ -99,9 +117,13 @@
   @media (hover: hover) { .viewer-links .go-link[target]:hover { color: var(--on-accent); background: var(--accent); } }
   /* one wrapping line on a computer, as before they were grouped */
   .viewer-sites, .viewer-acts { display: contents; }
+  /* at the end of the last line, in the bar's corner (Studio, 9.0.5) */
+  .viewer-links .is-end { margin-inline-start: auto; }
+  .viewer-links .is-end ~ .is-end { margin-inline-start: 0; }
   /* a site's logo stands for its name on a phone only */
   .viewer-links .viewer-site-logo { display: none; width: var(--ico-m); height: var(--ico-m); }
-  .viewer-name { flex: 1; min-width: 0; min-height: 1lh; overflow: hidden; color: var(--white); font-size: var(--type-caption-size); letter-spacing: var(--type-caption-ls); white-space: nowrap; text-overflow: ellipsis; text-shadow: var(--shadow-pop); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); text-transform: var(--type-caption-case); }
+  /* the body text's role: as a caption, the photo's name and its people were too small to read (Alexis, 9.0.5) */
+  .viewer-name { flex: 1; min-width: 0; min-height: 1lh; overflow: hidden; color: var(--white); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); white-space: nowrap; text-overflow: ellipsis; text-shadow: var(--shadow-pop); font-family: var(--type-text-font); font-weight: var(--type-text-weight); text-transform: var(--type-text-case); }
   .viewer-hint { margin: 0; color: var(--overlay-white-medium); font-size: var(--type-caption-size); letter-spacing: var(--type-caption-ls); text-shadow: var(--shadow-pop); pointer-events: none; font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); text-transform: var(--type-caption-case); }
 @media (min-width: 769px) {
   .viewer-bar.is-tools { padding-right: calc(var(--space-lg) + var(--safe-right)); padding-left: calc(var(--space-lg) + var(--safe-left)); }
@@ -126,5 +148,5 @@
   .viewer-links > .has-more-right { --fade-right: var(--links-fade); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dropzone, .tile-acts, button.box.on-photo, .photogrid > .is-pickable::after, .thumb-x, .viewer-links .go-link[target] { transition: none; }
+  .dropzone, .tile-acts, button.box.on-photo, .photogrid > .is-pickable::after, .thumb-x, .tile-remove, .viewer-links .go-link[target] { transition: none; }
 }

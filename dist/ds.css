@@ -1,4 +1,4 @@
-/* ds 9.0.4 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 9.0.5 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   @font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/ibm-plex-sans-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -1747,6 +1747,19 @@
   .photogrid > * > .spinner, .photo-frame > .spinner { position: absolute; inset: 0; z-index: calc(var(--z-raise) + 2); margin: auto; visibility: hidden; pointer-events: none; }
   .is-busy > .spinner { visibility: visible; }
   .is-busy > .tile-acts, .is-busy > button.box.on-photo { opacity: 0; pointer-events: none; }
+  .tile-remove { --tile-remove-disc: var(--overlay-black-strong); position: absolute; top: 0; right: 0; z-index: calc(var(--z-raise) + 1); display: grid; place-items: center;
+    width: var(--touch-target); height: var(--touch-target); padding: 0; border: 0; border-radius: 50%; color: var(--accent); cursor: pointer;
+    background: radial-gradient(circle at center, var(--tile-remove-disc) 0 calc(var(--thumb-x-r) - 1px), var(--overlay-white-light) calc(var(--thumb-x-r) - 1px) var(--thumb-x-r), transparent var(--thumb-x-r)); }
+  .tile-remove .ico { width: var(--ico-s); height: var(--ico-s); }
+  @media (hover: hover) {
+    .tile-remove { opacity: 0; transition: opacity var(--t-mid) ease; }
+    :hover > .tile-remove, .tile-remove:focus-visible { opacity: 1; }
+    .tile-remove:hover { --tile-remove-disc: var(--accent); color: var(--on-accent); }
+  }
+  .is-busy > .tile-remove { opacity: 0; pointer-events: none; }
+  .tile-marks { position: absolute; bottom: var(--s-8); left: var(--s-8); z-index: var(--z-raise); display: flex; gap: var(--s-6); max-width: calc(100% - 2 * var(--s-8));
+    padding: var(--s-4) var(--s-6); overflow: hidden; color: var(--white); background: var(--overlay-black-medium); border-radius: var(--r-l); pointer-events: none; }
+  .tile-marks .ico { flex: none; width: var(--ico-s); height: var(--ico-s); }
   .photo-frame { position: relative; min-width: 0; }
   .photo-frame > img, .photo-frame > .photo-frame-empty { display: block; width: 100%; height: var(--photo-frame-h); object-fit: cover; border: 1px solid var(--line); border-radius: var(--r-l); }
   .photo-frame > .photo-frame-empty { background: var(--band); }
@@ -1780,8 +1793,10 @@
   .viewer-links .go-link[target] { padding-inline: var(--s-16); border: 1px solid var(--accent); border-radius: var(--r-m); transition: color var(--t-fast) ease, background var(--t-fast) ease; }
   @media (hover: hover) { .viewer-links .go-link[target]:hover { color: var(--on-accent); background: var(--accent); } }
   .viewer-sites, .viewer-acts { display: contents; }
+  .viewer-links .is-end { margin-inline-start: auto; }
+  .viewer-links .is-end ~ .is-end { margin-inline-start: 0; }
   .viewer-links .viewer-site-logo { display: none; width: var(--ico-m); height: var(--ico-m); }
-  .viewer-name { flex: 1; min-width: 0; min-height: 1lh; overflow: hidden; color: var(--white); font-size: var(--type-caption-size); letter-spacing: var(--type-caption-ls); white-space: nowrap; text-overflow: ellipsis; text-shadow: var(--shadow-pop); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); text-transform: var(--type-caption-case); }
+  .viewer-name { flex: 1; min-width: 0; min-height: 1lh; overflow: hidden; color: var(--white); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); white-space: nowrap; text-overflow: ellipsis; text-shadow: var(--shadow-pop); font-family: var(--type-text-font); font-weight: var(--type-text-weight); text-transform: var(--type-text-case); }
   .viewer-hint { margin: 0; color: var(--overlay-white-medium); font-size: var(--type-caption-size); letter-spacing: var(--type-caption-ls); text-shadow: var(--shadow-pop); pointer-events: none; font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); text-transform: var(--type-caption-case); }
 @media (min-width: 769px) {
   .viewer-bar.is-tools { padding-right: calc(var(--space-lg) + var(--safe-right)); padding-left: calc(var(--space-lg) + var(--safe-left)); }
@@ -1804,7 +1819,7 @@
   .viewer-links > .has-more-right { --fade-right: var(--links-fade); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dropzone, .tile-acts, button.box.on-photo, .photogrid > .is-pickable::after, .thumb-x, .viewer-links .go-link[target] { transition: none; }
+  .dropzone, .tile-acts, button.box.on-photo, .photogrid > .is-pickable::after, .thumb-x, .tile-remove, .viewer-links .go-link[target] { transition: none; }
 }
 main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space-lg); padding-right: calc(var(--space-md) + var(--safe-right)); padding-bottom: var(--space-lg); padding-left: calc(var(--space-md) + var(--safe-left)); }
 @media (min-width: 769px) {

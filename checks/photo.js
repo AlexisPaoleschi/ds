@@ -20,6 +20,9 @@ const server = serve((req, res) => {
     const w = +url.searchParams.get('w') || 300, h = +url.searchParams.get('h') || 200;
     return setTimeout(() => { res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'max-age=600' }); res.end(photo(+m[1], w, h)); }, +url.searchParams.get('ms') || 0);
   }
+  // a real photo the browser keeps: a JPEG takes time to decode, an SVG does not
+  const jm = url.pathname.match(/^\/cached\/([\w-]+\.jpg)$/);
+  if (jm) { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=600' }); return fs.createReadStream(path.join(root, 'demos', 'photos', jm[1])).pipe(res); }
   const pm = url.pathname.match(/^\/api\/parts\/(\w+)$/);
   if (pm && req.method === 'POST') {
     const id = pm[1], k = +url.searchParams.get('part'), chunks = [];
@@ -615,8 +618,9 @@ function stylesheets() {
         next: Math.round((r(v.querySelector('.viewer-next')).top + r(v.querySelector('.viewer-next')).height / 2 - mid) * 10) / 10, bar: Math.round(r(v.querySelector('.viewer-bar')).height), photo: Math.round(mid) }; };
     const out = {}, links = ['X · 10 juil.', 'Instagram · 9 juil.', 'Bluesky · 9 juil.'].map((t, k) => ({ href: 'https://example.com/c/' + k, out: true, text: t })).concat({ href: '#chiffres', text: 'Ses chiffres (3)' });
     const v = ds.viewer(null, [{ src: '/photo/31.svg?w=1200&h=800', caption: 'Une ligne' },
-      { src: '/photo/32.svg?w=800&h=1200', caption: 'Trois posts', links, actions: [{ text: 'Ne plus signaler' }, { text: 'C’est voulu' }] }]);
-    await ready(); out.one = gap(); v.next(); await ready(); out.links = gap(); v.prev(); await ready(); out.back = gap(); v.close();
+      { src: '/photo/32.svg?w=800&h=1200', caption: 'Trois posts', links, actions: [{ text: 'Ne plus signaler' }, { text: 'C’est voulu' }] },
+      { src: '/photo/37.svg?w=1200&h=800', caption: 'Quatre posts', links: links.slice(0, 3).concat({ href: 'https://example.com/c/3', out: true, text: 'Patreon · 3 mars' }, { href: '#chiffres', text: 'Ses chiffres (4)', end: true }), actions: [{ text: 'Ne plus signaler' }] }]);
+    await ready(); out.one = gap(); v.next(); await ready(); out.links = gap(); v.prev(); await ready(); out.back = gap(); v.next(); await ready(); v.next(); await ready(); out.end = gap(); v.close();
     const el = document.createElement('div');
     el.className = 'viewer';
     el.hidden = true;
@@ -626,6 +630,76 @@ function stylesheets() {
     await ready(); out.five = gap(); w.next(); await ready(); out.fiveNext = gap(); w.close(); el.remove();
     return out;
   });
+  // « Ses chiffres » at the bar's far end, « Ne plus signaler » right after the posts (Studio, 9.0.5); without end, nothing moves
+  const corner = page => page.evaluate(async () => {
+    const posts = ['Patreon · 18 févr.', 'X · 3 mars', 'Bluesky · 12 avr.', 'Instagram · 9 juil.'].map((t, k) => ({ href: 'https://example.com/e/' + k, out: true, text: t, title: 'Le post ' + (k + 1) }));
+    const look = async end => {
+      ds.viewer(null, [{ src: '/photo/38.svg?w=1200&h=800', caption: 'Quatre posts', links: posts.concat({ href: '#chiffres', text: 'Ses chiffres (4)', end }), actions: [{ text: 'Ne plus signaler' }] }, { src: '/photo/39.svg?w=800&h=1200' }]);
+      await document.fonts.ready;
+      await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const v = document.querySelector('.viewer.is-open'), r = e => e.getBoundingClientRect(), links = v.querySelector('.viewer-links'), box = r(links);
+      const all = [...links.querySelectorAll('a, button')], fig = all.find(x => /Ses chiffres/.test(x.textContent)), act = all.find(x => /Ne plus/.test(x.textContent));
+      const row = act.parentNode, pad = parseFloat(getComputedStyle(row).paddingLeft) || 0, last = all.filter(x => x.target).pop();
+      const out = { order: all.map(x => x.textContent.replace(/\s*·.*$/, '')).join(' | '), lines: new Set(all.map(x => Math.round(r(x).top))).size, same: Math.abs(r(fig).top - r(act).top) < 1,
+        right: Math.round(box.right - r(fig).right), left: Math.round(r(row.firstElementChild).left - r(row).left - pad), after: Math.round(r(act).left - (window.innerWidth > 768 ? r(last).right : r(row).left + pad)),
+        apart: Math.round(r(fig).left - r(act).right), titles: all.filter(x => x.target).map(x => x.title).join(), end: fig.classList.contains('is-end') };
+      ds.viewer.close();
+      return out;
+    };
+    return { end: await look(true), plain: await look(undefined) };
+  });
+  // « Retirer » in the middle of each tile was in the way of the finger that opens it (Studio, 9.0.5): a cross in the
+  // corner that never opens the viewer; where the photo was posted as logos, no text, no veil, opening it as the rest
+  const tiles = async (page, touch) => {
+    await page.evaluate(() => {
+      window.removed = [];
+      const g = ds.h('div', { id: 'tiles', class: 'photogrid is-flush', 'data-viewer': '.is-pickable' }, [['91', ['patreon', 'xlogo', 'ig']], ['92', []]].map(([n, nets]) => {
+        const src = '/photo/' + n + '.svg?w=1200&h=800', x = ds.h('button', { class: 'tile-remove', type: 'button', 'aria-label': 'Retirer la photo ' + n }, [ds.ico('close')]);
+        x.addEventListener('click', () => removed.push(n));
+        return ds.h('div', { class: 'has-tools is-pickable', 'data-src': src, 'data-caption': 'Photo ' + n }, [ds.h('a', { href: src }, [ds.h('img', { src: '/photo/' + n + '.svg?w=300&h=200', width: '300', height: '200', alt: 'Photo ' + n })]),
+          nets.length ? ds.h('span', { class: 'tile-marks', role: 'img', 'aria-label': 'Postée sur Patreon, X et Instagram' }, nets.map(i => ds.ico(i))) : null, x]);
+      }));
+      document.body.prepend(g);
+      scrollTo(0, 0);
+      ds.photogrid(g, { sizes: [160], size: 160, masonry: false });
+    });
+    await page.waitForFunction(() => [...document.querySelectorAll('#tiles img')].every(i => i.complete && i.naturalWidth));
+    // the pointer off the tiles, which start at the page's top left corner
+    const off = await page.evaluate(() => [innerWidth - 2, innerHeight - 2]);
+    const seen = () => page.evaluate(() => getComputedStyle(document.querySelector('#tiles .tile-remove')).opacity);
+    const settled = v => page.waitForFunction(v => getComputedStyle(document.querySelector('#tiles .tile-remove')).opacity === v, v).catch(() => {});
+    await page.mouse.move(off[0], off[1]);
+    if (!touch) await settled('0');
+    const t = await page.evaluate(() => {
+      const r = e => e.getBoundingClientRect(), [one, two] = document.querySelectorAll('#tiles > div'), box = r(one), x = one.querySelector('.tile-remove'), xb = r(x), m = one.querySelector('.tile-marks'), mb = r(m);
+      const at = (px, py) => document.elementFromPoint(px, py), cx = xb.left + xb.width / 2, cy = xb.top + xb.height / 2, icons = [...m.querySelectorAll('.ico')].map(r), ic = icons[0];
+      const under = at(ic.left + ic.width / 2, ic.top + ic.height / 2);
+      return { size: [Math.round(xb.width), Math.round(xb.height)], corner: [Math.round(xb.top - box.top), Math.round(box.right - xb.right)], rest: getComputedStyle(x).opacity, reach: getComputedStyle(x).display !== 'none' && getComputedStyle(x).visibility === 'visible' && x.tabIndex === 0,
+        disc: 2 * parseFloat(getComputedStyle(x).getPropertyValue('--thumb-x-r')), finger: [at(cx, cy), at(cx - 20, cy), at(cx, cy + 20), at(cx + 20, cy), at(cx, cy - 20)].every(e => e && e.closest('.tile-remove') === x),
+        marks: [Math.round(mb.left - box.left), Math.round(box.bottom - mb.bottom)], icons: icons.map(i => Math.round(i.width)).join(), apart: mb.right <= xb.left || mb.top >= xb.bottom,
+        through: !!under && one.contains(under) && !m.contains(under), quiet: getComputedStyle(m).pointerEvents === 'none' && !m.textContent.trim() && getComputedStyle(m).backgroundColor !== 'rgba(0, 0, 0, 0)',
+        bare: !one.querySelector('.tile-caption') && !two.querySelector('.tile-marks, .tile-caption') && mb.width < box.width / 2, at: [Math.round(cx), Math.round(cy), Math.round(ic.left + ic.width / 2), Math.round(ic.top + ic.height / 2)] };
+    });
+    t.named = await page.getByRole('img', { name: 'Postée sur Patreon, X et Instagram', exact: true }).count();
+    // « option B » (Alexis, 9.0.5): where a pointer hovers, the cross only on the tile under it, or under the keyboard
+    if (!touch) {
+      await page.mouse.move(t.at[2], t.at[3] - 40); await settled('1'); t.hover = await seen();
+      await page.mouse.move(off[0], off[1]); await settled('0'); t.away = await seen();
+      await page.focus('#tiles > div:first-child > a'); await page.keyboard.press('Tab'); await settled('1');
+      t.focus = [await seen(), await page.evaluate(() => document.activeElement.classList.contains('tile-remove'))];
+      await page.evaluate(() => document.activeElement.blur());
+    }
+    const press = (px, py) => touch ? page.touchscreen.tap(px, py) : page.mouse.click(px, py);
+    await press(t.at[0], t.at[1]);
+    await page.waitForFunction(() => window.removed.length === 1);
+    t.removed = await page.evaluate(() => ({ removed: window.removed.join(), open: !!document.querySelector('.viewer.is-open') }));
+    await press(t.at[2], t.at[3]);
+    await page.waitForFunction(() => document.querySelector('.viewer.is-open'));
+    t.opened = await page.evaluate(() => { const v = document.querySelector('.viewer.is-open'), n = v.querySelector('.viewer-name');
+      return { caption: n.textContent, size: getComputedStyle(n).fontSize, text: getComputedStyle(document.documentElement).getPropertyValue('--type-text-size').trim() }; });
+    await page.evaluate(() => { ds.viewer.close(); document.getElementById('tiles').remove(); });
+    return t;
+  };
   // « à 390px avec trois ou quatre liens » (9.0.2), under an iPhone's notch and bar
   const p390 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const m = await p390.newPage();
@@ -686,6 +760,8 @@ function stylesheets() {
     return g.className;
   });
   await m.evaluate(() => ds.viewer.close());
+  const CO = [await corner(m)];
+  const TI = [await tiles(m, true)];
   assert(W4.lines === 2 && W4.inside && W4.apart && W4.wide && W4.under && W4.full && W3.lines === 2 && W3.inside && W3.apart && W3.wide,
     'à 390px, quatre liens, ou trois et une action : les posts sur une ligne sous la légende, qui a toute la largeur, les pages et les actions sur la suivante ; rien ne déborde ni ne se chevauche ' + JSON.stringify([W4, W3]));
   assert(L.every(l => l.lines <= 2 && l.inside && l.apart && l.wide && l.under && l.whole && l.high >= 44) && L[0].lines === 2 && L[0].fades === 'tient: tient:'
@@ -707,6 +783,8 @@ function stylesheets() {
   SD.push(await dates(dp));
   SB.push(await steady(dp));
   SC.push(await centred(dp));
+  CO.push(await corner(dp));
+  TI.push(await tiles(dp, false));
   const plain = await dp.evaluate(async () => {
     ds.viewer(null, [{ src: '/photo/35.svg?w=1200&h=800', caption: 'Deux posts', links: [{ href: 'https://example.com/w/1', out: true, icon: 'i-patreon', label: 'Patreon', text: '18 févr. 2025' },
       { href: 'https://example.com/w/2', out: true, text: 'Patreon, 18 févr. 2025' }] }, { src: '/photo/36.svg?w=800&h=1200' }]);
@@ -717,12 +795,40 @@ function stylesheets() {
     ds.viewer.close();
     return out;
   });
+  // « la première ouverture montre 1080, chaque ouverture suivante la vignette » (Studio, 9.0.5): the big one, in the
+  // browser's cache, came before the thumbnail, which then took its place
+  await dp.evaluate(() => { const g = document.createElement('div'); g.id = 'cached'; g.className = 'photogrid'; g.setAttribute('data-viewer', 'a');
+    g.innerHTML = '<a href="/cached/wide-323.jpg"><img src="/cached/card-142.jpg" alt="Une photo déjà vue"></a>'; document.body.prepend(g); scrollTo(0, 0); });
+  await dp.waitForFunction(() => document.querySelector('#cached img').complete);
+  const cached = [];
+  for (let k = 0; k < 4; k++) {
+    await dp.click('#cached a');
+    await dp.waitForFunction(() => { const i = document.querySelector('.viewer.is-open .viewer-stage img:not(.viewer-peek)'); return i && i.naturalWidth && !i.classList.contains('is-loading') && !i.classList.contains('is-placeholder'); });
+    cached.push(await dp.evaluate(() => document.querySelector('.viewer.is-open .viewer-stage img:not(.viewer-peek)').naturalWidth));
+    await dp.keyboard.press('Escape');
+    await dp.waitForFunction(() => !document.querySelector('.viewer.is-open'));
+  }
   await dctx.close();
+  assert(cached.every(n => n === 1920), 'ds.viewer : une photo déjà ouverte (la grande dans le cache du navigateur) s’ouvre en grand chaque fois, et non à la taille de sa vignette ' + JSON.stringify(cached));
   assert(plain.texts === 'Patreon, 18 févr. 2025 | Patreon, 18 févr. 2025' && plain.widths[0] === plain.widths[1] && plain.logo === 'none',
     'à 1280px, un post avec son logo s’écrit comme un lien sans : son nom, sa date, sans logo, aussi large ' + JSON.stringify(plain));
-  assert(SC.every(d => ['one', 'links', 'back', 'five', 'fiveNext'].every(k => Math.abs(d[k].prev) <= 1 && Math.abs(d[k].next) <= 1)) && SC.every(d => d.five.bar >= d.one.bar + 60)
+  assert(TI.every(t => t.size.join() === '44,44' && t.corner.join() === '0,0' && t.reach && t.disc >= 22 && t.disc <= 28 && t.finger && t.removed.removed === '91' && !t.removed.open),
+    'à 390px et à 1280px, la croix d’une case (.tile-remove) dans son coin en haut à droite, dans l’ordre de tabulation, un disque de 22 à 28px et une cible de 44px ; la toucher la retire sans ouvrir la visionneuse ' + JSON.stringify(TI.map(t => [t.size, t.corner, t.reach, t.disc, t.finger, t.removed])));
+  assert(TI[0].rest === '1' && TI[1].rest === '0' && TI[1].hover === '1' && TI[1].away === '0' && TI[1].focus[0] === '1' && TI[1].focus[1],
+    'la croix d’une case toujours visible à 390px au doigt ; à 1280px à la souris, cachée au repos, montrée au survol de la case et au focus du clavier ' + JSON.stringify(TI.map(t => [t.rest, t.hover, t.away, t.focus])));
+  assert(TI.every(t => t.marks.join() === '8,8' && t.icons === '12,12,12' && t.apart && t.through && t.quiet && t.bare && t.named === 1 && t.opened.caption === 'Photo 91'),
+    'à 390px et à 1280px, les logos d’une case (.tile-marks) en bas à gauche, petits, sans texte ni voile, loin de la croix, leur nom lu ; le doigt sur eux ouvre la photo ; une case sans post n’a rien ' + JSON.stringify(TI.map(t => [t.marks, t.icons, t.apart, t.through, t.quiet, t.bare, t.named, t.opened.caption])));
+  assert(TI.every(t => t.opened.size === t.opened.text), 'ds.viewer : la ligne de la légende au rôle texte, et non plus légende, à 390 et à 1280px (Alexis, 9.0.5) ' + JSON.stringify(TI.map(t => t.opened)));
+  const [cp, cd] = CO;
+  assert(cp.end.order === 'Patreon | X | Bluesky | Instagram | Ne plus signaler | Ses chiffres (4)' && cp.end.lines === 2 && cp.end.same && cp.end.right === 0 && cp.end.left === 0 && cp.end.end && cp.end.apart > 12
+    && cp.plain.order === 'Patreon | X | Bluesky | Instagram | Ses chiffres (4) | Ne plus signaler' && cp.plain.lines === 2 && cp.plain.left === 0 && cp.plain.apart < 0 && !cp.plain.end,
+    'à 390px, un lien end: true au bord droit de la seconde ligne, les actions à gauche ; sans lui, rien ne bouge ' + JSON.stringify(cp));
+  assert(cd.end.order === cp.end.order && cd.end.lines === 1 && cd.end.same && cd.end.right === 0 && cd.end.after === 12 && cd.end.apart > 12 && cd.plain.lines === 1 && cd.plain.after > 12,
+    'à 1280px, un lien end: true dans le coin en bas à droite, sur la ligne des posts et de l’action qui les suit ; sans lui, rien ne bouge ' + JSON.stringify(cd));
+  assert(CO.every(c => c.end.titles === 'Le post 1,Le post 2,Le post 3,Le post 4'), 'ds.viewer : le title d’un lien s’affiche sous le pointeur (9.0.5) ' + JSON.stringify(CO.map(c => c.end.titles)));
+  assert(SC.every(d => ['one', 'links', 'back', 'end', 'five', 'fiveNext'].every(k => Math.abs(d[k].prev) <= 1 && Math.abs(d[k].next) <= 1)) && SC.every(d => d.five.bar >= d.one.bar + 50)
     && SC[0].links.bar > SC[0].one.bar && SC[0].links.photo < SC[0].one.photo,
-    'ds.viewer, à 390px et à 1280px : les flèches au milieu de la photo et non de l’écran, sous une barre d’une ligne, de liens et d’actions, ou de cinq lignes ; elles la suivent quand elle change ' + JSON.stringify(SC));
+    'ds.viewer, à 390px et à 1280px : les flèches au milieu de la photo et non de l’écran, sous une barre d’une ligne, de liens et d’actions (un lien au bout aussi), ou de cinq lignes ; elles la suivent quand elle change ' + JSON.stringify(SC));
   assert(SB.every(d => d.placeholder && d.open.length === 1 && d.next.length === 1 && d.next[0] === d.open[0] && d.tall.length === 1),
     'ds.viewer, à 390px et à 1280px : la vignette en attendant tient la boîte de la photo, qui ne bouge pas quand la grande arrive, lente ; la suivante, de même forme, à la même place malgré sa longue légende et sans liens ; une photo haute ne bouge pas non plus ' + JSON.stringify(SB));
   assert(SD.every(d => d.inside && d.apart && d.photos === 1 && d.tall === 1 && d.font && d.texts === '12 déc. | 1er sept. | 24 août/2025 | 1er nov./2024 | 12 sept. | 21 juil./2025 | 1er févr./2024'),

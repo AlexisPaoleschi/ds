@@ -1,5 +1,47 @@
 # Changelog
 
+## 9.0.5 · 13 décembre 2026
+
+La barre de la visionneuse, les photos qu'elle montrait à la taille de leur vignette, et les cases d'une grille de photos, demandés par Alexis.
+
+- Les photos de la visionneuse restaient à la taille de leur vignette dès la deuxième ouverture, dans toutes les applis. La grande photo, déjà dans le cache du navigateur (ouverte avant, ou chargée d'avance comme voisine), arrivait avant la vignette d'attente ; la vignette remplaçait alors la grande pendant son décodage, et la visionneuse s'arrêtait sur elle (la première ouverture montrait 1080px, les suivantes la case). Une vignette arrivée après la grande ne prend plus sa place. Trouvé par Studio. Sur une page de test, 5 ouvertures sur 8 restaient sur la vignette ; aucune sur 16 désormais.
+- Un lien de `ds.viewer` peut aller au bout de la barre, après les actions : `{href, text, end: true}` (`.is-end`).
+  - Sur un ordinateur : les posts, les actions, puis ce lien dans le coin en bas à droite, sur la même ligne.
+  - Sur un téléphone : les posts sur la première ligne, qui défile de côté ; les actions à gauche de la seconde, ce lien à son bord droit.
+  - Pour « Ses chiffres (4) → » de Studio, qui venait avant « Ne plus signaler » : l'action suit désormais les posts.
+  - Une visionneuse sans lien `end` ne bouge pas, et la photo reste au milieu des flèches.
+- Le `title` d'un lien de `ds.viewer` n'était pas recopié : une pastille n'affichait jamais son texte sous le pointeur. Il l'est.
+- La ligne de la légende de la visionneuse (le nom de la photo, le lieu, les personnes) prend le rôle texte au lieu du rôle légende (15px au lieu de 12 en Atelier, 16 au lieu de 12 en Vitrine), dans toutes les applis, celle que Selecta écrit aussi. La barre garde deux lignes de liens au plus sur un téléphone, et la photo reste au milieu des flèches. La vignette d'attente prend la taille fractionnaire de la scène : avec cette barre plus haute, elle était 0,75px plus large que la photo à son arrivée.
+- `.tile-remove` : la croix qui retire une photo d'une grille, dans le coin en haut à droite de sa case. Un disque sombre et sa croix dorée, comme `.thumb-x` sur un téléphone (22px), une cible de 44px. Toujours visible sur un écran tactile ; là où un pointeur survole, elle n'apparaît, en fondu, que sur la case survolée ou sous le focus du clavier, et reste dans l'ordre de tabulation. L'appli lui donne son `aria-label` et ce qu'elle fait. Un clic sur elle n'ouvre jamais la visionneuse ; le reste de la case l'ouvre. Le « Retirer » de Studio, au milieu de chaque case, gênait le doigt qui ouvre la photo.
+- `.tile-marks` : les logos des réseaux où une photo a paru, en bas à gauche de sa case, à la place d'une légende et sans son voile. De petites icônes blanches (`--ico-s`) sur un fond sombre discret, lisibles sur une photo claire comme sombre. Ni texte ni clic : le doigt sur eux ouvre la photo comme le reste de la case. L'appli leur donne `role="img"` et leur nom (`aria-label`, « Postée sur Patreon, X et Instagram ») ; une photo jamais postée n'en a pas.
+- La vitrine met « Ses chiffres » au bout de la barre sur les photos postées deux fois. Une carte « Photos déposées » montre les logos (trois sur une case, aucun sur une autre) et les croix.
+- `checks/photo.js` mesure, à 390 et 1280px :
+  - le lien `end` au bord droit de la barre, sur la ligne de l'action qui suit les posts, et rien qui bouge sans lui ;
+  - le `title` des pastilles ;
+  - la légende au rôle texte, et les flèches au milieu de la photo sous ces barres ;
+  - la croix d'une case : dans son coin, 44px sous le doigt ; toujours visible à 390px, cachée au repos à 1280px et montrée au survol de la case ou au focus du clavier ; la toucher la retire sans ouvrir la visionneuse ;
+  - les logos d'une case : en bas à gauche, 12px, sans texte ni voile, loin de la croix, leur nom lu ; le doigt sur eux ouvre la photo.
+
+  Elle ouvre aussi quatre fois de suite une photo déjà vue, et trouve chaque fois la grande (elle trouvait la vignette trois fois sur quatre avec 9.0.4).
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 9.0.5 …`. Les photos qui restaient à la taille de leur vignette et la légende au rôle texte ne demandent rien.
+
+**Studio**
+- « Ses chiffres » dans la visionneuse (`static/index.html`, vers les lignes 3256-3257, l'objet `figures`) : ajouter `end: true` aux deux liens, `{ href: …, text: "Ses chiffres (" + each.length + ")", end: true }` et `{ href: …, text: "Ses chiffres", end: true }`. « Ne plus signaler » suit alors les posts, sans rien changer.
+- Le `title` que Studio passe déjà aux pastilles (vers la ligne 3259) s'affiche désormais sous le pointeur.
+- Les cases de Vérifier (vers les lignes 3491-3496) :
+  - Retirer `h("p", { class: "tile-caption", … })` et `h("div", { class: "tile-acts" }, [out])`. La case garde `data-caption`, que la visionneuse montre.
+  - Une photo déjà postée reçoit `h("span", { class: "tile-marks", role: "img", "aria-label": "Postée sur …" }, [ico("patreon"), ico("xlogo"), …])`, une icône par réseau.
+  - Chaque case reçoit `h("button", { class: "tile-remove", type: "button", "aria-label": "Retirer " + f.name, onclick: … }, [ico("close")])`. Son `stopPropagation` n'est plus nécessaire.
+
+**Selecta**
+- Rien à changer : la légende de sa visionneuse (`#lightbox-name`, `.viewer-name`) passe au rôle texte d'elle-même.
+
+**Bank**, **l'outil des workshops**, **le site**
+- Rien à changer.
+
 ## 9.0.4 · 13 décembre 2026
 
 La visionneuse sur un téléphone, un lien qui agit sans attirer l'œil, et les lettres d'une longue liste, demandés par Alexis.

@@ -731,6 +731,11 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="acts"><p class="note">8&nbsp;000 photos pas encore analysées</p><button class="btn" type="button">Voir 120 de plus</button></div>
       <p class="note">Au pied de la grille, sa note à gauche et ses boutons à droite, sur une ligne tant qu’ils tiennent, sinon la note au-dessus. <code class="k">.acts &gt; .note</code></p>
     </div>
+    <div class="card"><h3 class="ct">Photos déposées</h3>
+      <p class="spec-k">Où chaque photo a paru, et une croix pour la retirer <code>.tile-marks</code> <code>.tile-remove</code></p>
+      <p class="note">En bas à gauche, les logos des réseaux où la photo a paru, sans texte ni voile, rien quand elle n’a jamais paru&nbsp;; l’appli leur donne leur nom (<code class="k">role="img"</code> <code class="k">aria-label</code>). En haut à droite, un disque et sa croix dorée, une cible de 44&nbsp;px sous le doigt, son nom donné par l’appli&nbsp;: toujours là sur un téléphone, et sur un ordinateur au survol de la photo ou au clavier. Le reste de la photo, ses logos compris, l’ouvre dans la visionneuse.</p>
+      <div class="photogrid" data-photo="drop" data-viewer="[data-src]" data-viewer-label="Photos déposées"></div>
+    </div>
     <div class="card" id="photokit-demo"><h3 class="ct">Recevoir des photos</h3>
       <p class="spec-k">Le dépôt, la liste des envois, la grille d’où l’on choisit <code>.dropzone</code> <code>.upload-list</code> <code>ds.selection</code></p>
       <div class="dropzone" id="pk-drop"><p>Glisse tes photos ici</p><button class="btn is-save" type="button">Choisir des fichiers</button></div>

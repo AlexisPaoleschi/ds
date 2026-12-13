@@ -173,14 +173,16 @@
       if (!logo) a.textContent = name + text;
       else a.append(window.ds.ico(logo, "viewer-site-logo"), name ? _.el("span", "", [_.el("span", "viewer-site-name", name), text]) : text);
       if (l.out) { a.target = "_blank"; a.rel = "noopener"; }
+      if (typeof l.title === "string" && l.title) a.title = l.title;
+      if (l.end) a.classList.add("is-end");
       a.appendChild(window.ds.ico(l.out ? "external" : "arrow-right"));
       return a;
     }
     // the post on other sites first, framed side by side, then the app's pages and its actions: a line each on a phone, where
     // three posts took five lines (9.0.4)
     var sites = [], moves = [];
-    list.forEach(function (l) { if (l.out) sites.push(link(l)); });
-    list.forEach(function (l) { if (!l.out) moves.push(link(l)); });
+    list.forEach(function (l) { if (l.out && !l.end) sites.push(link(l)); });
+    list.forEach(function (l) { if (!l.out && !l.end) moves.push(link(l)); });
     acts.forEach(function (x) {
       var b = _.el("button", "go-link", x.text);
       b.type = "button";
@@ -188,6 +190,8 @@
       b._dsAction = x;
       moves.push(b);
     });
+    // « Ses chiffres » in the bar's far corner, « Ne plus signaler » kept right after the posts (Studio, 9.0.5)
+    list.forEach(function (l) { if (l.end) moves.push(link(l)); });
     [["viewer-sites", sites], ["viewer-acts", moves]].forEach(function (g) {
       if (!g[1].length) return;
       var row = _.el("span", g[0]);
@@ -233,8 +237,9 @@
   function hold(c, size) {
     c.held = size;
     if (!size || !size[0] || !size[1]) { c.img.style.width = c.img.style.height = ""; return; }
-    var st = getComputedStyle(c.stage), w = c.stage.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight),
-      h = c.stage.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom), k = Math.min(w / size[0], h / size[1]);
+    // its fractional size: clientHeight rounds, and a taller caption left the waiting copy 0.75px wider than the photo (9.0.5)
+    var st = getComputedStyle(c.stage), box = c.stage.getBoundingClientRect(), w = box.width - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight),
+      h = box.height - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom), k = Math.min(w / size[0], h / size[1]);
     c.img.style.width = size[0] * k + "px";
     c.img.style.height = size[1] * k + "px";
   }
@@ -275,7 +280,7 @@
     }
     item(c, i).then(function (it) {
       if (token !== c.token) return;
-      var seen = !!c.ready[i], wait = fetchPhoto(it);
+      var seen = !!c.ready[i], wait = fetchPhoto(it), big = false;
       c.ready[i] = c.ready[i] || it;
       img.alt = it.alt || it.caption || "";
       caption(c, it.caption || "");
@@ -284,7 +289,7 @@
       if (it.thumb && !seen) {
         var th = new Image();
         th.onload = function () {
-          if (token !== c.token || !img.classList.contains("is-loading")) return;
+          if (token !== c.token || big || !img.classList.contains("is-loading")) return;
           img.removeAttribute("srcset");
           img.src = it.thumb;
           hold(c, [th.naturalWidth, th.naturalHeight]);
@@ -295,6 +300,8 @@
       }
       return wait.then(function () {
         if (token !== c.token) return;
+        // the big one in: a thumbnail come after it (the big one was in the browser's cache) never takes its place (9.0.5)
+        big = true;
         fill(img, it);
         // shown once decoded, so that the photo never blinks white or half drawn
         if (img.decode) img.decode().then(done, done); else done();
@@ -482,6 +489,8 @@
   function clicker(box, o) {
     return function (e) {
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      // the tile's cross removes it, never opens it (9.0.5)
+      if (e.target.closest && e.target.closest(".tile-remove")) return;
       var sel = o.item || "a[href]", a = e.target.closest ? e.target.closest(sel) : null;
       if (!a || !box.contains(a)) return;
       var all = [].filter.call(box.querySelectorAll(sel), function (x) { return x.getClientRects().length > 0; }), at = all.indexOf(a);
