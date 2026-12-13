@@ -30,26 +30,28 @@ js_photo="src/viewer.js src/photogrid.js src/photokit.js"
 css_site="src/sitebase.css src/sitebar.css src/banners.css src/event.css src/home.css src/eventslist.css src/newsletter.css src/testimonials.css src/sitetext.css"
 js_site="src/site.js"
 head="/* ds $version · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */"
-{ echo "$head"; cat $foundation $marks $controls $surfaces $data $public $pages $states; } > dist/ds.css
-{ echo "$head"; cat $tools_controls $tools_surfaces $tools_data $states; } > dist/ds-tools.css
+# dist/ without the comments of src/, but the head line and the icons' licences (9.0.0)
+strip="node scripts/strip.js"
+{ echo "$head"; cat $foundation $marks $controls $surfaces $data $public $pages $states | $strip css; } > dist/ds.css
+{ echo "$head"; cat $tools_controls $tools_surfaces $tools_data $states | $strip css; } > dist/ds-tools.css
 # the script every app links: the core, the shared behaviours (the bubble, the window, dates and figures, the server)
 # and the small tools every app wrote for itself (kit.js); the sheet, the search picker and its pills, and a settings
 # page's switch, connections and fields too (4.25.0), so that Selecta and the site have them
-{ echo "$head"; cat src/core.js src/ds.js src/kit.js src/build.js src/forms.js src/validate.js src/gestures.js src/selection.js src/images.js src/sheet.js src/pick.js src/settings.js; } > dist/ds.js
-{ echo "$head"; cat $js_tools; } > dist/ds-tools.js
+{ echo "$head"; cat src/core.js src/ds.js src/kit.js src/build.js src/forms.js src/validate.js src/gestures.js src/selection.js src/images.js src/sheet.js src/pick.js src/settings.js | $strip js; } > dist/ds.js
+{ echo "$head"; cat $js_tools | $strip js; } > dist/ds-tools.js
 # the mail kit (ds-mail): its values written plainly (a mail client reads no CSS variable) and its parts, for the mails
 # of Selecta and the site
 cp src/mail.json dist/ds-mail.json
 cp src/mail.html dist/ds-mail.html
 # the icons' sprite, put at the top of the page by a script of its own that the browser keeps: Bank and Studio link it
 # after ds.js, and their pages keep writing <use href="#i-name"/>
-{ echo "$head"; cat src/icons.js; } > dist/ds-icons.js
+{ echo "$head"; $strip js < src/icons.js; } > dist/ds-icons.js
 # the photo viewer and the grid of photos, for a page that shows photos (the site's events)
-{ echo "$head"; cat src/core.js $js_photo; } > dist/ds-photo.js
+{ echo "$head"; cat src/core.js $js_photo | $strip js; } > dist/ds-photo.js
 # the site kit, which the site links after ds.css (and ds-photo.js on its event pages), with a form's checks (ds.validate),
 # which the apps have in ds.js
-{ echo "$head"; cat $css_site; } > dist/ds-site.css
-{ echo "$head"; cat src/core.js $js_site src/validate.js; } > dist/ds-site.js
+{ echo "$head"; cat $css_site | $strip css; } > dist/ds-site.css
+{ echo "$head"; cat src/core.js $js_site src/validate.js | $strip js; } > dist/ds-site.js
 # the icons alone, in a file a page links to with no script: <svg class="ico"><use href="icons-X.Y.Z.svg#i-mail"/></svg>
 { echo '<svg xmlns="http://www.w3.org/2000/svg">'; echo "<!-- ds $version · github.com/AlexisPaoleschi/ds · the icons of src/icons.js -->";
   sed -n '/var sprite = `/,/^`;$/p' src/icons.js | sed '1d;$d'; echo '</svg>'; } > dist/icons.svg

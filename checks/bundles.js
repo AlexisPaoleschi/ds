@@ -16,6 +16,8 @@ const server = serve((req, res) => {
 });
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+// a source as dist/ has it: without its comments (scripts/strip.js, 9.0.0)
+const stripped = f => require('child_process').execFileSync(process.execPath, [path.join(root, 'scripts/strip.js'), f.endsWith('.css') ? 'css' : 'js'], { input: read(f) }).toString();
 
 // the screen widths of src/rules.json (the apps' tests read the same list in dist/ds-rules.json); 956px only in the site
 // kit, for a phone held sideways (orientation: landscape)
@@ -75,6 +77,20 @@ function iconSizes() {
   assert(rules.version === version && rules.widths.join() === WIDTHS.join() && rules.roles.length === 16 && rules.classes.includes('alphabet') && rules.classes.includes('tbl')
     && rules.animations.length > 0 && rules.tokens.includes('--card-flow') && rules.knobs.every(k => /^--[a-z][\w-]*$/.test(k)) && rules.site.classes.includes('social-banner'),
     'dist/ds-rules.json : la version, les largeurs, les jetons qu’une page peut régler, les seize rôles, les classes et les animations ' + JSON.stringify({ version: rules.version, widths: rules.widths, roles: rules.roles.length }));
+  // dist/ without the comments of src/ (9.0.0): each script the same to the token, each stylesheet the same but its
+  // comments; no comment left but the icons' licences; every bundle a script that parses
+  const acorn = require('acorn');
+  const tokens = code => [...acorn.tokenizer(code, { ecmaVersion: 'latest' })].map(t => t.type.label + ' ' + (t.value === undefined ? '' : t.value)).join('\n');
+  const notes = code => { const c = []; acorn.parse(code, { ecmaVersion: 'latest', onComment: (block, text) => c.push(text) }); return c; };
+  const sources = fs.readdirSync(path.join(root, 'src')).filter(f => /\.(js|css)$/.test(f)).map(f => 'src/' + f);
+  const differ = sources.filter(f => { const was = read(f), now = stripped(f);
+    if (f.endsWith('.css')) return was.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, '') !== now.replace(/\s+/g, '') || /\/\*/.test(now);
+    return tokens(was) !== tokens(now) || notes(now).some(t => !t.startsWith('!')); });
+  const bundles = ['ds.js', 'ds-tools.js', 'ds-icons.js', 'ds-photo.js', 'ds-site.js'], broken = bundles.filter(b => { try { acorn.parse(read('dist/' + b), { ecmaVersion: 'latest' }); return false; } catch (e) { return true; } });
+  const kept = notes(read('dist/ds-icons.js')).filter(t => t.startsWith('!'));
+  assert(!differ.length && !broken.length && kept.length === 1 && /ISC License[\s\S]*MIT License[\s\S]*CC0 1\.0/.test(kept[0])
+    && ['ds.css', 'ds-tools.css', 'ds-site.css', 'ds.js', 'ds-tools.js', 'ds-photo.js', 'ds-site.js'].every(b => (read('dist/' + b).match(/\/\*/g) || []).length === 1),
+    'dist/ sans les commentaires de src/ : le même code, au signe près ; la ligne de tête et les licences des icônes gardées ; chaque script se lit ' + JSON.stringify({ differ, broken, kept: kept.length }));
   // the bundles: the sprite out of ds.js, all of it in ds-icons.js and in icons.svg; the tools out of ds.css and ds.js
   const ids = t => [...t.matchAll(/<symbol id="(i-[\w-]+)"/g)].map(m => m[1]);
   const inJs = ids(read('dist/ds-icons.js')), inSvg = ids(read('dist/icons.svg'));
@@ -82,7 +98,7 @@ function iconSizes() {
     'les icônes hors de ds.js : les 214, les mêmes dans ds-icons.js et dans icons.svg ' + JSON.stringify([inJs.length, inSvg.length]));
   // each tools' file is in ds-tools.css or ds-tools.js, and nowhere in ds.css or ds.js; the photos' in ds-photo.js only; the
   // tables and the lists of rows (Selecta's too, since 4.14.0) in ds.css
-  const has = (dist, src) => read('dist/' + dist).includes(read('src/' + src).trim());
+  const has = (dist, src) => read('dist/' + dist).includes(stripped('src/' + src).trim());
   const toolsCss = ['period', 'periodpick', 'datepick', 'reorder', 'live', 'panel', 'status', 'figures', 'chart', 'calendar'].map(n => n + '.css');
   const toolsJs = ['tools', 'table', 'calendar', 'chart', 'figures', 'reorder', 'datepick', 'live'].map(n => n + '.js');
   // the sheet, the search picker and its pills, a settings page's pieces: in ds.css and ds.js for every app (4.25.0)
@@ -120,7 +136,7 @@ function iconSizes() {
       sharedRules: ['.pill', '.sheet-panel', '.picker-opt', 'label.switch'].filter(s => dsCss.includes(s)).length,
       rules: ['.cal-cell', '.datepick', '.side-layout'].filter(s => dsCss.includes(s)), tables: (() => { const t = document.createElement('table'); t.className = 'tbl'; document.body.append(t); const v = getComputedStyle(t).borderCollapse; t.remove(); return v === 'collapse'; })(), sprite: !!document.getElementById('ds-icons'),
       compact: getComputedStyle(document.querySelector('.tile dd')).fontSize };
-  }, read('dist/ds.css').replace(read('src/chosen.css').trim(), '').replace(/\/\*[\s\S]*?\*\//g, ''));
+  }, read('dist/ds.css').replace(stripped('src/chosen.css').trim(), '').replace(/\/\*[\s\S]*?\*\//g, ''));
   // (the chosen gold, src/chosen.css, closes both stylesheets on purpose: its .cal-cell.is-selected is not a tool's rule)
   await sel.click('#del button'); await still(sel);
   const selAsk = await sel.evaluate(() => !!document.querySelector('.dialog'));

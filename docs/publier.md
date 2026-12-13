@@ -45,7 +45,9 @@ sh scripts/build.sh
 node checks/all.js
 ```
 
-`build.sh` écrit le numéro de `VERSION` en tête des feuilles de style, des scripts et de `icons.svg`.
+`build.sh` écrit le numéro de `VERSION` en tête des feuilles de style, des scripts et de `icons.svg`. Il en retire les
+commentaires de `src/` (`scripts/strip.js`, 9.0.0) : seuls restent cette ligne de tête et les licences des icônes, dans
+un commentaire ouvert par `/*!`.
 
 ## Le commit et le tag
 

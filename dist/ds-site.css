@@ -1,54 +1,36 @@
 /* ds 8.35.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
-/* The site kit (dist/ds-site.css), the pieces that alexispaoleschi.com shares between its pages and that no app
-   needs, kept here so that they live in one place with the rest; the apps do not load this file. Vitrine only.
-   First its base: the reset, the page loader over the page until it is ready (ds-site.js, window.hideLoader), the
-   prompt to turn a phone upright, the gold subtitle and divider, the footer held sideways, the gold link chips. */
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  /* the site's side margin, one for every block of a page, so that their texts and cards keep the same edges: 40px on a
-     computer (1120px inside the 1200px of the page), 24px on a tablet or a phone held sideways, 16px on a phone (5.8.0) */
   :root { --site-gutter: var(--s-40); }
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) { :root { --site-gutter: var(--s-24); } }
   @media (max-width: 480px) { :root { --site-gutter: var(--s-16); } }
   body { font-family: var(--type-text-font); font-size: var(--type-text-size); font-weight: var(--type-text-weight); line-height: var(--lh-loose); overflow-x: hidden;
     -webkit-text-size-adjust: 100%; text-size-adjust: 100%; letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  /* a phone held sideways is still a phone here: the big title, a page's title and a cover's title keep their
-     phone size (tokens.css), so that a cover holds in the screen's height and its button stays on it (5.7.0) */
   @media (min-width: 769px) and (max-width: 956px) and (orientation: landscape) {
     :root, [data-theme] { --type-display-size: 36px; --type-cover-size: 48px; }
     [data-theme="vitrine"] { --type-title-1-size: 24px; }
   }
-  /* Landscape warning */
-  /* over everything, the bubbles included */
   .landscape-warning { position: fixed; top: 0; left: 0; z-index: calc(var(--z-toast) + 1); display: none; flex-direction: column;
     align-items: center; justify-content: center; gap: var(--s-20); width: 100%; height: 100%; padding: var(--s-20); background: var(--ink); }
   .landscape-warning-icon { width: 80px; height: 80px; color: var(--accent); stroke-width: 1; }
   .landscape-warning-text { font-size: var(--type-strong-size); font-weight: var(--type-strong-weight); letter-spacing: var(--type-strong-ls); text-align: center; color: var(--white); font-family: var(--type-strong-font); text-transform: var(--type-strong-case); }
-  /* Page Loader: the design system's large spinner (.spinner.is-large) in the middle of a cream page */
   .page-loader { position: fixed; top: 0; left: 0; z-index: calc(var(--z-toast) + 2); display: flex; align-items: center; justify-content: center;
     width: 100%; height: 100%; background: var(--bg); transition: opacity var(--t-slow) ease, visibility var(--t-slow) ease; }
   .page-loader.is-hidden { opacity: 0; visibility: hidden; }
-  /* Subtitle */
   .subtitle { font-family: var(--type-subtitle-font); font-weight: var(--type-subtitle-weight); letter-spacing: var(--type-subtitle-ls); text-transform: var(--type-subtitle-case); color: var(--accent);
     text-shadow: var(--text-shadow-lg); font-size: var(--type-subtitle-size); }
-  /* Golden Divider */
   .golden-divider-after { position: relative; padding-bottom: var(--s-24); }
   .golden-divider-after::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 60px; height: 1px; background: var(--accent);
     transform: translateX(-50%); }
-  /* Footer: the design system's (.site-footer). A phone held sideways keeps its smaller room */
   @media (min-width: 769px) and (max-width: 956px) and (orientation: landscape) {
     .site-footer { --footer-py: var(--s-24); }
   }
-  /* Responsive */
   @media (max-width: 956px) and (orientation: landscape) {
     .landscape-warning { display: flex; }
-    /* the prompt turned off (no window.dsLandscapeWarning): the page scrolls held sideways too */
     .landscape-warning-disabled body { overflow: auto !important; }
   }
-  /* a phone held sideways, wider than 768px, takes a phone's badge, as the design system draws it from 768px down */
   @media (min-width: 769px) and (max-width: 956px) and (orientation: landscape) {
     .badge {--badge-py: var(--s-4); --badge-px: var(--s-12); }
   }
-  /* The gold link chips (a model's Instagram, the organizer's website) */
   .pill-link { display: inline-flex; align-items: center; gap: var(--s-8); padding: var(--s-12) var(--s-24); font-family: var(--type-caps-font);
     font-size: var(--type-caps-size); font-weight: var(--type-caps-weight); letter-spacing: var(--type-caps-ls); text-decoration: none; text-transform: var(--type-caps-case); color: var(--accent);
     background: var(--accent-soft); border: 1px solid var(--line); transition: all var(--t-fast) ease; }
@@ -56,43 +38,29 @@
   @media (hover: hover) {
     .pill-link:hover { color: var(--accent-strong); border-color: var(--accent); }
   }
-/* The site kit: the way back over the hero's photo, the bar that appears once the hero is passed (the design
-   system's .topbar.is-site, built by ds-site.js from <div id="nav">) and the phone menu it opens. */
-  /* Floating Back Button: the design system's way back over a photo (.back-link.on-photo), in the page's top left corner */
   .back-button { position: absolute; top: var(--s-24); left: var(--s-24); z-index: var(--z-over); }
   @media (max-width: 480px), (max-width: 956px) and (orientation: landscape) {
     .back-button { top: var(--s-16); left: var(--s-16); }
   }
-  /* a phone held sideways takes the small one too, as the design system gives it to the smallest phones */
   @media (max-width: 956px) and (orientation: landscape) {
     .back-button.on-photo {padding: var(--s-8) var(--s-14); }
   }
-  /* Sticky Nav: the design system's top bar (.topbar.is-site), fixed at the top of an event page and shown once the
-     hero is passed */
-  /* hidden, it is out of the keyboard's reach too: it turns hidden once it has slid away, and shows as it comes back */
   .sticky-nav { position: fixed; top: 0; left: 0; z-index: var(--z-bar); width: 100%; transform: translateY(-100%); visibility: hidden;
     transition: transform var(--t-fast) ease, visibility var(--t-fast); }
   .sticky-nav.is-visible { transform: translateY(0); visibility: visible; transition: transform var(--t-fast) ease, visibility 0s; }
-  /* its action spaced as the site's other buttons (the large ones' 2.5px), not as an app's button (.12em) */
-  /* Mobile Menu */
   .mobile-menu-toggle { z-index: var(--z-raise); display: none; flex-direction: column; gap: var(--s-6); padding: var(--s-8); background: transparent;
     border: none; cursor: pointer; order: -1; }
   .mobile-menu-toggle span { width: 28px; height: 2px; background: var(--accent); border-radius: var(--s-2); transition: all var(--t-fast) ease; }
   .mobile-menu-toggle.is-open span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
   .mobile-menu-toggle.is-open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
   .mobile-menu-toggle.is-open span:nth-child(3) { transform: rotate(-45deg) translate(6px, -6px); }
-  /* under the bar that opens it */
-  /* closed, its links are out of the keyboard's reach: it turns hidden once rolled up, and shows as it unrolls */
   .mobile-menu { position: fixed; top: 67px; left: 0; z-index: calc(var(--z-bar) - 1); display: flex; flex-direction: column; width: 100%; height: 0;
     overflow: hidden; visibility: hidden; background: var(--white); box-shadow: var(--shadow-card); transition: height var(--t-mid) ease, visibility var(--t-mid); }
   .mobile-menu.is-open { height: calc(100vh - 67px); visibility: visible; transition: height var(--t-mid) ease, visibility 0s; }
   .mobile-menu-links { display: flex; flex-direction: column; padding: var(--s-32) 0; overflow-y: auto; }
   .mobile-menu-link { padding: var(--s-20) var(--s-32); font-size: var(--type-caps-size); font-weight: var(--type-caps-weight); letter-spacing: var(--type-caps-ls); text-decoration: none;
     text-transform: var(--type-caps-case); color: var(--ink); border-left: 3px solid transparent;
-    /* its colours only: a transition of everything would also fade in the visibility it takes from the menu, which keeps
-       the keyboard out of it for a moment */
     transition: color var(--t-fast) ease, background-color var(--t-fast) ease, border-color var(--t-fast) ease; font-family: var(--type-caps-font); }
-  /* the page's way back, first in the menu (« ← All events »): its arrow, then its words, quieter than the page's parts (5.19.0) */
   .mobile-menu-link.is-back { display: flex; align-items: center; gap: var(--s-8); color: var(--faint); }
   .mobile-menu-link.is-back .ico { width: var(--ico-m); height: var(--ico-m); }
   @media (hover: hover) {
@@ -109,7 +77,6 @@
     visibility: hidden; pointer-events: none; transition: all var(--t-mid) ease; }
   .mobile-menu-overlay.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) {
-    /* the links and the action go into the menu (the design system does it on a phone, the site also on a phone held sideways) */
     .sticky-nav .is-wide { display: none; }
     .mobile-menu-toggle { display: flex; }
     .sticky-nav .topbar-in { position: relative; }
@@ -118,9 +85,7 @@
     .mobile-menu-cta { margin: var(--s-12) var(--s-32); padding: var(--s-12) var(--s-32); }
   }
   @media (max-width: 768px) {
-    /* the site's room and name size, kept on the smallest phones */
     .sticky-nav { --topbar-px: var(--s-24); }
-    /* the name in the middle, the menu's button on the left */
     .sticky-nav .topbar-brand { position: absolute; left: 50%; padding-top: calc(var(--s-6) / 2); text-align: center; transform: translateX(-50%); }
   }
   @media (max-width: 956px) and (orientation: landscape) {
@@ -130,10 +95,6 @@
     .mobile-menu-cta { max-width: 250px; }
     .mobile-menu.is-open { height: calc(100vh - 59px); }
   }
-/* The site kit: the banners at the foot of the site's pages, its networks and its newsletter (the words and the
-   links are the site's, written by its own scripts). */
-  /* the bands at the foot of the site's pages (its networks, its testimonials): the outer wrapper takes the page's column,
-     the inner one carries the border (1120px); their titles alike */
   .social-banner, .testimonials-banner { max-width: var(--page-site); margin: 0 auto; padding: 0 var(--site-gutter); }
   .social-banner-inner, .testimonials-banner-inner { padding: var(--s-80) 0; border-top: 1px solid var(--line); }
   .social-banner-inner--no-border { border-top: none; }
@@ -143,12 +104,10 @@
   .social-banner-text { margin-bottom: var(--s-32); font-family: var(--type-text-font); font-weight: var(--type-text-weight); line-height: var(--lh-airy); color: var(--faint); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .social-banner-links { display: flex; justify-content: center; gap: var(--s-24); }
   .social-banner-icon { width: var(--ico-m); height: var(--ico-m); }
-  /* Responsive - Tablet */
   @media (max-width: 768px) {
     .social-banner-inner, .testimonials-banner-inner { padding: var(--s-60) 0; }
     .social-banner-links { gap: var(--s-16); }
   }
-  /* Responsive - Mobile */
   @media (max-width: 480px) {
     .social-banner-inner, .testimonials-banner-inner { padding: var(--s-48) 0; }
   }
@@ -163,32 +122,22 @@
   .signup-banner-subtitle { font-family: var(--type-text-font); font-size: var(--type-text-size); font-weight: var(--type-text-weight); line-height: var(--lh-loose); color: var(--dim); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .signup-banner-form { flex: 1; min-width: 0; }
   .signup-banner-field { display: flex; gap: var(--s-12); }
-  /* the newsletter's banner: its field written as long as the design system's field rule, so that the site's field keeps its own size; its text is the
-     design system's, 16px, the least that keeps an iPhone from zooming in on it */
-  /* the same field in the banner and on the newsletter's page (newsletter.css) */
   .signup-banner input.signup-banner-input, .newsletter-field input.newsletter-input { height: auto; flex: 1; min-width: 0; padding: var(--s-14) var(--s-20); color: var(--ink);
     background: var(--white); border: 1px solid var(--line); transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease; }
   .signup-banner-input::placeholder, .newsletter-input::placeholder { color: var(--faint); }
   .signup-banner input.signup-banner-input:focus, .newsletter-field input.newsletter-input:focus { outline: none; border-color: var(--accent); box-shadow: var(--field-halo); }
-  /* as high as the field beside it: 8px lower than the site's large buttons */
   .signup-banner-button, .newsletter-form .btn { --btn-h: calc(var(--btn-l-h) - var(--s-8)); --btn-px: var(--btn-l-px); }
-  /* Honeypot: moved off-screen rather than display:none, because some bots skip
-     fields that are explicitly hidden and would give themselves away less. */
   .signup-banner-honeypot, .newsletter-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  /* its message: the design system's line under a field (.field-note.is-reserved, is-good or is-bad) */
-  /* Responsive - Large tablet / landscape phone */
   @media (max-width: 1024px) {
     .signup-banner { padding: var(--s-36) 0; }
     .signup-banner-inner { flex-direction: column; align-items: stretch; gap: var(--s-28); }
     .signup-banner-form { max-width: none; }
   }
-  /* Responsive - Tablet */
   @media (max-width: 768px) {
     .signup-banner { padding: var(--s-28) 0; }
     .signup-banner-inner { flex-direction: column; align-items: stretch; gap: var(--s-28); }
     .signup-banner-form { max-width: none; }
   }
-  /* Responsive - Mobile */
   @media (max-width: 480px) {
     .signup-banner { padding: var(--s-24) 0; }
     .signup-banner-text { gap: var(--s-14); }
@@ -197,19 +146,10 @@
     .signup-banner-button { width: 100%; }
     .signup-banner .field-note { min-height: 0; margin-top: var(--s-8); }
   }
-/* The site kit: the blocks of an event page (Lyon 2026, Senegal 2027): its sections, the models, the venue and its
-   features, the way there, the schedule, the booking, the FAQ, the organizer and the galleries, which
-   ds-site.js opens in the photo viewer when ds-photo.js is there. Each page's own sheet, linked after, gives its photos.
-   The photo bands between the sections are the design system's (.hero.is-band.is-parallax). */
-  /* The photo bands between the sections: the design system's (.hero.is-band.is-parallax); each page gives their photos */
-  /* Content Sections */
   .content-section { max-width: var(--page-site); margin: 0 auto; padding: var(--s-80) var(--site-gutter); background-color: var(--white); }
   .dark-section { background: var(--band); }
   .elegant-box { padding: var(--s-80) var(--s-48); background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
-  /* Section Title, Subtitle, Text */
-  /* the running text of every block: the text role */
   .section-text, .model-bio, .organizer-text, .day-description, .schedule-list li, .day-note, .info-list li, .faq-answer, .location-transport-note span, .location-dest-name { font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  /* A section's head: the design system's (.section-head, its h2 and .section-sub) */
   .section-text { margin-bottom: var(--s-32); font-family: var(--type-text-font); font-weight: var(--type-text-weight); line-height: var(--lh-airy); text-align: justify;
     text-align-last: left; color: var(--dim); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .section-text a { font-weight: var(--type-strong-weight); text-decoration: underline; color: var(--accent); transition: color var(--t-fast) ease; }
@@ -220,39 +160,25 @@
   @media (hover: hover) {
     .faq-answer a:hover { color: var(--accent-strong); }
   }
-  /* Highlight */
   .highlight-box { margin: var(--s-48) 0 0; padding: var(--s-32) var(--s-40); background: var(--accent-soft); border-left: 2px solid var(--accent); }
-  /* the highlights, in capitals: on a computer they hold on one line */
   .highlight-text { font-family: var(--type-caps-font); font-weight: var(--type-caps-weight); letter-spacing: var(--type-caps-ls); text-transform: var(--type-caps-case); text-align: center;
     color: var(--accent); font-size: var(--type-caps-size); }
-  /* a bullet sits on the small letters' middle: up to the capitals' (icon audit, 22 November 2026) */
   .highlight-separator { display: inline-block; color: var(--accent); translate: 0 -0.05em; font-family: var(--type-caps-font); font-weight: var(--type-caps-weight); letter-spacing: var(--type-caps-ls); text-transform: var(--type-caps-case); font-size: var(--type-caps-size); }
   .highlight-line { display: inline-block; }
   .highlight-list { display: none; flex-direction: column; gap: var(--s-12); margin: 0; padding: 0; list-style: none; }
   .highlight-list li { position: relative; padding: var(--s-8) 0; padding-left: var(--s-24); font-size: var(--type-caps-size);
     font-family: var(--type-caps-font); font-weight: var(--type-caps-weight); letter-spacing: var(--type-caps-ls); text-transform: var(--type-caps-case); color: var(--accent); }
-  /* each line's arrow: the design system's icon (<svg class="ico"><use href="…icons-X.Y.Z.svg#i-arrow-right"/></svg>), on its first line */
   :is(.highlight-list, .schedule-list) li > .ico { position: absolute; left: 0; top: calc(var(--s-8) + (1lh - 14px) / 2); width: var(--ico-sm); height: var(--ico-sm); color: var(--accent); }
-  /* CTA */
   .cta-center { margin-top: var(--s-48); text-align: center; }
-  /* Models */
   .models-container { display: flex; flex-direction: column; gap: var(--s-80); max-width: var(--page-site); margin: 0 auto; }
-  /* a model's sheet, laid out like the organizer's: her first photo as a portrait on the left, her name, words and links
-     at the top right, her other photos small under them; a phone stacks them (below). Her words start where the small
-     photos under them start, one gap between everything (8.13.2: they stood a gap further in, « ça serait plus beau si la
-     photo était alignée avec le texte ») */
   .model-card-full { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--s-24); }
   .model-info { grid-column: 2 / 5; grid-row: 1; align-self: center; display: flex; flex-direction: column; gap: var(--s-16); }
   .model-gallery { display: contents; }
-  /* the portrait takes the height of the words and the small photos beside it, whatever the screen's width */
   .model-gallery-item:first-child { grid-column: 1; grid-row: 1 / 3; aspect-ratio: auto; contain: size; }
   .model-gallery-item:not(:first-child) { grid-row: 2; align-self: end; }
-  /* every other model the other way round, her portrait on the right, for a magazine's rhythm down the page */
   .model-card-full:nth-child(even) { grid-template-columns: 1fr 1fr 1fr 2fr; }
   .model-card-full:nth-child(even) .model-gallery-item:first-child { grid-column: 4; }
   .model-card-full:nth-child(even) .model-info { grid-column: 1 / 4; }
-  /* the photos of an event page, one tile for the three galleries (a model's, the portfolio, the venue): it rises and its
-     photo grows a little under the pointer */
   .model-gallery-item, .portfolio-item, .gallery-item { overflow: hidden; border: 1px solid var(--line); cursor: pointer; transition: all var(--t-mid) ease; }
   @media (hover: hover) { .model-gallery-item:hover, .portfolio-item:hover, .gallery-item:hover { border-color: var(--accent); box-shadow: var(--shadow-pop); transform: translateY(-4px); } }
   .model-gallery-image, .portfolio-image, .gallery-image { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) ease; image-rendering: auto;
@@ -262,14 +188,12 @@
   .model-name { font-family: var(--type-title-1-font); font-size: var(--type-title-1-size); font-weight: var(--type-title-1-weight); letter-spacing: var(--type-title-1-ls); text-transform: var(--type-title-1-case);
     color: var(--accent); }
   .model-bio { text-wrap: pretty; font-family: var(--type-text-font); font-weight: var(--type-text-weight); line-height: var(--lh-airy); color: var(--dim); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  /* Features */
   .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--s-24); margin-top: var(--s-48); }
   .feature-item { padding: 0 var(--s-20) var(--s-32); text-align: center; }
   .feature-icon { width: var(--picto-l); height: var(--picto-l); margin-bottom: var(--s-16); color: var(--accent); stroke-width: 1; }
   .feature-title { margin-bottom: var(--s-16); font-family: var(--type-title-2-font); font-size: var(--type-title-2-size); font-weight: var(--type-title-2-weight); letter-spacing: var(--type-title-2-ls);
     color: var(--ink); text-transform: var(--type-title-2-case); }
   .feature-text { font-family: var(--type-text-font); font-size: var(--type-text-size); font-weight: var(--type-text-weight); line-height: var(--lh-relaxed); color: var(--faint); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  /* Location */
   .location-info-map { position: relative; overflow: hidden; margin: var(--s-40) 0 0; padding: var(--s-48) var(--s-40);
     background: var(--accent-soft); border: 1px solid var(--line); }
   .location-info-map::before { content: ''; position: absolute; top: -50%; right: -20%; width: 400px; height: 400px;
@@ -307,14 +231,11 @@
   .location-dest-icon { flex-shrink: 0; width: var(--picto-m); height: var(--picto-m); color: var(--accent); stroke-width: 1; }
   .location-dest-info { display: flex; flex: 1; flex-direction: column; gap: var(--s-4); }
   .location-dest-name { font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); color: var(--ink); font-size: var(--type-text-size); text-transform: var(--type-text-case); }
-  /* a name too long for a phone's line beside its code (« Dakar-Blaise Diagne Airport »): its whole form (.is-long) from
-     481px, a short one (.is-short, « Dakar Airport ») on a phone, the code beside it either way */
   .location-dest-name .is-short { display: none; }
   @media (max-width: 480px) {
     .location-dest-name .is-long { display: none; }
     .location-dest-name .is-short { display: inline; }
   }
-  /* the airport's IATA code beside its name: what one types to book a flight */
   .location-dest-code { display: inline-block; margin-left: var(--s-8); padding: calc(var(--s-2) / 2) var(--s-6); border: 1px solid var(--line);
     font-size: var(--type-smallcaps-size); font-weight: var(--type-smallcaps-weight); letter-spacing: var(--type-smallcaps-ls); line-height: var(--lh-relaxed); color: var(--accent);
     vertical-align: 2px; font-family: var(--type-smallcaps-font); text-transform: var(--type-smallcaps-case); }
@@ -324,7 +245,6 @@
     padding: var(--s-20) var(--s-28); background: var(--accent-soft); border: 1px solid var(--line); }
   .transport-note-icon { flex-shrink: 0; width: var(--picto-s); height: var(--picto-s); color: var(--accent); stroke-width: 1; }
   .location-transport-note span { color: var(--dim); }
-  /* Schedule */
   .schedule-container { margin: var(--s-48) 0; }
   .schedule-day { margin-bottom: var(--s-32); padding: var(--s-40); background: var(--accent-soft); border-left: 2px solid var(--line); }
   .highlight-day { background: var(--accent-soft); border-left-color: var(--accent); }
@@ -334,7 +254,6 @@
   .schedule-list { margin: var(--s-16) 0; padding-left: 0; list-style: none; }
   .schedule-list li { position: relative; padding: var(--s-8) 0; padding-left: var(--s-24); color: var(--dim); }
   .day-note { margin-top: var(--s-12); color: var(--faint); }
-  /* Info */
   .info-box { margin-bottom: var(--s-32); padding: var(--s-40); background: var(--accent-soft); border: 1px solid var(--line); }
   .info-box-last { margin-bottom: 0; }
   .info-box p { margin-bottom: 0; }
@@ -343,24 +262,13 @@
     color: var(--accent); text-transform: var(--type-title-2-case); }
   .info-list { list-style: none; padding-left: 0; }
   .info-list li { display: flex; align-items: flex-start; gap: var(--s-12); padding: var(--s-8) 0; color: var(--dim); }
-  /* its icon on its first line's middle, as the lists above (icon audit, 22 November 2026) */
   .info-list li svg { flex-shrink: 0; width: var(--ico-l); height: var(--ico-l); margin-top: calc((1lh - 20px) / 2); color: var(--accent); stroke-width: 1; }
-  /* Booking & Contact */
   .booking-box { padding: var(--s-80) var(--s-48); }
-  /* a form in the booking section (a workshop's request, 6.1.0): the design system's form card, centred, set apart from
-     what follows */
   .booking-box > .card.is-form { margin: var(--s-48) auto; }
-  /* the email and WhatsApp cards: close to the sentence that brings them, and nothing under them at the end of the booking
-     box but its own padding (6.4.1) */
   .contact-methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--s-32); margin: var(--s-24) 0; }
-  /* nothing under the booking box's last piece, the form or the cards, but the box's own padding (6.6.1) */
   .booking-box > :is(.contact-methods, .card.is-form):last-child { margin-bottom: 0; }
-  /* the ways to write, at the foot of a request form (6.6.0): a sentence, then email and WhatsApp as two small pills, in
-     the middle, under a thin line: <div class="contact-links"><p>Prefer to write directly?</p><a class="btn is-pill">…</a>…</div> */
   .contact-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-12); padding-top: var(--s-24);
     border-top: 1px solid var(--line); }
-  /* at the foot of a form card: its line as far under the big button as the button is under the fields, and as far again
-     above the sentence (7.1.3) */
   .card.is-form > .contact-links { margin-top: calc(var(--space-lg) - var(--space-md)); padding-top: var(--space-lg); }
   .contact-links > p { width: 100%; margin: 0; text-align: center; color: var(--dim); }
   .contact-card { display: block; padding: var(--s-48) var(--s-40); text-align: center; text-decoration: none; background: var(--accent-soft);
@@ -377,7 +285,6 @@
     padding: var(--s-18) var(--s-48); margin-bottom: var(--s-48); background: var(--bad); }
   .sold-out-label { font-family: var(--type-smallcaps-font); font-size: var(--type-smallcaps-size); font-weight: var(--type-smallcaps-weight); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case);
     color: var(--white); }
-  /* FAQ */
   .faq-section { padding-bottom: var(--s-80); }
   .faq-container { margin-top: var(--s-48); }
   .faq-item { margin-bottom: var(--s-32); padding: var(--s-40); background: var(--white); border-left: 2px solid var(--line);
@@ -386,9 +293,7 @@
   .faq-question { margin-bottom: var(--s-20); font-family: var(--type-title-2-font); font-size: var(--type-title-2-size); font-weight: var(--type-title-2-weight); letter-spacing: var(--type-title-2-ls);
     color: var(--accent); text-transform: var(--type-title-2-case); }
   .faq-answer { font-family: var(--type-text-font); font-weight: var(--type-text-weight); line-height: var(--lh-airy); color: var(--dim); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  /* Organizer */
   .organizer-intro { display: grid; grid-template-columns: 1fr 2fr; align-items: start; gap: var(--s-48); margin-bottom: var(--s-80); }
-  /* alone in its box, with no portfolio under it (the events list): as much room under it as over the title (5.20.0) */
   .organizer-intro:last-child { margin-bottom: 0; }
   .organizer-photo { position: relative; width: 100%; max-width: 400px; aspect-ratio: 3/4; overflow: hidden; border: 1px solid var(--line);
     box-shadow: var(--shadow-pop); }
@@ -402,18 +307,14 @@
   .organizer-links { margin-top: var(--s-16); }
   .model-links { margin-top: var(--s-8); }
   .organizer-link-icon, .model-link-icon { width: var(--ico-m); height: var(--ico-m); }
-  /* Portfolio */
   .organizer-portfolio { margin: var(--s-80) 0 0; padding-top: var(--s-60); border-top: 2px solid var(--line); }
   .portfolio-title { margin-bottom: var(--s-12); font-family: var(--type-title-1-font); font-size: var(--type-title-1-size); font-weight: var(--type-title-1-weight); letter-spacing: var(--type-title-1-ls);
     text-align: center; text-transform: var(--type-title-1-case); color: var(--ink); }
   .portfolio-subtitle { margin-bottom: var(--s-24); font-family: var(--type-text-font); font-size: var(--type-text-size); font-weight: var(--type-text-weight);
     letter-spacing: var(--type-text-ls); line-height: var(--lh-relaxed); text-align: center; color: var(--faint); text-transform: var(--type-text-case); }
   .portfolio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-16); }
-  /* the photographer's own links (a site, Patreon), centred under the portfolio's title, above its grid, where they are
-     seen before the photos */
   .portfolio-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-24); margin-bottom: var(--s-32); }
   .portfolio-item { position: relative; aspect-ratio: 3/4; box-shadow: var(--shadow-card); }
-  /* Venue Gallery */
   .venue-gallery { margin-top: var(--s-80); padding-top: var(--s-60); border-top: 2px solid var(--line); }
   .gallery-heading { margin-bottom: var(--s-16); font-family: var(--type-display-font); font-size: var(--type-display-size); font-weight: var(--type-display-weight); letter-spacing: var(--type-display-ls);
     text-align: center; text-transform: var(--type-display-case); color: var(--ink); }
@@ -421,24 +322,19 @@
     letter-spacing: var(--type-text-ls); text-align: center; color: var(--faint); text-transform: var(--type-text-case); }
   .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s-16); }
   .gallery-item { position: relative; aspect-ratio: 4/3; }
-  /* less motion: a photo neither rises nor zooms under the pointer (the durations are already nothing, see tokens.css) */
   @media (prefers-reduced-motion: reduce) {
     @media (hover: hover) { .model-gallery-item:hover, .portfolio-item:hover, .gallery-item:hover, .contact-card:hover, .location-destination:hover,
       .model-gallery-item:hover .model-gallery-image, .portfolio-item:hover .portfolio-image, .gallery-item:hover .gallery-image { transform: none; } }
   }
-  /* Media Queries */
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) {
-    /* Sections */
     .content-section { padding: var(--s-40) var(--site-gutter); }
     .elegant-box { padding: var(--s-40) var(--s-16); }
     .highlight-box { margin: var(--s-32) 0 0; padding: var(--s-24) var(--s-28); }
     .highlight-text { display: none; }
     .highlight-list { display: flex; }
     .highlight-separator { display: none; }
-    /* Typography */
     .section-text, .model-bio, .organizer-text, .day-description, .schedule-list li, .day-note, .info-list li, .faq-answer, .location-transport-note span, .location-dest-name { line-height: var(--lh-loose); }
     .section-text { text-align: left; }
-    /* People */
     .models-container { gap: var(--s-60); }
     .model-card-full { display: flex; flex-direction: column; gap: var(--s-32); }
     .model-info { display: block; margin-bottom: var(--s-16); text-align: center; }
@@ -451,130 +347,94 @@
     .organizer-photo { max-width: 280px; margin: 0 auto; }
     .organizer-bio { text-align: center; }
     .organizer-links, .model-links { flex-direction: row; flex-wrap: wrap; justify-content: center; }
-    /* Portfolio */
     .organizer-portfolio { margin: var(--s-40) 0 0; padding-top: var(--s-40); }
     .portfolio-grid { grid-template-columns: repeat(2, 1fr); gap: var(--s-12); }
     .portfolio-item-hide-mobile, .gallery-item-hide-mobile { display: none; }
     .portfolio-item, .gallery-item { aspect-ratio: 3/4; }
-    /* Features */
     .features-grid { grid-template-columns: 1fr; gap: var(--s-16); }
-    /* Location */
     .location-map-container { flex-direction: column; gap: var(--s-32); }
     .location-map-item { display: none; }
     .location-map-connector { display: none; }
-    /* the places to come from take the box's whole width, like the transport note under them */
     .location-map-destinations { align-self: stretch; }
     .location-info-map { margin: var(--s-20) 0 0; padding: var(--s-32) var(--s-24); }
-    /* Schedule */
     .schedule-day { padding: var(--s-24) var(--s-20); }
-    /* Info */
     .info-box { padding: var(--s-24) var(--s-20); }
-    /* Gallery */
     .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: var(--s-12); }
     .venue-gallery { margin-top: var(--s-60); padding-top: var(--s-40); }
-    /* Booking */
     .booking-box { padding: var(--s-40) var(--s-24); }
-    /* FAQ */
     .faq-item { padding: var(--s-24) var(--s-20); }
-    /* Contact */
     .contact-card { padding: var(--s-32) var(--s-24); }
     .contact-methods { grid-template-columns: 1fr; }
-    /* Transport */
     .location-transport-note { padding: var(--s-16) var(--s-20); }
   }
-  /* ─── Landscape phone only (≤956px landscape) ─── */
   @media (max-width: 956px) and (orientation: landscape) {
-    /* Hero: a phone's sizes (the design system's, from 768px down), closer together, clear of the 59px bar;
-       written as long as the design system's .hero.is-full so that it wins */
     .hero.hero-parallax { --hero-pad: calc(var(--s-60) - var(--s-2) / 2); --hero-pad-end: 0px;
       --hero-t-gap: 0px; --hero-sub-gap: var(--s-12);
       --hero-meta-gap: var(--s-32); }
-    /* the photo bands: a phone's sizes, the screen's whole height */
     .hero.parallax-section { --hero-h: 100vh; }
-    /* Sections */
     .content-section { padding: var(--s-48) var(--site-gutter); }
     .elegant-box { padding: var(--s-48) var(--s-32); }
     .highlight-box { margin: var(--s-40) 0 0; padding: var(--s-28) var(--s-32); }
     .highlight-text { display: block; }
     .highlight-list { display: none; }
     .highlight-separator { display: inline-block; }
-    /* Organizer */
     .organizer-intro { grid-template-columns: 1fr 2fr; gap: var(--s-40); }
     .organizer-photo { margin: 0; }
     .organizer-bio { text-align: left; }
-    /* Grids */
     .model-gallery { grid-template-columns: repeat(4, 1fr); }
     .portfolio-grid { grid-template-columns: repeat(4, 1fr); }
     .gallery-grid { grid-template-columns: repeat(4, 1fr); }
     .features-grid { grid-template-columns: repeat(2, 1fr); justify-items: center; }
     .features-grid .feature-item:last-child:nth-child(odd) { grid-column: 1 / -1; max-width: 50%; }
     .contact-methods { grid-template-columns: repeat(2, 1fr); }
-    /* Location */
     .location-map-container { flex-direction: row; gap: var(--s-32); }
     .location-map-destinations { align-self: auto; }
     .location-map-item { display: block; }
     .location-map-connector { display: block; }
     .location-info-map { margin: var(--s-40) 0 0; padding: var(--s-48) var(--s-40); }
   }
-  /* a section's second heading, in the site's gold capitals (the two sessions of a schedule) */
   .section-subtitle { margin-bottom: var(--s-48); font-family: var(--type-subtitle-font); font-size: var(--type-subtitle-size); font-weight: var(--type-subtitle-weight); letter-spacing: var(--type-subtitle-ls);
     text-align: center; text-transform: var(--type-subtitle-case); color: var(--accent); }
-  /* the schedule of each session under its own heading, the second one set apart */
   .section-subtitle.session-title { margin-bottom: var(--s-24); }
   .schedule-container + .session-title { margin-top: var(--s-48); }
-  /* a box whose text reads from the left */
   .info-box.is-left p { text-align: left; }
-  /* two landscape photos side by side (.gallery-grid-duo), stacked on a phone.
-     The doubled class keeps it above the gallery-grid media query overrides. */
   .gallery-grid.gallery-grid-duo { grid-template-columns: repeat(2, 1fr); margin-top: var(--s-32); }
   .gallery-grid-duo .gallery-item { aspect-ratio: 16/9; }
-  /* ─── Mobile shared: portrait ≤768px + landscape ≤956px ─── */
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) {
     .gallery-grid.gallery-grid-duo { grid-template-columns: 1fr; }
   }
-/* The site kit: the link-in-bio home page (<body class="home">), which scrolls by screens: the first with the name, the
-   way to the events, Patreon and the networks, then one screen per gallery, and the dots on the side that go from one to
-   another. Its photo comes from the page (style="--hero-photo: url(/img/…)"). */
-  /* Prompt to turn the phone off (window.dsLandscapeWarning): the home page gives back what it hides behind it, held sideways */
   @media (max-width: 956px) and (orientation: landscape) {
     .landscape-warning-disabled .scroll-container { display: block !important; }
     .landscape-warning-disabled .scroll-dots { display: flex !important; }
   }
   html:has(> body.home), body.home { height: 100dvh; overflow: hidden; }
-  /* Scroll Container */
   .scroll-container { height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; scroll-behavior: smooth; }
   .scroll-section { position: relative; display: flex; align-items: center; justify-content: center; height: 100dvh; scroll-snap-align: start;
     scroll-snap-stop: always; }
-  /* Scroll Dots Navigation */
   .scroll-dots { position: fixed; top: 50%; right: 32px; z-index: var(--z-bar); display: flex; flex-direction: column; gap: var(--s-16);
     transform: translateY(-50%); opacity: 0; pointer-events: none; transition: opacity var(--t-fast) ease; }
   .scroll-dots.is-visible { opacity: 1; pointer-events: auto; }
   .scroll-dot { width: 12px; height: 12px; padding: 0; background: var(--overlay-white-light); border: 2px solid var(--line); border-radius: 50%;
     cursor: pointer; transition: all var(--t-fast) ease; }
   .scroll-dot.is-on { background: var(--accent); box-shadow: var(--shadow-soft); transform: scale(1.3); }
-  /* Layout */
   .section-main { position: relative; background-image: var(--hero-photo, none); background-size: cover; background-position: center;
     background-attachment: scroll; }
   .section-main::before { content: ''; position: absolute; top: 0; left: 0; z-index: 0; width: 100%; height: 100%;
     background: var(--overlay-white-lighter); }
   .container { position: relative; z-index: calc(var(--z-raise) - 1); display: flex; flex-direction: column; align-items: center; width: 100%;
     max-width: 680px; margin: 0 auto; padding: var(--s-40) var(--s-40) calc(var(--s-60) * 2); }
-  /* Profile */
   .profile-section { margin-bottom: var(--s-48); text-align: center; }
   .profile-picture { width: 120px; height: 120px; margin-bottom: var(--s-24); object-fit: cover; border: 3px solid var(--line); border-radius: 50%;
     box-shadow: var(--shadow-card); }
   .name { margin-bottom: var(--s-12); font-family: var(--type-display-font); font-size: var(--type-display-size); font-weight: var(--type-display-weight); letter-spacing: var(--type-display-ls);
     text-transform: var(--type-display-case); color: var(--white); text-shadow: var(--text-shadow-sm); }
-  /* Links */
   .links-container { display: flex; flex-direction: column; gap: var(--s-24); width: 100%; }
   .link-item { display: flex; flex-direction: column; gap: var(--s-8); }
   .link-item.with-spacing { margin-bottom: var(--s-16); }
-  /* the line over a button, in the small capitals of the networks' names under their icons (6.8.1) */
   .announcement { padding: 0 var(--s-16); font-family: var(--type-smallcaps-font); font-size: var(--type-smallcaps-size); font-weight: var(--type-smallcaps-weight); line-height: var(--lh-relaxed);
     letter-spacing: var(--type-smallcaps-ls); text-align: center; text-transform: var(--type-smallcaps-case); color: var(--white); text-shadow: var(--text-shadow-sm); }
   .announcement:empty { display: none; }
   .button-icon { flex-shrink: 0; width: var(--ico-l); height: var(--ico-l); }
-  /* Announcement Badge */
   #patreon-button, #events-button { position: relative; }
   .announcement-badge { position: absolute; top: 50%; right: 20px; transform: translateY(-50%); padding: var(--s-4) var(--s-10);
     font-family: var(--type-smallcaps-font); font-size: var(--type-smallcaps-size); font-weight: var(--type-smallcaps-weight); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case);
@@ -584,7 +444,6 @@
     40% { transform: translateY(-50%) scale(1.1); }
     60% { transform: translateY(-50%) scale(1.05); }
   }
-  /* Social Grid */
   .social-grid { display: flex; justify-content: center; gap: var(--s-8); width: 100%; }
   .social-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-6); min-width: 125px;
     padding: var(--s-12) var(--s-20); text-decoration: none; color: var(--white); text-shadow: var(--text-shadow-md);
@@ -596,7 +455,6 @@
   }
   .social-icon { width: var(--picto-m); height: var(--picto-m); flex-shrink: 0; filter: drop-shadow(var(--text-shadow-sm)); }
   .social-label { font-family: var(--type-smallcaps-font); font-size: var(--type-smallcaps-size); font-weight: var(--type-smallcaps-weight); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
-  /* Scroll Hint */
   .scroll-hint { position: fixed; bottom: 0; left: 0; right: 0; z-index: var(--z-over); display: flex; flex-direction: row; align-items: center;
     justify-content: center; gap: var(--s-12); height: 40px; padding: 0 var(--s-32); background: var(--overlay-black-soft);
     border-top: 1px solid var(--overlay-white-lighter); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); opacity: 0;
@@ -610,12 +468,10 @@
     40% { transform: translateY(-10px); }
     60% { transform: translateY(-5px); }
   }
-  /* Gallery Sections */
   .section-gallery { overflow: hidden; }
   .gallery-bg { position: absolute; top: 0; left: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
   .section-gallery::before { content: ''; position: absolute; top: 0; left: 0; z-index: calc(var(--z-raise) - 1); width: 100%; height: 100%;
     background: var(--overlay-white-lighter); }
-  /* the design system's badge, in the photo's corner */
   .gallery-badge { position: absolute; top: 32px; left: 32px; z-index: var(--z-raise); }
   .gallery-center { position: absolute; top: 50%; left: 50%; z-index: var(--z-raise); display: flex; flex-direction: column; align-items: center;
     gap: var(--s-28); text-align: center; transform: translate(-50%, -50%); }
@@ -631,9 +487,7 @@
     color: var(--overlay-white-strong); text-transform: var(--type-small-case); }
   .gallery-publication { font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls);
     color: var(--overlay-white-medium); text-transform: var(--type-small-case); }
-  /* the magazine's name, a title of a work, in italics */
   .gallery-publication cite { font-style: italic; }
-  /* Media queries - Portrait */
   @media (max-width: 768px) {
     .scroll-dots { right: 16px; gap: var(--s-12); }
     .scroll-dot { width: 10px; height: 10px; }
@@ -659,7 +513,6 @@
     .scroll-hint { padding: 0 var(--s-12); }
     .gallery-bar { gap: var(--s-2) var(--s-12); padding: var(--s-8) var(--s-12); }
   }
-  /* Media queries - Landscape */
   @media (max-width: 1280px) and (orientation: landscape) {
     .container { padding: calc(var(--s-24) + var(--s-6)) var(--s-40) var(--s-80); }
     .scroll-dots { gap: var(--s-10); right: 20px; }
@@ -690,54 +543,35 @@
     .gallery-center { gap: var(--s-12); }
     .gallery-bar { gap: var(--s-2) var(--s-12); padding: 0 var(--s-12); }
   }
-/* The site kit: the events list (/events/): its hero (the design system's page hero, its photo given by the page), the
-   grid of events, each the design system's card with a cover photo, its highlights, its models and its booking button. */
-  /* Hero: the design system's page hero (.hero), on the site's photo under a light veil */
   .events-hero { --hero-veil: var(--overlay-white-lighter); }
-  /* Main */
   .events-main { max-width: var(--page-site); margin: 0 auto; padding: 0 var(--site-gutter); }
-  /* Grid */
   .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr)); gap: var(--s-40);
     margin-top: calc(var(--s-32) * 2); margin-bottom: var(--s-80); }
-  /* Event Card: the design system's card with a cover photo (.card.has-cover.is-link), its title and details
-     (.card-title, .card-meta); the site's card rises 6px */
   .event-card { --card-lift: calc(-1 * var(--s-6)); }
-  /* who organizes the events, under them: an event page's box (.elegant-box, .organizer-intro), as wide as the grid and
-     as far from what follows as the grid is from it (5.20.0) */
   .events-main > .elegant-box { margin-bottom: var(--s-80); }
-  /* Highlights */
   .event-card-highlights { display: flex; flex-wrap: wrap; gap: var(--s-12); margin-top: var(--s-4); }
   .event-card-highlight { display: inline-flex; align-items: center; gap: var(--s-6); padding: var(--s-6) var(--s-14); font-family: var(--type-smallcaps-font);
     font-size: var(--type-smallcaps-size); font-weight: var(--type-smallcaps-weight); line-height: var(--lh-tight); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case);
     color: var(--faint); background: var(--band); border: 1px solid var(--line); }
   .event-card-highlight-icon { flex-shrink: 0; width: var(--ico-sm); height: var(--ico-sm); color: var(--accent); }
-  /* Models */
   .event-card-models { display: flex; flex-wrap: wrap; gap: var(--s-20); }
   .event-card-model { display: flex; align-items: center; gap: var(--s-10); }
-  /* the design system's round avatar (.avatar.is-round), at the site's size, inside a thin gold ring */
   .event-card-model-avatar { width: 40px; height: 40px; border: 2px solid var(--line); }
   .event-card-model-name { font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); color: var(--faint); text-transform: var(--type-small-case); }
-  /* Description */
   .event-card-description { margin-bottom: var(--s-8); font-family: var(--type-text-font); font-weight: var(--type-text-weight); line-height: var(--lh-airy); color: var(--dim); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  /* Card Footer: its button on the right, at the bottom of the card, so that two cards side by side end on one line
-     whatever their height (6.0.0); no price (6.0.0) */
   .event-card-footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-20); margin-top: auto;
     padding-top: var(--s-24); border-top: 1px solid var(--line); }
-  /* ─── Mobile shared: portrait ≤768px + landscape phone ≤956px ─── */
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) {
     .events-grid { gap: var(--s-32); margin-top: var(--s-48); margin-bottom: var(--s-60); }
     .events-main > .elegant-box { margin-bottom: var(--s-60); }
   }
-  /* ─── Landscape phone wider than 768px: a phone's hero and card, as the design system draws them from 768px down ─── */
   @media (min-width: 769px) and (max-width: 956px) and (orientation: landscape) {
     .events-hero { --hero-h: 360px; --hero-pad: var(--s-60); --hero-side: var(--s-24); }
     .event-card { --card-pad: var(--s-24); }
   }
-  /* ─── Portrait phone only (≤768px) ─── */
   @media (max-width: 768px) {
     .event-card-footer { flex-direction: column; align-items: stretch; gap: var(--s-16); text-align: center; }
   }
-  /* ─── Small portrait (≤480px) ─── */
   @media (max-width: 480px) {
     .events-main { padding: 0 var(--s-16); }
     .events-grid { gap: var(--s-24); margin-top: var(--s-36); margin-bottom: var(--s-48); }
@@ -745,61 +579,35 @@
     .event-card-highlights { gap: var(--s-8); }
     .event-card-highlight { padding: calc(var(--s-10) / 2) var(--s-10); }
   }
-/* The site kit: the newsletter's page (/events/newsletter/): its hero, then one card (the design system's ruled card) that
-   says where the visitor stands, with one field, one button and the line under them for every state. */
-  /* Hero — the events hero, value for value. Any divergence is a bug.
-     The design system's page hero (.hero), on the site's photo under a light veil. */
   .newsletter-hero { --hero-veil: var(--overlay-white-lighter); }
-  /* Card: the design system's card with its gold rule (.card.is-ruled); the page keeps its layout and its room */
   .newsletter-main { max-width: var(--read-l); margin: 0 auto; padding: 0 var(--s-40); }
   .newsletter-card { display: flex; flex-direction: column; align-items: center; gap: var(--s-24); margin: calc(var(--s-32) * 2) 0 var(--s-80);
     padding: var(--s-48) var(--s-40); text-align: center; }
-  /* Same thin gold envelope everywhere: the one icon the page ever shows,
-     whether the visitor is anonymous, identified, or has just signed up. */
   .newsletter-envelope { width: 48px; height: 48px; color: var(--accent); stroke-width: 1; }
   .newsletter-message { max-width: 52ch; font-family: var(--type-text-font); font-size: var(--type-text-size); font-weight: var(--type-text-weight); line-height: var(--lh-airy);
     color: var(--dim); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  /* One field, one button, every state — the field row itself never changes
-     shape depending on how the visitor arrived. */
   .newsletter-form { width: 100%; max-width: var(--read-s); }
-  /* Wide enough for the longest label a button can take ("Unsubscribing…"), so
-     saying what it is doing never resizes it or shifts the field beside it. */
-  /* as high as the field beside it: 8px lower than the site's large buttons */
   .newsletter-form .btn { min-width: 270px; }
   .newsletter-field { display: flex; gap: var(--s-12); }
-  /* its field, its button's height and its honeypot are the banner's (banners.css) */
-  /* An address the visitor did not type — proven by their link, or just entered
-     a moment ago — reads as settled rather than editable. */
   .newsletter-field input.newsletter-input:read-only { color: var(--faint); background: var(--band); cursor: default; }
   .newsletter-field input.newsletter-input:read-only:focus { border-color: var(--line); box-shadow: none; }
-  /* Outcome line: the design system's line under a field (.field-note.is-reserved), as in the events banner, so a
-     signup reads the same whichever page it happens on: left-aligned like the banner's (a form child, not the card's own
-     centered text), as wide as the message above it. */
   .newsletter-feedback { max-width: 52ch; text-align: left; }
-  /* Actions — just the escape hatch to the events page now that the field row
-     above carries the one button every state needs. */
   .newsletter-actions { display: flex; justify-content: center; width: 100%; margin-top: var(--s-8); padding-top: var(--s-32);
     border-top: 1px solid var(--line); }
-  /* ─── Mobile shared: portrait ≤768px + landscape phone ≤956px ─── */
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) {
     .newsletter-main { padding: 0 var(--s-24); }
     .newsletter-card { margin: var(--s-48) 0 var(--s-60); padding: var(--s-40) var(--s-28); }
   }
-  /* ─── Landscape phone wider than 768px: a phone's hero, as the design system draws it from 768px down ─── */
   @media (min-width: 769px) and (max-width: 956px) and (orientation: landscape) {
     .newsletter-hero { --hero-h: 360px; --hero-pad: var(--s-60); --hero-side: var(--s-24); }
   }
-  /* ─── Small portrait (≤480px) ─── */
   @media (max-width: 480px) {
     .newsletter-main { padding: 0 var(--s-16); }
     .newsletter-card { gap: var(--s-20); margin: var(--s-36) 0 var(--s-48); padding: var(--s-32) var(--s-20); }
     .newsletter-envelope { width: 40px; height: 40px; }
     .newsletter-field { flex-direction: column; }
-    /* Full width already, and a phone is narrower than the widest label. */
     .newsletter-form .btn, .newsletter-actions .btn { width: 100%; min-width: 0; }
   }
-/* The site kit: the testimonials' banner (the events list): the photographers' words, each in the design system's card. */
-  /* its wrapper, its inner border and its title are the bands' (banners.css) */
   .testimonials-banner-head { max-width: var(--read-s); margin: 0 auto var(--s-48); text-align: center; }
   .testimonials-banner-subtitle { font-family: var(--type-text-font); font-weight: var(--type-text-weight); line-height: var(--lh-airy); color: var(--faint); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--s-32); }
@@ -812,18 +620,13 @@
   .testimonial-author { display: block; font-family: var(--type-title-3-font); font-size: var(--type-title-3-size); letter-spacing: var(--type-title-3-ls); color: var(--ink); font-weight: var(--type-title-3-weight); text-transform: var(--type-title-3-case); }
   .testimonial-workshop { display: block; margin-top: var(--s-6); font-family: var(--type-smallcaps-font); font-size: var(--type-smallcaps-size); font-weight: var(--type-smallcaps-weight);
     letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); color: var(--faint); }
-  /* Responsive - Tablet */
   @media (max-width: 768px) {
     .testimonials-banner-head { margin-bottom: var(--s-36); }
     .testimonials-grid { gap: var(--s-24); }
   }
-  /* Responsive - Mobile */
   @media (max-width: 480px) {
     .testimonial-card { padding: var(--s-28) var(--s-24); }
   }
-/* The site's running text on a phone: what reads from the left is justified, so that a narrow column keeps straight
-   edges, and no word is ever cut at a line's end (5.18.0). Last in the site kit, so that it wins over each piece's own
-   phone rule; what is centred (a cover, a title's line, a model's words) stays centred. */
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) {
     .section-text, .info-box.is-left p, .organizer-text, .day-description, .day-note, .info-list li span,
     .faq-answer, .location-transport-note span, .event-card-description, .signup-banner-subtitle,

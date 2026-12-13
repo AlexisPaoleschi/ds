@@ -7,9 +7,8 @@
    The first 39, Bank's and Studio's first, were drawn by hand; they are now Lucide's under the same names (the plane
    first: the one drawn by hand leaned, its tail off the plane's axis), save the brands' (Instagram, X; Bluesky's butterfly, first drawn by hand too flat, is Simple Icons' since 5.7.0),
    Lucide drawing no brand. The others come from Lucide (lucide.dev) too and, for the brands' logos,
-   from Simple Icons (simpleicons.org), whose notices follow.
-
-   Lucide:
+   from Simple Icons (simpleicons.org), whose notices follow, in a comment opened with an exclamation mark that dist/ keeps. */
+/*! Lucide:
    ISC License
 
    Copyright (c) 2026 Lucide Icons and Contributors

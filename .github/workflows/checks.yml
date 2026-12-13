@@ -27,9 +27,9 @@ jobs:
           dist=$(head -1 dist/ds.css | sed -n 's/^\/\* ds \([0-9][0-9.]*\) .*/\1/p')
           echo "VERSION $v · CHANGELOG $log · dist $dist"
           [ "$v" = "$log" ] && [ "$v" = "$dist" ]
-      - name: Playwright and its Chromium
+      - name: Playwright, its Chromium, and acorn
         run: |
-          npm install --no-save --no-package-lock playwright@1.63.0
+          npm install --no-save --no-package-lock playwright@1.63.0 acorn@8.18.0
           npx playwright install --with-deps chromium
       - name: Every check
         run: node checks/all.js

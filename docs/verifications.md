@@ -20,7 +20,7 @@ node checks/all.js photo kit
 lignes de chacune quand elle finit, puis celles qui échouent. Il sort en erreur si l’une échoue.
 
 > [!NOTE]
-> Toutes demandent Playwright, sauf `checks/mail.js`. Chacune sert le dépôt elle-même, sur un port libre de la machine
+> Toutes demandent Playwright, sauf `checks/mail.js` ; `checks/bundles.js` aussi acorn, qui lit les scripts. Chacune sert le dépôt elle-même, sur un port libre de la machine
 > (`checks/serve.js`, qu’elles partagent).
 
 Une ligne `ok` par point vérifié, `ÉCHEC` sinon. Les pages `checks/*.html` sont celles qu’elles ouvrent.
@@ -42,7 +42,7 @@ vérifie (la roue de l’en-tête, une bulle qui attend, le verrou du menu du si
 | `access.js` | au clavier seul, chaque fenêtre et chaque menu (Tab, Maj+Tab, Entrée, Espace, Échap, les flèches), le focus revenant où il était ; les réglages d’une synchro et la liste des notifications ; ce qu’entend un lecteur d’écran ; un doigt ne laisse rien de dessiné (le focus rendu après un toucher sans anneau, aucun `:hover` hors de `@media (hover: hover)` dans `src/`, 9.0.0) |
 | `bank.js` | les pièces de Bank : la fiche, le tableau et ses cartes sur téléphone, le choix de plusieurs lignes, la pilule, le sélecteur, la poignée, les barres ; les petites cases, leur ton sur la ligne qui compare et jamais sur le chiffre, leur petite ligne du bas en dernier en Vitrine (8.6.0) |
 | `behaviours.js` | les comportements de `ds.js` : le tiroir, l’état des sources, l’heure en mots (et en entier, `"long"` ; une heure passée arrondie à la minute avant d’être coupée, « il y a 1 h 30 min »), la roue de l’en-tête, une source en échec, la barre des vues, les synchros, leur journal et leurs réglages |
-| `bundles.js` | ce que charge chaque appli (une page de Selecta n’a rien des outils, une page de Bank a les outils et les icônes) et les largeurs d’écran de toutes les feuilles |
+| `bundles.js` | ce que charge chaque appli (une page de Selecta n’a rien des outils, une page de Bank a les outils et les icônes) et les largeurs d’écran de toutes les feuilles ; `dist/` sans les commentaires de `src/` (9.0.0) : chaque script le même au signe près, chaque feuille la même hors de ses commentaires, les licences des icônes gardées |
 | `all.js` | les lance toutes, dans un seul navigateur |
 | `coverage.js` | la vitrine montre tout : chaque classe et chaque fonction paraît sur l’une de ses pages ; `EXCEPT` dit ce qui est laissé de côté, et pourquoi |
 | `date.js` | le choix de dates, le donut et les barres en paires ; l’année d’une date courte (9.0.0) autour du 1er janvier, à l’heure de Paris sur un appareil resté à New York : celle d’avant se dit, la nouvelle non ; `{year: false}` jamais, `{year: true}` toujours |

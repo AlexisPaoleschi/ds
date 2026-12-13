@@ -1,6 +1,4 @@
 /* ds 8.35.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
-/* The period header, the same in Bank's operations and Studio's calendar: a big title that opens a picker,
-   and the arrows (and « Aujourd'hui ») on the right; on a phone the arrows go under the title. */
   .periodhead { position: relative; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s-14); }
   .periodleft { position: relative; display: flex; align-items: center; gap: var(--s-12); min-width: 0; }
   .periodtitle { display: inline-flex; align-items: baseline; gap: var(--s-8); min-width: 0; min-height: var(--s-24); padding: 0; background: none; border: 0; color: var(--ink); cursor: pointer; text-align: left;
@@ -10,38 +8,21 @@
   @media (hover: hover) { .periodtitle:hover, .periodtitle:hover h3 { color: var(--accent-text); } }
   .periodtitle .periodtitle-year { color: var(--faint); }
   .periodtitle :is(.caret, .chev):not(.ico) { align-self: center; color: var(--faint); font: var(--type-text-weight) var(--type-text-size)/var(--lh-tight) var(--type-text-font); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  /* the chevron that says the title opens a picker: the sprite's chevron-down (<svg class="ico chev">), small and on the
-     title's middle; a « ▾ » in text, which no ds font draws, sat on the big title's base line, 3px low (icon audit,
-     22 November 2026) */
   .periodtitle > .ico { align-self: center; width: var(--ico-m); height: var(--ico-m); color: var(--faint); }
-  /* the middle of the title's line is not its capitals' middle: in Vitrine's capitals (Gilda) the chevron goes up by
-     0.075em of the title (2px at 28px); in Atelier, a month in small letters is fine, a year alone in figures on a phone
-     gets 0.06em (measured in Chromium, 22 November 2026) */
   [data-theme="vitrine"] .periodtitle > .ico { translate: 0 -0.075em; }
   .periodnav { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-6); }
-  /* a finger's room on a touch screen, no further than half the gap (buttons.css) */
   @media (pointer: coarse) { .periodnav, .cal-arrows { --touch-x: calc(var(--s-4) / 2); --touch-y: calc(var(--s-6) / 2); } }
-  /* an arrow that leads nowhere is gone, and the row with it when both are */
   .periodnav .is-off { display: none; }
   .periodnav:not(:has(> :not(.is-off))) { display: none; }
-  /* steady (Bank's operations): the arrows keep their room when they lead nowhere, so that choosing a period that has
-     some moves nothing under the title; on a phone they stay on the title's line */
   .periodhead.is-steady .periodnav:not(:has(> :not(.is-off))) { display: flex; visibility: hidden; }
   .periodhead.is-steady .periodnav .is-off { display: inline-flex; visibility: hidden; }
-  /* a month between the arrows to the month before and the month after (Bank's spending and bills account), the three on
-     one line: <span class="periodnav is-step ct-tools"><button class="btn is-icon">…</button><label class="pill">…</label>
-     <button class="btn is-icon">…</button></span>. At the end of a card's title it stands on the title's right; on a phone,
-     where a long title and the month do not fit side by side, it takes a line of its own under the title, the arrows at
-     its two ends and the month between them (5.20.0) */
   .periodnav.is-step { flex-wrap: nowrap; }
   .periodnav.is-step > .pill { margin-left: 0; }
-  /* the picker under the title: a panel, and buttons that light up in gold when chosen */
   .periodpop { position: absolute; top: calc(100% + var(--s-8)); left: 0; z-index: var(--z-bar); width: min(340px, calc(100vw - 32px)); box-sizing: border-box;
     background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-l); box-shadow: var(--shadow-sheet); padding: var(--s-12); }
   .periodpop button:not(:where(.tabs button)) { background: transparent; border: 1px solid var(--line); border-radius: var(--r-m); color: var(--dim); cursor: pointer; font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); padding: var(--s-8) var(--s-10); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .periodpop button:not(:where(.tabs button)):active { border-color: var(--accent-line); color: var(--accent-text); }
   @media (hover: hover) { .periodpop button:not(:where(.tabs button)):hover { border-color: var(--accent-line); color: var(--accent-text); } }
-  /* the tabs inside the picker are tabs, only a little tighter */
   .periodpop .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: auto; --tab-py: var(--s-6); --tab-px: var(--s-10); }
 @media (max-width: 768px) {
     .periodhead { flex-direction: column; align-items: stretch; gap: var(--s-10); }
@@ -51,9 +32,6 @@
     .ct > .periodnav.is-step { flex: 1 1 100%; margin-left: 0; }
     .ct > .periodnav.is-step > .pill { flex: 1 1 auto; justify-content: center; }
 }
-/* The period selector (ds.periodPick), taken from Studio: the design system's tabs on a computer; on a phone, where four
-   periods would not fit beside a card's title, the design system's menu (.pill), drawn as a gold word (« 1 AN ▾ »). In a card's title (.ct) it sits on the right. .is-tabs keeps its tabs on a phone too, those that scroll
-   sideways (.tabs.is-scroll). */
   .periodpick { display: inline-flex; min-width: 0; }
   .periodpick.is-tabs { max-width: 100%; }
   .periodpick .periodpick-list { display: none; }
@@ -63,121 +41,77 @@
   .periodpick .periodpick-list { display: inline-flex; }
   .periodpick.is-tabs .tabs { display: flex; }
   .periodpick.is-tabs .periodpick-list { display: none; }
-  /* the menu is a word in gold and its chevron, in small capitals, with no box (7.7.0, « C et tu le mets partout »): on a
-     card's title line it stands as high as the title's words, the line calm and far enough from the card's top. The
-     unseen menu over it keeps a finger's height, reaching below the word no further than half the title's margin (9.0.0: it
-     covered a menu under the title), and the keyboard's ring stays */
   .periodpick .periodpick-list { min-height: 0; padding: 0; gap: var(--s-4); border: 0; background: none; color: var(--accent-text);
     font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .periodpick .periodpick-list::after { background: currentColor; }
   [data-theme="vitrine"] .periodpick .periodpick-list:has(select:focus-visible) { box-shadow: none; outline: var(--focus); outline-offset: var(--focus-offset); }
   .periodpick .periodpick-list select { inset: auto 0 calc(var(--s-12) / -2); height: var(--touch-target); }
-  /* the tools of a card's title that are only this word take no more room than the title's line */
   .ct:has(> .ct-tools > .periodpick:not(.is-tabs):only-child), .ct:has(> .periodpick:not(.is-tabs)) {
     --ct-tools-out: min(0px, calc((var(--type-smallcaps-size) * var(--lh-tight) - var(--ico-s)) / 2)); }
 }
-/* The date and period picker, taken from Bank's operations (ds.datePick): the quick periods two by two, the units as tabs,
-   then a head that steps (‹ novembre 2026 ›, the sprite's chevrons) over a grid of days, months or years. It wears the period head's popover
-   (.periodpop: a panel, framed buttons lit in gold once chosen), floating under a title or laid in the page (.is-inline). */
   .datepick { display: grid; gap: var(--s-8); }
-  /* in the page: the popover's panel without its float and its shadow, as wide as it would float */
   .datepick.is-inline { position: static; z-index: auto; width: auto; max-width: 340px; box-shadow: none; }
-  /* under a period's title it floats, even where a page lays its popovers out in place */
   .periodleft > .datepick:not(.is-inline) { position: absolute; top: calc(100% + var(--s-8)); left: 0; width: min(340px, calc(100vw - 32px)); margin: 0; }
   .dp-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6); }
-  /* the tabs share the width, one part per unit offered (four by default, aligned on the four columns of months) */
   .datepick .tabs { grid-template-columns: repeat(var(--dp-tabs, 4), minmax(0, 1fr)); }
   .dp-quick + .dp-tabs { margin-top: var(--s-2); }
-  /* the head: the arrows (the sprite's chevrons) in the small buttons' size, the month, the year or the years between them */
   .dp-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-8); min-width: 0; }
   .datepick .dp-step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--btn-icon-h); height: var(--btn-icon-h); padding: 0; }
   .dp-title { flex: 1; min-width: 0; color: var(--ink); text-align: center; font: var(--type-title-3-weight) var(--type-title-3-size)/var(--lh-ui) var(--type-title-3-font); letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
   .dp-title::first-letter, .dp-title.is-zoom > span::first-letter { text-transform: uppercase; }
-  /* the title that zooms out (the twelve months, then the years): the head's words with a small chevron, no frame, gold
-     under the pointer; its words stay a block so that their first letter still rises */
   .datepick .dp-title.is-zoom { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: var(--s-4); min-width: 0; padding: var(--s-6) var(--s-8);
     border-color: transparent; color: var(--ink); font: var(--type-title-3-weight) var(--type-title-3-size)/var(--lh-ui) var(--type-title-3-font); letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
   .dp-title.is-zoom > span { display: inline-block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dp-title.is-zoom > .ico { flex: none; width: var(--ico-s); height: var(--ico-s); color: var(--faint); transition: color var(--t-fast), transform var(--t-fast); }
-  /* Gilda's capitals stand higher than the middle of their line: the chevron goes up to theirs (icon audit,
-     22 November 2026) */
   [data-theme="vitrine"] .dp-title.is-zoom > .ico { translate: 0 -0.07em; }
   .datepick .dp-title.is-zoom:active { border-color: transparent; color: var(--accent-text); }
   @media (hover: hover) { .datepick .dp-title.is-zoom:hover { border-color: transparent; color: var(--accent-text); } }
   .datepick .dp-title.is-zoom:active > .ico { color: var(--accent-text); transform: translateY(var(--s-2)); }
   @media (hover: hover) { .datepick .dp-title.is-zoom:hover > .ico { color: var(--accent-text); transform: translateY(var(--s-2)); } }
-  /* the grid that replaces another one grows from the cell it came from or shrinks into its year: a short zoom */
   @keyframes dp-zoom-in { from { opacity: 0; transform: scale(.92); } }
   @keyframes dp-zoom-out { from { opacity: 0; transform: scale(1.08); } }
   .dp-grid.is-zoom-in { animation: dp-zoom-in var(--t-fast) ease-out; }
   .dp-grid.is-zoom-out { animation: dp-zoom-out var(--t-fast) ease-out; }
-  /* the grid: four columns of months or years, seven of days under their initials */
   .dp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-6); }
   .dp-grid.is-days { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-4); }
   .datepick .dp-grid button { padding: var(--s-8) 0; text-align: center; font-variant-numeric: tabular-nums; }
   .dp-wd { padding: var(--s-4) 0; color: var(--faint); text-align: center; font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
-  /* today is ringed in gold until it is chosen; the days between two dates are lit softly, their ends as a choice */
   .datepick .dp-grid button.is-today:not([aria-pressed="true"]) { border-color: var(--accent-line); color: var(--ink); }
   .datepick .dp-grid button.is-in { background: var(--accent-soft); border-color: transparent; color: var(--ink); }
-  /* vitrine's faint gold (5%) would not show the days between: a deeper one */
   [data-theme="vitrine"] .datepick .dp-grid button.is-in { background: color-mix(in srgb, var(--accent) 20%, transparent); }
   .datepick button:disabled { opacity: .35; cursor: default; }
   @media (hover: hover) { .datepick button:disabled:hover { border-color: var(--line); color: var(--dim); } }
   .dp-hint { margin: 0; color: var(--faint); font-size: var(--type-caption-size); line-height: var(--lh-ui); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* the public sites show the keys' place as their fields do: the gold edge and its halo */
   [data-theme="vitrine"] .datepick button:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--field-halo); }
 @media (prefers-reduced-motion: reduce) {
   .dp-grid.is-zoom-in, .dp-grid.is-zoom-out { animation: none; }
   .dp-title.is-zoom > .ico { transition: none; }
 }
 @media (max-width: 768px) {
-  /* the period head stacks its title over its arrows: the picker is as wide as the card, up to its own width */
   .periodleft > .datepick:not(.is-inline) { width: min(340px, 100%); }
-  /* a steady head keeps its arrows on the title's line, its title only as wide as its words: the picker hangs from the
-     whole head instead, as wide as the card */
   .periodhead.is-steady > .periodleft { position: static; }
   .periodhead.is-steady > .periodleft > .datepick:not(.is-inline) { width: min(480px, 100%); }
 }
 @media (max-width: 480px) {
-  /* four units side by side in a phone's width: the tabs' capitals closer, as the calendar's views are */
   .datepick .tabs button { padding: var(--s-6) var(--s-2); }
   .dp-quick button { padding-inline: var(--s-6); }
 }
-/* Drag to reorder (Bank: the order of the accounts on its first page, the banks and the accounts of each bank): each
-   item is moved by its grip, <button class="grip" type="button"><svg class="ico"><use href="#i-grip"/></svg></button>,
-   with the mouse, a finger, or ↑ and ↓ on the grip. ds.reorder runs it. */
   .grip { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--grip); height: var(--grip); margin: 0; padding: 0;
     background: none; border: 0; border-radius: var(--r-s); color: var(--faint); cursor: grab;
-    /* the finger on a grip drags its item: it does not scroll the page */
     touch-action: none; user-select: none; -webkit-user-select: none; }
   @media (hover: hover) { .grip:hover { color: var(--ink); } }
   .grip .ico { width: var(--ico-m); height: var(--ico-m); }
-  /* a grip before a name in a table (the workshop tool's categories and their lines) takes no height of its own, set
-     on the middle of the name's line: every row keeps its height while the order is changed, a group's name stays level
-     with its sum, and each grip level with its name (8.24.1: a line's grip, set on the text's baseline, made its row
-     5px higher and sat above its name) */
   .tbl td .grip { vertical-align: middle; margin-block: calc(-1 * var(--grip) / 2); }
-  /* in a cell's own text (a line's name), « middle » is half the x-height over the baseline: the grip is lifted to half
-     the capitals' height, the middle of the name (a group's grip is centred by its flex row, .tint) */
   .tbl td > .grip { font: inherit; translate: 0 calc((1ex - 1cap) / 2); }
-  /* the item being moved follows the pointer, above the others, which make room for it */
   [data-reorder] > .is-dragging { position: relative; z-index: var(--z-raise); background: var(--panel-2); box-shadow: var(--shadow-pop); cursor: grabbing; }
   [data-reorder] > .is-dragging .grip { color: var(--accent-text); cursor: grabbing; }
   [data-reorder] > .is-shifting { transition: transform var(--t-fast) ease; }
-  /* while an item is moved, no text gets selected along the way */
   :root.is-reordering, :root.is-reordering * { user-select: none; -webkit-user-select: none; cursor: grabbing; }
   @media (prefers-reduced-motion: reduce) { [data-reorder] > .is-shifting { transition: none; } }
-/* The « new version » light, taken from Studio (ds.version): a page's reload button, <button class="btn is-icon newver">
-   with its .newver-pip, takes the gold and a gold dot on its corner when the server says a newer version is on line.
-   The dot's ring is the ground behind it, so that it reads apart from the button's edge. */
   .newver { position: relative; }
   .newver-pip { display: none; position: absolute; top: var(--s-4); right: var(--s-4); }
   .newver.is-on { color: var(--accent-text); border-color: var(--accent-strong); }
   .newver.is-on .newver-pip { display: block; }
-/* The filter panel, taken from Studio: a tab on the left edge, the panel beside the content on a computer,
-   a drawer over the page on a phone; inside, groups of buttons that switch a source on or off,
-   each with its colour square. */
-  /* each source's square is the design system's .swatch (marks.css), hollow (.is-open) when off */
   .filter-pip { position: absolute; top: var(--s-4); right: var(--s-4); }
   button.edgetab { position: fixed; left: 0; top: 40%; z-index: var(--z-edge); display: grid; place-items: center; gap: var(--s-6); padding: var(--s-14) var(--s-6); background: var(--panel); border: 1px solid var(--line-2); border-left: none; border-radius: 0 var(--r-m) var(--r-m) 0; color: var(--dim); cursor: pointer; }
   button.edgetab:active, button.edgetab[aria-expanded="true"] { color: var(--accent-text); border-color: var(--accent-line); }
@@ -190,11 +124,8 @@
   .side { display: none; position: sticky; top: calc(var(--safe-top) + 12px); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-l); padding: var(--s-14) var(--s-12); }
   .side-layout.is-open .side { display: block; }
   .sidehead { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s-14); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); color: var(--faint); }
-  /* its cross: the sprite's (<svg class="ico"><use href="#i-close"/></svg>), in the middle of a square as large as every
-     icon button, its edges let into the head's room so that the head keeps its height */
   .sidehead button { display: grid; place-items: center; width: var(--btn-icon-h); height: var(--btn-icon-h); margin: calc(var(--s-24) / 2 - var(--btn-icon-h) / 2) calc(var(--s-24) / 2 - var(--btn-icon-h) / 2) calc(var(--s-24) / 2 - var(--btn-icon-h) / 2) 0;
     background: none; border: none; border-radius: var(--r-m); color: var(--faint); cursor: pointer; padding: 0; }
-  /* the drawer's cross, under the pointer and pressed: gold, a gold edge drawn inside, like every button */
   .sidehead button:active { color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-line); }
   @media (hover: hover) { .sidehead button:hover { color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-line); } }
   .side .filters { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; gap: var(--s-16); }
@@ -214,29 +145,21 @@
     .side-layout.is-open { grid-template-columns: minmax(0, 1fr); }
     .side-layout.is-open .side { position: fixed; top: 0; bottom: 0; left: 0; width: min(82vw, 300px); z-index: var(--z-drawer); border-radius: 0 var(--r-l) var(--r-l) 0; overflow-y: auto; overscroll-behavior: contain; padding-top: calc(var(--safe-top) + var(--s-16)); padding-bottom: calc(var(--safe-bottom) + var(--s-16)); }
     .side-layout.is-open .scrim { display: block; position: fixed; inset: 0; background: var(--veil); z-index: var(--z-scrim); touch-action: none; }
-    /* while the drawer is open, the finger scrolls the filters and the page behind stays still; a drawer left open in a
-       hidden view (an attribute hidden above it) does not hold the page */
     :root:has(.side-layout.is-open:not([hidden] *)) { overflow: hidden; }
 }
 @media (max-width: 768px) {
    .fhead { min-width: 100%; }
 }
-  /* the eye (<button class="only"><svg class="ico"><use href="#i-eye"/></svg></button>, named « Seulement … ») keeps one
-     source alone in its group, « see only this one »; « Tout », in the group's head, switches the group back on */
   .side .fhead { display: flex; align-items: center; justify-content: space-between; gap: var(--s-8); }
   .side button.filter-all, .side button.filter-only { background: none; border: 0; border-radius: var(--r-s); padding: var(--s-4) var(--s-6); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); color: var(--faint); cursor: pointer; }
   .side button.filter-only { display: grid; place-items: center; min-width: var(--s-24); min-height: var(--s-24); padding: var(--s-4); }
   .side button.filter-only .ico { width: var(--ico-m); height: var(--ico-m); }
   .side button.filter-all:focus-visible, .side button.filter-only:focus-visible { color: var(--accent-text); }
   @media (hover: hover) { .side button.filter-all:hover, .side button.filter-only:hover { color: var(--accent-text); } }
-  /* « Tout » takes no height of its own: a group's head stays the same height whether it shows or not */
   .side .fhead { min-height: var(--s-14); }
   .side button.filter-all { position: relative; padding-block: 0; }
   .side button.filter-all::before { content: ""; position: absolute; inset: calc(-1 * var(--s-8)) calc(-1 * var(--s-4)); }
   .side .frow { display: flex; align-items: center; }
-  /* a line with lines under it (a category's subcategories): a chevron after it (.filter-more, aria-expanded, named
-     « Sous-catégories de … ») shows or hides them in the .fsub that follows it, indented, in smaller letters; shown only
-     when asked, so that the panel stays short */
   .side button.filter-more { display: grid; place-items: center; min-width: var(--s-24); min-height: var(--s-24); padding: var(--s-4); background: none; border: 0;
     border-radius: var(--r-s); color: var(--faint); cursor: pointer; }
   .side button.filter-more .ico { width: var(--ico-sm); height: var(--ico-sm); transition: transform var(--t-fast) ease; }
@@ -251,11 +174,9 @@
   .side .frow:focus-within button.filter-only { opacity: 1; }
   @media (hover: hover) { .side .frow:hover button.filter-only { opacity: 1; } }
   @media (hover: none) { .side .frow button.filter-only { opacity: .8; } }
-/* the filters in use above a list (ds.filterChips): gold pills with their cross, then « Tout effacer »; none, no row */
   .filter-chips { display: flex; flex-wrap: wrap; gap: var(--s-6); }
   .filter-chips[hidden] { display: none; }
   @media (pointer: coarse) { .filter-chips { --touch-x: calc(var(--s-6) / 2); --touch-y: calc(var(--s-6) / 2); } }
-/* The state of a page's sources (ds.status), in an app's footer at the end of its page. */
   details.status summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: var(--s-8); }
   details.status summary::-webkit-details-marker { display: none; }
   details.status .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
@@ -272,58 +193,39 @@
   details.status .status-every { color: var(--faint); font-family: var(--type-caption-font); font-size: var(--type-caption-size); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   details.status li.status-link { display: block; padding-top: var(--s-4); border-top: 1px solid var(--line); }
   details.status li.status-link a { color: var(--accent-text); text-decoration: none; font-weight: var(--type-strong-weight); }
-  /* an app's footer, at the end of its page (.wrap): the state of its sources on one line, which shrinks rather than wraps;
-     any other footer (a site's, Selecta's) keeps its own look */
   .wrap > footer { align-items: flex-start; color: var(--faint); display: flex; flex-wrap: nowrap; font-size: var(--type-caption-size); gap: var(--s-10); justify-content: space-between; font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .wrap > footer details.status { min-width: 0; }
 @media (max-width: 768px) {
    details.status li { grid-template-columns: 1fr auto; }
    details.status .status-every { display: none; }
-   /* on a phone the list takes the page's width, however short its lines */
    .wrap > footer details.status { flex: 1 1 auto; }
-   /* what went wrong goes under the whole row, lined up with the name, so that it does not squeeze the name */
    details.status .status-detail { grid-column: 1 / -1; padding-left: calc(13px + var(--s-6)); }
 }
-/* Figures read at a glance, taken from Studio's analysis: rankings side by side, small tiles of reference figures,
-   and the verdict on a figure against the usual one. */
-/* rankings: a place, a name with its grey line, a value; the first three places in gold. Side by side, the columns share
-   the width, however many there are; on a tablet and a phone, one under the other */
   .ranks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 var(--s-24); align-items: start; }
   .rank-col { min-width: 0; }
-  /* « Tout voir, 48 arrivées → » under a ranking that holds more (ds.rank's more, 8.6.0) */
   .rank-col > .go-link { margin-top: var(--s-6); }
   .rank-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-10); margin: 0; padding-bottom: var(--s-8); border-bottom: 1px solid var(--line-2);
     color: var(--faint); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .rank-note { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* the rows share their columns (subgrid): every value lines up, and the bars under the names start and end together */
   .rank { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; column-gap: var(--s-10); margin: 0; padding: 0; list-style: none; }
   .rank.is-plain { grid-template-columns: minmax(0, 1fr) auto; }
   .rank li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
   .rank li:first-child { border-top: 0; }
-  /* a value, whatever it is, keeps to the right edge */
   .rank-name ~ * { justify-self: end; }
   .rank-n { color: var(--faint); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; text-align: right; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .rank li.is-top .rank-n { color: var(--accent-text); }
   .rank-name { display: grid; gap: var(--s-2); min-width: 0; }
-  /* a name and its grey line in the text's own spacing, as Studio's rankings have them */
   .rank-t { overflow: hidden; color: var(--ink); font-size: var(--type-strong-size); font-weight: var(--type-strong-weight); line-height: var(--lh-text); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; font-family: var(--type-strong-font); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
-  /* a name given as a node (a person's link, a name and its tag) keeps the name's colour, in gold under the pointer */
   .rank-t a { color: inherit; text-decoration: none; }
-  /* a tag in a ranking's line stays upright and whole (a member's « Offert », 4.26.1) */
   .rank-t .tag { flex: none; font-style: normal; }
   @media (hover: hover) { a.rank-t:hover, .rank-t a:hover { color: var(--accent-text); } }
   .rank-name small { overflow: hidden; color: var(--faint); font-size: var(--type-small-size); line-height: var(--lh-text); text-overflow: ellipsis; white-space: nowrap; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  /* the share of the first's value, as a thin bar under the name */
   .rank-bar { display: block; height: 3px; margin-top: var(--s-2); border-radius: var(--r-s);
     background: linear-gradient(90deg, var(--n, var(--accent)) calc(var(--share, 0) * 100%), var(--line) 0); }
   .rank-v { color: var(--ink); font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
 @media (max-width: 1024px) {
   .ranks { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: var(--s-16); }
 }
-/* the verdict, as its ratio (8.9.0, « ×1,4 »; 8.6.0 wrote its word alone): in green from 1.2 times the usual, in yellow
-   (never grey) in between, in red under 0.8, each as wide as the others; the tall one (a post's line) its ratio larger,
-   the figure it comes from on a small line under it (8.10.0, « 48 likes »). An empty one keeps its room, so that the
-   figures beside it stay in line */
   .verdict { display: inline-grid; justify-items: center; gap: var(--s-2); box-sizing: border-box; min-width: 60px; padding: var(--s-4) var(--s-8);
     color: var(--dim); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-m);
     font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); text-align: center; white-space: nowrap; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
@@ -332,16 +234,9 @@
   .verdict.is-good { color: var(--good); background: var(--good-soft); border-color: var(--good-line); }
   .verdict.is-mid { color: var(--mid); background: var(--mid-soft); border-color: var(--mid-line); }
   .verdict.is-bad { color: var(--bad); background: var(--bad-soft); border-color: var(--bad-line); }
-  /* one still to come (ds.verdict(null, null, {text: "Prévu"})): the word in gold, as large as the others, its edge dashed
-     so that it is not taken for a middling one at a glance */
   .verdict.is-soon { color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent-line); border-style: dashed; }
   .verdict.is-none { visibility: hidden; }
-  /* vitrine writes a success in dark gold, close to its yellow: the strong verdict is filled, as its badges are */
   [data-theme="vitrine"] .verdict.is-good { color: var(--on-accent); background: var(--good); border-color: var(--good); }
-/* Charts, taken from Studio's analysis (ds.chart): a curve with its scale, bars on a scale with the average, a year of days,
-   small bars side by side, one bar split by share; from Bank, paired bars and the donut. A series takes its colour from
-   --n (a palette token), the rest from the theme: rules and scales in its lines, labels in its quiet grey. */
-/* the curve: the highest and lowest values on its right, its first and last days under it */
   .chart-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-4) var(--s-8); min-width: 0; }
   .tile .chart-line { margin-top: var(--s-12); }
   .chart-line-svg { display: block; width: 100%; height: 40px; overflow: visible; }
@@ -350,14 +245,11 @@
   .chart-line-y, .chart-line-x { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-line-y { display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
   .chart-line-x { display: flex; justify-content: space-between; }
-  /* tall, a chart of its own: room above it for the bubble; the dashed level and its name, the dots of the days given,
-     the cursor and its bubble over the curve */
   .chart-line-plot { position: relative; min-width: 0; }
   .chart-line.is-tall { padding-top: var(--s-24); }
   .chart-line.is-tall .chart-line-svg { height: 180px; }
   .chart-line.is-hover .chart-line-plot { cursor: crosshair; touch-action: pan-y; }
   .chart-area { fill: color-mix(in srgb, var(--n, var(--accent)) var(--tint-soft), transparent); stroke: none; }
-  /* what is foreseen, after today: dashed, on a paler ground, today a thin rule with its name over it */
   .chart-path.is-ahead { stroke-dasharray: 4 3; opacity: .8; }
   .chart-area.is-ahead { fill: color-mix(in srgb, var(--n, var(--accent)) 5%, transparent); }
   .chart-now { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--line-2); pointer-events: none; }
@@ -372,19 +264,12 @@
   .chart-tip { position: absolute; top: 0; z-index: var(--z-raise); transform: translate(-50%, calc(-100% - var(--s-4))); padding: var(--s-4) var(--s-8);
     background: var(--panel-2); border: 1px solid var(--pop-line); border-radius: var(--r-s); box-shadow: var(--shadow-pop); color: var(--ink);
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--type-caption-font); white-space: nowrap; pointer-events: none; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-/* several curves (8.2.0, Bank's balances): the plot and the column of last values side by side, the months under them,
-   the legend that switches each curve under all; --lines-h the plot's height */
   .chart-lines { --lines-h: 240px; display: grid; gap: var(--s-8); min-width: 0; }
-  /* the plot and the column of last values on their right, the months under the plot (8.12.1: in the same grid, so that
-     they keep the plot's width whatever the column's) */
   .chart-lines-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-8) var(--s-10); min-width: 0; padding-top: var(--s-14); }
   .chart-lines-plot { position: relative; min-width: 0; cursor: crosshair; touch-action: pan-y; }
   .chart-lines-svg { display: block; width: 100%; height: var(--lines-h); overflow: visible; }
-  /* a step's figure on the card's ground, so that a curve passing under it does not cross it out (8.3.1) */
   .chart-lines-y { position: absolute; left: 0; transform: translateY(calc(-100% - var(--s-2))); color: var(--faint); pointer-events: none; background: var(--card-bg); padding-right: var(--s-4);
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* the column is as wide as its longest figure, an unseen copy of it holding the width (8.12.1: six characters of the
-     page's font left a blank on the right of « 93k€ ») */
   .chart-lines-ends { position: relative; }
   .chart-lines-end { position: absolute; left: 0; transform: translateY(-50%); color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink), var(--ink)); }
   .chart-lines-end, .chart-lines-ends-size { white-space: nowrap;
@@ -394,7 +279,6 @@
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-lines-x span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
   .chart-lines-x span.is-edge { transform: none; }
-  /* a mark that would pass the plot's right edge is laid from it (8.12.0) */
   .chart-lines-x span.is-end { transform: translateX(-100%); }
   .chart-lines-tip { top: var(--s-4); display: grid; gap: var(--s-2); text-align: left; transform: none; }
   .chart-lines-tip > span { display: flex; align-items: center; gap: var(--s-6); }
@@ -410,25 +294,18 @@
   @media (hover: hover) { .chart-lines-key:not(:disabled):hover { color: var(--ink); } }
   .chart-lines-key:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); border-radius: var(--r-s); }
 @media (max-width: 768px) { .chart-lines { --lines-h: 200px; } }
-/* the bars: a round scale on the left, its dashed lines behind the bars, the average as a lighter dashed line;
-   --bars-h is the tallest step, --bars-room the room above it for the figures. The scale's gutter is --axc characters
-   of its own figures (1ch in its font) */
   .chart-bars { --bars-h: 120px; --bars-room: 18px; position: relative; min-width: 0; padding: var(--bars-room) 0 0 calc(var(--axc, 4) * 1ch + var(--s-6));
     font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* the scale's box stops on the bars' base line, so that its 0 sits on it */
   .chart-bars-axis, .chart-bars-grid, .chart-bars-avg { position: absolute; top: var(--bars-room); height: calc(var(--bars-h) - 1px); pointer-events: none; }
   .chart-bars-axis { left: 0; width: calc(var(--axc, 4) * 1ch); }
   .chart-bars-axis span { position: absolute; right: 0; color: var(--faint); white-space: nowrap; transform: translateY(50%); }
   .chart-bars-grid, .chart-bars-avg { left: calc(var(--axc, 4) * 1ch + var(--s-6)); right: 0; }
   .chart-bars-grid i, .chart-bars-avg i { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--line-2); }
   .chart-bars-avg i { border-top-color: var(--dim); opacity: .8; }
-  /* the average's value at the end of its line (8.27.0): « moy. » over the figure, the line pointing between them, in a
-     gutter on the right as wide as the longer of the two (--avc characters); the scale's lines stop where the bars do */
   .chart-bars.has-avg { padding-right: calc(var(--avc) * 1ch + var(--s-6)); }
   .chart-bars.has-avg .chart-bars-grid, .chart-bars.has-avg .chart-bars-avg { right: calc(var(--avc) * 1ch + var(--s-6)); }
   .chart-bars-avg > span { position: absolute; left: calc(100% + var(--s-6)); display: flex; flex-direction: column; color: var(--dim); white-space: nowrap; transform: translateY(50%); }
   .chart-bars-cols { position: relative; display: grid; grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)); }
-  /* a column keeps its share of the chart: its figure and its name may overflow it, its bar never */
   .chart-bar { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--bars-h) auto; gap: var(--s-6); justify-items: center; min-width: 0;
     padding: 0; background: none; border: 0; color: inherit; font: inherit; }
   button.chart-bar { cursor: pointer; letter-spacing: inherit; }
@@ -440,18 +317,13 @@
   .chart-bar-stack i { display: block; min-height: 0; background: var(--n, var(--accent)); }
   .chart-bar.is-on .chart-bar-stack { opacity: 1; }
   @media (hover: hover) { .chart-bar:hover .chart-bar-stack { opacity: 1; } }
-  /* a period still running is hatched */
   .chart-bar.is-live .chart-bar-stack i { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bg) 32%, transparent) 0 1px, transparent 1px 6px); }
-  /* the figure sits on its bar; past a year the columns are too narrow: on hover or when chosen only */
   .chart-bar-v { position: absolute; bottom: calc(100% + var(--s-4)); left: 50%; color: var(--dim); white-space: nowrap; transform: translateX(-50%); }
   .chart-bars.is-dense .chart-bar-v { visibility: hidden; }
   .chart-bar.is-on .chart-bar-v { visibility: visible; color: var(--ink); font-weight: var(--type-strong-weight); }
   @media (hover: hover) { .chart-bar:hover .chart-bar-v { visibility: visible; color: var(--ink); font-weight: var(--type-strong-weight); } }
   .chart-bar-l { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); white-space: nowrap; }
   .chart-bar.is-on .chart-bar-l { color: var(--accent-text); }
-/* paired bars (Bank's money in and out): a bar per series side by side in each column, each in its colour; their figures
-   stacked over the tallest, in the same colours, on hover, under the keys or when chosen. The room above the scale holds
-   two lines of figures */
   .chart-bars.is-pairs { --bars-room: 30px; }
   .chart-bars.is-pairs .chart-bar-area { position: relative; gap: var(--s-2); }
   .chart-bars.is-pairs .chart-bar-fill { width: calc(70% / var(--pairs, 2)); max-width: 20px; }
@@ -462,10 +334,7 @@
   .chart-bar.is-on .chart-bar-vs, .chart-bar:focus-visible .chart-bar-vs, .chart-bars.is-pairs .chart-bar:focus-visible .chart-bar-v { visibility: visible; }
   @media (hover: hover) { .chart-bar:hover .chart-bar-vs { visibility: visible; } }
   .chart-bars-legend { margin-top: var(--s-12); font-family: var(--type-caption-font); line-height: var(--lh-ui); font-size: var(--type-caption-size); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-/* a year of days: one square per day, a column per week, Monday on top; pale, coloured, full */
   .chart-heat { --heat-gap: var(--s-2); min-width: 0; }
-  /* a narrow card scrolls the year sideways, opened on its latest weeks, instead of shrinking the squares below the size
-     of their labels; the year's width never widens the page around it (contain) */
   .chart-heat-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: var(--s-4); contain: inline-size; }
   .chart-heat-year { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-8); min-width: 740px; }
   .chart-heat-year + .chart-heat-year { margin-top: var(--s-14); }
@@ -480,7 +349,6 @@
   .heat-day.is-2 { background: var(--n, var(--accent)); }
   .heat-day.is-out { opacity: .3; }
   .heat-day.is-future { visibility: hidden; }
-  /* a week's figure under its column, upright: what it gained */
   .chart-heat-below { height: 34px; margin-top: var(--heat-gap); padding-top: var(--s-4); }
   .chart-heat-below span { justify-self: center; color: var(--good); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-heat-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-6) var(--s-14); margin-top: var(--s-12); color: var(--dim); font-size: var(--type-caption-size); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
@@ -488,36 +356,27 @@
   .chart-heat-legend .heat-day { width: var(--swatch-size, 10px); height: var(--swatch-size, 10px); }
   .chart-heat-note { color: var(--good); }
 @media (max-width: 768px) {
-  /* the bars: smaller figures, and one month name in two where twelve would touch */
   .chart-bar-yr { display: none; }
   .chart-bars:not(.is-dense) .chart-bar.is-alt .chart-bar-l { visibility: hidden; }
   .chart-bars:not(.is-dense) .chart-bar.is-alt:not(.is-on):not(:hover) .chart-bar-v { visibility: hidden; }
 }
-/* small bars side by side, as tall as their value: a day's stories */
   .chart-spark { display: inline-flex; align-items: flex-end; gap: var(--s-2); height: 24px; }
   .chart-spark i { display: block; width: 5px; min-height: 2px; background: var(--n, var(--accent)); border-radius: calc(var(--r-s) / 4); opacity: var(--o-muted); }
-/* one bar split by share, then its legend: a colour, a name, an amount, a share */
   .chart-split { display: grid; gap: var(--s-6); min-width: 0; }
   .chart-split-bar { display: flex; gap: calc(var(--s-2) / 2); height: 8px; overflow: hidden; background: var(--panel-2); border-radius: var(--r-s); }
   .chart-split-bar i { display: block; height: 100%; }
   .chart-split-legend, .chart-bars-legend { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-16); color: var(--dim); font-size: var(--type-caption-size); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* on one baseline: the smaller figures would otherwise sit too high */
   .chart-split-legend span, .chart-bars-legend span { display: inline-flex; align-items: baseline; gap: var(--s-6); }
-  /* a legend right under a bar (ds.meter then ds.legend): the room a split chart gives it (8.0.1) */
   .meter + .chart-split-legend { margin-top: var(--s-6); }
   .chart-key, :is(.chart-split-legend, .chart-bars-legend) .swatch { align-self: center; }
   .chart-split-legend b, .chart-bars-legend b { color: var(--ink); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-split-legend em { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-style: normal; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-/* the donut, taken from Bank's spending: the ring on the left, its total in the hole, the legend on its right (under it on
-   a phone), one row per slice: its colour, its name, its share, its amount. With pick, slices and rows are buttons: the
-   chosen slice moves out, the others fade, its row is in gold */
   .chart-donut { display: grid; grid-template-columns: minmax(160px, 200px) minmax(0, 1fr); gap: var(--s-16) var(--s-20); align-items: center; min-width: 0; }
   .chart-donut-ring { position: relative; aspect-ratio: 1; min-width: 0; }
   .chart-donut-svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .chart-donut-slice { fill: var(--n, var(--accent)); transition: opacity var(--t-fast), transform var(--t-fast); }
   .chart-donut.is-pick .chart-donut-slice { cursor: pointer; }
   .chart-donut.has-on .chart-donut-slice:not(.is-on) { opacity: .35; }
-  /* --dx and --dy are a slice's way out, in the ring's own units */
   .chart-donut-slice.is-on { opacity: 1; transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)); }
   @media (hover: hover) { .chart-donut.is-pick .chart-donut-slice:hover { opacity: 1; transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)); } }
   .chart-donut-slice:focus { outline: none; }
@@ -532,10 +391,8 @@
   .chart-donut-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: baseline; gap: var(--s-10); width: 100%; box-sizing: border-box; margin: 0;
     padding: var(--s-8) 0; background: none; border: 0; color: var(--dim); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); text-align: left; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   button.chart-donut-row { cursor: pointer; }
-  /* what the chosen row opens, under it, the row's line over it */
   .chart-donut-open { min-width: 0; padding: var(--s-4) 0 var(--s-16); }
   .chart-donut-l { min-width: 0; color: var(--ink); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); overflow-wrap: anywhere; }
-  /* a word under a row's name (a row's note): grey, or red when it says what rose, green what fell */
   .chart-donut-n { display: block; margin-top: var(--s-2); color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .chart-donut-n.is-bad { color: var(--bad); } .chart-donut-n.is-good { color: var(--good); }
   .chart-donut-row em { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); font-style: normal; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
@@ -553,33 +410,24 @@
 @media (max-width: 480px) {
   .chart-line.is-tall .chart-line-svg { height: 150px; }
 }
-/* The calendar, taken from Studio's agenda (ds.calendar): under the period head, a month of day cells and the panel of the
-   selected day, a week of columns, or a list of days. Each item is a line with its coloured mark: a square (filled once
-   done), a dot, or a bar for what has a time (an appointment, a shooting); on a phone the cells only keep the marks, as dots. */
   .cal-body { display: block; min-width: 0; }
   .cal-dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-6); margin-bottom: var(--s-6); }
   .cal-dow span { color: var(--faint); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-align: center; text-transform: var(--type-smallcaps-case); }
   .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-6); }
-  /* a cell is as tall as eight lines, the most it shows before « +N » */
   .cal-grid { container-type: inline-size; }
   .cal-cell { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; min-height: 148px; padding: var(--s-8);
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-m); color: inherit; font: inherit; text-align: left; cursor: pointer; }
   @media (hover: hover) { .cal-cell:hover { border-color: var(--line-2); } }
   .cal-cell.is-off { opacity: var(--o-off); }
   .cal-cell.is-today { border-color: var(--accent); }
-  /* the chosen day takes the chosen gold (chosen.css), with the full gold edge and its own text's colour */
   .cal-cell { --chosen-line: var(--accent); --chosen-ink: currentColor; }
   .cal-n { margin-bottom: var(--s-2); color: var(--dim); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   .cal-cell.is-today .cal-n { color: var(--accent-text); }
   .cal-line { display: flex; align-items: center; gap: var(--s-4); min-width: 0; }
   .cal-lt { min-width: 0; overflow: hidden; color: var(--ink); font-size: var(--type-caption-size); line-height: var(--lh-text); text-overflow: ellipsis; white-space: nowrap; font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* what has a time (a bar) reads a little quieter than what is to publish; what is done fades, what is late is red */
   .cal-line.is-bar .cal-lt { color: var(--dim); }
   .cal-line.is-done .cal-lt { color: var(--faint); }
   .cal-line.is-late .cal-lt { color: var(--bad); }
-  /* what runs over several days: one bar in its colour across them, reaching over the cells' edges and the gap between
-     them, the same height in every cell it crosses (an empty line keeps a free lane); its title, where it starts and on
-     each Monday, runs over the days it goes on to */
   .cal-line.is-run, .cal-line.is-gap { flex: none; height: calc(var(--type-caption-size) * var(--lh-text)); }
   .cal-line.is-run { --reach: calc(var(--s-8) + 1px + var(--s-6) / 2); position: relative; margin: 0 calc(-1 * var(--reach)); padding: 0 var(--s-6);
     background: color-mix(in srgb, var(--n, var(--dim)) 30%, var(--panel)); }
@@ -589,18 +437,14 @@
     max-width: calc(var(--run, 1) * (100cqw - 6 * var(--s-6)) / 7 + (var(--run, 1) - 1) * var(--s-6) - 2 * var(--s-8) - 2 * var(--s-6)); }
   .cal-line.is-run.is-done { opacity: .55; }
   .cal-count { flex: none; margin-left: auto; color: var(--faint); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* a group's codes, after its count, are the first thing a narrow cell lets go */
   @media (max-width: 1024px) { .cal-count ~ .cal-code { display: none; } }
   .cal-more { padding-left: var(--s-2); color: var(--faint); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .cal-more-dots { display: none; }
-  /* the marks: a square, filled once done; a dot; a bar, thin or thick (a shooting) */
   .cal-mark.is-dot { border-radius: 50%; }
   .cal-mark.is-bar, .cal-mark.is-thick { width: 2px; height: 12px; border: 0; border-radius: calc(var(--r-s) / 4); }
   .cal-mark.is-thick { width: 3px; }
-  /* a short coloured code (a network: « IG », « P »), its full name on hover */
   .cal-code { display: inline-grid; flex: none; place-items: center; min-width: 18px; height: 15px; padding: 0 var(--s-2); border-radius: var(--r-s);
     color: color-mix(in oklab, var(--n, var(--dim)) var(--tint-ink-on-tint), var(--ink)); background: color-mix(in srgb, var(--n, var(--dim)) var(--tint-soft), transparent); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
-  /* the day's panel, under the month or one per day in the list */
   .cal-day { margin-top: var(--s-14); padding: var(--card-pad); background: var(--card-bg); border: 1px solid var(--card-line); border-radius: var(--r-l); box-shadow: var(--card-shadow); }
   .cal-day.is-today { border-color: var(--accent-line); }
   .cal-day-t { margin: 0 0 var(--s-12); font: var(--type-title-3-weight) var(--type-title-3-size)/var(--head-lh) var(--type-title-3-font); letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
@@ -608,48 +452,36 @@
   .cal-day .rows .cal-mark, .cal-wcol .rows .cal-mark { align-self: center; }
   .cal-day li.is-done .row-title, .cal-wcol li.is-done .row-title { color: var(--faint); }
   @media (hover: hover) { .cal-day a.row-title:hover, .cal-wcol a.row-title:hover { color: var(--accent-text); } }
-  /* the week: seven columns, today's in gold */
   .cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-6); align-items: start; }
   .cal-wcol { min-width: 0; min-height: 160px; padding: var(--s-12) var(--s-10); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-l); }
   .cal-wcol.is-today { border-color: var(--accent); }
   .cal-wcol h3 { margin: 0 0 var(--s-8); color: var(--faint); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-ui) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .cal-wcol.is-today h3 { color: var(--accent-text); }
   .cal-wcol h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--type-smallcaps-font); font-size: var(--type-smallcaps-size); font-weight: var(--type-smallcaps-weight); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
-  /* a narrow column cuts its titles between syllables, never in the middle of one; on a phone the days stand one under
-     the other, as wide as the screen, and no word is cut (7.4.0) */
   .cal-wcol .row-title { overflow-wrap: break-word; }
 @media (min-width: 769px) {
   .cal-wcol .row-title { hyphens: auto; }
 }
   .cal-wdate { display: block; margin-top: var(--s-2); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  /* the list: the week before folded above its first day */
   .cal-prev { display: inline-flex; align-items: center; gap: var(--s-8); width: 100%; margin: 0; padding: var(--s-8) var(--s-12); background: none; border: 1px dashed var(--line-2); border-radius: var(--r-m);
     color: var(--faint); font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); cursor: pointer; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .cal-prev:active { color: var(--accent-text); border-color: var(--accent-line); }
   @media (hover: hover) { .cal-prev:hover { color: var(--accent-text); border-color: var(--accent-line); } }
   .cal-body[data-view="list"] .cal-prev + .cal-day { margin-top: var(--s-10); }
-  /* the arrows and « Aujourd’hui » take the height of the views beside them, buttons like the others */
   .cal-head .periodnav { align-items: stretch; }
-  /* the arrows, the sprite's chevrons, in square buttons */
   .cal-head .periodnav .btn.is-icon { width: var(--btn-icon-h); height: auto; padding: 0; }
   .cal-arrows { display: flex; gap: var(--s-6); }
-  /* the month picker under the title is ds.datePick on months (datepick.css): it floats there as every picker under a
-     period's title does */
 @media (max-width: 768px) {
-  /* the views and the arrows share one row under the title; the arrows go under the views where the row is too narrow */
   .cal-head .periodnav { flex-wrap: wrap; justify-content: space-between; gap: var(--s-6) var(--s-4); }
   .cal-head .periodnav .tabs { flex: 1 1 auto; min-width: 0; }
   .cal-head .periodnav .tabs button { flex: 1 1 0; padding: var(--s-6) var(--s-8); text-align: center; }
   .cal-arrows { margin-left: auto; gap: var(--s-4); }
   .cal-head .periodnav .btn { flex: none; padding: 0 var(--s-8); }
   .cal-dow, .cal-grid { gap: var(--s-4); }
-  /* a phone's month: each item a dot in its colour, three at most, then « +N »; the panel below says the rest */
   .cal-cell { flex-direction: row; flex-wrap: wrap; align-content: space-between; align-items: center; gap: var(--s-2); min-height: 54px; padding: var(--s-4) var(--s-4) var(--s-6); }
   .cal-n { flex: 0 0 100%; margin: 0; }
   .cal-cell .cal-line { gap: 0; }
   .cal-cell .cal-line.is-extra, .cal-cell .cal-lt, .cal-cell .cal-code, .cal-cell .cal-count, .cal-cell .cal-more { display: none; }
-  /* a run stays a bar across its days, thin, without its title (the panel says it), right under the day's number in
-     every cell it crosses, the day's dots under it */
   .cal-cell:has(> .is-run, > .is-gap) { align-content: flex-start; }
   .cal-cell .cal-line.is-run, .cal-cell .cal-line.is-gap { flex: 0 0 100%; height: var(--s-4); padding: 0; }
   .cal-cell .cal-line.is-run { --reach: calc(var(--s-4) + 1px + var(--s-4) / 2); flex-basis: calc(100% + 2 * var(--reach)); background: var(--n, var(--dim)); }
@@ -661,8 +493,4 @@
   .cal-week { grid-template-columns: minmax(0, 1fr); }
   .cal-wcol { min-height: 0; }
 }
-/* Chosen: the gold every framed choice takes, the same everywhere: a pill in use, a period in the date picker, a gold
-   button, the chosen day of the calendar. Its colours are roles (--chosen-ink, --chosen-bg, --chosen-line), which a
-   component may change (the calendar's day keeps the full gold edge). Last of the controls, so that it wins over their
-   hover. The tabs' chosen one is their own (--tab-on-bg). */
   .pill.is-on, .periodpop button:is([aria-pressed="true"], [aria-selected="true"]), .btn.is-act, .cal-cell.is-selected { color: var(--chosen-ink); background: var(--chosen-bg); border-color: var(--chosen-line); }

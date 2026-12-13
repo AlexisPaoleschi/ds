@@ -16,7 +16,8 @@ Les deux thèmes partagent les composants et leur comportement. Chacun remplit l
 
 ## Les fichiers de `dist/`
 
-`scripts/build.sh` les refait à partir de `src/` : on ne les écrit jamais à la main.
+`scripts/build.sh` les refait à partir de `src/` : on ne les écrit jamais à la main. Ils n’ont pas les commentaires de
+`src/` (9.0.0), sauf les licences des icônes.
 
 | Fichier | Ce qu’il contient | Qui le charge |
 |:--|:--|:--|
