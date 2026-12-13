@@ -16,6 +16,8 @@ const server = serve((req, res) => {
 });
 const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.exitCode = 1; } else console.log('ok  ', what); };
 // where the focus is: the element's id, or its class, and whether it sits inside a selector
+// two frames: a menu or a drawer gives the focus in the frame after it opens
+const frames = p => p.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))));
 const at = (p, inside) => p.evaluate(sel => { const a = document.activeElement; return { id: a.id || a.className || a.tagName, inside: sel ? !!a.closest(sel) : null }; }, inside || null);
 // n presses of a key, the focus staying inside sel each time
 async function stays(p, key, n, sel) {
@@ -167,7 +169,7 @@ async function stays(p, key, n, sel) {
   // on a phone: the drawer, opened with Enter or Space on its tab, covers the page; Tab stays in it, Escape closes it
   // and gives the focus back to the tab
   await p.setViewportSize({ width: 375, height: 812 });
-  await p.focus('#edgetab'); await p.keyboard.press('Enter'); await p.waitForFunction(() => window.side.open);
+  await p.focus('#edgetab'); await p.keyboard.press('Enter'); await p.waitForFunction(() => window.side.open); await frames(p);
   const r1 = await at(p, '.side');
   const r2 = await stays(p, 'Tab', 4, '.side') && await stays(p, 'Shift+Tab', 4, '.side');
   await p.keyboard.press('Escape'); await p.waitForFunction(() => !window.side.open);
@@ -183,7 +185,7 @@ async function stays(p, key, n, sel) {
   // the bar, and its menu's button, show once the hero is passed
   await s.evaluate(() => scrollTo(0, document.querySelector('.hero').offsetHeight + 200)); await s.waitForFunction(() => document.querySelector('.sticky-nav').classList.contains('is-visible'), null, { timeout: 3000 }).catch(() => {}); await still(s);
   await s.focus('.mobile-menu-toggle'); await s.keyboard.press('Enter');
-  await s.waitForFunction(() => document.querySelector('.mobile-menu').classList.contains('is-open'));
+  await s.waitForFunction(() => document.querySelector('.mobile-menu').classList.contains('is-open')); await frames(s);
   const m1 = await at(s, '.mobile-menu');
   await s.keyboard.press('Tab'); const m2 = await at(s, '.mobile-menu');
   await s.keyboard.press('Shift+Tab'); const m3 = await at(s, '.mobile-menu');
