@@ -713,7 +713,7 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <h2 class="cat" data-cat="photos">Photos et couvertures</h2>
     <div class="card"><h3 class="ct">Visionneuse <button class="btn is-act ct-tools" type="button" data-photo="open">Ouvrir</button></h3>
-      <p class="row-place" style="margin: 0">La croix, le voile ou Échap la ferment&nbsp;; les flèches, ← → ou le doigt tournent les photos, tirée vers le bas elle se ferme. Les deux voisines se chargent d’avance&nbsp;; la quatrième se fait attendre, pour voir la roue. <code class="k">ds.viewer</code></p>
+      <p class="row-place" style="margin: 0">La croix, le voile ou Échap la ferment&nbsp;; les flèches, ← → ou le doigt tournent les photos, tirée vers le bas elle se ferme. Les deux voisines se chargent d’avance&nbsp;; la quatrième se fait attendre, pour voir la roue. Après la légende, deux liens au plus&nbsp;: le post, ↗, dans un nouvel onglet, et une page de l’appli, →, qui ferme la visionneuse avant d’y aller&nbsp;; sous la légende sur un téléphone. <code class="k">ds.viewer</code> <code class="k">links</code> <code class="k">.viewer-links</code></p>
       <p class="row-place" style="margin: var(--s-8) 0 0; color: var(--accent-text)" data-photo="seen">Aucune photo montrée.</p>
     </div>
     <div class="card"><h3 class="ct">Photos d’un post</h3>
@@ -734,7 +734,7 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <div class="card"><h3 class="ct">Grille de photos</h3>
       <p class="spec-k"><code>ds.photogrid</code></p>
-      <div class="row" style="justify-content: space-between; margin-bottom: var(--s-12)"><span class="row-place">En colonnes de même hauteur&nbsp;; un clic ouvre la visionneuse. <code class="k">data-viewer</code></span>
+      <div class="row" style="justify-content: space-between; margin-bottom: var(--s-12)"><span class="row-place">En colonnes de même hauteur&nbsp;; un clic ouvre la visionneuse, la première avec le lien de son post. <code class="k">data-viewer</code> <code class="k">data-links</code></span>
         <label class="photogrid-zoom"><svg class="ico" aria-hidden="true"><use href="#i-zoom-out"/></svg><input type="range" class="zoom-slider" data-photo="zoom" aria-label="Taille des photos"><svg class="ico" aria-hidden="true"><use href="#i-zoom-in"/></svg></label></div>
       <div class="photogrid" data-photo="grid" data-viewer data-viewer-label="Photos de démonstration"></div>
     </div>

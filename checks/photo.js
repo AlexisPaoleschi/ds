@@ -360,6 +360,50 @@ function stylesheets() {
     const t = [...ul.querySelectorAll('.thumb-strip > li')]; const out = { tops: t.map(x => Math.round(x.getBoundingClientRect().top)), rules: t.map(x => getComputedStyle(x).borderTopWidth) };
     ul.remove(); return out; });
   assert(new Set(inRow.tops).size === 1 && inRow.rules.every(w => w === '0px'), 'ds.viewer.strip dans une ligne de liste : ses vignettes côte à côte, au même haut, sans trait ' + JSON.stringify(inRow));
+  // a photo's links (9.0.0): its post out, a page of the app in, on the name's line; changed with the photo, none on a photo
+  // without; from a link, the arrows still turn the photo; a page of the app closes the viewer, then the page goes there
+  const lk = () => show.evaluate(() => { const v = document.querySelector('.viewer.is-open'), l = v && v.querySelector('.viewer-links'), n = v && v.querySelector('.viewer-name'), mid = e => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; };
+    return v ? { hidden: l.hidden, count: v.querySelector('.viewer-count').textContent, line: Math.abs(mid(l) - mid(n)) < 8,
+      a: [...l.children].map(a => [a.className, a.textContent, a.getAttribute('href'), a.target, a.rel, !!a.querySelector('svg.ico')]) } : null; });
+  await show.click('#theme-atelier [data-photo="open"]');
+  await show.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-links a'));
+  const L1 = await lk();
+  await show.keyboard.press('ArrowRight');
+  const L2 = await lk();
+  await show.keyboard.press('ArrowRight');
+  const L3 = await lk();
+  await show.focus('.viewer.is-open .viewer-links a');
+  await show.keyboard.press('ArrowLeft');
+  const L4 = await lk();
+  await show.keyboard.press('ArrowLeft');
+  assert(JSON.stringify(L1.a) === JSON.stringify([['out-link', 'Voir le post ↗', 'https://example.com/p/saly-1', '_blank', 'noopener', false], ['go-link', 'Recevoir des photos', '#photokit-demo-atelier', '', '', true]]) && L1.line && !L1.hidden,
+    'ds.viewer : le lien du post (↗, nouvel onglet) et une page de l’appli (→) après la légende, sur sa ligne ' + JSON.stringify(L1));
+  assert(L2.hidden && !L2.a.length && L3.a.length === 1 && L3.a[0][2] === 'https://example.com/p/saly-3' && L3.a[0][1] === 'Voir le post ↗' && L4.count === '2 / 6',
+    'ds.viewer : les liens changent avec la photo, cachés sans lien ; link seul est le post ; depuis un lien, ← tourne encore la photo ' + JSON.stringify([L2, L3, L4.count]));
+  await show.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-links .go-link'));
+  await show.click('.viewer.is-open .viewer-links .go-link');
+  await show.waitForTimeout(100);
+  const L5 = await show.evaluate(() => ({ open: !!document.querySelector('.viewer.is-open'), hash: location.hash, out: !document.activeElement.closest('.viewer'),
+    held: getComputedStyle(document.documentElement).overflow, top: Math.round(document.getElementById('photokit-demo-atelier').getBoundingClientRect().top) }));
+  // a hash an app's router reads (Studio's #analyse/…), with no element of that name: the focus back on what opened it
+  const L5b = await show.evaluate(async () => { const b = document.querySelector('#theme-atelier [data-photo="open"]');
+    ds.viewer(null, [{ src: '/photo/8.svg?w=600&h=400', links: [{ href: '#analyse/post-1', text: 'Ses chiffres' }] }], { from: b });
+    document.querySelector('.viewer.is-open .viewer-links .go-link').click(); await new Promise(ok => setTimeout(ok, 50));
+    return { open: !!document.querySelector('.viewer.is-open'), hash: location.hash, back: document.activeElement === b }; });
+  assert(!L5.open && L5.hash === '#photokit-demo-atelier' && L5.out && L5.held !== 'hidden' && L5.top >= -2 && L5.top < 200 && !L5b.open && L5b.hash === '#analyse/post-1' && L5b.back,
+    'ds.viewer : une page de l’appli ferme la visionneuse, puis la page y va (une section en vue ; le curseur rendu à ce qui l’avait ouverte quand le routeur de l’appli lit l’adresse) ' + JSON.stringify([L5, L5b]));
+  await show.click('#theme-atelier [data-photo="grid"] a');
+  await show.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-links a'));
+  const L6 = await lk();
+  await show.keyboard.press('Escape');
+  await show.click('#theme-atelier [data-photo="posts"] .row-thumb');
+  await show.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-links a'));
+  const L7 = await lk();
+  await show.keyboard.press('Escape');
+  const L8 = await show.evaluate(() => { ds.viewer(null, [{ src: '/photo/8.svg?w=600&h=400', links: [{ href: 'http://example.com/p', out: true }, { href: 'javascript:alert(1)' }, { href: 'https://a.example/1', out: true }, { href: '/b' }, { href: '/c' }] }]);
+    const a = [...document.querySelectorAll('.viewer.is-open .viewer-links a')].map(x => x.getAttribute('href')); ds.viewer.close(); return a; });
+  assert(L6.a[0][2] === 'https://example.com/p/aube' && L7.a[0][2] === 'https://example.com/p/post-1' && JSON.stringify(L8) === JSON.stringify(['https://a.example/1', '/b']),
+    'ds.viewer : les liens d’une grille (data-links) et d’un post (ds.viewer.thumb) ; deux au plus, le post seulement en https, aucun javascript: ' + JSON.stringify([L6.a, L7.a, L8]));
   // a photo the page has shown is put in again at once when the page is drawn again (7.5.1, Studio: « Pk ça clignote »): no
   // lazy loading for it, decoded with the page, while a photo never shown still waits to near the screen
   const again = await show.evaluate(async () => {
@@ -447,6 +491,15 @@ function stylesheets() {
   const s3 = await q.evaluate(() => ({ hidden: document.querySelector('.viewer').hidden, held: getComputedStyle(document.documentElement).overflow, log: log.filter(x => x.startsWith('v')).join(',') }));
   assert(s0 === '3 / 5' && s1 === '4 / 5' && s2 === '2 / 5' && small && btns, 'au doigt : vers la gauche la suivante, vers la droite la précédente ; un petit geste ne fait rien ' + [s0, s1, s2].join(' → '));
   assert(s3.hidden && s3.held !== 'hidden' && /vclose:1$/.test(s3.log), 'tirée vers le bas, la visionneuse se ferme ' + JSON.stringify(s3));
+  // a photo's links on a phone: under its name, inside the screen; a finger swiped on the photo still turns it
+  await q.evaluate(() => ds.viewer(null, [{ src: '/photo/8.svg?w=1200&h=800', caption: 'Une photo', links: [{ href: 'https://example.com/p/1', out: true }, { href: '#ici', text: 'Ses chiffres' }] }, { src: '/photo/9.svg?w=1200&h=800' }]));
+  await q.waitForTimeout(400);
+  const pl = await q.evaluate(() => { const l = document.querySelector('.viewer-links').getBoundingClientRect(), n = document.querySelector('.viewer-name').getBoundingClientRect(), a = [...document.querySelectorAll('.viewer-links a')].map(x => x.getBoundingClientRect());
+    return { under: l.top >= n.bottom, inside: a.every(r => r.left >= 0 && r.right <= innerWidth), side: a.length === 2 && Math.abs(a[0].top + a[0].bottom - a[1].top - a[1].bottom) < 8 }; });
+  await swipe(300, 300, 60, 300);
+  const pl2 = await cnt();
+  await q.evaluate(() => ds.viewer.close());
+  assert(pl.under && pl.inside && pl.side && pl2 === '2 / 2', 'sur téléphone, les liens d’une photo passent sous sa légende, côte à côte, dans l’écran ; le doigt tourne encore la photo ' + JSON.stringify([pl, pl2]));
   // a photo as tall as the room: it starts under the cross, its count in the bar under it, neither over it
   // and a long title: cut on its line, the count still whole on the screen
   await q.evaluate(() => ds.viewer(null, Array.apply(null, Array(60)).map((_, k) => ({ src: '/photo/7.svg?w=1000&h=2400', caption: 'FULL SERIES – Volcano with Les petits regards (60 photos)' })), { start: 11 }));

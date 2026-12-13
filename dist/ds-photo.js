@@ -263,6 +263,12 @@
    (or a promise of one), called when the photo is first needed: Selecta asks its server for a signed address then.
    caption is the photo's title, on the left of the bar under it, in white (as Selecta's file names), the count on its
    right; nothing is written when an item has none.
+   links (9.0.0, Studio's previews: « un lien vers le post s'il te plaît, quelque part »): up to two links after the
+   caption, [{href, text, out}]; out: true is the way out to another site (.out-link, « Voir le post ↗ » by default, an
+   https address only, in a new tab), otherwise a page of the app (.go-link, « Voir le détail → » by default, the same
+   tab: the viewer closes first, so that a link such as #analyse/… lands on the page under it). link: {href, text} is
+   one way out. They change with the photo, go under the caption on a phone, and leave the arrows and the swipes alone.
+   An app's own bar (Selecta's) gets them only where it puts an empty .viewer-links.
    thumb is shown, blurred, while the photo loads; el is the page's element for that photo (a grid's link), where the
    focus goes back on closing.
    The cross, a click beside the photo (the veil), Escape or a finger pulled down close it; the arrows, ← → and a finger
@@ -274,8 +280,8 @@
    bar under the photo) and adds the parts it lacks; otherwise it builds one. onChange(index, item, viewer) tells each
    photo shown, onClose(index, viewer) the closing. Returns {el, index, isOpen, go(i), next(), prev(), close()}.
    ds.viewer.bind(container, {item, label, onChange, onClose}): a grid of links (item, "a[href]" by default) opens the
-   viewer on a click, each link's href as its photo (data-srcset, data-sizes and data-caption for more, its image as
-   thumb and alt). The markup <div data-viewer> does the same with no code at all; data-viewer="selector" names the
+   viewer on a click, each link's href as its photo (data-srcset, data-sizes and data-caption for more, data-links for its
+   links as JSON, its image as thumb and alt). The markup <div data-viewer> does the same with no code at all; data-viewer="selector" names the
    items, data-viewer-label the viewer. Nothing here is written inline, so a page served with script-src 'self' works. */
 (function () {
   "use strict";
@@ -284,9 +290,9 @@
   var _ = window.ds._, reduced = _.reduced;
   var WORDS = _.table({
     fr: { label: "Photos", prev: "Photo précédente", next: "Photo suivante", failed: "Cette photo n’a pas pu s’ouvrir.",
-      one: "Voir la photo", many: "Voir les {n} photos" },
+      one: "Voir la photo", many: "Voir les {n} photos", out: "Voir le post", go: "Voir le détail" },
     en: { label: "Photos", prev: "Previous photo", next: "Next photo", failed: "This photo could not be opened.",
-      one: "See the photo", many: "See the {n} photos" }
+      one: "See the photo", many: "See the {n} photos", out: "See the post", go: "See the details" }
   });
   function words() { return _.words(WORDS); }
   // how far a finger travels to turn the photo, and to close the viewer when pulled down (the site's 50px); a quick flick
@@ -329,10 +335,13 @@
       if (!bar) { bar = make("div", "viewer-bar is-tools", el); bar._dsOwn = true; }
       var tools = bar.querySelector(".viewer-tools") || make("div", "viewer-tools", bar);
       name = tools.querySelector(".viewer-name") || make("span", "viewer-name", tools);
+      if (!tools.querySelector(".viewer-links")) make("span", "viewer-links", tools);
       count = make("div", "viewer-count", tools);
     }
+    var links = el.querySelector(".viewer-links");
+    if (links) links.hidden = true;
     count.setAttribute("aria-live", "polite");
-    var c = { el: el, veil: veil, stage: stage, img: img, peek: peek, spin: spin, count: count, name: name, bar: bar, items: [], at: 0, opts: {}, token: 0, cache: {}, ready: {}, keep: [],
+    var c = { el: el, veil: veil, stage: stage, img: img, peek: peek, spin: spin, count: count, name: name, bar: bar, links: links, items: [], at: 0, opts: {}, token: 0, cache: {}, ready: {}, keep: [],
       before: null, isOpen: false,
       close: button(el, "viewer-close", w.close), prev: button(el, "viewer-prev", w.prev), next: button(el, "viewer-next", w.next) };
     el.setAttribute("role", "dialog");
@@ -348,7 +357,14 @@
     el.addEventListener("click", function (e) {
       if (!c.isOpen) return;
       var t = e.target;
-      if (t.closest(".viewer-close")) shut(c);
+      var go = t.closest(".viewer-links a.go-link");
+      // a page of the app: the viewer closes, then the page goes there (a key held still opens a new tab)
+      if (go) {
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        shut(c, true);
+        location.assign(go.href);
+      } else if (t.closest(".viewer-close")) shut(c);
       else if (t.closest(".viewer-prev")) { c.peekWait = false; show(c, c.at - 1); }
       else if (t.closest(".viewer-next")) { c.peekWait = false; show(c, c.at + 1); }
     });
@@ -419,6 +435,34 @@
   }
   // what an item says before it is asked for: a function's item says it once it comes
   function known(x) { return x && typeof x === "object" ? x : {}; }
+  // an item's links, two at most: a way out only to an https address, a page of the app only over http(s)
+  function linksOf(it) {
+    var list = [].concat(it.links || [], it.link ? [Object.assign({ out: true }, it.link)] : []);
+    return list.filter(function (l) {
+      if (!l || typeof l.href !== "string") return false;
+      try { var u = new URL(l.href, location.href); } catch (e) { return false; }
+      return l.out ? u.protocol === "https:" : /^https?:$/.test(u.protocol);
+    }).slice(0, 2);
+  }
+  function drawLinks(c, it) {
+    if (!c.links) return;
+    var w = words(), list = linksOf(it);
+    c.links.replaceChildren.apply(c.links, list.map(function (l) {
+      var a = _.el("a", l.out ? "out-link" : "go-link"), text = l.text || (l.out ? w.out : w.go);
+      a.href = l.href;
+      if (l.out) {
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = /↗$/.test(text) ? text : text + " ↗";
+      } else {
+        a.textContent = text.replace(/\s*→$/, "");
+        a.appendChild(window.ds.ico("arrow-right"));
+      }
+      return a;
+    }));
+    c.links.hidden = !list.length;
+    if (c.bar && c.bar._dsOwn && list.length) c.bar.hidden = false;
+  }
 
   function show(c, i) {
     var n = c.items.length;
@@ -435,6 +479,7 @@
     c.spin.hidden = false;
     // the caption changes with the count, not a moment later
     caption(c, known(c.items[i]).caption || "");
+    drawLinks(c, known(c.items[i]));
     function done() {
       if (token !== c.token) return;
       // the neighbour that slid in shows the same photo in the same place: they swap at once, without a fade
@@ -452,6 +497,7 @@
       c.ready[i] = c.ready[i] || it;
       img.alt = it.alt || it.caption || "";
       caption(c, it.caption || "");
+      drawLinks(c, it);
       if (it.thumb) {
         img.removeAttribute("srcset");
         img.src = it.thumb;
@@ -474,7 +520,8 @@
     if (c.opts.onChange) c.opts.onChange(i, c.items[i], c.handle);
   }
 
-  function shut(c) {
+  // leaving: closed by a link to a page of the app, which takes the page elsewhere; the photo is not brought into sight
+  function shut(c, leaving) {
     if (!c.isOpen) return;
     c.isOpen = c.handle.isOpen = false;
     if (open === c) open = null;
@@ -493,7 +540,7 @@
     if (back && back.focus && back.isConnected) {
       _.giveBack(back);
       // the photo one ended on comes into sight in its grid
-      if (own && own.scrollIntoView) own.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
+      if (own && own.scrollIntoView && !leaving) own.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
     }
     if (c.opts.onClose) c.opts.onClose(c.at, c.handle);
   }
@@ -604,7 +651,7 @@
     c.opts = opts;
     c.cache = {};
     c.ready = {};
-    c.captioned = c.items.some(function (x) { return !!known(x).caption; });
+    c.captioned = c.items.some(function (x) { return !!known(x).caption || linksOf(known(x)).length > 0; });
     if (!c.items.length) return c.handle;
     var from = opts.from || document.activeElement;
     if (!c.isOpen) c.before = from;
@@ -646,7 +693,13 @@
     return { src: a.getAttribute("data-src") || a.href || (im && (im.currentSrc || im.src)) || "",
       srcset: a.getAttribute("data-srcset") || "", sizes: a.getAttribute("data-sizes") || "",
       alt: (im && im.getAttribute("alt")) || a.getAttribute("aria-label") || "", caption: a.getAttribute("data-caption") || "",
-      thumb: im ? im.currentSrc || im.src : "", el: a };
+      thumb: im ? im.currentSrc || im.src : "", el: a, links: dataLinks(a) };
+  }
+  function dataLinks(a) {
+    var v = a.getAttribute("data-links");
+    if (!v) return [];
+    try { v = JSON.parse(v); } catch (e) { return []; }
+    return Array.isArray(v) ? v : [];
   }
   function clicker(box, o) {
     return function (e) {
@@ -712,7 +765,7 @@
     b.addEventListener("click", function (e) {
       e.preventDefault();
       e.stopPropagation();
-      viewer(null, list.map(function (x) { return { src: x.src || x.thumb, thumb: x.thumb || "", alt: x.alt || "", caption: o.caption || "" }; }),
+      viewer(null, list.map(function (x) { return { src: x.src || x.thumb, thumb: x.thumb || "", alt: x.alt || "", caption: o.caption || "", links: x.links, link: x.link }; }),
         { start: 0, from: b, label: o.label });
     });
     return b;
@@ -740,7 +793,7 @@
         tile.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopPropagation();
-          viewer(null, shown.map(function (y) { return { src: y.src || y.thumb, thumb: y.thumb || "", alt: y.alt || "", caption: y.caption || o.caption || "" }; }),
+          viewer(null, shown.map(function (y) { return { src: y.src || y.thumb, thumb: y.thumb || "", alt: y.alt || "", caption: y.caption || o.caption || "", links: y.links, link: y.link }; }),
             { start: at[i], from: tile, label: o.label });
         });
       } else tile.setAttribute("aria-hidden", "true");

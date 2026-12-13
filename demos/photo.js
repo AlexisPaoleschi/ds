@@ -42,14 +42,18 @@
     var grid = col.querySelector('[data-photo="grid"]');
     grid.innerHTML = SHAPES.map(function (s, i) {
       var w = 300, h = Math.round(300 * s[1] / s[0]);
-      return '<a href="' + scene(i + 2, w * 5, h * 5) + '" data-caption="' + CAPTIONS[i] + '"><img src="' + scene(i + 2, w, h) + '" width="' + w + '" height="' + h +
+      // the first photo's post, as a link out (data-links, 9.0.0)
+      return '<a href="' + scene(i + 2, w * 5, h * 5) + '" data-caption="' + CAPTIONS[i] + '"' + (i ? "" : ' data-links=\'[{"href":"https://example.com/p/aube","out":true}]\'') + '><img src="' + scene(i + 2, w, h) + '" width="' + w + '" height="' + h +
         '" alt="' + CAPTIONS[i] + '" loading="lazy"></a>';
     }).join("");
     // a showcase column is narrower than a page: a smaller first size keeps two columns on a phone
     ds.photogrid(grid, { sizes: [120, 140, 190, 240, 300], size: 120, key: "ds-demo-zoom-" + theme, slider: col.querySelector('[data-photo="zoom"]') });
-    // the viewer from code: six photos of a trip, the fourth asked for when it is needed (a second of spinner)
+    // the viewer from code: six photos of a trip, the fourth asked for when it is needed (a second of spinner); the first
+    // with its post and a page of the app, the third with its post only (links, 9.0.0)
     var seen = col.querySelector('[data-photo="seen"]'), items = [0, 1, 2, 3, 4, 5].map(function (i) {
       var it = { src: scene(20 + i, 1500, i % 3 === 1 ? 2000 : 1000), alt: "Sénégal 2027, photo " + (i + 1), caption: i % 2 ? "" : "Saly, la lagune · jour " + (i / 2 + 1) };
+      if (i === 0) it.links = [{ href: "https://example.com/p/saly-1", out: true }, { href: "#photokit-demo-" + theme, text: "Recevoir des photos" }];
+      if (i === 2) it.link = { href: "https://example.com/p/saly-3" };
       return i === 3 ? function () { return new Promise(function (ok) { setTimeout(function () { ok(it); }, 1000); }); } : it;
     });
     // the photos of a post at the head of its row (ds.viewer.thumb): a series of five, a video's cover, a post without a photo
@@ -66,7 +70,7 @@
     }
     function photos(k, p) {
       return Array.apply(null, Array(p[2])).map(function (_, i) {
-        return { thumb: scene(40 + k * 7 + i, 160, 160), src: scene(40 + k * 7 + i, 1500, 1000), video: !!p[3] };
+        return { thumb: scene(40 + k * 7 + i, 160, 160), src: scene(40 + k * 7 + i, 1500, 1000), video: !!p[3], link: { href: "https://example.com/p/post-" + (k + 1) } };
       });
     }
     var posts = col.querySelector('[data-photo="posts"]');
