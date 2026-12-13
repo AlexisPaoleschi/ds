@@ -120,7 +120,6 @@
   .acts { gap: var(--s-6); }
   .acts > .btn { flex: 1 1 0; min-width: max-content; gap: var(--s-4); padding-inline: var(--s-4); }
 }
-/* cards side by side as the width allows, each at least --grid-min (Bank's accounts, Studio's overview, Selecta's galleries) */
   /* a card used as a bar (Selecta's selection, its panel, its state): the lightest shadow, its groups apart on a line, in
      a column on a phone */
   .card.is-bar { --card-shadow: var(--shadow-soft); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-12) var(--space-md); }
@@ -180,8 +179,22 @@
   .sum-link:focus-visible b { color: var(--accent); }
   /* never more than --grid-cols cards a line, when it is set: each then takes its share of the width, larger than its
      minimum (8.23.0, the workshop tool's analyses, 7 December 2026: « en mettre 3 par ligne … des cartes plus grandes ») */
-  .grid-cards { display: grid; gap: var(--s-12);
-    grid-template-columns: repeat(auto-fill, minmax(min(max(var(--grid-min, 320px), (100% - (var(--grid-cols, 99) - 1) * var(--s-12)) / var(--grid-cols, 99)), 100%), 1fr)); }
+  /* any child, a card or not; its gap --grid-gap, its least width --grid-min, one of --col-s, --col-m (the default) and
+     --col-l (9.0.0: the apps wrote their own grids of 240 to 480px, their gaps of 8 to 32px) */
+  .grid-cards { display: grid; gap: var(--grid-gap, var(--s-12));
+    grid-template-columns: repeat(auto-fill, minmax(min(max(var(--grid-min, var(--col-m)), (100% - (var(--grid-cols, 99) - 1) * var(--grid-gap, var(--s-12))) / var(--grid-cols, 99)), 100%), 1fr)); }
+  .grid-cards > * { min-width: 0; }
+  /* a page's column and a panel beside it that stays in sight while the column scrolls (Selecta's selection, the
+     workshop tool's result, 9.0.0): <div class="with-aside"><div>…</div><aside>…</aside></div>; the panel --aside-w
+     wide (300px), .is-wide --aside-w-l (380px); on a tablet and a phone, the panel above the column */
+  .with-aside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--aside-w)); gap: var(--grid-gap, var(--space-lg)); align-items: start; }
+  .with-aside.is-wide { --aside-w: var(--aside-w-l); }
+  .with-aside > * { min-width: 0; }
+  .with-aside > :last-child { position: sticky; top: var(--space-md); }
+  @media (max-width: 1024px) {
+    .with-aside { grid-template-columns: minmax(0, 1fr); }
+    .with-aside > :last-child { position: static; order: -1; }
+  }
   /* a card's title, then its lines of details (a place, a date), each with its icon */
   .card-title { margin: 0 0 var(--card-gap); padding-block: var(--title-wrap-pad); color: var(--ink); font: var(--type-card-title-weight) var(--type-card-title-size)/var(--title-wrap-lh) var(--type-card-title-font);
     letter-spacing: var(--type-card-title-ls); text-transform: var(--type-card-title-case); }

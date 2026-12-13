@@ -104,6 +104,11 @@
      the fifth of five lines on two lines each); the fade at the end of what it lists while there is more to scroll to;
      the figure on such a button (.pop-count), a small round of this height */
   --pop-w: 380px; --pop-gap: var(--space-md); --pop-fade: var(--s-48); --count-h: 16px;
+  /* the least width of a column of .grid-cards (9.0.0), small, middle and large, from the apps' own grids (the workshop
+     tool's lines to add, Studio's overview and Selecta's answers, Selecta's galleries); a panel beside a page's column
+     (.with-aside: Selecta's selection, the workshop tool's result) */
+  --col-s: 240px; --col-m: 320px; --col-l: 480px;
+  --aside-w: 300px; --aside-w-l: 380px;
   /* the window that asks (.dialog): its width on a computer, a phone's being its width */
   --dialog-w: 420px;
   /* the first loading's screen (.boot, ds.boot) leaves this room above it, an app's top bar, so that nothing moves when
