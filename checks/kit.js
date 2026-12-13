@@ -253,7 +253,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     return [m.className, m.getAttribute('aria-label'), m.firstChild.style.width, m.style.getPropertyValue('--n').trim(), ds.meter.html(50, 200), l.children.length, l.querySelector('.is-open') !== null, ds.legend.html([{ label: 'A', value: 1 }]),
       ds.median([3, 1, 2]), ds.median([4, 1, 3, 2]), ds.median([]), ds.mean([1, 2, 'x', 3]), ds.ico.html('eye')]; });
   assert(same(r, ['meter', '25 %', '25%', 'var(--c-vert)', '<span class="meter"><i style="width:25.0%"></i></span>', 2, true,
-    '<div class="chart-split-legend" aria-hidden="true"><span><i class="swatch" style="--n:var(--accent)"></i>A <b>1</b></span></div>', 2, 2.5, null, 2, '<svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg>']),
+    '<div class="chart-split-legend" aria-hidden="true"><span><i class="swatch" style="--n:var(--accent)"></i>A <b>1</b></span></div>', 2, 2.5, null, 2, '<svg class="ico" aria-hidden="true"><use href="' + base + '/dist/icons.svg#i-eye"/></svg>']),
     'ds.meter, ds.legend, ds.median, ds.mean, ds.ico.html', r);
 
   r = await p.evaluate(() => { const v = document.getElementById('acc'), l = v.nextElementSibling;

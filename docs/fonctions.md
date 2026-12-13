@@ -17,7 +17,7 @@ Les mots d’un composant suivent la langue de la page, `<html lang>` : l’angl
 |:--|:--|
 | `ds.h(tag, attrs, kids)` | construit un nœud, sans jamais laisser passer un script |
 | `ds.esc(text)` | rend un texte sans danger dans du HTML |
-| `ds.ico(name, cls)` | une icône de la planche |
+| `ds.ico(name, cls)` | une icône de la planche quand la page l’a (`ds-icons.js`), sinon du fichier `icons-X.Y.Z.svg` posé à côté de `ds-X.Y.Z.js` (Selecta, 9.0.0) |
 | `ds.today()` | le jour de Paris, « 2026-11-12 » |
 | `ds.day` | les jours de Paris : `today()`, `key(date)`, `at(key)`, `add(key, n)`, `weekStart(key)`, `format(key, options)`, `hour()`, `addMonths()` |
 

@@ -3,8 +3,8 @@
    once. A page that links several bundles keeps the first core, so that its listeners are wired once.
    Public: ds.h(tag, attrs, kids) builds a node: attrs.class, attrs.text, attrs.style, on… as real listeners (an inline
    handler would be blocked by a strict page), anything else as an attribute (an href or a src that would run a script
-   is left out); null and false are skipped, strings become text. ds.esc(text) makes a text harmless in HTML written as a string. ds.ico(name, cls) is an icon of the sprite (ds.ico.html(name,
-   cls) the same as HTML).
+   is left out); null and false are skipped, strings become text. ds.esc(text) makes a text harmless in HTML written as a string. ds.ico(name, cls) is an icon of the sprite, or of the icons' file beside the script
+   when the page has no sprite (ds.ico.html(name, cls) the same as HTML).
    ds.day works with Paris's days, written "2026-11-09" and counted at noon UTC so that no clock change moves them:
    today(), key(date), at(key) (its Date), add(key, n), weekStart(key) (its Monday), format(key, options), hour(date) (the
    hour at Paris, 0 to 23, now when no date is given), addMonths(key or month, n) (a month "2026-11" moved by n months,
@@ -80,13 +80,22 @@
     });
     return node;
   }
+  // Selecta has no sprite in its pages, only the icons' file beside this script (ds-9.0.0.js, icons-9.0.0.svg): #i-name
+  // alone drew nothing there (9.0.0)
+  var here = (document.currentScript && document.currentScript.src || "").split(/[?#]/)[0];
+  var version = (here.match(/-(\d+\.\d+\.\d+)\.js$/) || [])[1];
+  var file = here && here.replace(/[^/]*$/, "") + (version ? "icons-" + version + ".svg" : "icons.svg");
+  function icoRef(name) {
+    var sprite = document.getElementById("ds-icons") || document.getElementById("i-" + name) || document.querySelector('script[src*="ds-icons"]');
+    return (sprite || !file ? "" : file) + "#i-" + name;
+  }
   // the same as HTML, for a page that writes strings
-  function icoHtml(name, cls) { return '<svg class="ico' + (cls ? " " + esc(cls) : "") + '" aria-hidden="true"><use href="#i-' + esc(name) + '"/></svg>'; }
+  function icoHtml(name, cls) { return '<svg class="ico' + (cls ? " " + esc(cls) : "") + '" aria-hidden="true"><use href="' + esc(icoRef(name)) + '"/></svg>'; }
   function ico(name, cls) {
     var svg = document.createElementNS(SVGNS, "svg"), use = document.createElementNS(SVGNS, "use");
     svg.setAttribute("class", "ico" + (cls ? " " + cls : ""));
     svg.setAttribute("aria-hidden", "true");
-    use.setAttribute("href", "#i-" + name);
+    use.setAttribute("href", icoRef(name));
     svg.appendChild(use);
     return svg;
   }

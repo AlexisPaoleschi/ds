@@ -9,8 +9,10 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+// an app's copy, each file named with its version as sync.sh writes it: /app/ds-9.9.9.js is dist/ds.js
 const server = http.createServer((req, res) => {
-  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+  if (req.url === '/app/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end('<!doctype html>'); }
+  const file = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/^\/app\/((?:ds(?:-[a-z]+)?|icons))-9\.9\.9\./, '/dist/$1.'));
   if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
@@ -121,6 +123,21 @@ function iconSizes() {
   assert(selecta.toast && selecta.dialog && selAsk && !selecta.tools.length && !selecta.rules.length && !selecta.sprite
       && selecta.tables && !asked.some(u => /ds-(tools|icons|photo)/.test(u)) && selecta.compact === '28px' && selecta.shared === 7 && selecta.sharedRules === 4,
     'une page de Selecta (ds.css et ds.js seuls) : la bulle, la fenêtre, le formulaire qui demande, la fenêtre du bas, le choix dans une liste et les réglages ; aucun outil, aucune règle des outils, aucun autre fichier ' + JSON.stringify(selecta));
+
+  // ---------- a page with the icons' file only, as Selecta's: the icons ds.js draws point at it (9.0.0) ----------
+  const own = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  own.on('pageerror', e => errors.push('fichier ' + e));
+  await own.goto(base + '/app/'); // the same origin as the file, which <use> asks for
+  await own.setContent(`<!doctype html><html lang="fr" data-theme="vitrine"><head><meta charset="utf-8">
+    <link rel="stylesheet" href="${base}/app/ds-9.9.9.css"><script src="${base}/app/ds-9.9.9.js" defer></script></head><body></body></html>`);
+  await own.waitForFunction(() => window.ds && window.ds.toast);
+  await own.evaluate(() => { ds.toast({ type: 'good', text: 'Sélection terminée' }); document.body.append(ds.ico('cal')); });
+  const drawn = await own.waitForFunction(() => {
+    const u = document.querySelector('.toast-close use'), c = document.querySelector('body > svg.ico use');
+    return u && u.getBBox().width > 0 && c.getBBox().width > 0 && [u.getAttribute('href'), c.getAttribute('href')];
+  }, null, { timeout: 5000 }).then(h => h.jsonValue()).catch(() => null);
+  assert(drawn && drawn.join() === `${base}/app/icons-9.9.9.svg#i-close,${base}/app/icons-9.9.9.svg#i-cal`,
+    'une page sans la planche, avec le seul fichier icons-X.Y.Z.svg (Selecta) : la croix de ds.toast et ds.ico visent ce fichier, à côté de ds-X.Y.Z.js, et sont dessinées ' + JSON.stringify(drawn));
 
   // ---------- a page of Bank's: the tools and the icons, each in its file ----------
   const bank = await b.newPage({ viewport: { width: 1280, height: 800 } });

@@ -49,6 +49,8 @@ Il se choisit sur la balise `<html>` : `data-theme="atelier"` (par défaut) ou `
 
 Dans les deux cas, le navigateur garde les icônes d’une visite à l’autre. Une page n’a plus de copie à elle.
 
+Les icônes que dessine `ds.js` (la croix d’une bulle ou d’une fiche, les flèches, le − et le + d’un compteur) prennent la planche quand la page l’a, sinon le fichier `icons-X.Y.Z.svg` posé à côté de `ds-X.Y.Z.js` (9.0.0).
+
 ## Prendre une nouvelle version
 
 `scripts/sync.sh` télécharge une version par son tag, l’écrit dans le dossier de l’appli et remplace la précédente.

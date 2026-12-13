@@ -74,7 +74,7 @@
     var field = tag("span", "search-field"), clear = tag("button", "search-clear");
     clear.type = "button";
     clear.setAttribute("aria-label", w.clear);
-    clear.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-close"/></svg>';
+    clear.innerHTML = window.ds.ico.html("close");
     field.append(input, clear);
     holder.replaceChildren(field, list);
     p.input = input;
