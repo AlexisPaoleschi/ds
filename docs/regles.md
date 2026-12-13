@@ -10,6 +10,7 @@ Depuis 3.0, une seule convention partout :
 * Un état s’écrit `is-…` (`is-on`, `is-open`, `is-selected`, `is-focused`, `is-loading`, `is-late`…), ou par l’attribut aria quand il existe (`aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `aria-invalid`).
 * Un ton s’écrit `is-good`, `is-bad` ou `is-mid`, partout : un message, une case, son écart, un verdict, un point de synchro ou de source, une ligne du journal.
 * Les noms sont longs et uniques (`row-title`, `tile-delta`, `status-dot`, `sheet-close`…) : aucun nom d’une ou deux lettres, aucun suffixe qui change de sens.
+* Un nom de classe est fait de mots : aucune partie d’une ou deux lettres, sauf un mot (`is-on`, `go-link`, `topbar-in`), et aucun mot coupé (`lab`, `inp`, `txt`, `dp`…). `checks/names.js` refuse tout nouveau nom qui ne la suit pas (9.0.0) ; ceux d’avant (`.ct`, `.sheet-t`, `.pair-k`, `.dp-*`…) sont dans sa liste `TO_RENAME`, qui ne fait que raccourcir.
 * Une fonction qui dessine s’appelle `ds.chose(holder, données, options)`.
 
 | Option | Pour |

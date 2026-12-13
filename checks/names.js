@@ -49,9 +49,37 @@ function leftInJs() {
   return left;
 }
 
+// a class's name is words (docs/regles.md): no part of one or two letters, but for a word (is-on, go-link, topbar-in),
+// and no word cut short (9.0.0). The names that break it today are listed: the list can only get shorter, each one
+// taken off when it is renamed
+const WORDS = ['is', 'on', 'in', 'go', 'of', 'by', 'ok', 'no', 'up', 'to', 'at'];
+const CUT = ['act', 'avg', 'conn', 'cont', 'cta', 'def', 'det', 'dest', 'dow', 'err', 'img', 'inp', 'lab', 'mem', 'num', 'opt', 'prev', 'ref', 'sep',
+  'txt', 'fgroup', 'fhead', 'fsub', 'frow', 'fchip', 'hacts', 'tabn', 'wcol', 'wdate', 'newver', 'selbar'];
+const TO_RENAME = ['act', 'add-t', 'cal-day-t', 'cal-dow', 'cal-lt', 'cal-n', 'cal-prev', 'cal-wcol', 'cal-wdate', 'chart-bar-l', 'chart-bar-v',
+  'chart-bar-vs', 'chart-bar-yr', 'chart-bars-avg', 'chart-donut-c', 'chart-donut-l', 'chart-donut-n', 'chart-heat-dow', 'chart-line-x',
+  'chart-line-y', 'chart-lines-x', 'chart-lines-y', 'chart-now-l', 'chart-ref', 'chart-ref-l', 'conn', 'conn-acts', 'ct', 'ct-tools',
+  'cta-center', 'def', 'det', 'dialog-b', 'dialog-t', 'dp-grid', 'dp-head', 'dp-hint', 'dp-quick', 'dp-step', 'dp-tabs', 'dp-title', 'dp-wd',
+  'err', 'fgroup', 'fhead', 'fold-d', 'fold-n', 'fold-s', 'fold-t', 'frow', 'fsub', 'gallery-bg', 'hacts', 'has-avg', 'hero-img', 'hero-t',
+  'inp', 'is-act', 'is-cont', 'is-num', 'lab', 'location-dest-code', 'location-dest-icon', 'location-dest-info', 'location-dest-name',
+  'location-dest-time', 'mem', 'mobile-menu-cta', 'newver', 'newver-pip', 'pair-k', 'pair-n', 'pair-v', 'picker-av', 'picker-cta', 'picker-g',
+  'picker-opt', 'picker-q', 'rank-n', 'rank-t', 'rank-v', 'row-thumb-n', 'selbar', 'selbar-acts', 'selbar-n', 'selbar-sum', 'selbar-x', 'sep',
+  'sheet-t', 'stepper-n', 'tabn', 'tbl-ck', 'thumb-x', 'txt', 'viewer-prev'];
+function classNames() {
+  const names = new Set();
+  for (const f of fs.readdirSync(path.join(root, 'src')).filter(f => f.endsWith('.css'))) {
+    const css = read('src/' + f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '').replace(/"[^"]*"|'[^']*'/g, '""').replace(/\{[^{}]*\}/g, '{}');
+    for (const m of css.matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)) names.add(m[1]);
+  }
+  return names;
+}
+
 (async () => {
   const css = leftInCss(), js = leftInJs();
   assert(!css.length && !js.length, 'aucun ancien nom dans dist : ni sélecteur, ni classe posée par un script ' + JSON.stringify(css.concat(js)));
+  const names = classNames(), wrong = [...names].filter(n => n.split('-').some(p => (p && p.length <= 2 && !/^\d+$/.test(p) && !WORDS.includes(p)) || CUT.includes(p)));
+  const added = wrong.filter(n => !TO_RENAME.includes(n)), gone = TO_RENAME.filter(n => !names.has(n));
+  assert(!added.length && !gone.length && TO_RENAME.length <= 95, `un nom de classe est fait de mots : aucune partie d’une ou deux lettres ni de mot coupé ; ceux d’avant restent à renommer (${TO_RENAME.length}), et la liste ne fait que raccourcir `
+    + JSON.stringify({ nouveaux: added, 'à retirer de la liste': gone }));
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const base = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch();
