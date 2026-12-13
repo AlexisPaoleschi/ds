@@ -4,6 +4,7 @@
 // stylesheets, which name a token for every value.
 // usage: node checks/photo.js (Playwright installed); it serves the repository itself on a free port, and photos made up
 // on the fly at /photo/<n>.svg?w=&h=&ms= (ms: how long the server takes to send one)
+// Also ds.images.renew (in ds.js): lapsed signed addresses, a srcset's with them, asked again of a made-up server.
 const { serve, send, launch, still } = require('./serve');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
@@ -14,6 +15,13 @@ const photo = (n, w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}"
 const cspPage = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="/dist/ds.css"><script src="/dist/ds.js" defer></script><script src="/dist/ds-photo.js" defer></script></head><body>
 <div class="photogrid" data-viewer data-viewer-label="Galerie du site"><a href="/photo/51.svg?w=900&amp;h=600"><img src="/photo/51.svg?w=300&amp;h=200" width="300" height="200" alt="Cinquante et un"></a>
 <a href="/photo/52.svg?w=600&amp;h=900"><img src="/photo/52.svg?w=200&amp;h=300" width="200" height="300" alt="Cinquante-deux"></a></div></body></html>`;
+// covers whose signed addresses have lapsed, as Selecta's: one with a srcset the server signs again, one with a srcset it
+// does not, one whose file is gone
+const renewPage = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><script src="/dist/ds.js"></script><script>ds.images.renew()</script></head><body data-image-urls="/api/image-urls">
+<img data-signed-image="a" src="/lapsed/a.svg" srcset="/lapsed/a-300.svg 300w, /lapsed/a-600.svg 600w" sizes="300px" width="300" height="200" alt="a">
+<img data-signed-image="b" src="/lapsed/b.svg" srcset="/lapsed/b-300.svg 300w" sizes="300px" width="300" height="200" alt="b">
+<img data-signed-image="c" src="/lapsed/c.svg" width="300" height="200" alt="c"></body></html>`;
+let imageAsks = 0;
 const sends = {};
 const server = serve((req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -43,6 +51,15 @@ const server = serve((req, res) => {
     });
     return;
   }
+  // signed addresses that lapsed, and the server's fresh ones (ds.images.renew): a with its srcset, b without one, c gone
+  if (url.pathname.startsWith('/lapsed/')) { res.writeHead(403); return res.end(); }
+  if (url.pathname === '/api/image-urls') {
+    const v = ++imageAsks;
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ urls: { a: { src: `/photo/1.svg?w=600&h=400&v=${v}`, srcset: `/photo/1.svg?w=300&h=200&v=${v} 300w, /photo/1.svg?w=600&h=400&v=${v} 600w` },
+      b: `/photo/2.svg?w=300&h=200&v=${v}`, c: `/lapsed/c.svg?v=${v}` } }));
+  }
+  if (url.pathname === '/renew.html') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end(renewPage); }
   if (url.pathname === '/csp.html') { res.writeHead(200, { 'Content-Type': 'text/html', 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" }); return res.end(cspPage); }
   send(req, res);
 });
@@ -80,8 +97,8 @@ function stylesheets() {
   const base = 'http://127.0.0.1:' + server.address().port;
   const b = await launch();
   const errors = [];
-  // the 409 of a piece the server did not await is the browser's line, not the page's error
-  const watch = p => { p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/\/api\/parts\//.test((m.location() || {}).url || '')) errors.push(m.text()); }); };
+  // the 409 of a piece the server did not await and a lapsed address are the browser's lines, not the page's errors
+  const watch = p => { p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/\/api\/parts\/|\/lapsed\//.test((m.location() || {}).url || '')) errors.push(m.text()); }); };
 
   // ---------- on a computer ----------
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
@@ -433,6 +450,15 @@ function stylesheets() {
   const stOpen = await show.evaluate(() => { const v = document.querySelector('.viewer.is-open'); return v && v.querySelector('.viewer-count').textContent; });
   assert(st.n === 4 && Math.abs(st.ratio - 1.78) < 0.03 && st.fig.replace(/\s/g, '') === '1433' && st.best && new Set(st.tones).size === 3 && st.tones[0] === st.tones[3] && st.empty === 'SPAN' && st.video && stOpen === '3 / 3',
     'ds.viewer.strip : une vignette par story au format d’une story, ses vues dessous, la couleur de son verdict, la meilleure en or ; un clic l’ouvre, la vide laissée de côté ' + JSON.stringify([st, stOpen]));
+  // the showcase's cover whose addresses lapse: its srcset back from demos/image-urls.json
+  await show.keyboard.press('Escape'); await still(show);
+  await show.click('#theme-atelier [data-photo="lapse"]');
+  await show.waitForFunction(() => /renouvelées/.test(document.querySelector('#theme-atelier [data-photo="renewed"]').textContent), null, { timeout: 5000 }).catch(() => {});
+  const cover = await show.evaluate(() => { const im = document.querySelector('#theme-atelier [data-photo="renew"] img');
+    return { srcset: im.getAttribute('srcset'), current: im.currentSrc.replace(location.origin, ''), shown: im.complete && im.naturalWidth > 0,
+      said: document.querySelector('#theme-atelier [data-photo="renewed"]').textContent }; });
+  assert(cover.shown && /card-142\.jpg\?sig=2 1120w, .*wide-142\.jpg\?sig=2 1920w/.test(cover.srcset) && /\?sig=2$/.test(cover.current) && /renouvelées/.test(cover.said),
+    'la vitrine : la couverture dont les adresses expirent revient avec son srcset renouvelé ' + JSON.stringify(cover));
   await show.context().close();
 
   // ---------- on a phone ----------
@@ -506,6 +532,33 @@ function stylesheets() {
   assert(tall.cross <= tall.top && tall.bottom <= tall.count && tall.right <= tall.screen - 16 && tall.cut,
     'sur téléphone, une photo haute commence sous la croix et finit au-dessus du compteur ; un long titre est coupé, le compteur reste entier ' + JSON.stringify(tall));
   await phone.close();
+
+  // ---------- signed addresses that lapse (ds.images.renew) ----------
+  const rctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  const r = await rctx.newPage();
+  watch(r);
+  await r.goto(base + '/renew.html');
+  const loaded = (k, v) => r.waitForFunction(([k, v]) => { const im = document.querySelector(`[data-signed-image="${k}"]`);
+    return im.complete && im.naturalWidth > 0 && im.currentSrc.includes('v=' + v); }, [k, v], { timeout: 5000 }).catch(() => {});
+  const look = () => r.evaluate(() => [...document.images].map(im => ({ key: im.dataset.signedImage, src: im.getAttribute('src'), srcset: im.getAttribute('srcset'),
+    sizes: im.getAttribute('sizes'), current: im.currentSrc.replace(location.origin, ''), shown: im.complete && im.naturalWidth > 0 })));
+  await loaded('a', 1); await loaded('b', 1);
+  await r.waitForFunction(() => /v=2/.test(document.querySelector('[data-signed-image="c"]').getAttribute('src')), null, { timeout: 5000 }).catch(() => {});
+  // nothing more is asked for c once its two tries are spent
+  await r.waitForTimeout(500); // long enough for a third ask, were there one
+  const [ra, rb, rc] = await look(), asks = imageAsks;
+  assert(ra.shown && ra.srcset === '/photo/1.svg?w=300&h=200&v=1 300w, /photo/1.svg?w=600&h=400&v=1 600w' && /^\/photo\/1\.svg\?w=300&h=200&v=1$/.test(ra.current)
+    && rb.shown && rb.srcset === null && rb.sizes === null && rb.current === '/photo/2.svg?w=300&h=200&v=1' && !rc.shown && asks === 2,
+    'ds.images.renew : le srcset signé de nouveau remplace l’ancien, un srcset sans nouvelles adresses s’en va, trois images en une demande, deux essais pour un fichier disparu ' + JSON.stringify({ ra, rb, rc, asks }));
+  // an address that lapses again later (a page open for hours) is renewed each time
+  for (const v of [3, 4]) {
+    await r.evaluate(() => { const im = document.querySelector('[data-signed-image="a"]'); im.srcset = '/lapsed/a-300.svg 300w'; im.src = '/lapsed/a.svg'; });
+    await loaded('a', v);
+  }
+  const [lapsedAgain] = await look();
+  assert(lapsedAgain.shown && /v=4 300w/.test(lapsedAgain.srcset) && /v=4$/.test(lapsedAgain.current) && imageAsks === 4,
+    'ds.images.renew : une image revenue redemande ses adresses chaque fois qu’elles expirent de nouveau ' + JSON.stringify({ lapsedAgain, asks: imageAsks }));
+  await rctx.close();
 
   // ---------- a page with no script of its own, under script-src 'self' ----------
   const sctx = await b.newContext({ viewport: { width: 1280, height: 900 } });

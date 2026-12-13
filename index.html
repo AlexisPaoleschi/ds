@@ -745,6 +745,11 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="photogrid is-flush" id="pk-grid"></div>
       <p class="note">Une case sur chaque photo (Maj pour toute une plage), l’anneau doré des choisies, les boutons sur le voile, la roue pendant le travail, une légende au pied. Aussi&nbsp;: la file d’envoi, un gros fichier en morceaux <code class="k">ds.upload</code>, une grille qui retient sa disposition <code class="k">ds.photogrid({layoutKey, layouts})</code>, des liens de photos refaits avant qu’ils expirent <code class="k">ds.images.renew</code>.</p>
     </div>
+    <article class="card has-cover" data-photo="renew"><div class="card-cover"><img data-signed-image="cover-142" src="demos/photos/wide-142.jpg" srcset="demos/photos/card-142.jpg 1120w, demos/photos/wide-142.jpg 1920w" sizes="(max-width: 768px) 100vw, 50vw" width="1120" height="630" alt="Couverture de démonstration"></div>
+      <div class="card-body"><h3 class="card-title">Des liens qui expirent</h3><p class="spec-k"><code>ds.images.renew</code></p>
+        <p>Une image signée dont l’adresse a expiré redemande la sienne au serveur, son <code class="k">srcset</code> avec, et revient sans recharger la page. <code class="k">data-signed-image</code> <code class="k">data-image-urls</code></p>
+        <p class="field-note" data-photo="renewed" aria-live="polite">Ses adresses sont à jour.</p>
+        <div class="card-foot"><button class="btn" type="button" data-photo="lapse">Faire expirer ses adresses</button></div></div></article>
     <section class="hero is-parallax"><img class="hero-img" alt="" src="demos/photos/wide-142.jpg" width="1920" height="1080">
       <a class="back-link on-photo" href="#"><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>Événements</a>
       <div class="hero-in"><h3 class="hero-t">Lyon 2026</h3><p class="hero-sub">Lyon, France</p><p class="hero-meta">8–12 juin 2026</p>

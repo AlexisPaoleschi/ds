@@ -95,5 +95,16 @@
         onClose: function (i) { seen.textContent = "Fermée sur la photo " + (i + 1) + "."; } });
     });
   }
-  document.querySelectorAll("#themes > .theme").forEach(column);
+  // a cover whose signed addresses lapse: ds.images.renew asks demos/image-urls.json, as an app asks its server
+  function lapse(col) {
+    var im = col.querySelector('[data-photo="renew"] img'), said = col.querySelector('[data-photo="renewed"]');
+    col.querySelector('[data-photo="lapse"]').addEventListener("click", function () {
+      said.textContent = "Adresses expirées : l’image redemande les siennes…";
+      im.addEventListener("load", function () { said.textContent = "Adresses renouvelées : " + im.currentSrc.split("/").pop() + "."; }, { once: true });
+      im.srcset = "demos/photos/lapsed/card-142.jpg 1120w, demos/photos/lapsed/wide-142.jpg 1920w";
+      im.src = "demos/photos/lapsed/wide-142.jpg";
+    });
+  }
+  ds.images.renew({ url: "demos/image-urls.json" });
+  document.querySelectorAll("#themes > .theme").forEach(function (col, n) { column(col, n); lapse(col); });
 })();
