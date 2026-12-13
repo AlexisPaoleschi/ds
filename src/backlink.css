@@ -21,13 +21,17 @@
   .back-link.on-photo {padding: var(--s-8) var(--s-14); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .back-link, .back-link .ico { transition: none; }
+  .back-link, .back-link .ico, .go-link.is-quiet { transition: none; }
 }
 
   .go-link { display: inline-flex; align-items: center; gap: var(--s-6); margin: 0; padding: var(--s-6) 0; background: none; border: 0; cursor: pointer;
     color: var(--accent-text); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); text-decoration: none; white-space: nowrap; letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .go-link .ico { width: var(--ico-sm); height: var(--ico-sm); transition: transform var(--t-fast) ease; }
   @media (hover: hover) { .go-link:hover .ico:has(> use[href$="#i-arrow-right"]) { transform: translateX(var(--s-4)); } }
+  /* « Tout retirer » under the main button was as loud as it (Studio, 9.0.4): grey until the hand is on it */
+  .go-link.is-quiet { color: var(--dim); transition: color var(--t-fast) ease; }
+  .go-link.is-quiet:is(:focus-visible, :active) { color: var(--accent-text); }
+  @media (hover: hover) { .go-link.is-quiet:hover { color: var(--accent-text); } }
 /* one under the other: on one line, Studio's « Tout voir » and « Voir le détail » ran into each other */
   .go-links { display: flex; flex-direction: column; align-items: flex-start; margin-top: var(--s-6); }
   .go-links.is-center { align-items: center; text-align: center; }

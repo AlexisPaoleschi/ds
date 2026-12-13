@@ -209,7 +209,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   assert(!errors.length, 'aucune erreur dans la page', errors);
 
-  for (const [w, touch] of [[375, true], [390, true], [1280, false]]) {
+  for (const [w, touch] of [[375, true], [390, true], [430, true], [1280, false]]) {
     const q = await b.newPage({ viewport: { width: w, height: 800 }, isMobile: touch, hasTouch: touch });
     const errs = []; q.on('pageerror', e => errs.push(String(e)));
     await q.goto(base + '/index.html');
@@ -225,11 +225,20 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       return { heads: heads.map(h => h.textContent).join(''), letters: [...n.children].map(x => x.textContent).join(''), hidden: n.hidden,
         e: heads.filter(h => h.textContent === 'E').map(h => h.nextElementSibling.querySelector('.row-title').firstChild.textContent).join(),
         clear: Math.max(...ends) <= Math.round(r.left), gap: [from - Math.max(...lines), from - Math.max(...ends)].map(Math.round), icons: l.querySelectorAll('.icon-link').length, inside: r.top >= 0 && r.bottom <= innerHeight, label: n.getAttribute('aria-label'),
-        names: [n.firstChild, n.lastChild].map(x => x && x.getAttribute('aria-label')), tabs: [...n.children].filter(x => x.tabIndex === 0).length };
+        names: [n.firstChild, n.lastChild].map(x => x && x.getAttribute('aria-label')), tabs: [...n.children].filter(x => x.tabIndex === 0).length,
+        card: (c => [Math.round(r.left - c.left), Math.round(c.right - r.right)])(l.closest('.card').getBoundingClientRect()), rows: Math.round(r.left - Math.max(...ends)),
+        wrapped: [...l.querySelectorAll(':scope > li:not(.rows-head)')].filter(li => { const t = li.querySelector('.row-title').getBoundingClientRect(), ic = [...li.querySelectorAll('.icon-link')].map(a => a.getBoundingClientRect());
+          return ic.some(a => a.top >= t.bottom - 1 || Math.abs(a.top - ic[0].top) > 1); }).map(li => li.querySelector('.row-title').firstChild.textContent) };
     });
     r = await look();
     assert(r.heads === 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#' && r.letters === r.heads && r.e.startsWith('Élodie'), w + 'px ds.alphabet: un titre par lettre, É sous E, « # » à la fin, les seules lettres présentes', r);
-    assert(r.icons > 0 && r.gap.every(g => g >= 12), w + 'px ds.alphabet: les lignes, leurs traits comme leurs icônes au bout, s’arrêtent à 12px au moins des lettres', r.gap);
+    const room = touch ? 8 : 12;
+    assert(r.icons > 0 && r.gap.every(g => g >= room), w + 'px ds.alphabet: les lignes, leurs traits comme leurs icônes au bout, s’arrêtent à ' + room + 'px au moins des lettres', r.gap);
+    // « le logo Patreon tombe seul sur une ligne » (the vitrine's rows at 390px, 9.0.4)
+    assert(r.icons > 0 && !r.wrapped.length, w + 'px ds.alphabet: aucune icône d’une ligne ne passe à la ligne pour leur faire place (nom, rôles, pays et trois profils, comme l’Annuaire de Studio)', r.wrapped);
+    // « à cheval sur le bord droit de la carte, collées au bord de l’écran » (Studio, 9.0.4)
+    assert(r.card[0] > 0 && r.card[1] >= room && (!touch || Math.abs(r.card[1] - r.rows) <= 1),
+      w + 'px ds.alphabet: les lettres dans la carte' + (touch ? ', aussi loin de son bord que des icônes des lignes' : ''), { carte: r.card, lignes: r.rows });
     assert(r.clear && r.inside && r.tabs === 1 && r.label === 'Lettres' && same(r.names, ['Aller à la lettre A', 'Aller aux autres (#)']), w + 'px ds.alphabet: les lettres ne couvrent aucune ligne, restent dans l’écran, un seul arrêt de Tab, des noms à lire', r);
     const at = l => q.evaluate(l => { const h = [...document.querySelectorAll('[data-studio="annuaire"] > .alphabet-head')].find(x => x.textContent === l);
       return [Math.round(h.getBoundingClientRect().top), Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom)]; }, l);

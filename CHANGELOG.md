@@ -1,5 +1,31 @@
 # Changelog
 
+## 9.0.4 · 13 décembre 2026
+
+La visionneuse sur un téléphone, un lien qui agit sans attirer l'œil, et les lettres d'une longue liste, demandés par Alexis.
+
+- Les flèches ← → de la visionneuse sont au milieu de la photo, et non plus de l'écran : sur un téléphone, une barre du bas haute (une légende et plusieurs posts) remontait la photo jusqu'à 90px au-dessus des flèches dans Studio (111px à 390px avec trois posts, « Ses chiffres » et « Ne plus signaler »). Elles se placent dans la zone de la photo, au milieu de la place qu'elle a, quelle que soit la hauteur de la barre, et la suivent quand la photo change ; sur un ordinateur aussi (43 à 69px d'écart avec des liens, 15px sans). Une barre d'appli (Selecta) en profite de même.
+- Sur un téléphone, la barre du bas tient en deux lignes au plus sous la légende : les posts sur une ligne, puis les pages de l'appli et les actions côte à côte sur la suivante (avec trois posts, « Ses chiffres (3) » et « Ne plus signaler », elle prenait cinq lignes, une par pastille). Une ligne qui ne tient pas ses liens défile de côté, sans couper une pastille, et se fond du côté où il en reste. Sur un ordinateur, rien ne change : une seule ligne, qui passe à la ligne quand tout ne tient pas. Les liens sont rangés dans `.viewer-sites` (les posts) et `.viewer-acts` (les pages et les actions), dans `.viewer-links` ; `.viewer-links a` et `.viewer-links button` les trouvent toujours.
+- Un post peut montrer le logo de son site au lieu de son nom : `{href, out: true, icon: "i-patreon", label: "Patreon", text: "12 juin 2024"}`. Sur un téléphone, le logo puis la date et ↗ ; le nom n'est plus vu mais toujours lu par un lecteur d'écran. « Patreon, 12 juin 2024 ↗ » faisait 215px à 390px, et deux pastilles ne tenaient jamais sur une ligne ; avec le logo, une pastille fait 155 à 170px et deux tiennent ; la ligne ne défile qu'à partir de trois. Sur un ordinateur, « Patreon, 12 juin 2024 ↗ », sans logo, aussi large qu'avant. Un lien sans `icon` ne change pas ; sans `icon`, `label` s'écrit devant `text` partout.
+- Un lien d'action discret, `.go-link.is-quiet` : gris comme un texte secondaire (`--dim`), doré seulement sous le pointeur, au focus ou quand on appuie, avec une cible de 44px sous le doigt. Pour ce qui défait d'un coup sous l'action principale (« Tout retirer », « Tout effacer », « Réinitialiser ») : le « Tout retirer » doré de Studio était aussi visible que le bouton juste au-dessus. La vitrine le montre dans « Boutons ».
+- Sur un téléphone, la colonne de lettres de `ds.alphabet` est dans la carte de la liste, aussi loin de son bord que des icônes des lignes : 8px de chaque côté de la colonne (15px de chaque côté des lettres, qui en occupent le milieu), 12px restant l'écart d'un ordinateur. Elle était au bord de l'écran, à cheval sur le bord de la carte (7 à 8px au-delà, de 375 à 430px). Les lignes lui font 18px de place de plus, et aucune icône n'en passe à la ligne : dans l'Annuaire de Studio (un nom, ses rôles, son pays et jusqu'à trois profils), dès 375px. La vitrine montre l'Annuaire ainsi, ses profils tenus ensemble au bout de la ligne. Sur un ordinateur, rien ne change.
+- `checks/photo.js` mesure l'écart entre le milieu des flèches et celui de la photo, à 390 et 1280px, sous une barre d'une ligne, de liens et d'actions, et de cinq lignes (une barre d'appli), et quand la photo change ; à 390px, avec un, trois ou six posts et deux actions, deux lignes au plus, aucune pastille coupée, le fondu du côté où il en reste ; avec leurs logos, deux posts sur une ligne, leur nom lu ; à 1280px, un post avec son logo écrit et large comme sans. `checks/showcase.js` mesure la cible du lien discret à 375px ; `checks/gestures.js`, la place des lettres dans la carte à 375, 390, 430 et 1280px, et qu'aucune icône d'une ligne ne passe à la ligne pour elles.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 9.0.4 …`.
+
+**Studio**
+- « Tout retirer » (Vérifier, `static/index.html`, vers la ligne 3500) : `class: "go-link is-quiet"` au lieu de `class: "go-link"`.
+- Les posts d'un doublon dans la visionneuse (vers la ligne 3251) : `{ href: x.url, out: true, icon: ICON[x.net], label: PV_WORDS[x.net], text: pvDay(x.date) }` au lieu de `text: PV_WORDS[x.net] + ", " + pvDay(x.date)`, avec par exemple `ICON = { patreon: "i-patreon", series: "i-patreon", x: "i-xlogo", bsky: "i-bsky", ig: "i-ig", story: "i-ig" }` ; le texte du lien (`textContent`) reste « Patreon, 18 févr. 2025 », ses tests n'ont pas à changer.
+- Les flèches, la barre sur deux lignes et les lettres de l'Annuaire : rien à changer.
+
+**Selecta**
+- Retirer `#lightbox .viewer-prev, #lightbox .viewer-next { grid-area: 1 / 1 / 2 / 2; }` et son commentaire (`static/css/app.css`, ligne 101) : le design system place les flèches au milieu de la photo.
+
+**Bank**, **l'outil des workshops**, **le site**
+- Rien à changer.
+
 ## 9.0.3 · 13 décembre 2026
 
 Des manques que Studio a trouvés en prenant 9.0.2.

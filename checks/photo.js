@@ -177,6 +177,9 @@ function stylesheets() {
 
   await p.evaluate(() => scrollTo(0, 0));
   await p.click('#grid > a:nth-child(3)');
+  // the thumbnail comes with its load event, at times a turn after the click: read once it or the photo is there (the photo waits 400ms)
+  await p.waitForFunction(() => { const i = document.querySelector('.viewer .viewer-stage img'); return i && (i.classList.contains('is-placeholder') || !i.classList.contains('is-loading')); },
+    null, { polling: 'raf', timeout: 2000 }).catch(() => {});
   const g1 = await vw();
   await still(p);
   const g2 = await vw();
@@ -449,7 +452,7 @@ function stylesheets() {
       && A2.caption === A1.caption && A2.acts[0][1] === 'Plus voulu' && A3.caption === A0.caption && A3.acts[0][1] === 'C’est voulu',
       `ds.viewer (${th}) : une action est un bouton doré qui ne ferme rien ni ne change de page ; l’appli met à jour la légende et les actions de la photo (update), gardées en revenant dessus, le curseur sur le bouton ` + JSON.stringify([A0, A1, A2, A3]));
     await show.keyboard.press('ArrowRight');
-    await show.waitForFunction(() => document.querySelectorAll('.viewer.is-open .viewer-links > a[target]').length === 3);
+    await show.waitForFunction(() => document.querySelectorAll('.viewer.is-open .viewer-sites > a[target]').length === 3);
     await still(show);
     const D = await show.evaluate(() => {
       const v = document.querySelector('.viewer.is-open'), r = e => e.getBoundingClientRect(), x = r(v.querySelector('.viewer-close')), c = r(v.querySelector('.viewer-count')), i = r(v.querySelector('.viewer-stage img:not(.viewer-peek)'));
@@ -460,13 +463,13 @@ function stylesheets() {
       const probe = document.createElement('div'); probe.style.background = 'var(--bg)'; v.appendChild(probe);
       const page = rgb(getComputedStyle(probe).backgroundColor); probe.remove();
       const veil = rgb(getComputedStyle(v.querySelector('.viewer-veil')).backgroundColor), a = veil.length > 3 ? veil[3] : 1, ground = [0, 1, 2].map(k => veil[k] * a + page[k] * (1 - a));
-      const links = [...v.querySelectorAll('.viewer-links a, .viewer-links button')], site = v.querySelector('.viewer-links > a[target]');
+      const links = [...v.querySelectorAll('.viewer-links a, .viewer-links button')], site = v.querySelector('.viewer-sites > a[target]');
       return { count: v.querySelector('.viewer-count').textContent, line: Math.abs(c.top - x.top) < 1 && Math.abs(c.height - x.height) < 1, left: Math.round(c.left), above: c.bottom <= i.top,
-        sites: [...v.querySelectorAll('.viewer-links > a[target]')].map(a => a.textContent).join(' | '), kinds: links.map(a => a.tagName + (a.target ? '↗' : '')).join(' '),
+        sites: [...v.querySelectorAll('.viewer-sites > a[target]')].map(a => a.textContent).join(' | '), kinds: links.map(a => a.tagName + (a.target ? '↗' : '')).join(' '),
         frame: getComputedStyle(site).borderTopColor === getComputedStyle(site).color && getComputedStyle(site).borderTopStyle === 'solid', high: links.every(a => r(a).height >= 44),
         gold: Math.round(ratio(rgb(getComputedStyle(links[0]).color), ground) * 10) / 10, white: getComputedStyle(v.querySelector('.viewer-name')).color === 'rgb(255, 255, 255)', ground: ground.map(Math.round).join(',') };
     });
-    assert(D.count === '6 / 6' && D.line && D.left === 24 && D.above && D.sites === 'X · 12 juil. | Instagram · 11 juil. | Bluesky · 11 juil.' && D.kinds === 'A↗ A↗ A↗ A' && D.frame && D.high && D.gold >= 4.5 && D.white,
+    assert(D.count === '6 / 6' && D.line && D.left === 24 && D.above && D.sites === 'X, 12 juil. | Instagram, 11 juil. | Bluesky, 11 juil.' && D.kinds === 'A↗ A↗ A↗ A' && D.frame && D.high && D.gold >= 4.5 && D.white,
       `ds.viewer (${th}) : le compteur en haut à gauche, sur la ligne de la croix et aussi haut qu’elle, au-dessus d’une photo large ; les posts en pastilles bordées d’or, hautes d’un doigt ; l’or lisible sur le voile, la légende blanche ` + JSON.stringify(D));
     await show.keyboard.press('Escape');
   }
@@ -560,11 +563,11 @@ function stylesheets() {
   await q.evaluate(() => ds.viewer(null, [{ src: '/photo/8.svg?w=1200&h=800', caption: 'Une photo', links: [{ href: 'https://example.com/p/1', out: true }, { href: '#ici', text: 'Ses chiffres' }] }, { src: '/photo/9.svg?w=1200&h=800' }]));
   await still(q);
   const pl = await q.evaluate(() => { const l = document.querySelector('.viewer-links').getBoundingClientRect(), n = document.querySelector('.viewer-name').getBoundingClientRect(), a = [...document.querySelectorAll('.viewer-links a')].map(x => x.getBoundingClientRect());
-    return { under: l.top >= n.bottom, inside: a.every(r => r.left >= 0 && r.right <= innerWidth), side: a.length === 2 && Math.abs(a[0].top + a[0].bottom - a[1].top - a[1].bottom) < 8 }; });
+    return { under: l.top >= n.bottom, inside: a.every(r => r.left >= 0 && r.right <= innerWidth), next: a.length === 2 && a[1].top >= a[0].bottom && Math.abs(a[0].left - a[1].left) < 1 }; });
   await swipe(300, 300, 60, 300);
   const pl2 = await cnt();
   await q.evaluate(() => ds.viewer.close());
-  assert(pl.under && pl.inside && pl.side && pl2 === '2 / 2', 'sur téléphone, les liens d’une photo passent sous sa légende, côte à côte, dans l’écran ; le doigt tourne encore la photo ' + JSON.stringify([pl, pl2]));
+  assert(pl.under && pl.inside && pl.next && pl2 === '2 / 2', 'sur téléphone, les liens d’une photo passent sous sa légende, dans l’écran : le post sur sa ligne, la page de l’appli sur la suivante (9.0.4) ; le doigt tourne encore la photo ' + JSON.stringify([pl, pl2]));
   await q.evaluate(() => ds.viewer(null, Array.apply(null, Array(60)).map((_, k) => ({ src: '/photo/7.svg?w=1000&h=2400', caption: 'FULL SERIES – Volcano with Les petits regards and the whole crew at dawn (60 photos)' })), { start: 11 }));
   await still(q);
   const tall = await q.evaluate(() => { const x = document.querySelector('.viewer-close').getBoundingClientRect(), i = document.querySelector('.viewer-stage img:not(.viewer-peek)').getBoundingClientRect(),
@@ -602,6 +605,27 @@ function stylesheets() {
     const by = k => [...new Set(boxes.filter(b => b[0] === k).map(b => b[2]))];
     return { placeholder: boxes.some(b => b[0] === 'open' && b[1]), open: by('open'), next: by('next'), tall: by('tall') };
   });
+  // « les flèches restent au milieu de l’écran, la photo 90px plus haut » (Studio, 9.0.4): a bar of one line, then of
+  // links and actions, then an app's own bar of five lines; the arrows follow the photo as it changes
+  const centred = page => page.evaluate(async () => {
+    const ready = () => new Promise(ok => { const t = setInterval(() => { const i = document.querySelector('.viewer.is-open .viewer-stage img:not(.viewer-peek)');
+      if (i && i.complete && i.naturalWidth && !i.classList.contains('is-loading') && !i.classList.contains('is-placeholder')) { clearInterval(t); requestAnimationFrame(() => requestAnimationFrame(ok)); } }, 20); });
+    const gap = () => { const v = document.querySelector('.viewer.is-open'), r = e => e.getBoundingClientRect(), i = r(v.querySelector('.viewer-stage img:not(.viewer-peek)')), mid = i.top + i.height / 2;
+      return { prev: Math.round((r(v.querySelector('.viewer-prev')).top + r(v.querySelector('.viewer-prev')).height / 2 - mid) * 10) / 10,
+        next: Math.round((r(v.querySelector('.viewer-next')).top + r(v.querySelector('.viewer-next')).height / 2 - mid) * 10) / 10, bar: Math.round(r(v.querySelector('.viewer-bar')).height), photo: Math.round(mid) }; };
+    const out = {}, links = ['X · 10 juil.', 'Instagram · 9 juil.', 'Bluesky · 9 juil.'].map((t, k) => ({ href: 'https://example.com/c/' + k, out: true, text: t })).concat({ href: '#chiffres', text: 'Ses chiffres (3)' });
+    const v = ds.viewer(null, [{ src: '/photo/31.svg?w=1200&h=800', caption: 'Une ligne' },
+      { src: '/photo/32.svg?w=800&h=1200', caption: 'Trois posts', links, actions: [{ text: 'Ne plus signaler' }, { text: 'C’est voulu' }] }]);
+    await ready(); out.one = gap(); v.next(); await ready(); out.links = gap(); v.prev(); await ready(); out.back = gap(); v.close();
+    const el = document.createElement('div');
+    el.className = 'viewer';
+    el.hidden = true;
+    el.innerHTML = '<div class="viewer-bar is-tools">' + ['Première', 'Deuxième', 'Troisième', 'Quatrième'].map(t => '<p class="note">' + t + ' ligne de la barre d’une appli</p>').join('') + '</div>';
+    document.body.appendChild(el);
+    const w = ds.viewer(el, [{ src: '/photo/33.svg?w=1200&h=800', caption: 'Cinquième ligne' }, { src: '/photo/34.svg?w=800&h=1200', caption: 'Cinquième ligne' }]);
+    await ready(); out.five = gap(); w.next(); await ready(); out.fiveNext = gap(); w.close(); el.remove();
+    return out;
+  });
   // « à 390px avec trois ou quatre liens » (9.0.2), under an iPhone's notch and bar
   const p390 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const m = await p390.newPage();
@@ -621,24 +645,55 @@ function stylesheets() {
     await still(m);
     return m.evaluate(() => {
       const v = document.querySelector('.viewer.is-open'), r = e => e.getBoundingClientRect(), bar = r(v.querySelector('.viewer-bar')), n = r(v.querySelector('.viewer-name'));
-      const items = [...v.querySelectorAll('.viewer-links a, .viewer-links button')].map(r), x = r(v.querySelector('.viewer-close')), c = r(v.querySelector('.viewer-count'));
+      const all = [...v.querySelectorAll('.viewer-links a, .viewer-links button')], items = all.map(r), x = r(v.querySelector('.viewer-close')), c = r(v.querySelector('.viewer-count'));
       const i = r(v.querySelector('.viewer-stage img:not(.viewer-peek)')), pad = parseFloat(getComputedStyle(v.querySelector('.viewer-bar')).paddingBottom);
       const apart = items.every((a, k) => items.every((b, j) => j <= k || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top));
-      return { lines: new Set(items.map(a => Math.round(a.top))).size, inside: items.every(a => a.left >= 16 && a.right <= innerWidth - 16), apart, wide: document.documentElement.scrollWidth <= innerWidth,
+      // a line that does not hold its links scrolls; what it hides is out of its box, not out of the screen
+      const rows = [...v.querySelectorAll('.viewer-links > *')].map(g => ({ g, box: r(g), more: g.scrollWidth > g.clientWidth + 1 }));
+      const held = all.every(a => { const w = rows.find(o => o.g.contains(a)), q = r(a); return w && (w.more || (q.left >= w.box.left && q.right <= w.box.right)); });
+      return { lines: new Set(items.map(a => Math.round(a.top))).size, inside: held && rows.every(o => o.box.left >= 12 && o.box.right <= innerWidth - 12), apart, wide: document.documentElement.scrollWidth <= innerWidth,
         high: Math.min(...items.map(a => Math.round(a.height))), under: items.every(a => a.top >= n.bottom), full: Math.round(n.width) === Math.round(bar.width) - 32,
+        whole: all.every(a => a.scrollWidth <= a.clientWidth + 1 && getComputedStyle(a).flexShrink === '0'),
+        fades: rows.map(o => (o.more ? 'défile' : 'tient') + ':' + (o.g.classList.contains('has-more-right') ? '→' : '') + (getComputedStyle(o.g).maskImage !== 'none' ? 'fondu' : '')).join(' '),
+        logos: [...v.querySelectorAll('.viewer-site-logo')].map(x => getComputedStyle(x).display === 'none' ? 0 : Math.round(r(x).width)).join(),
+        names: [...v.querySelectorAll('.viewer-site-name')].map(x => Math.round(r(x).width)).join(),
         count: { line: Math.abs(c.top - x.top) < 1 && Math.abs(c.height - x.height) < 1, top: Math.round(c.top), left: Math.round(c.left), above: c.bottom <= i.top }, pad: Math.round(pad) };
     });
   };
+  // « au plus deux lignes sur téléphone » (Studio, 9.0.4): three posts took five lines, one per pill
+  const POSTS = [X, IG, BS, { href: 'https://example.com/p/1', out: true, text: 'Patreon · 18 févr. 2025' }, { href: 'https://example.com/p/2', out: true, text: 'Patreon · 3 mars 2025' },
+    { href: 'https://example.com/p/3', out: true, text: 'Patreon · 12 avr. 2025' }], TWO = ['Ne plus signaler', 'C’est voulu'];
   const SD = [await dates(m)];
   const SB = [await steady(m)];
+  const SC = [await centred(m)];
   const W4 = await bottom([X, IG, BS, FIG], [], false);
   const W3 = await bottom([X, IG, FIG], ['C’est voulu'], false);
   await m.tap('.viewer.is-open .viewer-links button.go-link');
   const tapped = await m.evaluate(() => ({ open: !!document.querySelector('.viewer.is-open'), hash: location.hash, acted: window.acted }));
   const W1 = await bottom([IG], [], true);
+  const L = [];
+  for (const n of [1, 3, 6]) L.push(await bottom(POSTS.slice(0, n), TWO, false));
+  // « le logo du réseau au lieu de son nom » (Studio, 9.0.4): two posts on a phone's line, the third scrolls
+  const LOGOS = [['i-patreon', 'Patreon', '18 févr. 2025'], ['i-xlogo', 'X', '30 sept. 2024'], ['i-bsky', 'Bluesky', '12 avr. 2025'], ['i-ig', 'Instagram', '9 juil. 2025'],
+    ['i-patreon', 'Patreon', '12 juin 2024'], ['i-xlogo', 'X', '3 mars 2025']].map(([icon, label, text], k) => ({ href: 'https://example.com/l/' + k, out: true, icon, label, text }));
+  const G = [];
+  for (const n of [2, 3, 6]) G.push(await bottom(LOGOS.slice(0, n), TWO, false));
+  const named = await m.getByRole('link', { name: 'Patreon, 18 févr. 2025', exact: true }).count();
+  const end = await m.evaluate(async () => {
+    const g = document.querySelector('.viewer.is-open .viewer-sites');
+    g.scrollLeft = g.scrollWidth;
+    await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    return g.className;
+  });
   await m.evaluate(() => ds.viewer.close());
   assert(W4.lines === 2 && W4.inside && W4.apart && W4.wide && W4.under && W4.full && W3.lines === 2 && W3.inside && W3.apart && W3.wide,
-    'à 390px, quatre liens, ou trois et une action, passent sur une deuxième ligne sous la légende, qui a toute la largeur ; rien ne déborde ni ne se chevauche ' + JSON.stringify([W4, W3]));
+    'à 390px, quatre liens, ou trois et une action : les posts sur une ligne sous la légende, qui a toute la largeur, les pages et les actions sur la suivante ; rien ne déborde ni ne se chevauche ' + JSON.stringify([W4, W3]));
+  assert(L.every(l => l.lines <= 2 && l.inside && l.apart && l.wide && l.under && l.whole && l.high >= 44) && L[0].lines === 2 && L[0].fades === 'tient: tient:'
+    && L[1].fades.startsWith('défile:→fondu') && L[2].fades.startsWith('défile:→fondu') && end === 'viewer-sites has-more-left',
+    'à 390px, un, trois ou six posts et deux actions : jamais plus de deux lignes sous la légende ; une pastille n’est jamais coupée, la ligne qui ne la tient pas défile de côté, fondue du côté où il en reste ' + JSON.stringify([L, end]));
+  assert(G.every(g => g.lines === 2 && g.inside && g.apart && g.wide && g.whole && g.high >= 44 && /^16(,16)*$/.test(g.logos) && /^1(,1)*$/.test(g.names)) && G[0].fades === 'tient: tient:'
+    && G[1].fades.startsWith('défile:→fondu') && G[2].fades.startsWith('défile:→fondu') && named === 1,
+    'à 390px, un post avec son logo (icon) le montre à la place du nom du réseau (label), lu mais caché : deux tiennent sur la ligne, la troisième la fait défiler ' + JSON.stringify([G, named]));
   assert(W4.high >= 44 && W3.high >= 44 && W1.high >= 44, 'à 390px, les pastilles, les liens et l’action hauts d’un doigt (44px) ' + JSON.stringify([W4.high, W3.high, W1.high]));
   assert(W4.count.line && W4.count.left === 16 && W4.count.top === 16 && W4.count.above && W1.count.line && W1.count.top === 16 + 47 && W1.count.above && W1.pad === W4.pad + 34,
     'à 390px, le compteur en haut à gauche face à la croix, au-dessus de la photo, sous l’encoche ; la barre au-dessus de celle de l’iPhone ' + JSON.stringify([W4.count, W1.count, W4.pad, W1.pad]));
@@ -651,7 +706,23 @@ function stylesheets() {
   await dp.waitForFunction(() => window.pg && window.bound);
   SD.push(await dates(dp));
   SB.push(await steady(dp));
+  SC.push(await centred(dp));
+  const plain = await dp.evaluate(async () => {
+    ds.viewer(null, [{ src: '/photo/35.svg?w=1200&h=800', caption: 'Deux posts', links: [{ href: 'https://example.com/w/1', out: true, icon: 'i-patreon', label: 'Patreon', text: '18 févr. 2025' },
+      { href: 'https://example.com/w/2', out: true, text: 'Patreon, 18 févr. 2025' }] }, { src: '/photo/36.svg?w=800&h=1200' }]);
+    await document.fonts.ready;
+    await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    const a = [...document.querySelectorAll('.viewer.is-open .viewer-sites > a')], r = e => e.getBoundingClientRect();
+    const out = { texts: a.map(x => x.textContent).join(' | '), widths: a.map(x => Math.round(r(x).width * 10) / 10), logo: getComputedStyle(a[0].querySelector('.viewer-site-logo')).display };
+    ds.viewer.close();
+    return out;
+  });
   await dctx.close();
+  assert(plain.texts === 'Patreon, 18 févr. 2025 | Patreon, 18 févr. 2025' && plain.widths[0] === plain.widths[1] && plain.logo === 'none',
+    'à 1280px, un post avec son logo s’écrit comme un lien sans : son nom, sa date, sans logo, aussi large ' + JSON.stringify(plain));
+  assert(SC.every(d => ['one', 'links', 'back', 'five', 'fiveNext'].every(k => Math.abs(d[k].prev) <= 1 && Math.abs(d[k].next) <= 1)) && SC.every(d => d.five.bar >= d.one.bar + 60)
+    && SC[0].links.bar > SC[0].one.bar && SC[0].links.photo < SC[0].one.photo,
+    'ds.viewer, à 390px et à 1280px : les flèches au milieu de la photo et non de l’écran, sous une barre d’une ligne, de liens et d’actions, ou de cinq lignes ; elles la suivent quand elle change ' + JSON.stringify(SC));
   assert(SB.every(d => d.placeholder && d.open.length === 1 && d.next.length === 1 && d.next[0] === d.open[0] && d.tall.length === 1),
     'ds.viewer, à 390px et à 1280px : la vignette en attendant tient la boîte de la photo, qui ne bouge pas quand la grande arrive, lente ; la suivante, de même forme, à la même place malgré sa longue légende et sans liens ; une photo haute ne bouge pas non plus ' + JSON.stringify(SB));
   assert(SD.every(d => d.inside && d.apart && d.photos === 1 && d.tall === 1 && d.font && d.texts === '12 déc. | 1er sept. | 24 août/2025 | 1er nov./2024 | 12 sept. | 21 juil./2025 | 1er févr./2024'),

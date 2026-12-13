@@ -307,7 +307,7 @@ async function tools(b, base) {
 }
 
 function touch() {
-  const SEL = '.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label, .pill, .tile-acts .btn';
+  const SEL = '.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label, .pill, .tile-acts .btn, .go-link.is-quiet';
   const shown = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   const px = v => parseFloat(v) || 0;
   const targets = [...document.querySelectorAll(SEL)].filter(shown).map(e => {
@@ -327,6 +327,7 @@ function touch() {
     if (t.r.width >= 43.5 && t.r.height >= 43.5) out.big++;
   }
   out.photo = targets.filter(t => t.e.matches('.tile-acts .btn') && getComputedStyle(t.e.parentElement).opacity === '1').map(t => Math.round(t.r.height));
+  out.quiet = targets.filter(t => t.e.matches('.go-link.is-quiet')).map(t => Math.round(t.r.height));
   for (let i = 0; i < targets.length; i++) for (let j = i + 1; j < targets.length; j++) {
     const a = targets[i], b = targets[j];
     if (!a.e.contains(b.e) && !b.e.contains(a.e) && hit(a.r, b.r)) out.over.push(name(a.e) + ' × ' + name(b.e));
@@ -395,6 +396,7 @@ function touch() {
         await m.goto(base + page); await m.waitForLoadState('networkidle'); await m.evaluate(() => document.fonts.ready);
         const fine = await m.evaluate(touch); await m.close();
         assert(!page.startsWith('/index.html') || (t.photo.length >= 4 && t.photo.every(h => h >= 44)), 'téléphone de 375px, les boutons posés sur une photo (« Supprimer ») ont 44 px de cible ' + JSON.stringify(t.photo));
+        assert(!page.startsWith('/index.html') || (t.quiet.length >= 2 && t.quiet.every(h => h >= 44)), 'téléphone de 375px, le lien discret (« Tout retirer ») a 44 px de cible ' + JSON.stringify(t.quiet));
         assert(t.n > 5 && !t.less.length && t.big > t.n / 3 && !t.over.length && !t.covers.length && t.at === fine.at,
           `téléphone de 375px, ${page} : une cible de 44 px pour le doigt autour des boutons d’icône, des croix, des onglets et des pilules là où leur rangée a la place, aucune sur une autre ni sur ce qu’un doigt touche, rien n’a bougé ` + JSON.stringify({ n: t.n, big: t.big, less: t.less, over: t.over, covers: t.covers, moved: t.at !== fine.at }));
       }

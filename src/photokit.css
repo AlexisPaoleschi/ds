@@ -94,9 +94,13 @@
   .viewer-links { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: var(--s-8) var(--s-12); min-height: var(--touch-target); }
   .viewer-links[hidden] { display: none; }
   /* gold, as every go-link, the height of a finger; another site's framed */
-  .viewer-links > .go-link { min-height: var(--touch-target); padding-block: 0; color: var(--accent); }
-  .viewer-links > .go-link[target] { padding-inline: var(--s-16); border: 1px solid var(--accent); border-radius: var(--r-m); transition: color var(--t-fast) ease, background var(--t-fast) ease; }
-  @media (hover: hover) { .viewer-links > .go-link[target]:hover { color: var(--on-accent); background: var(--accent); } }
+  .viewer-links .go-link { min-height: var(--touch-target); padding-block: 0; color: var(--accent); }
+  .viewer-links .go-link[target] { padding-inline: var(--s-16); border: 1px solid var(--accent); border-radius: var(--r-m); transition: color var(--t-fast) ease, background var(--t-fast) ease; }
+  @media (hover: hover) { .viewer-links .go-link[target]:hover { color: var(--on-accent); background: var(--accent); } }
+  /* one wrapping line on a computer, as before they were grouped */
+  .viewer-sites, .viewer-acts { display: contents; }
+  /* a site's logo stands for its name on a phone only */
+  .viewer-links .viewer-site-logo { display: none; width: var(--ico-m); height: var(--ico-m); }
   .viewer-name { flex: 1; min-width: 0; min-height: 1lh; overflow: hidden; color: var(--white); font-size: var(--type-caption-size); letter-spacing: var(--type-caption-ls); white-space: nowrap; text-overflow: ellipsis; text-shadow: var(--shadow-pop); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); text-transform: var(--type-caption-case); }
   .viewer-hint { margin: 0; color: var(--overlay-white-medium); font-size: var(--type-caption-size); letter-spacing: var(--type-caption-ls); text-shadow: var(--shadow-pop); pointer-events: none; font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); text-transform: var(--type-caption-case); }
 @media (min-width: 769px) {
@@ -105,7 +109,22 @@
 }
 @media (max-width: 768px) {
   .viewer-hint { display: none; }
+  /* two lines at most, each scrolled sideways rather than cut or wrapped: three posts took five lines (9.0.4); the padding
+     keeps a focus ring in the scrolling box */
+  .viewer-links { --links-fade: var(--s-32); flex-direction: column; flex-wrap: nowrap; align-items: stretch; min-width: 0; }
+  .viewer-sites, .viewer-acts { display: flex; gap: var(--s-12); margin: calc(-1 * var(--s-4)); padding: var(--s-4); overflow-x: auto; overscroll-behavior-x: contain;
+    scrollbar-width: none; scroll-padding-inline: var(--links-fade); }
+  .viewer-sites > *, .viewer-acts > * { flex: none; }
+  :is(.viewer-sites, .viewer-acts)::-webkit-scrollbar { display: none; }
+  .viewer-links .viewer-site-logo { display: block; }
+  .viewer-links .go-link:has(> .viewer-site-logo) { position: relative; }
+  .viewer-site-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .viewer-links > :is(.has-more-left, .has-more-right) {
+    -webkit-mask-image: linear-gradient(to right, transparent, var(--black) var(--fade-left, 0px), var(--black) calc(100% - var(--fade-right, 0px)), transparent);
+    mask-image: linear-gradient(to right, transparent, var(--black) var(--fade-left, 0px), var(--black) calc(100% - var(--fade-right, 0px)), transparent); }
+  .viewer-links > .has-more-left { --fade-left: var(--links-fade); }
+  .viewer-links > .has-more-right { --fade-right: var(--links-fade); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dropzone, .tile-acts, button.box.on-photo, .photogrid > .is-pickable::after, .thumb-x, .viewer-links > .go-link[target] { transition: none; }
+  .dropzone, .tile-acts, button.box.on-photo, .photogrid > .is-pickable::after, .thumb-x, .viewer-links .go-link[target] { transition: none; }
 }

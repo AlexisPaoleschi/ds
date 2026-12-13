@@ -31,7 +31,8 @@ const EXCEPT = {
       }, true);
     });
     await p.goto(base + '/' + page); await p.waitForLoadState('networkidle'); await still(p);
-    for (const sel of ['summary', '[data-tools]', '[data-studio="listopen"]', '[data-rest="boot"]', '.job button', '[data-viewer] > *', '[data-view]', '.chart-donut-row', '[data-bank]', '[data-job="journal"]', '[data-rest="confirm"]', '[data-rest="pick"]']) {
+    // the photos before the boot's demo: its failed veil takes the clicks after it, and the grid's second photo has the viewer's logos (9.0.4)
+    for (const sel of ['summary', '[data-tools]', '[data-studio="listopen"]', '[data-viewer] > *', '[data-rest="boot"]', '.job button', '[data-view]', '.chart-donut-row', '[data-bank]', '[data-job="journal"]', '[data-rest="confirm"]', '[data-rest="pick"]']) {
       const n = await p.locator(sel).count();
       for (let i = 0; i < Math.min(n, 10); i++) {
         const one = p.locator(sel).nth(i);

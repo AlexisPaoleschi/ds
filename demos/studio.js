@@ -157,14 +157,15 @@
     var q = list.parentNode.querySelector('[data-studio="annq"]');
     function fill() {
       var shown = people.filter(function (n) { return ds.text.matches(n, q.value); });
+      // as Studio's rows: the name, its roles, its country, and up to three profiles held together at the end
       list.replaceChildren.apply(list, shown.map(function (n, i) {
-        var li = node("li"), t = node("span", "row-title", n);
-        t.append(node("small", null, pick(["Modèle", "Photographe", "Maquilleuse", "Assistante"], i + n.length)));
-        li.append(t, node("span", "row-date", ds.count(1 + Math.floor(rnd(i + n.length) * 9), "séance")));
-        // its profiles at the end of the row, as Studio's: the letters keep their distance from them
-        [["cam", "Instagram"], ["threads", "Threads"], ["patreon", "Patreon"]].slice(0, 1 + (i + n.length) % 3).forEach(function (x) {
-          var a = node("a", "icon-link"); a.href = "#"; a.setAttribute("aria-label", x[1] + " de " + n); a.append(ds.ico(x[0])); li.append(a);
+        var li = node("li"), t = node("span", "row-title", n), tags = node("span", "row-tags"), links = node("span");
+        pick([["modèle"], ["photographe", "client workshop"], ["maquilleuse"], ["modèle", "modèle workshop"], ["assistante"]], i + n.length).forEach(function (r) { tags.append(node("span", "tag", r)); });
+        t.append(tags, node("small", null, pick(["🇫🇷 France", "🇧🇪 Belgique", "🇨🇭 Suisse", "🇮🇹 Italie"], i + 2 * n.length)));
+        [["ig", "Instagram"], ["xlogo", "X"], ["patreon", "Patreon"]].slice(0, 1 + (i + n.length) % 3).forEach(function (x) {
+          var a = node("a", "icon-link"); a.href = "#"; a.setAttribute("aria-label", x[1] + " de " + n); a.append(ds.ico(x[0])); links.append(a);
         });
+        li.append(t, links);
         return li;
       }));
       ds.alphabet(list);

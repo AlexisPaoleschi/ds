@@ -44,8 +44,8 @@
     var seen = col.querySelector('[data-photo="seen"]');
     // what the grid's second photo cannot say in its attributes: posted twice, its figures, and an action
     ds.viewer.bind(grid, { fields: function (a, i) {
-      return i === 1 ? { caption: a.getAttribute("data-caption") + " · postée deux fois", links: [{ href: "https://example.com/x/col", out: true, text: "X · 10 juil." },
-        { href: "https://example.com/ig/col", out: true, text: "Instagram · 9 juil." }, { href: "#posts-demo-" + theme, text: "Ses chiffres" }],
+      return i === 1 ? { caption: a.getAttribute("data-caption") + " · postée deux fois", links: [{ href: "https://example.com/x/col", out: true, icon: "i-xlogo", label: "X", text: "10 juil." },
+        { href: "https://example.com/ig/col", out: true, icon: "i-ig", label: "Instagram", text: "9 juil." }, { href: "#posts-demo-" + theme, text: "Ses chiffres" }],
         actions: [wanted(a.getAttribute("data-caption") + " · postée deux fois")] } : null;
     } });
     // the app saves, then tells the viewer what changed on the photo it shows
@@ -64,14 +64,16 @@
       if (i === 2) it.link = { href: "https://example.com/p/saly-3" };
       // a duplicate: the same photo posted twice, its figures, and the action that says it is wanted
       if (i === 4) {
-        it.links = [{ href: "https://example.com/x/saly-5", out: true, text: "X · 10 juil." }, { href: "https://example.com/ig/saly-5", out: true, text: "Instagram · 9 juil." },
-          { href: "#posts-demo-" + theme, text: "Ses chiffres" }];
+        it.links = [{ href: "https://example.com/x/saly-5", out: true, icon: "i-xlogo", label: "X", text: "10 juil." },
+          { href: "https://example.com/ig/saly-5", out: true, icon: "i-ig", label: "Instagram", text: "9 juil." }, { href: "#posts-demo-" + theme, text: "Ses chiffres" }];
         it.actions = [wanted(it.caption)];
       }
       if (i === 5) {
         it.caption = "Saly, le soir · trois fois";
-        it.links = [{ href: "https://example.com/x/saly-6", out: true, text: "X · 12 juil." }, { href: "https://example.com/ig/saly-6", out: true, text: "Instagram · 11 juil." },
-          { href: "https://example.com/bsky/saly-6", out: true, text: "Bluesky · 11 juil." }, { href: "#posts-demo-" + theme, text: "Ses chiffres" }];
+        // on a phone each post's logo stands for its site's name
+        it.links = [{ href: "https://example.com/x/saly-6", out: true, icon: "i-xlogo", label: "X", text: "12 juil." },
+          { href: "https://example.com/ig/saly-6", out: true, icon: "i-ig", label: "Instagram", text: "11 juil." },
+          { href: "https://example.com/bsky/saly-6", out: true, icon: "i-bsky", label: "Bluesky", text: "11 juil." }, { href: "#posts-demo-" + theme, text: "Ses chiffres" }];
       }
       return i === 3 ? function () { return new Promise(function (ok) { setTimeout(function () { ok(it); }, 1000); }); } : it;
     });

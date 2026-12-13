@@ -1,4 +1,4 @@
-/* ds 9.0.3 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 9.0.4 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -1872,13 +1872,14 @@
     function letter(li) { var c = ds.text.fold(name(li)).charAt(0).toUpperCase(); return c >= "A" && c <= "Z" ? c : "#"; }
     function place() {
       if (nav.hidden) return;
-      var r = list.getBoundingClientRect(), wide = window.innerWidth > 768;
-      nav.style.setProperty("--alphabet-right", wide ? Math.max(0, document.documentElement.clientWidth - r.right) + "px" : "");
+      var r = list.getBoundingClientRect(), wide = window.innerWidth > 768, card = list.closest(".card"),
+        gap = parseFloat(getComputedStyle(nav).getPropertyValue("--alphabet-gap")) || 0;
+      var edge = wide ? r.right : card ? card.getBoundingClientRect().right : r.right;
+      nav.style.setProperty("--alphabet-right", Math.max(0, document.documentElement.clientWidth - edge) + (wide ? 0 : gap) + "px");
       list.style.removeProperty("--alphabet-room");
       var bar = [].filter.call(document.querySelectorAll(".tabs.is-bar"), function (t) { return t.getClientRects().length && getComputedStyle(t).position === "fixed"; })[0];
       nav.style.setProperty("--alphabet-bottom", bar ? Math.max(0, window.innerHeight - bar.getBoundingClientRect().top) + "px" : "");
-      var gap = parseFloat(getComputedStyle(nav).getPropertyValue("--alphabet-gap")) || 0,
-        over = list.getBoundingClientRect().right - nav.getBoundingClientRect().left + gap;
+      var over = list.getBoundingClientRect().right - nav.getBoundingClientRect().left + gap;
       if (over > 0) list.style.setProperty("--alphabet-room", Math.ceil(over) + "px");
     }
     function draw() {

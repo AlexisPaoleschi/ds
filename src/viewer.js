@@ -50,7 +50,10 @@
       if (!tools.querySelector(".viewer-links")) make("span", "viewer-links", tools);
     }
     var links = el.querySelector(".viewer-links");
-    if (links) links.hidden = true;
+    if (links) {
+      links.hidden = true;
+      links.addEventListener("scroll", function (e) { if (e.target.parentNode === links) fade(e.target); }, { capture: true, passive: true });
+    }
     count.setAttribute("aria-live", "polite");
     var c = { el: el, veil: veil, stage: stage, img: img, peek: peek, spin: spin, count: count, name: name, bar: bar, links: links, items: [], at: 0, opts: {}, token: 0, cache: {}, ready: {}, keep: [],
       before: null, isOpen: false,
@@ -162,28 +165,50 @@
     c.shown = it;
     var w = words(), list = linksOf(it), acts = actionsOf(it), parts = [], at = [].indexOf.call(c.links.querySelectorAll("a, button"), document.activeElement);
     function link(l) {
-      var a = _.el("a", "go-link");
+      var a = _.el("a", "go-link"), logo = typeof l.icon === "string" && /^(i-)?[a-z0-9-]+$/.test(l.icon) ? l.icon.replace(/^i-/, "") : "";
       a.href = l.href;
-      a.textContent = (l.text || (l.out ? w.out : w.go)).replace(/\s*[↗→]$/, "");
+      var text = (l.text || (l.out ? w.out : w.go)).replace(/\s*[↗→]$/, ""), name = typeof l.label === "string" && l.label ? l.label + ", " : "";
+      // on a phone the site's logo, its name read but not seen: « Patreon, 12 juin 2024 » was 215px, two never held on a line (9.0.4);
+      // the name in the date's box, so that a computer spaces them as one text
+      if (!logo) a.textContent = name + text;
+      else a.append(window.ds.ico(logo, "viewer-site-logo"), name ? _.el("span", "", [_.el("span", "viewer-site-name", name), text]) : text);
       if (l.out) { a.target = "_blank"; a.rel = "noopener"; }
       a.appendChild(window.ds.ico(l.out ? "external" : "arrow-right"));
       return a;
     }
-    // the post on other sites first, framed side by side, then the app's pages and its actions
-    list.forEach(function (l) { if (l.out) parts.push(link(l)); });
-    list.forEach(function (l) { if (!l.out) parts.push(link(l)); });
+    // the post on other sites first, framed side by side, then the app's pages and its actions: a line each on a phone, where
+    // three posts took five lines (9.0.4)
+    var sites = [], moves = [];
+    list.forEach(function (l) { if (l.out) sites.push(link(l)); });
+    list.forEach(function (l) { if (!l.out) moves.push(link(l)); });
     acts.forEach(function (x) {
       var b = _.el("button", "go-link", x.text);
       b.type = "button";
       if (x.icon) b.prepend(window.ds.ico(x.icon));
       b._dsAction = x;
-      parts.push(b);
+      moves.push(b);
+    });
+    [["viewer-sites", sites], ["viewer-acts", moves]].forEach(function (g) {
+      if (!g[1].length) return;
+      var row = _.el("span", g[0]);
+      row.append.apply(row, g[1]);
+      parts.push(row);
     });
     c.links.replaceChildren.apply(c.links, parts);
     if (parts.length) c.linked = true;
     lines(c);
+    fades(c);
     // a link redrawn under the cursor (an action answered) keeps it, rather than send it to the page under the viewer
     if (at >= 0) (c.links.querySelectorAll("a, button")[at] || c.el).focus({ preventScroll: true });
+  }
+  // a line that scrolls fades on the side where more is hidden
+  function fade(row) {
+    var more = row.scrollWidth - row.clientWidth;
+    row.classList.toggle("has-more-left", more > 1 && row.scrollLeft > 1);
+    row.classList.toggle("has-more-right", more > 1 && row.scrollLeft < more - 1);
+  }
+  function fades(c) {
+    if (c.links) [].forEach.call(c.links.children, fade);
   }
   function update(c, fields) {
     var i = c.at, x = c.items[i];
@@ -213,7 +238,11 @@
     c.img.style.width = size[0] * k + "px";
     c.img.style.height = size[1] * k + "px";
   }
-  window.addEventListener("resize", function () { if (open && open.held) hold(open, open.held); });
+  window.addEventListener("resize", function () {
+    if (!open) return;
+    if (open.held) hold(open, open.held);
+    fades(open);
+  });
 
   function show(c, i) {
     var n = c.items.length;
