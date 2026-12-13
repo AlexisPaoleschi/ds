@@ -220,8 +220,6 @@ document.addEventListener("DOMContentLoaded", () => {
   .rules b { color: var(--ink); }
   /* the demos' buttons side by side reach no further than half their gap on a touch screen, as in a row of ds's */
   @media (pointer: coarse) { .spec > dt, p:has(> .btn) { --touch-x: calc(var(--s-4) / 2); --touch-y: calc(var(--s-6) / 2); } }
-  /* the chips under the bell's note, whose button would sit on them */
-  [id^="g-chips"] { margin-top: var(--s-8); }
 </style>
 </head>
 <body>
@@ -590,7 +588,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="periodnav"><button class="btn" type="button" data-date="prev" aria-label="Période précédente">‹</button><button class="btn" type="button" data-date="next" aria-label="Période suivante">›</button></div>
       </div>
-      <p class="row-place" style="margin: 0">Le titre ouvre le choix&nbsp;: une période rapide, ou un jour, un mois, une année, deux dates&nbsp;; les flèches avancent d’autant. <span data-date="read"></span></p>
+      <p class="row-place" style="margin-bottom: 0">Le titre ouvre le choix&nbsp;: une période rapide, ou un jour, un mois, une année, deux dates&nbsp;; les flèches avancent d’autant. <span data-date="read"></span></p>
     </div>
     <div class="card"><h3 class="ct">Les dates d’un voyage</h3>
       <p class="spec-k"><code>ds.datePick</code>, ouvert dans la page</p>

@@ -111,7 +111,7 @@
    list scrolls; hidden while nothing is picked. ds.selection runs it. */
   .selbar {--field-py: var(--selbar-field-py); --field-px: var(--selbar-field-px);
     position: sticky; top: var(--safe-top); z-index: var(--z-raise); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8) var(--s-10);
-    margin-bottom: var(--s-10); padding: var(--s-10) var(--s-12); background: var(--panel-2); border: 1px solid var(--accent-line); border-radius: var(--r-l); box-shadow: var(--shadow-pop); }
+    padding: var(--s-10) var(--s-12); background: var(--panel-2); border: 1px solid var(--accent-line); border-radius: var(--r-l); box-shadow: var(--shadow-pop); }
   .selbar-n { margin-right: auto; color: var(--ink); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-ui) var(--type-strong-font); font-variant-numeric: tabular-nums; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   .selbar-n:has(+ .selbar-sum:not(:empty)) { margin-right: 0; }
   .selbar-sum { margin-right: auto; color: var(--dim); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); font-variant-numeric: tabular-nums; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }

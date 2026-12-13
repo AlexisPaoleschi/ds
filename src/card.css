@@ -2,6 +2,18 @@
    its label (.ct, fitted to its line) and the small headings inside it, a card that folds, its title and lines of
    details, its cover photo, the small one; cards side by side (.grid-cards). */
   .card { background: var(--card-bg); border: 1px solid var(--card-line); border-radius: var(--r-l); padding: var(--card-pad); box-shadow: var(--card-shadow); min-width: 0; }
+  /* the room between the pieces of a card or of a sheet: one step, the pieces keeping no margin of their own (9.0.0: the
+     same tiles then a list stood 8, 12, 16 or 20px apart from one app to the next). What is set closer or further keeps
+     its rule (a message and its buttons, a note), and a section's heading stays over what it heads (a ruled one over its
+     list or table, its line between them); a card laid out as a column or a bar spaces its pieces with its gap, as
+     .card-body. Under a class's own rule (:where), over the browser's and ds's resets (:not(html)) */
+  :where(.card:not(.is-form, .is-bar), .sheet-panel:not(.sheet.is-list > *)) > :where(:not([hidden], .sheet-close, .sheet, dialog, .toast, .viewer))
+    ~ :where(.tiles, .stats, .big-fig, ul.rows, .tbl-wrap, .tbl, .msg, .acts, .pills, .figline, .filter-chips, .facts, .parts, .ranks, .card-foot,
+      .periodhead, .empty-note, .selbar, .grid-cards, .with-aside, .photogrid, .dropzone, .thumb-strip, .search-field, .tabs, details.status,
+      .chart-line, .chart-lines, .chart-bars, .chart-heat, .chart-donut, .chart-split):where(:not([hidden], h4.sect:not(.is-ruled) + *, h4.sect.is-ruled + :is(ul.rows, .tbl-wrap, .tbl))):not(html) {
+      margin-top: var(--card-flow); }
+  /* (the browser's own margins of the lists and the line, under that step) */
+  :where(.tiles, ul.rows, .facts, .empty-note) { margin: 0; }
   /* the gold line on top of a card, as on the site's event and newsletter cards */
   .card.is-ruled { border-top: 3px solid var(--accent); }
   /* a card among many side by side (Bank's banks, each a card): on the lighter ground, a little tighter */
@@ -19,7 +31,7 @@
   h4.sect:first-of-type { margin-top: 0; }
   /* an empty list or card says so (« Rien de prévu ce mois-là. »); in a dashed box when it stands for a whole block
      (.is-box: no gallery yet, a card still loading) */
-  .empty-note { color: var(--dim); margin: 0; }
+  .empty-note { color: var(--dim); }
   /* in a list, as high as its rows */
   li.empty-note { list-style: none; padding: var(--s-12) var(--s-2); }
   .empty-note.is-box { background: var(--panel); border: 1px dashed var(--line); border-radius: var(--r-l); color: var(--faint); font-size: var(--type-small-size); padding: var(--s-32) var(--s-16); text-align: center; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
@@ -137,7 +149,7 @@
   h4.sect > .sect-note { margin-left: var(--s-6); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-ui) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   /* a line of short figures in mono, in gold (the golden hour: « ☀ 7h52 → 8h40 48 min ») : b a figure in ink, i its note,
      faint; the items apart (4.25.0) */
-  .figline { display: flex; flex-wrap: wrap; gap: var(--s-14); margin: 0 0 var(--s-10); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--mono); color: var(--accent); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  .figline { display: flex; flex-wrap: wrap; gap: var(--s-14); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--mono); color: var(--accent); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .figline b { font-weight: var(--type-strong-weight); color: var(--ink); }
   .figline i { font-style: normal; color: var(--faint); margin-left: var(--s-6); }
   /* a card's total and its lines (a bank and its accounts): .sum-head, its name in small capitals in its colour (--n) and
@@ -217,7 +229,7 @@
      delete), the way in last, on the right (.go-link, « Ouvrir → »); at the bottom of a card with a cover, so that the
      feet of cards side by side line up: <div class="card-foot"><button class="btn is-icon">…</button>…<a class="go-link">
      Ouvrir…</a></div> */
-  .card-foot { display: flex; align-items: center; gap: var(--s-8); margin-top: var(--s-12); }
+  .card-foot { display: flex; align-items: center; gap: var(--s-8); }
   .card-body > .card-foot { margin-top: auto; padding-top: var(--s-4); }
   .card-foot > .go-link { margin-left: auto; }
   /* a card's title that leads where its cover leads, and keeps the title's look (6.0.0) */

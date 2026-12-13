@@ -125,6 +125,7 @@
      tool's lines to add, Studio's overview and Selecta's answers, Selecta's galleries); a panel beside a page's column
      (.with-aside: Selecta's selection, the workshop tool's result) */
   --col-s: 240px; --col-m: 320px; --col-l: 480px;
+  --card-flow: var(--s-12);
   --aside-w: 300px; --aside-w-l: 380px;
   /* the window that asks (.dialog): its width on a computer, a phone's being its width */
   --dialog-w: 420px;
@@ -1118,6 +1119,18 @@
    its label (.ct, fitted to its line) and the small headings inside it, a card that folds, its title and lines of
    details, its cover photo, the small one; cards side by side (.grid-cards). */
   .card { background: var(--card-bg); border: 1px solid var(--card-line); border-radius: var(--r-l); padding: var(--card-pad); box-shadow: var(--card-shadow); min-width: 0; }
+  /* the room between the pieces of a card or of a sheet: one step, the pieces keeping no margin of their own (9.0.0: the
+     same tiles then a list stood 8, 12, 16 or 20px apart from one app to the next). What is set closer or further keeps
+     its rule (a message and its buttons, a note), and a section's heading stays over what it heads (a ruled one over its
+     list or table, its line between them); a card laid out as a column or a bar spaces its pieces with its gap, as
+     .card-body. Under a class's own rule (:where), over the browser's and ds's resets (:not(html)) */
+  :where(.card:not(.is-form, .is-bar), .sheet-panel:not(.sheet.is-list > *)) > :where(:not([hidden], .sheet-close, .sheet, dialog, .toast, .viewer))
+    ~ :where(.tiles, .stats, .big-fig, ul.rows, .tbl-wrap, .tbl, .msg, .acts, .pills, .figline, .filter-chips, .facts, .parts, .ranks, .card-foot,
+      .periodhead, .empty-note, .selbar, .grid-cards, .with-aside, .photogrid, .dropzone, .thumb-strip, .search-field, .tabs, details.status,
+      .chart-line, .chart-lines, .chart-bars, .chart-heat, .chart-donut, .chart-split):where(:not([hidden], h4.sect:not(.is-ruled) + *, h4.sect.is-ruled + :is(ul.rows, .tbl-wrap, .tbl))):not(html) {
+      margin-top: var(--card-flow); }
+  /* (the browser's own margins of the lists and the line, under that step) */
+  :where(.tiles, ul.rows, .facts, .empty-note) { margin: 0; }
   /* the gold line on top of a card, as on the site's event and newsletter cards */
   .card.is-ruled { border-top: 3px solid var(--accent); }
   /* a card among many side by side (Bank's banks, each a card): on the lighter ground, a little tighter */
@@ -1135,7 +1148,7 @@
   h4.sect:first-of-type { margin-top: 0; }
   /* an empty list or card says so (« Rien de prévu ce mois-là. »); in a dashed box when it stands for a whole block
      (.is-box: no gallery yet, a card still loading) */
-  .empty-note { color: var(--dim); margin: 0; }
+  .empty-note { color: var(--dim); }
   /* in a list, as high as its rows */
   li.empty-note { list-style: none; padding: var(--s-12) var(--s-2); }
   .empty-note.is-box { background: var(--panel); border: 1px dashed var(--line); border-radius: var(--r-l); color: var(--faint); font-size: var(--type-small-size); padding: var(--s-32) var(--s-16); text-align: center; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
@@ -1253,7 +1266,7 @@
   h4.sect > .sect-note { margin-left: var(--s-6); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-ui) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   /* a line of short figures in mono, in gold (the golden hour: « ☀ 7h52 → 8h40 48 min ») : b a figure in ink, i its note,
      faint; the items apart (4.25.0) */
-  .figline { display: flex; flex-wrap: wrap; gap: var(--s-14); margin: 0 0 var(--s-10); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--mono); color: var(--accent); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  .figline { display: flex; flex-wrap: wrap; gap: var(--s-14); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--mono); color: var(--accent); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .figline b { font-weight: var(--type-strong-weight); color: var(--ink); }
   .figline i { font-style: normal; color: var(--faint); margin-left: var(--s-6); }
   /* a card's total and its lines (a bank and its accounts): .sum-head, its name in small capitals in its colour (--n) and
@@ -1333,7 +1346,7 @@
      delete), the way in last, on the right (.go-link, « Ouvrir → »); at the bottom of a card with a cover, so that the
      feet of cards side by side line up: <div class="card-foot"><button class="btn is-icon">…</button>…<a class="go-link">
      Ouvrir…</a></div> */
-  .card-foot { display: flex; align-items: center; gap: var(--s-8); margin-top: var(--s-12); }
+  .card-foot { display: flex; align-items: center; gap: var(--s-8); }
   .card-body > .card-foot { margin-top: auto; padding-top: var(--s-4); }
   .card-foot > .go-link { margin-left: auto; }
   /* a card's title that leads where its cover leads, and keeps the title's look (6.0.0) */
@@ -1359,7 +1372,7 @@
   details.fold > summary::after, .ct.fold[aria-expanded]::after { transition: none; }
 }
 /* The message: a sentence in a box, with its icon, good or bad, and its action. */
-  .msg { align-items: var(--msg-align); background: var(--box-bg); border-radius: var(--r-m); border: 1px solid var(--line); color: var(--dim); display: flex; font-size: var(--type-text-size); gap: var(--msg-gap); margin-top: var(--s-10); padding: var(--msg-py) var(--msg-px); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
+  .msg { align-items: var(--msg-align); background: var(--box-bg); border-radius: var(--r-m); border: 1px solid var(--line); color: var(--dim); display: flex; font-size: var(--type-text-size); gap: var(--msg-gap); padding: var(--msg-py) var(--msg-px); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .msg .ico { color: var(--accent); margin-top: var(--msg-icon-top); flex: none; height: var(--msg-icon); width: var(--msg-icon); }
   .msg.is-bad { background: var(--bad-soft); border-color: var(--bad-line); color: var(--bad); }
   .msg.is-bad .ico { color: var(--bad); }
@@ -1665,7 +1678,7 @@
    the site's small cards), the line that compares under it, the
    only one in a colour (.tile-delta, in the dd), a small bottom line for the period or a detail (.tile-note); in a grid
    (the study of the tiles, 30 November 2026). The compact form is for the top of a screen. */
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin-top: var(--s-16); background: var(--line); border: 1px solid var(--line); border-radius: var(--r-l); overflow: hidden; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-l); overflow: hidden; }
   .tile { background: var(--panel); padding: var(--s-14) var(--s-14) var(--s-12); min-width: 0; border-top: 3px solid var(--n, var(--line)); }
   .tile dt { display: flex; align-items: center; gap: var(--s-6); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--title-lh) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); color: color-mix(in oklab, var(--n, var(--ink)) var(--tint-ink), var(--ink)); margin-bottom: var(--s-10); text-transform: var(--type-smallcaps-case); }
   /* a figure and its unit on one line, never broken inside (8.7.2: « 57 / 900 » on a phone): too long for its tile, it
@@ -1697,7 +1710,7 @@
      <span class="stat-value">6<span class="stat-unit">photos</span></span> */
   .stat-unit { color: var(--dim); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); margin-left: var(--s-6); text-transform: var(--type-caption-case); }
   /* the compact form: small figures at the top of a screen (Bank's operations and trips) */
-  .tiles.is-compact { background: none; border: 0; border-radius: 0; gap: var(--s-8); margin-top: 0; overflow: visible; }
+  .tiles.is-compact { background: none; border: 0; border-radius: 0; gap: var(--s-8); overflow: visible; }
   .tiles.is-compact .tile { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-m); padding: var(--s-10) var(--s-12); }
   .tiles.is-compact .tile dt { display: block; margin-bottom: var(--s-6); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); color: var(--faint); }
   .tiles.is-compact .tile dd { font: var(--type-title-3-weight) var(--type-title-3-size)/var(--title-lh) var(--type-title-3-font); letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
@@ -1751,7 +1764,7 @@
   @media (hover: hover) { .tile.is-link.is-see:hover dt::after { visibility: visible; } }
   /* fitted (ds.minitiles: a median, an average at the top of a card): the tiles side by side, each as wide as the widest,
      no wider than the words; the figure's unit just after it, what it is taken over under it */
-  .tiles.is-fit { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; width: fit-content; max-width: 100%; margin: 0 0 var(--s-16); }
+  .tiles.is-fit { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; width: fit-content; max-width: 100%; }
   .tiles.is-fit .tile { display: flex; flex-direction: column; gap: var(--s-6); }
   /* a title wraps in a narrow tile rather than run past it (8.6.0: « Dernier post » was kept on one line) */
   .tiles.is-fit .tile dt { margin: 0; }
@@ -1929,7 +1942,7 @@
    list scrolls; hidden while nothing is picked. ds.selection runs it. */
   .selbar {--field-py: var(--selbar-field-py); --field-px: var(--selbar-field-px);
     position: sticky; top: var(--safe-top); z-index: var(--z-raise); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8) var(--s-10);
-    margin-bottom: var(--s-10); padding: var(--s-10) var(--s-12); background: var(--panel-2); border: 1px solid var(--accent-line); border-radius: var(--r-l); box-shadow: var(--shadow-pop); }
+    padding: var(--s-10) var(--s-12); background: var(--panel-2); border: 1px solid var(--accent-line); border-radius: var(--r-l); box-shadow: var(--shadow-pop); }
   .selbar-n { margin-right: auto; color: var(--ink); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-ui) var(--type-strong-font); font-variant-numeric: tabular-nums; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   .selbar-n:has(+ .selbar-sum:not(:empty)) { margin-right: 0; }
   .selbar-sum { margin-right: auto; color: var(--dim); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); font-variant-numeric: tabular-nums; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
@@ -1998,7 +2011,7 @@
 /* Lists of rows: rows split by a hairline, or drawn as small cards (.is-cards), a heading over a group of them
    (.rows-head), a row's title and its second line, place, date and figure, a row done, a row that opens, a word in a
    palette colour, a person's tag, the late badge (.late-tag). An empty list says so with .empty-note (card.css). */
-  ul.rows { list-style: none; margin: 0; padding: 0; }
+  ul.rows { list-style: none; padding: 0; }
   /* rows split by a hairline: ul.rows, and the lists of rows ds draws the same way (a ranking, a sheet's pairs of words, a
      settings page's jobs, connections and fields), each with its own room above and below a row (--row-py) */
   ul.rows li, .rank li, .facts > div, :where(.settings) :is(.job, .conn, .field) { border-top: 1px solid var(--line); padding-block: var(--row-py, var(--s-8)); }
@@ -2188,7 +2201,6 @@
 }
 /* Key and value, one pair a row, under a line (an operation's account, its bank's label, its note): <dl class="kv">,
    each pair in a <div> with its <dt> and <dd>; a field in a value takes the row's width. */
-  .facts { margin: 0; }
   .facts > div { --row-py: var(--s-10); display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: var(--s-10); align-items: start; }
   .facts dt { color: var(--faint); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-text) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
@@ -2640,7 +2652,6 @@
 
   .upload-total { display: flex; flex-direction: column; gap: var(--s-6); margin-top: var(--space-md); }
   .upload-total .meter { flex: none; width: 100%; }
-  .upload-list { margin: var(--space-md) 0 0; }
   .upload-list:empty { margin-top: 0; }
   ul.rows.is-cards > li.upload-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-6) var(--s-12); }
   .upload-row-name { grid-column: 1 / -1; min-width: 0; overflow: hidden; font-size: var(--type-text-size); white-space: nowrap; text-overflow: ellipsis; font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }

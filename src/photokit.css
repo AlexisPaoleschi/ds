@@ -31,7 +31,6 @@
 
   .upload-total { display: flex; flex-direction: column; gap: var(--s-6); margin-top: var(--space-md); }
   .upload-total .meter { flex: none; width: 100%; }
-  .upload-list { margin: var(--space-md) 0 0; }
   .upload-list:empty { margin-top: 0; }
   ul.rows.is-cards > li.upload-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-6) var(--s-12); }
   .upload-row-name { grid-column: 1 / -1; min-width: 0; overflow: hidden; font-size: var(--type-text-size); white-space: nowrap; text-overflow: ellipsis; font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }

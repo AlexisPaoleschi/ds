@@ -168,6 +168,23 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     assert(r.inside && r.dd, theme + ': on a phone, in set columns, a long figure and its line that compares stay inside their tile', r);
     await p.setViewportSize({ width: 1280, height: 900 });
   }
+  // a card and a sheet space their pieces by one step (9.0.0, --card-flow, 12px): tiles then a list, a message and its
+  // buttons 12px under it, a section's heading 6px over its list; a piece outside them keeps no margin of its own
+  for (const theme of ['atelier', 'vitrine']) {
+    r = await p.evaluate(theme => { document.documentElement.dataset.theme = theme; const box = document.getElementById('build'); box.textContent = '';
+      const pieces = '<h4 class="sect">Une section</h4><ul class="rows"><li>Un</li></ul><dl class="tiles"><div class="tile"><dt>Vues</dt><dd>840</dd></div></dl>'
+        + '<ul class="rows"><li>Deux</li></ul><div class="msg"><span class="txt">Un mot.</span></div><div class="acts"><button class="btn" type="button">Faire</button></div>'
+        + '<p class="empty-note">Rien.</p>';
+      box.insertAdjacentHTML('beforeend', '<div class="card" id="flow1"><h3 class="ct">Une carte</h3>' + pieces + '</div>'
+        + '<div class="sheet-panel" id="flow2"><p class="sheet-sub">Une fiche</p><h2 class="sheet-t">Son nom</h2>' + pieces + '</div>'
+        + '<div id="flow3"><p>Avant</p><dl class="tiles"><div class="tile"><dt>Vues</dt><dd>840</dd></div></dl><ul class="rows"><li>Après</li></ul></div>');
+      const gaps = id => { const k = [...document.getElementById(id).children]; return k.slice(1).map((e, i) => Math.round(e.getBoundingClientRect().top - k[i].getBoundingClientRect().bottom)); };
+      const m = e => getComputedStyle(e).marginTop + ' ' + getComputedStyle(e).marginBottom;
+      return { card: gaps('flow1'), sheet: gaps('flow2').slice(1), out: [...document.querySelectorAll('#flow3 > :not(p)')].map(m) };
+    }, theme);
+    assert(same(r.card, [12, 6, 12, 12, 12, 12, 12]) && same(r.sheet, [6, 6, 12, 12, 12, 12, 12]) && same(r.out, ['0px 0px', '0px 0px']),
+      theme + ': a card and a sheet space their pieces by one step, a message’s buttons 12px under it, a heading 6px over its list; outside them a piece keeps no margin', r);
+  }
   await p.evaluate(() => { document.documentElement.dataset.theme = 'vitrine'; });
 
   // the foot of a cut list (8.6.0): ds.seeAll only when there is more to see; ds.rank's more; ds.listSheet filled and

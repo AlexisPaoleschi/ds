@@ -1,7 +1,7 @@
 /* Lists of rows: rows split by a hairline, or drawn as small cards (.is-cards), a heading over a group of them
    (.rows-head), a row's title and its second line, place, date and figure, a row done, a row that opens, a word in a
    palette colour, a person's tag, the late badge (.late-tag). An empty list says so with .empty-note (card.css). */
-  ul.rows { list-style: none; margin: 0; padding: 0; }
+  ul.rows { list-style: none; padding: 0; }
   /* rows split by a hairline: ul.rows, and the lists of rows ds draws the same way (a ranking, a sheet's pairs of words, a
      settings page's jobs, connections and fields), each with its own room above and below a row (--row-py) */
   ul.rows li, .rank li, .facts > div, :where(.settings) :is(.job, .conn, .field) { border-top: 1px solid var(--line); padding-block: var(--row-py, var(--s-8)); }
@@ -191,7 +191,6 @@
 }
 /* Key and value, one pair a row, under a line (an operation's account, its bank's label, its note): <dl class="kv">,
    each pair in a <div> with its <dt> and <dd>; a field in a value takes the row's width. */
-  .facts { margin: 0; }
   .facts > div { --row-py: var(--s-10); display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: var(--s-10); align-items: start; }
   .facts dt { color: var(--faint); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-text) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
   .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
