@@ -38,7 +38,8 @@
     if (!holder) return null;
     o = Object.assign({}, o);
     if (holder._dsPicker) { if (items !== undefined) holder._dsPicker.set(items); return holder._dsPicker; }
-    var w = words(), id = "ds-picker-" + (++made), p = { items: items === undefined ? [] : items, shown: [], active: -1 };
+    // rest: a choice made puts a hideEmpty list away until the next letter typed; it came back at once (Studio, 9.0.1)
+    var w = words(), id = "ds-picker-" + (++made), p = { items: items === undefined ? [] : items, shown: [], active: -1 }, rest = false;
     holder._dsPicker = p;
     holder.classList.add("picker");
     var input = tag("input", "picker-q"), list = tag("div", "picker-list");
@@ -117,7 +118,7 @@
         kids.push(option(x, i));
       });
       list.replaceChildren.apply(list, kids);
-      if (o.hideEmpty) quiet(!p.shown.length);
+      if (o.hideEmpty) quiet(rest || !p.shown.length);
       return p;
     };
     function quiet(off) {
@@ -137,9 +138,10 @@
       o.value = x.value;
       if (o.onPick) o.onPick(x, { checked: p.checked() });
       if (x.href) return;
+      rest = !!o.hideEmpty;
       p.draw();
     }
-    input.addEventListener("input", p.draw);
+    input.addEventListener("input", function () { rest = false; p.draw(); });
     input.addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); light(p.active < 0 && e.key === "ArrowUp" ? -1 : p.active + (e.key === "ArrowDown" ? 1 : -1)); }
       else if (e.key === "Enter") {
@@ -161,6 +163,7 @@
       if (opener) shown = p;
       holder.hidden = false;
       if (opener) opener.setAttribute("aria-expanded", "true");
+      rest = false;
       p.draw();
       input.focus();
       return p;

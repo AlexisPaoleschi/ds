@@ -92,7 +92,7 @@
   .viewer-tools:has(> .viewer-links:not([hidden])) { flex-wrap: wrap; row-gap: var(--s-6); }
   .viewer-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-6) var(--s-20); }
   .viewer-links[hidden] { display: none; }
-  .viewer-links > :is(.go-link, .out-link) { color: var(--white); text-shadow: var(--shadow-pop); }
+  .viewer-links > .go-link { color: var(--white); text-shadow: var(--shadow-pop); }
   .viewer-name { flex: 1; min-width: 0; overflow: hidden; color: var(--white); font-size: var(--type-caption-size); letter-spacing: var(--type-caption-ls); white-space: nowrap; text-overflow: ellipsis; text-shadow: var(--shadow-pop); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); text-transform: var(--type-caption-case); }
   .viewer-hint { margin: 0; color: var(--overlay-white-medium); font-size: var(--type-caption-size); letter-spacing: var(--type-caption-ls); text-shadow: var(--shadow-pop); pointer-events: none; font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); text-transform: var(--type-caption-case); }
 @media (min-width: 769px) {

@@ -390,9 +390,12 @@
   };
   suggest.distance = distance;
 
+  var alphabets = [];
   function alphabet(list, o) {
     list = _.find(list);
     if (!list) return null;
+    // a list drawn again out of sight left its letters behind: no observer says it went (Studio had three, 9.0.1)
+    alphabets.slice().forEach(function (x) { if (!x.list.isConnected) x.destroy(); });
     if (list._dsAlphabet) { if (o) Object.assign(list._dsAlphabet.o, o); list._dsAlphabet.draw(); return list._dsAlphabet; }
     var en = _.english(), a = { list: list, o: Object.assign({ min: 20 }, o || {}) };
     var nav = ds.h("nav", { class: "alphabet", "aria-label": a.o.label || (en ? "Letters" : "Lettres"), hidden: true });
@@ -519,8 +522,10 @@
         list.classList.remove("has-alphabet"); list.style.removeProperty("--alphabet-room");
       }
       delete list._dsAlphabet;
+      alphabets = alphabets.filter(function (x) { return x !== a; });
     };
     list._dsAlphabet = a;
+    alphabets.push(a);
     draw();
     return a;
   }

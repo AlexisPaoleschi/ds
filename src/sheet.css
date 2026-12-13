@@ -17,6 +17,9 @@
     margin: 0 calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-pad)); padding: 0 var(--sheet-pad) var(--sheet-pad); }
   .sheet.is-list .sheet-list:has(~ .sheet-acts) { margin-bottom: 0; padding-bottom: 0; }
   .sheet.is-list > .sheet-panel > .sheet-acts { flex: none; }
+  /* the head and its list one flow, a step between them as between a panel's pieces; none under a section title (9.0.1) */
+  .sheet.is-list .sheet-head:not(:has(> h4.sect:last-child)) > :last-child { margin-bottom: 0; }
+  .sheet.is-list .sheet-head:not(:has(> h4.sect:last-child)) + .sheet-list { margin-top: var(--card-flow); }
   .sheet-close { --sheet-x-at: calc(var(--s-10) - var(--sheet-pad)); position: sticky; top: var(--sheet-x-at); z-index: var(--z-raise); float: right;
     display: grid; place-items: center; width: var(--btn-icon-h); height: var(--btn-icon-h); box-sizing: border-box; padding: 0;
     margin: var(--sheet-x-at) var(--sheet-x-at) var(--s-8) var(--s-12); border: 1px solid var(--line); border-radius: var(--r-m);
@@ -24,11 +27,15 @@
   .sheet-close:active { color: var(--accent-text); border-color: var(--accent-line); }
   @media (hover: hover) { .sheet-close:hover { color: var(--accent-text); border-color: var(--accent-line); } }
   .sheet-sub { margin: 0; color: var(--faint); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  /* .one-line's room for the letters taken back from its own margins, so that a cut line keeps its height (9.0.1) */
+  .sheet-sub.one-line { margin-block: calc(-1 * var(--glyph-room)); }
   .sheet-sub::first-letter { text-transform: uppercase; }
   /* as large as its figure: the square buttons beside it looked bigger (« le bouton renommer est trop gros par rapport
      au texte », 22 November 2026) */
   .sheet-t { margin: var(--s-4) 0 var(--s-6); color: var(--ink); overflow-wrap: anywhere;
     font: var(--type-title-1-weight) var(--type-title-1-size)/var(--head-lh) var(--type-title-1-font); letter-spacing: var(--type-title-1-ls); text-transform: var(--type-title-1-case); }
+  /* its tags close under it: the flow put them 12px away (Studio, 9.0.1) */
+  .sheet-t + .pills { margin-top: var(--s-8); }
   .sheet-fig { margin: var(--s-6) 0 var(--s-16); color: var(--ink); font: var(--type-figure-weight) var(--type-figure-size)/var(--lh-tight) var(--type-figure-font); font-variant-numeric: tabular-nums; letter-spacing: var(--type-figure-ls); text-transform: var(--type-figure-case); }
   .sheet-fig.is-good { color: var(--good); }
   .sheet-fig.is-bad { color: var(--bad); }

@@ -1,12 +1,12 @@
   .card { background: var(--card-bg); border: 1px solid var(--card-line); border-radius: var(--r-l); padding: var(--card-pad); box-shadow: var(--card-shadow); min-width: 0; }
   /* one step between a card's pieces, none of their own: the same tiles then a list stood 8 to 20px apart from one app
      to the next. Under a class's own rule (:where), over the resets (:not(html)) */
-  :where(.card:not(.is-form, .is-bar), .sheet-panel:not(.sheet.is-list > *)) > :where(:not([hidden], .sheet-close, .sheet, dialog, .toast, .viewer))
-    ~ :where(.tiles, .stats, .big-fig, ul.rows, .tbl-wrap, .tbl, .msg, .acts, .pills, .figline, .filter-chips, .facts, .parts, .ranks, .card-foot,
-      .periodhead, .empty-note, .selbar, .grid-cards, .with-aside, .photogrid, .dropzone, .thumb-strip, .search-field, .tabs, details.status,
-      .chart-line, .chart-lines, .chart-bars, .chart-heat, .chart-donut, .chart-split):where(:not([hidden], h4.sect:not(.is-ruled) + *, h4.sect.is-ruled + :is(ul.rows, .tbl-wrap, .tbl))):not(html) {
+  :where(.card:not(.is-form, .is-bar), .sheet-panel:not(.sheet.is-list > *), .sheet.is-list > .sheet-panel > :is(.sheet-head, .sheet-list)) > :where(:not([hidden], .sheet-close, .sheet, dialog, .toast, .viewer))
+    ~ :where(.tiles, .stats, .card-meta, .big-fig, ul.rows, .tbl-wrap, .tbl, .msg, .acts, .pills, .figline, .filter-chips, .facts, .parts, .ranks, .card-foot,
+      .periodhead, .empty-note, .selbar, .grid-cards, .with-aside, .photogrid, .dropzone, .thumb-strip, .search-field, .tabs, .periodpick.is-tabs, details.status,
+      .chart-line, .chart-lines, .chart-bars, .chart-heat, .chart-donut, .chart-split):where(:not([hidden], h4.sect:not(.is-ruled) + *, h4.sect.is-ruled + :is(ul.rows, .tbl-wrap, .tbl), :is(.card-title, .card-meta) + .card-meta)):not(html) {
       margin-top: var(--card-flow); }
-  :where(.tiles, ul.rows, .facts, .empty-note) { margin: 0; }
+  :where(.tiles, ul.rows, .facts, .empty-note, .card-meta) { margin: 0; }
   .card.is-ruled { border-top: 3px solid var(--accent); }
   .card.is-raised { --card-bg: var(--panel-2); padding: var(--s-14) var(--s-16) var(--s-16); }
   .card.is-link { color: inherit; text-decoration: none; transition: transform var(--t-mid) ease, box-shadow var(--t-mid) ease; }
@@ -15,7 +15,9 @@
   h4.sect { align-items: center; color: color-mix(in oklab, var(--n, var(--faint)) var(--tint-ink), var(--ink)); display: flex; font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); gap: var(--s-6); letter-spacing: var(--type-smallcaps-ls); margin: var(--s-16) 0 var(--s-6); text-transform: var(--type-smallcaps-case); }
   /* as high as its button, with one or not, so that its words sit at the same place in every list */
   h4.sect.is-ruled { justify-content: space-between; gap: var(--s-12); min-height: var(--control-h); margin: 0; padding-bottom: var(--s-8); border-bottom: 1px solid var(--line-2); }
-  h4.sect:first-of-type { margin-top: 0; }
+  /* none as the first piece of its block, under a title or nothing: first-of-type counted the h4s alone, and stuck one
+     to the tiles before it (9.0.1) */
+  h4.sect:is(:first-child, :is(h1, h2, h3, .ct, .card-title, .sheet-t, .sheet-sub, .sheet-close) + *) { margin-top: 0; }
   .empty-note { color: var(--dim); }
   li.empty-note { list-style: none; padding: var(--s-12) var(--s-2); }
   .empty-note.is-box { background: var(--panel); border: 1px dashed var(--line); border-radius: var(--r-l); color: var(--faint); font-size: var(--type-small-size); padding: var(--s-32) var(--s-16); text-align: center; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
@@ -134,7 +136,7 @@
   }
   .card-title { margin: 0 0 var(--card-gap); padding-block: var(--title-wrap-pad); color: var(--ink); font: var(--type-card-title-weight) var(--type-card-title-size)/var(--title-wrap-lh) var(--type-card-title-font);
     letter-spacing: var(--type-card-title-ls); text-transform: var(--type-card-title-case); }
-  .card-meta { display: flex; align-items: center; gap: var(--s-8); margin: 0 0 var(--card-gap); color: var(--faint);
+  .card-meta { display: flex; align-items: center; gap: var(--s-8); margin-bottom: var(--card-gap); color: var(--faint);
     font: var(--type-caps-weight) var(--type-caps-size)/var(--card-meta-lh) var(--type-caps-font); letter-spacing: var(--type-caps-ls); text-transform: var(--type-caps-case); }
   /* on the middle of its capitals: it sat 0.6 to 1px low (22 November 2026) */
   [data-theme="vitrine"] .card-meta svg { translate: 0 -0.06em; }

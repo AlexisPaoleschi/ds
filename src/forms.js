@@ -65,7 +65,7 @@
     if (!field) return null;
     o = o || {};
     var note = _.find(o.note), w = _.words(WORDS), said = o.said || {}, idle = said.idle || (note ? note.textContent : "");
-    var last = field.value, pending = null, pendingValue, timer = 0, wait = o.pause == null ? 2000 : o.pause;
+    var last = field.value, pending = null, pendingValue, timer = 0, wait = o.pause == null ? 2000 : o.pause, back = null;
     function calm() { if (note) { note.textContent = idle; note.classList.remove("is-bad"); } }
     // with keepalive: the page may be gone before the answer
     function save(quiet, away) {
@@ -81,18 +81,24 @@
       if (sent === false) return Promise.resolve(null);
       pendingValue = value;
       var p = pending = Promise.resolve(sent).then(function (kept) {
-        if (kept != null) field.value = kept;
-        last = field.value;
+        back = kept != null && kept !== value ? { sent: value, kept: kept } : null;
+        last = value;
+        restore();
         calm();
         if (!quiet) ds.toast({ type: "good", text: said.saved || w.saved });
-        return field.value;
+        return kept != null ? kept : value;
       }, function () {
         if (note) { note.textContent = said.error || w.error; note.classList.add("is-bad"); }
         return null;
       }).then(function (v) { if (pending === p) pending = null; return v; });
       return p;
     }
-    function left() { save(); }
+    // the server's text back in the field only once no one types in it: written during a pause, it ate the space just
+    // typed and sent the cursor to the end (9.0.1)
+    function restore() {
+      if (back && field.value === back.sent && document.activeElement !== field) { field.value = last = back.kept; back = null; }
+    }
+    function left() { restore(); save(); }
     function typed() {
       calm();
       clearTimeout(timer);
@@ -103,7 +109,7 @@
     field.addEventListener("input", typed);
     document.addEventListener("visibilitychange", away);
     window.addEventListener("pagehide", away);
-    return { save: function () { return save(); }, reset: function (value) { clearTimeout(timer); field.value = value; last = value; calm(); },
+    return { save: function () { return save(); }, reset: function (value) { clearTimeout(timer); field.value = value; last = value; back = null; calm(); },
       stop: function () {
         clearTimeout(timer);
         field.removeEventListener("blur", left); field.removeEventListener("input", typed);

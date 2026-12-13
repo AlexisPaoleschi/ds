@@ -1,5 +1,49 @@
 # Changelog
 
+## 9.0.1 · 13 décembre 2026
+
+Une correction : neuf défauts de 9.0.0 que les applis ont trouvés en la prenant.
+
+- `ds.autosave` ne remet plus le texte que rend le serveur (une note sans ses espaces de fin) dans un champ où l'on écrit : enregistré pendant une pause de la frappe, il mangeait l'espace qu'on venait de taper et renvoyait le curseur au bout. Ce texte revient une fois le champ quitté, s'il n'a pas changé entre-temps (`checks/kit.js` tape « mot », une espace, attend les 2 s et continue).
+- La ligne `.card-meta` d'une carte est espacée comme ses autres pièces quand elle suit des chiffres (`.stats`, `.tiles`…) ; sous le titre de la carte ou sous une autre `.card-meta`, elle garde son écart. La vitrine le montre sur la carte « Lyon 2026 ».
+- `.row-label` et `.row-note` gardent la place de leurs lettres comme `.row-title small` : coupées de « … » (`.one-line`), elles ne grandissent plus leur ligne de 3px. Le sous-titre d'une fiche (`.sheet-sub`) et les lignes d'un grand chiffre (`.big-fig-label`, `.big-fig-note`) non plus.
+- Un titre de section (`h4.sect`) ne perd sa marge du haut qu'en tête de son bloc ou sous un titre (`.ct`, `.card-title`, `.sheet-t`…) : `:first-of-type`, qui ne comptait que les `h4`, le collait aux cases d'avant.
+- Les deux liens de la visionneuse se ressemblent : le post et la page de l'appli sont deux `.go-link` blancs sur la photo, du même rôle, chacun sa flèche (`i-external` pour le post, qui s'ouvre dans un nouvel onglet ; → pour la page). Le post était un texte gras blanc avec « ↗ » à côté d'un lien en capitales ; un « ↗ » ou un « → » au bout du texte donné est retiré (`checks/photo.js` compare leur allure).
+- `ds.picker` avec `hideEmpty` range sa liste après un choix, jusqu'à la lettre suivante tapée, même quand le champ reprend la main ; elle revenait aussitôt (`checks/kit.js`).
+- L'en-tête de période (`.periodhead`) a son pas sous lui (`--card-flow`, 12px), dans une carte comme hors d'elle : le calendrier de Studio était collé à ses jours, et Bank et Studio avaient remis 14px. Dans une carte, il ne s'ajoute pas à celui de la pièce suivante. La vitrine le montre sous la tête du calendrier.
+- La fiche d'une liste (`.sheet.is-list`) espace les pièces de son haut et de sa liste comme une carte, et met un pas entre son haut et sa liste, sauf sous un titre de section. Le choix de période en onglets (`.periodpick.is-tabs`) a sa propre ligne et prend ce pas comme les onglets. Les étiquettes (`.pills`) sous le nom d'une fiche (`.sheet-t`) restent à 8px de lui : le pas les mettait à 12px. La vitrine les montre dans « Une liste dans sa fenêtre » (`checks/kit.js` mesure ces écarts).
+- `ds.alphabet` sur une liste dessinée de nouveau : à l'appel suivant, les lettres d'une liste qui n'est plus dans la page partent, même quand elle avait quitté la page hors de vue (Studio en avait trois) ; plus besoin de `destroy()` avant (`checks/gestures.js`).
+- Les vérifications : l'horloge des pages est fixée au 13 décembre 2026 (`checks/serve.js`), pour qu'à partir du 1er janvier 2027 leurs dates de 2026 ne bloquent pas le tag ; `checks/photo.js` lit le premier état de la visionneuse dans le tour du clic, et `checks/behaviours.js` n'attend plus dans la page l'appel qui l'envoie à la connexion (deux vérifications qui échouaient parfois sur une machine chargée). Les commentaires de `src/`, `checks/`, `scripts/` et de la vitrine ne disent plus que leur raison (`dist/` n'en change pas).
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 9.0.1 …`.
+
+**Bank**
+- Retirer `table.ops td.n .row-label { margin-top: calc(var(--s-2) - var(--glyph-room)); }` et son commentaire : `.row-label` garde elle-même la place de ses lettres.
+- `.placement h4.sect { margin-top: var(--s-16); }` n'est plus utile pour « Répartition » après les cases ; il l'est encore pour le titre en tête d'un `.pl-quote`, premier enfant de son bloc : le réduire à `.pl-quote > h4.sect`.
+- `.filters > .periodhead { margin-bottom: var(--s-14); }` peut partir si 12px conviennent sous l'en-tête des opérations (son pas, qui se fond avec les 10px de `.filters > * + *`) ; le garder pour 14px.
+
+**Studio**
+- `.ann-sheet h4.sect:first-of-type { margin-top: var(--s-16); }` peut partir : un titre de section qui suit une pièce a ses 16px.
+- `.card > .tiles + h4.sect { margin-top: var(--card-flow); }` peut partir si 16px lui conviennent (l'écart de tout titre de section) ; le garder pour 12px.
+- Retirer `.sheet.is-list :is(.sheet-head, .sheet-list) > .tiles { margin-block: var(--card-flow); }` : la fiche d'une liste espace elle-même ses pièces, et gardée, elle doublerait l'écart au-dessus des cases en tête de la liste (24px). « Sa fiche » revient alors à 6px sous les cases, comme tout `.go-links` sous son bloc. Le commentaire au-dessus des deux règles est à revoir.
+- Retirer `.ann-sheet .pills { margin: 0 0 var(--s-8); }` et son commentaire : gardée, elle laisse les rôles à 6px du nom au lieu de 8px ; la note qui les suit garde ses 8px.
+- `.periodpick { margin-bottom: var(--s-8); }` ne sert plus à la fenêtre des posts (le choix des réseaux, en onglets, a 12px au-dessus et au-dessous de lui) ; le garder seulement si un autre choix de période en a besoin.
+- `.agenda-head { margin-bottom: var(--s-14); }` et son commentaire peuvent partir si 12px conviennent sous la tête du calendrier ; le garder pour 14px.
+- Dans la recherche de Previews (`ds.picker` avec `hideEmpty`), retirer le commentaire « the design system draws the list again after a pick… » et la ligne `Promise.resolve().then(function () { list.hidden = true; input.setAttribute("aria-expanded", "false"); });` (et `list` s'il ne sert plus ailleurs).
+- `if (annLetters) { annLetters.destroy(); annLetters = null; }` n'est plus nécessaire avant `ds.alphabet` ; il peut rester.
+- La visionneuse : rien à changer dans le code (`links: [{href, text, out}]`) ; ses deux liens sont désormais dessinés pareil.
+
+**Outil des workshops**
+- Retirer `.card > .stats + .card-meta { margin-top: var(--card-flow); }` et son commentaire.
+
+**Selecta**
+- Les notes peuvent reprendre la pause de `ds.autosave` : retirer `pause: NOTE_PAUSE` (et `NOTE_PAUSE`, et son commentaire) dans `js/client-gallery.js`.
+
+**Le site**
+- Rien à changer.
+
 ## 9.0.0 · 13 décembre 2026
 
 Une version majeure : une carte espace elle-même ses pièces, qui n'ont plus de marge à elles ; des pièces que plus rien n'utilise s'en vont ; `dist/` part sans ses commentaires.

@@ -42,8 +42,10 @@
   .row-title small { color: var(--faint); display: block; font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); padding-block: var(--glyph-room); margin: calc(var(--s-2) - var(--glyph-room)) 0 calc(-1 * var(--glyph-room)); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   /* the second takes back both margins, so that two stay 2px apart */
   .row-title small + small { margin-top: calc(var(--s-2) - 2 * var(--glyph-room)); }
-  .row-label { color: var(--faint); display: block; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); margin-top: var(--s-2); overflow-wrap: anywhere; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  .row-note { color: var(--accent-text); display: block; font: italic var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); margin-top: var(--s-2); overflow-wrap: anywhere; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  /* the room of their letters kept too, so that one cut with « … » (.one-line) keeps its row's height: it grew 3px (9.0.1) */
+  :is(.row-title small, .row-label, .row-note) + :is(.row-label, .row-note) { margin-top: calc(var(--s-2) - 2 * var(--glyph-room)); }
+  .row-label { color: var(--faint); display: block; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); padding-block: var(--glyph-room); margin: calc(var(--s-2) - var(--glyph-room)) 0 calc(-1 * var(--glyph-room)); overflow-wrap: anywhere; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
+  .row-note { color: var(--accent-text); display: block; font: italic var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); padding-block: var(--glyph-room); margin: calc(var(--s-2) - var(--glyph-room)) 0 calc(-1 * var(--glyph-room)); overflow-wrap: anywhere; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .row-thumb { flex: none; width: var(--row-thumb, 48px); height: var(--row-thumb, 48px); object-fit: cover; border-radius: var(--r-s); background: var(--panel-2); }
   /* a post without a photo keeps an empty square, so that the rows stay aligned; the marks drawn here, so that no
      sprite is needed */

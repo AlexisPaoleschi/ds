@@ -275,6 +275,27 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     }
     await q.evaluate(() => scrollTo(0, 0));
     await q.waitForFunction(() => !document.querySelector('.alphabet:not([hidden])'));
+    // « 3 barres de lettres » (Studio, 9.0.1)
+    if (!touch) {
+      r = await q.evaluate(async () => {
+        const frames = n => new Promise(ok => { const f = k => k ? requestAnimationFrame(() => f(k - 1)) : ok(); f(n); });
+        const bars = () => [document.querySelectorAll('nav.alphabet[aria-label="Lettres du test"]').length, document.querySelectorAll('nav.alphabet[aria-label="Lettres du test"]:not([hidden])').length];
+        const names = 'Adèle Alice Anouk Bérénice Camille Capucine Chloé Clémence Daphné Élodie Émilie Eva Fanny Gabrielle Hélène Inès Irina Jade Juliette Kenza Léa Louise'.split(' ');
+        const box = document.createElement('div'); document.body.append(box);
+        let a = null;
+        const draw = () => { box.textContent = ''; const ul = ds.h('ul', { class: 'rows' }, names.map(n => ds.h('li', {}, [ds.h('span', { class: 'row-title', text: n })]))); box.append(ul);
+          a = ds.alphabet(ul, { label: 'Lettres du test' }); };
+        draw(); await frames(5); draw(); await frames(5); draw(); await frames(5);
+        const far = bars();
+        box.scrollIntoView(); await frames(10);
+        const near = bars();
+        box.hidden = true; await frames(5); draw(); await frames(5); box.hidden = false; draw(); await frames(10);
+        const hid = bars();
+        a.destroy(); box.remove(); scrollTo(0, 0);
+        return [far, near, hid];
+      });
+      assert(same(r, [[1, 0], [1, 1], [1, 1]]), w + 'px ds.alphabet: une liste dessinée de nouveau, hors de vue ou cachée, ne laisse aucune barre de lettres derrière elle : une seule', r);
+    }
     assert(!errs.length, w + 'px ds.alphabet: aucune erreur', errs);
     await q.close();
   }

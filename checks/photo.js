@@ -345,7 +345,8 @@ function stylesheets() {
   assert(new Set(inRow.tops).size === 1 && inRow.rules.every(w => w === '0px'), 'ds.viewer.strip dans une ligne de liste : ses vignettes côte à côte, au même haut, sans trait ' + JSON.stringify(inRow));
   const lk = () => show.evaluate(() => { const v = document.querySelector('.viewer.is-open'), l = v && v.querySelector('.viewer-links'), n = v && v.querySelector('.viewer-name'), mid = e => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; };
     return v ? { hidden: l.hidden, count: v.querySelector('.viewer-count').textContent, line: Math.abs(mid(l) - mid(n)) < 8,
-      a: [...l.children].map(a => [a.className, a.textContent, a.getAttribute('href'), a.target, a.rel, !!a.querySelector('svg.ico')]) } : null; });
+      a: [...l.children].map(a => [a.className, a.textContent, a.getAttribute('href'), a.target, a.rel, (a.querySelector('svg.ico use') || { getAttribute: () => null }).getAttribute('href')]),
+      look: [...l.children].map(a => { const s = getComputedStyle(a), i = a.querySelector('svg.ico'); return [s.color, s.font, s.textTransform, s.letterSpacing, s.textShadow, i && getComputedStyle(i).width].join(' | '); }) } : null; });
   await show.click('#theme-atelier [data-photo="open"]');
   await show.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-links a'));
   const L1 = await lk();
@@ -357,12 +358,15 @@ function stylesheets() {
   await show.keyboard.press('ArrowLeft');
   const L4 = await lk();
   await show.keyboard.press('ArrowLeft');
-  assert(JSON.stringify(L1.a) === JSON.stringify([['out-link', 'Voir le post ↗', 'https://example.com/p/saly-1', '_blank', 'noopener', false], ['go-link', 'Recevoir des photos', '#photokit-demo-atelier', '', '', true]]) && L1.line && !L1.hidden,
-    'ds.viewer : le lien du post (↗, nouvel onglet) et une page de l’appli (→) après la légende, sur sa ligne ' + JSON.stringify(L1));
-  assert(L2.hidden && !L2.a.length && L3.a.length === 1 && L3.a[0][2] === 'https://example.com/p/saly-3' && L3.a[0][1] === 'Voir le post ↗' && L4.count === '2 / 6',
+  assert(JSON.stringify(L1.a) === JSON.stringify([['go-link', 'Voir le post', 'https://example.com/p/saly-1', '_blank', 'noopener', '#i-external'], ['go-link', 'Recevoir des photos', '#photokit-demo-atelier', '', '', '#i-arrow-right']]) && L1.line && !L1.hidden,
+    'ds.viewer : le lien du post (nouvel onglet) et une page de l’appli après la légende, sur sa ligne ' + JSON.stringify(L1));
+  // « Les deux liens ne se ressemblent pas » (Studio, 9.0.1)
+  assert(L1.look.length === 2 && L1.look[0] === L1.look[1] && /^rgb\(255, 255, 255\) /.test(L1.look[0]) && !/ \| none \| /.test(L1.look[0]),
+    'ds.viewer : ses deux liens dessinés pareil, même rôle, en blanc sur la photo, avec leur ombre et chacun sa flèche ' + JSON.stringify(L1.look));
+  assert(L2.hidden && !L2.a.length && L3.a.length === 1 && L3.a[0][2] === 'https://example.com/p/saly-3' && L3.a[0][1] === 'Voir le post' && L4.count === '2 / 6',
     'ds.viewer : les liens changent avec la photo, cachés sans lien ; link seul est le post ; depuis un lien, ← tourne encore la photo ' + JSON.stringify([L2, L3, L4.count]));
-  await show.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-links .go-link'));
-  await show.click('.viewer.is-open .viewer-links .go-link');
+  await show.waitForFunction(() => document.querySelector('.viewer.is-open .viewer-links .go-link:not([target])'));
+  await show.click('.viewer.is-open .viewer-links .go-link:not([target])');
   await show.waitForFunction(() => !document.querySelector('.viewer.is-open'), null, { timeout: 3000 }).catch(() => {}); await still(show);
   const L5 = await show.evaluate(() => ({ open: !!document.querySelector('.viewer.is-open'), hash: location.hash, out: !document.activeElement.closest('.viewer'),
     held: getComputedStyle(document.documentElement).overflow, top: Math.round(document.getElementById('photokit-demo-atelier').getBoundingClientRect().top) }));

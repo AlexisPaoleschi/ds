@@ -1,6 +1,7 @@
 /* A menu on a phone, where four periods would not fit beside a card's title. */
   .periodpick { display: inline-flex; min-width: 0; }
-  .periodpick.is-tabs { max-width: 100%; }
+  /* its own line, as the tabs it shows, so that a sheet's flow spaces it (9.0.1) */
+  .periodpick.is-tabs { display: flex; max-width: 100%; }
   .periodpick .periodpick-list { display: none; }
   .ct > .periodpick { margin-left: auto; }
 @media (max-width: 768px) {

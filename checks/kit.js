@@ -154,16 +154,53 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     r = await p.evaluate(theme => { document.documentElement.dataset.theme = theme; const box = document.getElementById('build'); box.textContent = '';
       const pieces = '<h4 class="sect">Une section</h4><ul class="rows"><li>Un</li></ul><dl class="tiles"><div class="tile"><dt>Vues</dt><dd>840</dd></div></dl>'
         + '<ul class="rows"><li>Deux</li></ul><div class="msg"><span class="txt">Un mot.</span></div><div class="acts"><button class="btn" type="button">Faire</button></div>'
-        + '<p class="empty-note">Rien.</p>';
+        + '<p class="empty-note">Rien.</p><div class="stats"><div class="stat"><span class="stat-value">3</span><span class="stat-label">Clients</span></div></div>'
+        + '<p class="card-meta">Réel à ce jour</p><h4 class="sect">Encore</h4><ul class="rows"><li>Trois</li></ul>';
       box.insertAdjacentHTML('beforeend', '<div class="card" id="flow1"><h3 class="ct">Une carte</h3>' + pieces + '</div>'
         + '<div class="sheet-panel" id="flow2"><p class="sheet-sub">Une fiche</p><h2 class="sheet-t">Son nom</h2>' + pieces + '</div>'
-        + '<div id="flow3"><p>Avant</p><dl class="tiles"><div class="tile"><dt>Vues</dt><dd>840</dd></div></dl><ul class="rows"><li>Après</li></ul></div>');
+        + '<div id="flow3"><p>Avant</p><dl class="tiles"><div class="tile"><dt>Vues</dt><dd>840</dd></div></dl><ul class="rows"><li>Après</li></ul></div>'
+        + '<div class="card" id="flow4"><h3 class="ct">Des cases</h3><dl class="tiles"><div class="tile"><dt>Vues</dt><dd>840</dd></div></dl><h4 class="sect">Une section</h4><ul class="rows"><li>Un</li></ul></div>'
+        + '<div class="card" id="flow5"><h4 class="sect">Seule</h4><ul class="rows"><li>Un</li></ul></div>'
+        + '<div class="card" id="flow6"><h3 class="card-title">Lyon 2026</h3><p class="card-meta">Lyon</p><p class="card-meta">8–12 juin</p></div>');
       const gaps = id => { const k = [...document.getElementById(id).children]; return k.slice(1).map((e, i) => Math.round(e.getBoundingClientRect().top - k[i].getBoundingClientRect().bottom)); };
       const m = e => getComputedStyle(e).marginTop + ' ' + getComputedStyle(e).marginBottom;
-      return { card: gaps('flow1'), sheet: gaps('flow2').slice(1), out: [...document.querySelectorAll('#flow3 > :not(p)')].map(m) };
+      const c5 = document.getElementById('flow5'), top = c5.getBoundingClientRect().top + parseFloat(getComputedStyle(c5).borderTopWidth) + parseFloat(getComputedStyle(c5).paddingTop);
+      return { card: gaps('flow1'), sheet: gaps('flow2').slice(1), out: [...document.querySelectorAll('#flow3 > :not(p)')].map(m), after: gaps('flow4'),
+        first: Math.round(c5.querySelector('h4').getBoundingClientRect().top - top), meta: gaps('flow6'), gap: parseFloat(getComputedStyle(document.getElementById('flow6')).getPropertyValue('--card-gap')) };
     }, theme);
-    assert(same(r.card, [12, 6, 12, 12, 12, 12, 12]) && same(r.sheet, [6, 6, 12, 12, 12, 12, 12]) && same(r.out, ['0px 0px', '0px 0px']),
-      theme + ': a card and a sheet space their pieces by one step, a message’s buttons 12px under it, a heading 6px over its list; outside them a piece keeps no margin', r);
+    const tail = [12, 12, 16, 6];
+    assert(same(r.card, [12, 6, 12, 12, 12, 12, 12, ...tail]) && same(r.sheet, [6, 6, 12, 12, 12, 12, 12, ...tail]) && same(r.out, ['0px 0px', '0px 0px']),
+      theme + ': a card and a sheet space their pieces by one step, a message’s buttons 12px under it, a heading 6px over its list, a meta line after figures (9.0.1); outside them a piece keeps no margin', r);
+    assert(same(r.after, [12, 16, 6]) && r.first === 0 && same(r.meta, [r.gap, r.gap]),
+      theme + ': a section’s heading 16px under the tiles before it, none on top of its card (9.0.1); a card’s meta lines under its title as they were', r);
+    r = await p.evaluate(() => { const box = document.getElementById('build');
+      const row = (cut, ...lines) => '<ul class="rows"><li><span class="row-title">Banque' + lines.map(l => '<span class="' + l + cut + '">Une ligne</span>').join('') + '</span><span class="row-value">12€</span></li></ul>';
+      const pieces = cut => row(cut, 'row-label') + row(cut, 'row-note') + row(cut, 'row-label', 'row-note')
+        + '<div class="sheet-panel"><p class="sheet-sub' + cut + '">Une fiche</p><h2 class="sheet-t">Son nom</h2></div><a class="big-fig" href="#"><span class="big-fig-label' + cut
+        + '">Tous les comptes</span><span class="big-fig-value">12 345€</span><span class="big-fig-note' + cut + '">sur 6 comptes</span></a>';
+      box.innerHTML = '<div id="cut0">' + pieces('') + '</div><div id="cut1">' + pieces(' one-line') + '</div>';
+      const hs = id => [...document.getElementById(id).children].map(e => Math.round(e.getBoundingClientRect().height * 10) / 10);
+      return [hs('cut0'), hs('cut1')]; });
+    assert(r[0].every((h, i) => Math.abs(h - r[1][i]) < 0.5), theme + ': .one-line leaves a row, a sheet’s subtitle and a big figure as high as they were (9.0.1: a row grew 3px)', r);
+    // « la tête de période collée », « pas d’espace dans la fenêtre », « les étiquettes trop loin du nom » (Bank and Studio, 9.0.1)
+    r = await p.evaluate(() => { const box = document.getElementById('build');
+      const head = '<div class="periodhead"><div class="periodleft"><button class="periodtitle" type="button"><h3>Novembre</h3></button></div></div>';
+      const tiles = '<dl class="tiles"><div class="tile"><dt>Vues</dt><dd>840</dd></div></dl>', rows = '<ul class="rows"><li>Un</li></ul>';
+      const sheet = (id, top, list) => '<div class="sheet is-list" id="' + id + '"><div class="sheet-panel"><button class="sheet-close" type="button"></button><div class="sheet-head"><p class="sheet-sub">Tous les posts</p><h2 class="sheet-t">Irina</h2>'
+        + top + '</div><div class="sheet-list">' + list + '</div></div></div>';
+      box.innerHTML = '<section id="ph1"><div><div class="cal">' + head + '</div></div><div class="cal-main">Les jours</div></section>'
+        + '<div class="card" id="ph2"><h3 class="ct">Opérations</h3>' + head + tiles + '</div>'
+        + sheet('sh1', '', tiles + '<div class="tabs"><button type="button">Tous</button></div>' + rows)
+        + sheet('sh2', '<h4 class="sect is-ruled">Du plus récent</h4>', rows) + sheet('sh3', '<h4 class="sect">Du plus récent</h4>', rows)
+        + '<div class="sheet"><div class="sheet-panel" id="sh4"><p class="sheet-sub">Annuaire</p><h2 class="sheet-t">Irina</h2><span class="pills"><span class="tag">modèle</span></span><p class="note">France</p></div></div>';
+      const gap = (a, b) => Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
+      const flat = id => [...document.querySelectorAll('#' + id + ' :is(.sheet-head, .sheet-list) > *')];
+      const seq = els => els.slice(1).map((e, i) => gap(els[i], e));
+      const out = { flow: parseFloat(getComputedStyle(box).getPropertyValue('--card-flow')), cal: gap(box.querySelector('#ph1 .periodhead'), box.querySelector('#ph1 .cal-main')),
+        card: seq([...box.querySelectorAll('#ph2 > *')]), list: seq(flat('sh1')).slice(1), ruled: seq(flat('sh2')).slice(-1)[0], sect: seq(flat('sh3')).slice(-1)[0], tags: seq([...box.querySelectorAll('#sh4 > *')]).slice(1) };
+      box.textContent = ''; return out; });
+    assert(r.flow === 12 && r.cal === 12 && same(r.card, [12, 12]) && same(r.list, [12, 12, 12]) && r.ruled === 0 && r.sect === 6 && same(r.tags, [8, 8]),
+      theme + ': a period head one step over what follows it, out of a card too (Studio’s calendar) and never two in a card; a list sheet’s head and list spaced as a panel, none under a ruled heading; a sheet’s tags 8px under its title', r);
   }
   await p.evaluate(() => { document.documentElement.dataset.theme = 'vitrine'; });
 
@@ -297,6 +334,19 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     return [early, calls, toasts]; });
   assert(same(r, [0, [['un mot', false], ['un mot de plus', true], ['la fin', true]], 0]),
     'ds.autosave: saved after a pause in the typing without a bubble, and with keepalive when the page is hidden or closed; stop() ends it', r);
+  // typed by the keyboard, with ds's own pause of 2 s: written at once, the server's trimmed text ate the space just
+  // typed and sent the cursor to the end (9.0.1)
+  await p.evaluate(() => { const f = document.createElement('textarea'); f.id = 'typed'; document.body.appendChild(f); window.typedCalls = [];
+    ds.autosave(f, { save: v => { typedCalls.push(v); return Promise.resolve(v.trim()); } }); });
+  await p.focus('#typed');
+  await p.keyboard.type('mot ');
+  await p.waitForFunction(() => typedCalls.length === 1, null, { timeout: 5000 });
+  await p.keyboard.type('suite ');
+  await p.waitForFunction(() => typedCalls.length === 2, null, { timeout: 5000 });
+  r = await p.evaluate(async () => { const f = document.getElementById('typed'), typed = [f.value, f.selectionStart];
+    f.blur(); await new Promise(ok => setTimeout(ok, 30)); const left = [f.value, typedCalls.slice()]; f.remove(); return [typed, left]; });
+  assert(same(r, [['mot suite ', 10], ['mot suite', ['mot ', 'mot suite ']]]),
+    'ds.autosave: a pause saves without touching what is being typed (the space, the cursor); the server’s text comes back once the field is left', r);
 
   r = await p.evaluate(() => { const g = (s, k) => getComputedStyle(document.querySelector(s), k);
     return [g('details.fold.is-lead > summary', '::before').content !== 'none', g('details.fold.is-lead > summary', '::after').content, g('h4.sect > .sect-sum').marginLeft !== '0px',
@@ -422,8 +472,13 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await hp.fill(q + ' input', 'saly'); pk.push(await listOf());
   await hp.press(q + ' input', 'Escape'); pk.push(await listOf());
   await hp.press(q + ' input', 'End'); await hp.type(q + ' input', ' '); pk.push(await listOf());
-  assert(same(pk, [[true, 0, '', 'false'], [true, 0, 'zzz', 'false'], [false, 1, 'saly', 'true'], [true, 1, 'saly', 'false'], [false, 1, 'saly ', 'true']]),
-    'ds.picker hideEmpty: its list hidden with nothing to show, shown once something is found, Escape puts it away and keeps what was typed', pk);
+  // « La liste revient après un choix » (Studio, 9.0.1)
+  await hp.press(q + ' input', 'Enter'); pk.push(await listOf());
+  await hp.evaluate(q => { const i = document.querySelector(q + ' input'); i.blur(); i.focus(); }, q); pk.push(await listOf());
+  await hp.press(q + ' input', 'Backspace'); pk.push(await listOf());
+  assert(same(pk, [[true, 0, '', 'false'], [true, 0, 'zzz', 'false'], [false, 1, 'saly', 'true'], [true, 1, 'saly', 'false'], [false, 1, 'saly ', 'true'],
+    [true, 1, 'saly ', 'false'], [true, 1, 'saly ', 'false'], [false, 1, 'saly', 'true']]),
+    'ds.picker hideEmpty: its list hidden with nothing to show, shown once something is found, Escape puts it away and keeps what was typed; a choice puts it away until the next letter, back in the field too', pk);
   await hp.close();
   await b.close(); server.close();
 })();

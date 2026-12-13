@@ -98,6 +98,9 @@
   .big-fig-value { color: var(--accent); font: var(--type-display-weight) var(--type-display-size)/var(--lh-tight) var(--type-display-font); letter-spacing: var(--type-display-ls);
     font-variant-numeric: tabular-nums; white-space: nowrap; text-transform: var(--type-display-case); }
   .big-fig-note { margin-top: var(--big-fig-gap); color: var(--faint); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); font-family: var(--type-text-font); font-weight: var(--type-text-weight); text-transform: var(--type-text-case); }
+  /* .one-line's room for the letters taken back from its own margins, so that a cut line keeps its height (9.0.1) */
+  .big-fig-label.one-line { margin-block: calc(-1 * var(--glyph-room)) calc(var(--big-fig-gap) - var(--glyph-room)); }
+  .big-fig-note.one-line { margin-block: calc(var(--big-fig-gap) - var(--glyph-room)) calc(-1 * var(--glyph-room)); }
   @media (hover: hover) { a.big-fig:hover .big-fig-label { color: var(--accent-text); } }
   /* it came up over Vitrine's figure */
   a.big-fig-link { display: block; margin: calc(var(--s-12) - var(--big-fig-pb)) 0 var(--s-16); text-align: center; text-decoration: none;

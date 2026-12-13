@@ -1,4 +1,4 @@
-/* ds 9.0.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 9.0.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -271,7 +271,7 @@
     el.addEventListener("click", function (e) {
       if (!c.isOpen) return;
       var t = e.target;
-      var go = t.closest(".viewer-links a.go-link");
+      var go = t.closest(".viewer-links a.go-link:not([target])");
       if (go) {
         if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
@@ -348,16 +348,11 @@
     if (!c.links) return;
     var w = words(), list = linksOf(it);
     c.links.replaceChildren.apply(c.links, list.map(function (l) {
-      var a = _.el("a", l.out ? "out-link" : "go-link"), text = l.text || (l.out ? w.out : w.go);
+      var a = _.el("a", "go-link");
       a.href = l.href;
-      if (l.out) {
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.textContent = /↗$/.test(text) ? text : text + " ↗";
-      } else {
-        a.textContent = text.replace(/\s*→$/, "");
-        a.appendChild(window.ds.ico("arrow-right"));
-      }
+      a.textContent = (l.text || (l.out ? w.out : w.go)).replace(/\s*[↗→]$/, "");
+      if (l.out) { a.target = "_blank"; a.rel = "noopener"; }
+      a.appendChild(window.ds.ico(l.out ? "external" : "arrow-right"));
       return a;
     }));
     c.links.hidden = !list.length;

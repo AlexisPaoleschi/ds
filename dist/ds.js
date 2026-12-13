@@ -1,4 +1,4 @@
-/* ds 9.0.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 9.0.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -1203,7 +1203,7 @@
     if (!field) return null;
     o = o || {};
     var note = _.find(o.note), w = _.words(WORDS), said = o.said || {}, idle = said.idle || (note ? note.textContent : "");
-    var last = field.value, pending = null, pendingValue, timer = 0, wait = o.pause == null ? 2000 : o.pause;
+    var last = field.value, pending = null, pendingValue, timer = 0, wait = o.pause == null ? 2000 : o.pause, back = null;
     function calm() { if (note) { note.textContent = idle; note.classList.remove("is-bad"); } }
     function save(quiet, away) {
       clearTimeout(timer);
@@ -1216,18 +1216,22 @@
       if (sent === false) return Promise.resolve(null);
       pendingValue = value;
       var p = pending = Promise.resolve(sent).then(function (kept) {
-        if (kept != null) field.value = kept;
-        last = field.value;
+        back = kept != null && kept !== value ? { sent: value, kept: kept } : null;
+        last = value;
+        restore();
         calm();
         if (!quiet) ds.toast({ type: "good", text: said.saved || w.saved });
-        return field.value;
+        return kept != null ? kept : value;
       }, function () {
         if (note) { note.textContent = said.error || w.error; note.classList.add("is-bad"); }
         return null;
       }).then(function (v) { if (pending === p) pending = null; return v; });
       return p;
     }
-    function left() { save(); }
+    function restore() {
+      if (back && field.value === back.sent && document.activeElement !== field) { field.value = last = back.kept; back = null; }
+    }
+    function left() { restore(); save(); }
     function typed() {
       calm();
       clearTimeout(timer);
@@ -1238,7 +1242,7 @@
     field.addEventListener("input", typed);
     document.addEventListener("visibilitychange", away);
     window.addEventListener("pagehide", away);
-    return { save: function () { return save(); }, reset: function (value) { clearTimeout(timer); field.value = value; last = value; calm(); },
+    return { save: function () { return save(); }, reset: function (value) { clearTimeout(timer); field.value = value; last = value; back = null; calm(); },
       stop: function () {
         clearTimeout(timer);
         field.removeEventListener("blur", left); field.removeEventListener("input", typed);
@@ -1848,9 +1852,11 @@
   };
   suggest.distance = distance;
 
+  var alphabets = [];
   function alphabet(list, o) {
     list = _.find(list);
     if (!list) return null;
+    alphabets.slice().forEach(function (x) { if (!x.list.isConnected) x.destroy(); });
     if (list._dsAlphabet) { if (o) Object.assign(list._dsAlphabet.o, o); list._dsAlphabet.draw(); return list._dsAlphabet; }
     var en = _.english(), a = { list: list, o: Object.assign({ min: 20 }, o || {}) };
     var nav = ds.h("nav", { class: "alphabet", "aria-label": a.o.label || (en ? "Letters" : "Lettres"), hidden: true });
@@ -1975,8 +1981,10 @@
         list.classList.remove("has-alphabet"); list.style.removeProperty("--alphabet-room");
       }
       delete list._dsAlphabet;
+      alphabets = alphabets.filter(function (x) { return x !== a; });
     };
     list._dsAlphabet = a;
+    alphabets.push(a);
     draw();
     return a;
   }
@@ -2227,7 +2235,7 @@
     if (!holder) return null;
     o = Object.assign({}, o);
     if (holder._dsPicker) { if (items !== undefined) holder._dsPicker.set(items); return holder._dsPicker; }
-    var w = words(), id = "ds-picker-" + (++made), p = { items: items === undefined ? [] : items, shown: [], active: -1 };
+    var w = words(), id = "ds-picker-" + (++made), p = { items: items === undefined ? [] : items, shown: [], active: -1 }, rest = false;
     holder._dsPicker = p;
     holder.classList.add("picker");
     var input = tag("input", "picker-q"), list = tag("div", "picker-list");
@@ -2306,7 +2314,7 @@
         kids.push(option(x, i));
       });
       list.replaceChildren.apply(list, kids);
-      if (o.hideEmpty) quiet(!p.shown.length);
+      if (o.hideEmpty) quiet(rest || !p.shown.length);
       return p;
     };
     function quiet(off) {
@@ -2326,9 +2334,10 @@
       o.value = x.value;
       if (o.onPick) o.onPick(x, { checked: p.checked() });
       if (x.href) return;
+      rest = !!o.hideEmpty;
       p.draw();
     }
-    input.addEventListener("input", p.draw);
+    input.addEventListener("input", function () { rest = false; p.draw(); });
     input.addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); light(p.active < 0 && e.key === "ArrowUp" ? -1 : p.active + (e.key === "ArrowDown" ? 1 : -1)); }
       else if (e.key === "Enter") {
@@ -2349,6 +2358,7 @@
       if (opener) shown = p;
       holder.hidden = false;
       if (opener) opener.setAttribute("aria-expanded", "true");
+      rest = false;
       p.draw();
       input.focus();
       return p;
