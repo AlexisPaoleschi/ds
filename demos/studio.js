@@ -157,6 +157,28 @@
     draw("patreon");
     btn.addEventListener("click", function (e) { s.open(e.currentTarget); });
   });
+  /* the directory (9.0.0): seventy made-up people, sorted, accents aside, one starting with a figure; a search narrows it */
+  var FIRST = ["Adèle", "Alice", "Anouk", "Bérénice", "Camille", "Capucine", "Chloé", "Clémence", "Daphné", "Élodie", "Émilie", "Eva", "Fanny", "Gabrielle",
+    "Hélène", "Inès", "Irina", "Jade", "Juliette", "Kenza", "Léa", "Louise", "Maëlle", "Manon", "Nina", "Noémie", "Océane", "Pauline", "Quitterie", "Rebecca",
+    "Romane", "Salomé", "Sarah", "Théa", "Ursula", "Valentine", "Victoire", "Wendy", "Xénia", "Yasmine", "Zoé"];
+  var LAST = ["Bernard", "Durand", "Garnier", "Lefèvre", "Martin", "Moreau", "Petit", "Roux"];
+  var people = FIRST.map(function (f, i) { return f + " " + LAST[i % LAST.length]; }).concat(FIRST.slice(0, 28).map(function (f, i) { return f + " " + LAST[(i + 3) % LAST.length]; }), ["2B Studio"]);
+  people.sort(function (x, y) { return /^[^a-z]/i.test(ds.text.fold(x)) - /^[^a-z]/i.test(ds.text.fold(y)) || ds.text.compare(x, y); });
+  each("annuaire", function (list) {
+    var q = list.parentNode.querySelector('[data-studio="annq"]');
+    function fill() {
+      var shown = people.filter(function (n) { return ds.text.matches(n, q.value); });
+      list.replaceChildren.apply(list, shown.map(function (n, i) {
+        var li = node("li"), t = node("span", "row-title", n);
+        t.append(node("small", null, pick(["Modèle", "Photographe", "Maquilleuse", "Assistante"], i + n.length)));
+        li.append(t, node("span", "row-date", ds.count(1 + Math.floor(rnd(i + n.length) * 9), "séance")));
+        return li;
+      }));
+      ds.alphabet(list);
+    }
+    q.addEventListener("input", fill);
+    fill();
+  });
   each("period", function (holder) {
     holder.replaceWith(ds.periodPick(null, SPANS, { value: 90, onPick: function (v) { ds.toast({ type: "info", text: "Période\u00a0: " + SPANS.filter(function (s) { return s[0] === v; })[0][1] }); } }));
   });

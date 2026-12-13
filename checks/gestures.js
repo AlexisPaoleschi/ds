@@ -235,6 +235,84 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(same(r, [[false, 'filter-chips', 2, 'Enlever le filtre « 2 comptes »'], ['sens', '*'], true]), 'ds.filterChips: des pastilles dorées, « Tout effacer », cachées quand il n’y en a pas', r);
 
   assert(!errors.length, 'aucune erreur dans la page', errors);
+
+  // the letters of a long list (ds.alphabet), on the showcase's directory, on a phone then wider
+  for (const [w, touch] of [[375, true], [1280, false]]) {
+    const q = await b.newPage({ viewport: { width: w, height: 800 }, isMobile: touch, hasTouch: touch });
+    const errs = []; q.on('pageerror', e => errs.push(String(e)));
+    await q.goto(base + '/index.html');
+    await q.waitForFunction(() => document.querySelector('[data-studio="annuaire"]').querySelector('.alphabet-head'));
+    await q.evaluate(() => document.querySelector('[data-studio="annuaire"] > li:nth-child(30)').scrollIntoView({ block: 'center' }));
+    const nav = '.alphabet:not([hidden])';
+    await q.waitForSelector(nav);
+    const look = () => q.evaluate(() => {
+      const l = document.querySelector('[data-studio="annuaire"]'), n = l._dsAlphabet.el, r = n.getBoundingClientRect();
+      const heads = [...l.querySelectorAll(':scope > .alphabet-head')];
+      const ends = [...l.querySelectorAll(':scope > li:not(.rows-head) > :last-child')].map(x => x.getBoundingClientRect().right);
+      return { heads: heads.map(h => h.textContent).join(''), letters: [...n.children].map(x => x.textContent).join(''), hidden: n.hidden,
+        e: heads.filter(h => h.textContent === 'E').map(h => h.nextElementSibling.querySelector('.row-title').firstChild.textContent).join(),
+        clear: Math.max(...ends) <= Math.round(r.left), inside: r.top >= 0 && r.bottom <= innerHeight, label: n.getAttribute('aria-label'),
+        names: [n.firstChild, n.lastChild].map(x => x && x.getAttribute('aria-label')), tabs: [...n.children].filter(x => x.tabIndex === 0).length };
+    });
+    r = await look();
+    assert(r.heads === 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#' && r.letters === r.heads && r.e.startsWith('Élodie'), w + 'px ds.alphabet: un titre par lettre, É sous E, « # » à la fin, les seules lettres présentes', r);
+    assert(r.clear && r.inside && r.tabs === 1 && r.label === 'Lettres' && same(r.names, ['Aller à la lettre A', 'Aller aux autres (#)']), w + 'px ds.alphabet: les lettres ne couvrent aucune ligne, restent dans l’écran, un seul arrêt de Tab, des noms à lire', r);
+    // a tap on a letter, then back up: the letter's heading at the top, its group under it
+    const at = l => q.evaluate(l => { const h = [...document.querySelectorAll('[data-studio="annuaire"] > .alphabet-head')].find(x => x.textContent === l);
+      return [Math.round(h.getBoundingClientRect().top), Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom)]; }, l);
+    const box = async l => (await q.locator(nav + ' [data-letter="' + l + '"]').boundingBox());
+    const tap = async l => { const bx = await box(l); if (touch) await q.touchscreen.tap(bx.x + bx.width / 2, bx.y + bx.height / 2); else await q.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); };
+    await tap('P');
+    await q.waitForFunction(() => document.querySelector('.alphabet-shown:not([hidden])'));
+    r = [await at('P'), await q.evaluate(() => document.querySelector('.alphabet-shown:not([hidden])').textContent)];
+    assert(same(r, [[0, 0], 'P']), w + 'px ds.alphabet: toucher P mène à son titre, en haut, et montre P en grand', r);
+    await q.waitForFunction(() => !document.querySelector('.alphabet-shown:not([hidden])'));
+    await tap('C');
+    await q.waitForFunction(() => { const h = [...document.querySelectorAll('[data-studio="annuaire"] > .alphabet-head')].find(x => x.textContent === 'C'); return Math.abs(h.getBoundingClientRect().top) < 1; });
+    r = await q.evaluate(() => { scrollBy(0, 60); const h = [...document.querySelectorAll('[data-studio="annuaire"] > .alphabet-head')].find(x => x.textContent === 'C'); return Math.round(h.getBoundingClientRect().top); });
+    assert(r === 0, w + 'px ds.alphabet: remonter à C, dont le titre reste en haut pendant que son groupe défile', r);
+    // a thumb sliding from D to K: each letter on the way, K big while it slides, gone after
+    const d = await box('D'), k = await box('K');
+    await q.mouse.move(d.x + d.width / 2, d.y + d.height / 2); await q.mouse.down();
+    await q.mouse.move(k.x + k.width / 2, k.y + k.height / 2, { steps: 6 });
+    r = [await at('K'), await q.evaluate(() => { const x = document.querySelector('.alphabet-shown:not([hidden])'); return x ? [false, x.textContent] : [true, '']; })];
+    await q.mouse.up();
+    assert(same(r, [[0, 0], [false, 'K']]), w + 'px ds.alphabet: glisser de D à K mène à K et le montre en grand', r);
+    await q.waitForFunction(() => !document.querySelector('.alphabet-shown:not([hidden])'));
+    // the keyboard: the arrows go from letter to letter, Enter takes the focus to the heading
+    await q.evaluate(() => document.querySelector('.alphabet:not([hidden]) .alphabet-letter[tabindex="0"]').focus());
+    await q.keyboard.press('Home'); await q.keyboard.press('ArrowDown'); await q.keyboard.press('ArrowDown'); await q.keyboard.press('ArrowDown');
+    await q.keyboard.press('Enter');
+    await q.waitForFunction(() => document.activeElement.classList.contains('alphabet-head'));
+    r = [await q.evaluate(() => document.activeElement.textContent), await at('D')];
+    assert(same(r, ['D', [0, 0]]), w + 'px ds.alphabet: au clavier, Origine puis trois flèches, Entrée mène au titre D', r);
+    // a search that leaves a few rows: no letters, no headings; cleared, all back
+    await q.fill('[data-studio="annq"]', 'Zoé');
+    await q.waitForFunction(() => !document.querySelector('[data-studio="annuaire"]').querySelector('.alphabet-head'));
+    r = await look();
+    assert(r.hidden && r.heads === '' && r.letters === '', w + 'px ds.alphabet: une recherche qui laisse peu de lignes enlève lettres et titres', r);
+    await q.fill('[data-studio="annq"]', '');
+    await q.waitForFunction(() => document.querySelector('[data-studio="annuaire"]').querySelectorAll('.alphabet-head').length === 27);
+    // rows gone from the list: their letter goes too
+    await q.evaluate(() => { const l = document.querySelector('[data-studio="annuaire"]'); [...l.children].filter(li => /^Q/.test(li.textContent) && !li.classList.contains('rows-head')).forEach(li => li.remove()); });
+    await q.waitForFunction(() => !document.querySelector('.alphabet:not([hidden]) [data-letter="Q"]'));
+    r = await look();
+    assert(r.heads === 'ABCDEFGHIJKLMNOPRSTUVWXYZ#' && r.letters === r.heads, w + 'px ds.alphabet: redessinées quand la liste change', r);
+    if (touch) {
+      // a phone's bar fixed at the bottom: the letters stop above it
+      r = await q.evaluate(() => new Promise(ok => { const bar = document.querySelector('.tabs.is-bar'); bar.style.position = 'fixed'; dispatchEvent(new Event('resize'));
+        requestAnimationFrame(() => { const n = document.querySelector('.alphabet:not([hidden])').getBoundingClientRect(); ok([Math.round(n.bottom), Math.round(bar.getBoundingClientRect().top)]); bar.style.position = ''; }); }));
+      assert(r[0] < r[1], '375px ds.alphabet: les lettres s’arrêtent au-dessus de la barre du bas', r);
+    } else {
+      r = await q.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-studio="annuaire"]')).paddingRight));
+      assert(r > 20, '1280px ds.alphabet: la liste fait place aux lettres, à son bord', r);
+    }
+    // the list out of sight: the letters go
+    await q.evaluate(() => scrollTo(0, 0));
+    await q.waitForFunction(() => !document.querySelector('.alphabet:not([hidden])'));
+    assert(!errs.length, w + 'px ds.alphabet: aucune erreur', errs);
+    await q.close();
+  }
   await b.close();
   server.close();
 })();

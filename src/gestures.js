@@ -34,7 +34,16 @@
    capitals aside; a {t: "phrase", v} as written, whole words. ds.text.exact(phrase) is that phrase's pattern.
    ds.suggest(word, vocabulary, {room}): the nearest word of vocabulary (a Map of words and how often they come, or a
    list) a few letters away (1 up to 4 letters, 2 up to 8, 3 beyond), the most frequent among the nearest; null when none.
-   ds.suggest.vocabulary(texts) makes that Map from texts (words of 3 letters or more, accents and capitals aside). */
+   ds.suggest.vocabulary(texts) makes that Map from texts (words of 3 letters or more, accents and capitals aside).
+   ds.alphabet(list, {key, min, label}) (9.0.0, Studio's Annuaire, « il faut un moyen facile de scroller sur les
+   lettres »): a sorted list (ul.rows) cut under a heading per letter (li.rows-head.alphabet-head, held at the top while
+   its group scrolls), and the letters on the right of the screen as in a phone's contacts (nav.alphabet): only those
+   present, in the list's order (« # » for a name that starts with no letter, where the list puts it: last, as a phone
+   does, when the list sorts them last), accents aside (É under E). A tap or a thumb sliding along them jumps to the letter, shown
+   big while it slides (.alphabet-shown); they are one stop for Tab, the arrows go from one to the next, Enter takes the
+   focus to the letter's heading. key(li) gives a row's name (its .row-title, else its words); a list of fewer than min
+   rows in sight (20) has neither headings nor letters. Drawn again as the list changes (a search, a tab); called again
+   on the same list, it gives back the same one: {el, list, draw(), destroy()}. */
 (function () {
   "use strict";
   var ds = window.ds, _ = ds._;
@@ -447,7 +456,146 @@
   };
   suggest.distance = distance;
 
-  ds.undo = undo; ds.optimistic = optimistic; ds.copy = copy; ds.openAll = openAll; ds.pop = pop;
+  function alphabet(list, o) {
+    list = _.find(list);
+    if (!list) return null;
+    if (list._dsAlphabet) { if (o) Object.assign(list._dsAlphabet.o, o); list._dsAlphabet.draw(); return list._dsAlphabet; }
+    var en = _.english(), a = { list: list, o: Object.assign({ min: 20 }, o || {}) };
+    var nav = ds.h("nav", { class: "alphabet", "aria-label": a.o.label || (en ? "Letters" : "Lettres"), hidden: true });
+    var shown = ds.h("div", { class: "alphabet-shown", "aria-hidden": "true", hidden: true });
+    document.body.append(nav, shown);
+    a.el = nav;
+    var heads = {}, letters = [], seen = false, busy = false, at = 0;
+    function name(li) {
+      if (a.o.key) return a.o.key(li);
+      var t = li.querySelector(".row-title");
+      return (t ? t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild.textContent : t.textContent : li.textContent).trim();
+    }
+    function letter(li) { var c = ds.text.fold(name(li)).charAt(0).toUpperCase(); return c >= "A" && c <= "Z" ? c : "#"; }
+    // where the letters stand: on the screen's right edge on a phone, on the list's right edge wider; the list makes
+    // room for them when they would cover its rows
+    function place() {
+      if (nav.hidden) return;
+      var r = list.getBoundingClientRect(), wide = window.innerWidth > 768;
+      nav.style.setProperty("--alphabet-right", wide ? Math.max(0, document.documentElement.clientWidth - r.right) + "px" : "");
+      list.style.removeProperty("--alphabet-room");
+      var bar = [].filter.call(document.querySelectorAll(".tabs.is-bar"), function (t) { return t.getClientRects().length && getComputedStyle(t).position === "fixed"; })[0];
+      nav.style.setProperty("--alphabet-bottom", bar ? Math.max(0, window.innerHeight - bar.getBoundingClientRect().top) + "px" : "");
+      var over = list.getBoundingClientRect().right - nav.getBoundingClientRect().left;
+      if (over > 0) list.style.setProperty("--alphabet-room", Math.ceil(over) + "px");
+    }
+    function draw() {
+      if (busy) return;
+      if (!list.isConnected) return a.destroy();
+      busy = true;
+      watch.disconnect();
+      list.querySelectorAll(":scope > li.alphabet-head").forEach(function (x) { x.remove(); });
+      var rows = [].filter.call(list.children, function (li) { return !li.hidden && !li.classList.contains("rows-head") && !li.classList.contains("empty-note"); });
+      heads = {}; letters = [];
+      var on = rows.length >= a.o.min;
+      if (on) rows.forEach(function (li) {
+        var l = letter(li);
+        if (heads[l]) return;
+        var head = ds.h("li", { class: "rows-head alphabet-head", tabindex: "-1", text: l });
+        li.before(head);
+        heads[l] = head;
+      });
+      letters = Object.keys(heads);
+      list.classList.toggle("has-alphabet", on);
+      nav.replaceChildren.apply(nav, letters.map(function (l, i) {
+        return ds.h("button", { type: "button", class: "alphabet-letter", "data-letter": l, tabindex: i === Math.min(at, letters.length - 1) ? "0" : "-1",
+          "aria-label": l === "#" ? (en ? "Go to the others (#)" : "Aller aux autres (#)") : (en ? "Go to " : "Aller à la lettre ") + l, text: l });
+      }));
+      nav.hidden = !on || !seen;
+      place();
+      watch.observe(list, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
+      busy = false;
+    }
+    // to the group's first row, its heading above it: the heading itself may be held at the top already
+    function go(l, focus) {
+      var head = heads[l];
+      if (!head) return;
+      list.style.setProperty("--alphabet-head-h", head.offsetHeight + "px");
+      head.nextElementSibling.scrollIntoView({ block: "start" });
+      if (focus) head.focus({ preventScroll: true });
+    }
+    var hide = 0;
+    function show(l) {
+      shown.textContent = l; shown.hidden = false;
+      clearTimeout(hide);
+    }
+    function from(e) {
+      var bs = nav.querySelectorAll(".alphabet-letter");
+      if (!bs.length) return null;
+      var r = nav.getBoundingClientRect(), first = bs[0].getBoundingClientRect(), last = bs[bs.length - 1].getBoundingClientRect();
+      var i = Math.floor((e.clientY - first.top) / ((last.bottom - first.top) / bs.length));
+      return bs[Math.max(0, Math.min(bs.length - 1, i))].getAttribute("data-letter");
+    }
+    var sliding = false, last = null, pressed = 0;
+    nav.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      sliding = true; last = null; pressed = Date.now();
+      try { nav.setPointerCapture(e.pointerId); } catch (x) { /* a pointer the browser no longer has */ }
+      move(e);
+      e.preventDefault();
+    });
+    function move(e) {
+      if (!sliding) return;
+      var l = from(e);
+      if (!l || l === last) return;
+      last = l; show(l); go(l);
+    }
+    nav.addEventListener("pointermove", move);
+    function end() {
+      if (!sliding) return;
+      sliding = false;
+      hide = setTimeout(function () { shown.hidden = true; }, 600);
+    }
+    nav.addEventListener("pointerup", end);
+    nav.addEventListener("pointercancel", end);
+    // the keyboard and a screen reader (a click with no press before it): to the letter's heading, the focus on it; one
+    // stop for Tab, the arrows from letter to letter
+    nav.addEventListener("click", function (e) {
+      var b = e.target.closest(".alphabet-letter");
+      if (b && Date.now() - pressed > 800) go(b.getAttribute("data-letter"), true);
+    });
+    nav.addEventListener("keydown", function (e) {
+      var bs = [].slice.call(nav.querySelectorAll(".alphabet-letter")), i = bs.indexOf(document.activeElement);
+      if (i < 0) return;
+      var j = e.key === "ArrowDown" || e.key === "ArrowRight" ? i + 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? bs.length - 1 : null;
+      if (j == null) return;
+      e.preventDefault();
+      j = Math.max(0, Math.min(bs.length - 1, j));
+      bs[i].tabIndex = -1; bs[j].tabIndex = 0; bs[j].focus(); at = j;
+    });
+    // seen only while the list is on the screen
+    var view = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+      if (!list.isConnected) return a.destroy();
+      seen = es[es.length - 1].isIntersecting;
+      nav.hidden = !seen || !list.classList.contains("has-alphabet");
+      place();
+    }) : null;
+    if (view) view.observe(list); else seen = true;
+    var watch = new MutationObserver(function () { requestAnimationFrame(draw); });
+    var onSize = function () { place(); };
+    window.addEventListener("resize", onSize);
+    a.draw = draw;
+    a.destroy = function () {
+      watch.disconnect(); if (view) view.disconnect();
+      window.removeEventListener("resize", onSize);
+      nav.remove(); shown.remove();
+      if (list.isConnected) {
+        list.querySelectorAll(":scope > li.alphabet-head").forEach(function (x) { x.remove(); });
+        list.classList.remove("has-alphabet"); list.style.removeProperty("--alphabet-room");
+      }
+      delete list._dsAlphabet;
+    };
+    list._dsAlphabet = a;
+    draw();
+    return a;
+  }
+
+  ds.undo = undo; ds.optimistic = optimistic; ds.copy = copy; ds.openAll = openAll; ds.pop = pop; ds.alphabet = alphabet;
   ds.enter = enter; ds.leave = leave; ds.redraw = redraw; ds.keepPlace = keepPlace; ds.highlight = highlight; ds.suggest = suggest;
   ds.text.exact = exact;
 })();

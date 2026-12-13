@@ -109,6 +109,7 @@
      (.with-aside: Selecta's selection, the workshop tool's result) */
   --col-s: 240px; --col-m: 320px; --col-l: 480px;
   --card-flow: var(--s-12);
+  --alphabet-top: var(--safe-top);
   --aside-w: 300px; --aside-w-l: 380px;
   /* the window that asks (.dialog): its width on a computer, a phone's being its width */
   --dialog-w: 420px;

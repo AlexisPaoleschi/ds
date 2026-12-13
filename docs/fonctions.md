@@ -35,7 +35,7 @@ Sur iPhone et iPad, il ajoute `maximum-scale=1` à la balise viewport : toucher 
 | `build.js` | `ds.tile`, `ds.tiles`, `ds.card`, `ds.tabs`, `ds.meter`, `ds.legend`, `ds.median`, `ds.mean`, `ds.seeAll` (8.6.0), `ds.cut` et `ds.lists` (8.7.0) |
 | `forms.js` | `ds.rows`, `ds.password`, `ds.autosave`, `ds.stepper` |
 | `validate.js` | `ds.validate(form, {words})` : les contrôles d’un formulaire, dans les mots de la page plutôt que les bulles du navigateur ; un champ de chiffres qui ne garde que ce qu’il peut tenir ; `ds.parseNumber` (aussi dans `ds-site.js`) |
-| `gestures.js` | `ds.undo`, `ds.optimistic`, `ds.copy`, `ds.openAll`, `ds.pop`, `ds.enter`, `ds.leave`, `ds.redraw`, `ds.keepPlace`, `ds.highlight`, `ds.suggest` |
+| `gestures.js` | `ds.undo`, `ds.optimistic`, `ds.copy`, `ds.openAll`, `ds.pop`, `ds.enter`, `ds.leave`, `ds.redraw`, `ds.keepPlace`, `ds.highlight`, `ds.suggest`, `ds.alphabet` (9.0.0 : les lettres d’une longue liste au bord de l’écran, comme les contacts d’un téléphone ; un titre par lettre tenu en haut, un toucher ou un pouce qui glisse mène à la lettre, au clavier aussi ; `{key, min, label}`, rien sous 20 lignes en vue) |
 | `selection.js` | `ds.selection(holder, {bar, count, sum, onPick, cls})` : choisir des lignes ou des tuiles, par leur case `.sel-box` (`.sel-all` pour toutes) |
 | `images.js` | `ds.images.renew` : redemander l’adresse signée d’une image qui a expiré |
 | `sheet.js` | `ds.sheet(el, {onOpen, onClose})` : ouvrir et fermer la fiche ; `ds.listSheet({parent, onClose})` (8.6.0) : la fiche d’une liste entière |
