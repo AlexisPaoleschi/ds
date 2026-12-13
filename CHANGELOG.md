@@ -1,5 +1,68 @@
 # Changelog
 
+## 9.0.0 · 13 décembre 2026
+
+Une version majeure : une carte espace elle-même ses pièces, qui n'ont plus de marge à elles ; des pièces que plus rien n'utilise s'en vont ; `dist/` part sans ses commentaires.
+
+- Une carte, son corps (`.card-body`) et le panneau d'une fiche espacent leurs pièces d'un seul pas, `--card-flow` (12px) : cases, listes, tableaux, message, boutons, graphiques n'ont plus de marge à eux. Un message et ses boutons, un titre de section et sa liste, une note gardent leur écart. Hors d'une carte, ces pièces n'ont donc plus de marge : `.tiles` (16px au-dessus, et la marge d'un `dl` dessous), `.tiles.is-fit` (16px dessous), `.msg` (10px au-dessus), `.figline`, `.filter-chips`, `.card-foot`, `.periodhead`, `.selbar`. Les mêmes cases suivies d'une liste étaient à 8, 12, 16 ou 20px selon l'appli.
+- Retirés, que plus aucune page n'utilisait : `.settings-zoom`, les boîtes `.payment-*` et `.companion-*` du kit du site, `.tiles.is-shrink` (sans effet depuis 8.7.2). `.late-tag` devient `.tag.is-bad`. `.social-banner-inner--no-border` reste : le site l'écrit encore.
+- `dist/` sans les commentaires de `src/` (`scripts/strip.js`, appelé par `build.sh`) : la ligne de tête et les licences des icônes restent, `src/` garde tout. À sources égales, les huit fichiers passent de 1 045 Ko à 752 Ko (−28 %), de 282 Ko à 166 Ko compressés (−41 %) ; `ds.css` et `ds.js`, que charge chaque appli, de 141 Ko à 71 Ko compressés. Par rapport à 8.35.0, malgré ce qui s'ajoute : 1 013 Ko → 752 Ko, 273 Ko → 166 Ko compressés. `checks/bundles.js` vérifie que chaque script reste le même au signe près.
+- Les icônes que dessine `ds.js` (la croix de `ds.toast` et de `ds.sheet`, la flèche de `ds.seeAll`, le − et le + de `ds.stepper`, celles de `ds.tabs` et `ds.card`) prennent la planche quand la page l'a, sinon le fichier `icons-X.Y.Z.svg` posé à côté de `ds-X.Y.Z.js` : elles étaient vides dans Selecta.
+- `scripts/sync.sh` relève ce que lient les pages de l'appli avant d'effacer quoi que ce soit (`ds-photo` n'est plus effacé chez Bank, Studio et l'outil des workshops), copie le kit mail pour Selecta et le site, et change lui-même le numéro dans les pages et les gabarits. L'outil des workshops est dans la documentation.
+- `dist/ds-rules.json` (copié par `sync.sh`) : les largeurs d'écran permises, les jetons qu'une page peut régler, les rôles du texte, les jetons, classes et animations de ds, pour les tests du design system des applis. 1025px (« plus large qu'une tablette ») rejoint les largeurs ; `--grid-gap`, `--grid-cols` et `--alphabet-top` les jetons qu'une page peut régler.
+- `.one-line` : une ligne coupée de « … » qui garde l'accent d'un É et le pied d'un g ; les lignes courtes de ds la prennent aussi (`checks/letters.js`).
+- `.grid-cards` prend n'importe quels enfants, avec trois largeurs nommées (`--col-s` 240px, `--col-m` 320px par défaut, `--col-l` 480px) et son écart `--grid-gap`. `.with-aside` : une colonne et un panneau collé à côté (300px, `.is-wide` 380px), qui passe au-dessus sur une tablette.
+- Une case en colonnes (`.tiles.is-cols`) garde un long chiffre chez elle.
+- Sur un écran tactile, une cible de 44px (`--touch-target`) autour des boutons à icône, des croix, des onglets et des pilules, sans rien déplacer ni recouvrir.
+- Une allure au survol n'existe que sous `@media (hover: hover)` : un doigt ne la laisse plus derrière lui ; le focus rendu après un toucher n'a pas d'anneau.
+- `checks/names.js` refuse un nouveau nom de classe fait d'une partie d'une ou deux lettres ou d'un mot coupé ; les 95 d'aujourd'hui (`.ct`, `.lab`, `.inp`, `.dp-*`…) sont dans une liste qui ne peut que raccourcir. Ils seront renommés dans une prochaine version majeure.
+- `ds.alphabet(liste)` : les lettres d'une longue liste au bord de l'écran, comme les contacts d'un téléphone, un tap ou un glissé pour y sauter, un titre collé par lettre.
+- `.go-links.is-center` : des liens centrés sous une ligne centrée.
+- La visionneuse montre les liens d'une photo après sa légende (`links`, ou `link` pour son post) : son post, dehors, et une page de l'appli.
+- Une date courte dit son année quand ce n'est pas l'année en cours (« 18 avr. 2025 ») ; `{year: false}` la tait.
+- `.tbl.is-held` : sur un téléphone, la colonne des noms d'un large tableau reste en vue pendant que les chiffres défilent dessous.
+- `ds.autosave` enregistre aussi après une pause dans la frappe (`pause`, 2 s ; `0` pour ne pas le faire) et quand la page est cachée ou fermée (`save(valeur, {keepalive: true})`).
+- Pour les aperçus de Studio : une case qui filtre, pressée en or (`button.row-link[aria-pressed]` dans `.tile.is-link`), le ton d'une case sur sa ligne du bas (`.tile-note`), trois petites cases sur une ligne de téléphone, et `ds.picker({hideEmpty: true})`.
+- `ds.images.renew` renouvelle aussi le `srcset` d'une image : le serveur rend `{urls: {clé: {src, srcset}}}`, ou une seule adresse, et l'image perd alors son `srcset` expiré. Une image revenue est renouvelée chaque fois que ses adresses expirent de nouveau.
+- Les vérifications partagent un serveur (`checks/serve.js`) ; `node checks/all.js` les lance toutes dans un seul navigateur, quatre à la fois, et elles attendent une page au repos plutôt qu'un temps fixé. GitHub les lance avant de poser le tag (`.github/workflows/checks.yml`) : `dist/` refait à l'identique, le même numéro dans `VERSION`, le CHANGELOG et `dist/`, puis toutes les vérifications.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 9.0.0 …` (il change les liens lui-même), puis comparer chaque page avant et après, une pièce posée hors d'une carte n'ayant plus de marge. Les tests du design system lisent `static/ds/ds-rules-9.0.0.json` (largeurs, jetons qu'une page peut régler, rôles) plutôt que leurs propres listes `WIDTHS` et `KNOBS`. Une règle `:hover` d'une page va sous `@media (hover: hover)`.
+
+**Bank**
+- Retirer les marges des cases : `.pl-tiles { margin: 0 0 var(--s-8); }`, et la marge de `.bills-tiles` et de `.subs-tiles` (leur `--tile-cols` reste).
+- Retirer `is-shrink` de `#opsum` et des cases de `.pl-tiles`, et l'assertion de `tests/test_browser_app.py` qui l'attend ; l'assertion sur `#accounts .late-tag` vise `.tag.is-bad`.
+- `.one-line` à la place de `overflow: hidden; text-overflow: ellipsis; white-space: nowrap` : `table.ops td.n .row-title, .row-label`, `#txs .meta.tbl-phone > .cat`, `.bills-list .row-title` et son `small`, `#tr-list .row-title` et son `small`.
+- « 3 opérations à classer → » (`#todo-link`) dans `<div class="go-links is-center">`.
+- Les dates courtes qui écrivent `year: "numeric"` peuvent l'ôter pour suivre la règle (l'année seulement quand ce n'est pas celle-ci).
+- `tests/test_design_system.py` refuse aujourd'hui 1025 et 1280px, que ds permet.
+
+**Studio**
+- Retirer `.card .tiles { margin-top: 0; }`, les marges de `.minitiles` et `.card .tiles + .ranks { margin-top: var(--s-20); }`.
+- Retirer la règle « until ds » `.tiles.is-cols > .tile { grid-template-columns: minmax(0, 1fr); }`.
+- `.one-line` pour `.sday .row-title > span, .sday .row-title small` et le nom d'un `.rank-t`.
+- `.ovgrid` devient `.grid-cards` (`--grid-min: var(--col-m)`, 320px au lieu de 330 ; `--grid-gap: var(--s-14)` ; `.ov2` : `--grid-cols: 2`).
+- Retirer `is-shrink` de `ds.tiles(…, {cls: "is-cols is-shrink"})` ; `.late-tag` devient `.tag.is-bad`, dans les lignes et dans les règles qui rangent une ligne.
+- Le tableau des personnes prend `.tbl.is-held` ; l'annuaire `ds.alphabet(liste)` ; les aperçus passent `links` ou `link` à la visionneuse, `hideEmpty: true` à la recherche, et leurs cases qui filtrent sont des `button.row-link[aria-pressed]`.
+- Les dates courtes en `year: "numeric"` peuvent l'ôter.
+
+**Outil des workshops**
+- `.split` devient `.with-aside.is-wide` (son panneau de 380px, au-dessus sur une tablette).
+- `.adds` devient `.grid-cards` avec `--grid-min: var(--col-s); --grid-gap: var(--s-8)`, sans sa marge ; le `--grid-min: 320px` écrit dans la liste des analyses est la valeur par défaut, `--col-m`.
+- Retirer `.card > .rank-col { margin-top: … }` et `.card > .acts, .card > .tiles, .card > .stats, .card > .stats + .card-meta { margin-top: … }` : la carte les espace.
+- `tests/test_design_system.py` refuse aujourd'hui 1025 et 1280px.
+
+**Selecta**
+- Les icônes dessinées par `ds.js` paraissent : rien à faire.
+- Retirer le contournement de `js/image-refresh.js` (le `MutationObserver` qui ôte `srcset`) : `ds.images.renew` le fait ; pour garder la couverture de 1200px, les adresses renouvelées des couvertures rendent `{src, srcset}`.
+- `ds.autosave` des notes enregistre maintenant après 2 s de pause (`pause: 0` pour ne pas le faire) et quand la page se cache : `save: (body, o) => …` passe `o.keepalive` à sa requête.
+- Les grilles de `app.css` peuvent prendre `.grid-cards` et ses largeurs nommées (`.detail-columns` 360px, `.cover-card` 280px, `.gallery-card-grid` 480px → `--col-l`, `.client-response` 320px → `--col-m`), et `.gallery-layout` avec `.selection-panel` `.with-aside` (300px).
+
+**Le site**
+- Rien ne change dans ses pages : il n'utilisait ni `.payment-*` ni `.companion-*`, et `data-no-border` garde son trait.
+- `sync.sh 9.0.0 ../bio site` copie aussi le kit mail et `ds-rules-9.0.0.json`.
+
 ## 8.35.0 · 12 décembre 2026
 
 Un second niveau d'onglets, sous les onglets d'une vue, plus léger qu'eux.
