@@ -155,6 +155,17 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
         last: Math.round(rect(tiles[2]).width) === Math.round(rect(box.querySelector('#fig3')).width) - 2 };
     }, theme);
     assert(r.oneLine && r.inside && r.wraps && r.last, theme + ': on a phone, a tile’s figure on one line inside its tile, smaller if need be, its line that compares wrapping; the third of three tiles across the row', r);
+    // in set columns (.tiles.is-cols, a subgrid in each tile) too: the tile's one column is no wider than the tile (9.0.0:
+    // it took the long figure's width, and the figure and its line that compares ran past the tile's edge)
+    r = await p.evaluate(async theme => { document.documentElement.dataset.theme = theme; const box = document.getElementById('build'); box.textContent = '';
+      box.insertAdjacentHTML('beforeend', '<dl class="tiles is-cols" id="fig4" style="--tile-cols: 3; --tile-cols-phone: 3; width: 343px"><div class="tile"><dt>Vues</dt><dd>12 345 678<span class="tile-unit">vues</span><span class="tile-delta is-good">+2 400 par rapport à un post habituel</span></dd></div>'
+        + '<div class="tile"><dt>Likes</dt><dd>840</dd></div><div class="tile"><dt>Posts</dt><dd>12</dd></div></dl>');
+      await new Promise(ok => setTimeout(ok, 100));
+      const tile = box.querySelector('#fig4 .tile'), dd = tile.querySelector('dd'), g = document.createRange(), right = tile.getBoundingClientRect().right;
+      g.selectNodeContents(dd);
+      return { inside: Math.max(...[...g.getClientRects()].map(x => x.right)) <= right + 0.5, dd: dd.getBoundingClientRect().right <= right + 0.5 };
+    }, theme);
+    assert(r.inside && r.dd, theme + ': on a phone, in set columns, a long figure and its line that compares stay inside their tile', r);
     await p.setViewportSize({ width: 1280, height: 900 });
   }
   await p.evaluate(() => { document.documentElement.dataset.theme = 'vitrine'; });

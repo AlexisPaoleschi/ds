@@ -55,8 +55,9 @@
   .tiles.is-cols { grid-template-columns: repeat(var(--tile-cols, 4), minmax(0, 1fr)); }
   /* in set columns, the figures of a row stay in line when a title takes two lines (8.6.0): each tile shares its row's
      three lines as a subgrid, its title, its figure (and the line that compares, in the dd), its bottom line
-     (.tile-note); a list whose tiles hold more (a curve, a list) keeps its own flow */
-  .tiles.is-cols:not(:has(> .tile > :not(dt, dd, .tile-note))) > .tile { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+     (.tile-note); a list whose tiles hold more (a curve, a list) keeps its own flow. Its one column is the tile's width,
+     never a long figure's (9.0.0: it ran past the tile, Studio's three tiles of a person's posts on a phone) */
+  .tiles.is-cols:not(:has(> .tile > :not(dt, dd, .tile-note))) > .tile { display: grid; grid-row: span 3; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 0; align-content: start; }
   .tiles.is-cols:not(:has(> .tile > :not(dt, dd, .tile-note))) > .tile > .tile-note { grid-row: 3; justify-self: start; }
   /* a tile that opens something (Bank's Placements): .tile.is-link holding its link, a.row-link, in its label so that
      Tab reaches it; a click anywhere on the tile opens it (ds.js, as a row's) and its label turns gold on hover. It
