@@ -309,6 +309,24 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     return [picks, shown, hidden, pw.value.length, pw.type, failed, note.value, line.classList.contains('is-bad'), line.textContent]; });
   assert(same(r, [['a', 'a', 'a'], ['text', 'Masquer'], 'password', 16, 'text', [true, true], 'deux!', false, 'Enregistré tout seul quand vous quittez le champ.']),
     'ds.rows (a click but not on its button, Enter, Space), ds.password, ds.autosave (its error, then saved and what the server kept)', r);
+  // 9.0.0: it saves after a pause in the typing, without a bubble, and when the page is put away, with keepalive
+  r = await p.evaluate(async () => {
+    const f = document.createElement('textarea'), calls = []; document.body.appendChild(f);
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    const a = ds.autosave(f, { pause: 80, save: (v, o) => { calls.push([v, !!(o && o.keepalive)]); return Promise.resolve(null); } });
+    f.focus(); f.value = 'un'; f.dispatchEvent(new Event('input')); await new Promise(ok => setTimeout(ok, 40));
+    f.value = 'un mot'; f.dispatchEvent(new Event('input')); await new Promise(ok => setTimeout(ok, 40));
+    const early = calls.length; await new Promise(ok => setTimeout(ok, 120));
+    const toasts = document.querySelectorAll('.toast:not(.is-leaving)').length;
+    f.value = 'un mot de plus'; f.dispatchEvent(new Event('input'));
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange'));
+    delete document.visibilityState;
+    f.value = 'la fin'; window.dispatchEvent(new Event('pagehide'));
+    await new Promise(ok => setTimeout(ok, 150));
+    a.stop(); f.value = 'arrêté'; f.dispatchEvent(new Event('input')); window.dispatchEvent(new Event('pagehide')); f.remove();
+    return [early, calls, toasts]; });
+  assert(same(r, [0, [['un mot', false], ['un mot de plus', true], ['la fin', true]], 0]),
+    'ds.autosave: saved after a pause in the typing without a bubble, and with keepalive when the page is hidden or closed; stop() ends it', r);
 
   r = await p.evaluate(() => { const g = (s, k) => getComputedStyle(document.querySelector(s), k);
     return [g('details.fold.is-lead > summary', '::before').content !== 'none', g('details.fold.is-lead > summary', '::after').content, g('h4.sect > .sect-sum').marginLeft !== '0px',
