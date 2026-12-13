@@ -836,7 +836,7 @@
   function fitAllFigures() { document.querySelectorAll(".tiles").forEach(fitFigures); }
 
   /* Whole rows that open: a row (tr.is-link, a tile .tile.is-link, or any [data-row-link]) holding a link a.row-link, or a data-href, opens it on a
-     click anywhere in it, but not on its own buttons, fields or links, not at the end of a text selection; Ctrl, ⌘ or the
+     click anywhere in it (a tile holding a button.row-link presses it, 9.0.0), but not on its own buttons, fields or links, not at the end of a text selection; Ctrl, ⌘ or the
      middle button open it in a new tab, as a link would. By delegation: rows drawn later work too. A row with neither link
      nor data-href is left to the page (Bank opens its sheet). On iPhone a stretched link does not cover a table row: hence this. */
   var INTERACTIVE = 'a, button, input, textarea, select, label, summary, details, [role="button"]';
@@ -845,12 +845,14 @@
     if (!row || e.target.closest(INTERACTIVE)) return null;
     var sel = window.getSelection && window.getSelection();
     if (sel && !sel.isCollapsed) return null;
-    var link = row.querySelector("a.row-link");
-    return { link: link, href: row.getAttribute("data-href") || (link && link.href) };
+    var link = row.querySelector("a.row-link"), button = link ? null : row.querySelector("button.row-link");
+    return { link: link, button: button, href: row.getAttribute("data-href") || (link && link.href) };
   }
   document.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.altKey || e.shiftKey) return;
     var r = rowHref(e);
+    // a tile that filters (its button.row-link, aria-pressed, 9.0.0): a click anywhere on it presses its button
+    if (r && r.button) { r.button.click(); return; }
     if (!r || !r.href) return;
     if (e.metaKey || e.ctrlKey) { window.open(r.href, "_blank", "noopener"); return; }
     if (r.link) r.link.click(); else location.href = r.href;
@@ -2669,6 +2671,9 @@
      search taking the focus, and one such picker open at a time (opening one closes the other: a sheet with a
      category's and a trip's would grow too tall); check: a box at its foot ({label, checked}, Bank's « Seulement cette opération »), its state
      given to onPick (checked) and read by checked(). ↑ and ↓ go through the choices, Enter takes one, Escape empties the search, then closes it.
+     hideEmpty (9.0.0, Studio's search of its previews): the list stays hidden while it has nothing to show (nothing
+     typed and no first, nothing found, still loading), and Escape hides it without emptying the search; typing, or the
+     field taking the focus again, shows it.
      Returns {open(), close(), toggle(), set(items, options), draw(), checked(), input}; set takes the list once read, and
      may change the options with it (first, empty…). */
 (function () {
@@ -2795,8 +2800,15 @@
         kids.push(option(x, i));
       });
       list.replaceChildren.apply(list, kids);
+      if (o.hideEmpty) quiet(!p.shown.length);
       return p;
     };
+    // the list hidden (hideEmpty): nothing to show, or put away by Escape
+    function quiet(off) {
+      list.hidden = off;
+      input.setAttribute("aria-expanded", off ? "false" : "true");
+    }
+    if (o.hideEmpty) input.addEventListener("focus", function () { p.draw(); });
     function light(i) {
       var opts = list.querySelectorAll(".picker-opt");
       if (!opts.length) return;
@@ -2821,8 +2833,11 @@
         e.preventDefault();
         if (x.href) { if (o.onPick) o.onPick(x); location.href = x.href; } else pick(x);
       } else if (e.key === "Escape") {
-        // first the search, then the picker itself; with nothing left to do, Escape goes on to the sheet around it
-        if (input.value) { e.preventDefault(); input.value = ""; p.draw(); }
+        // first the search, then the picker itself; with nothing left to do, Escape goes on to the sheet around it. A
+        // list hidden when empty is put away first, what was typed kept
+        if (o.hideEmpty && !list.hidden) { e.preventDefault(); quiet(true); }
+        else if (o.hideEmpty && input.value) e.preventDefault();
+        else if (input.value) { e.preventDefault(); input.value = ""; p.draw(); }
         else if (opener && !holder.hidden) { e.preventDefault(); p.close(); opener.focus(); }
       }
     });

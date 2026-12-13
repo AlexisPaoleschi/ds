@@ -576,7 +576,7 @@
   function fitAllFigures() { document.querySelectorAll(".tiles").forEach(fitFigures); }
 
   /* Whole rows that open: a row (tr.is-link, a tile .tile.is-link, or any [data-row-link]) holding a link a.row-link, or a data-href, opens it on a
-     click anywhere in it, but not on its own buttons, fields or links, not at the end of a text selection; Ctrl, ⌘ or the
+     click anywhere in it (a tile holding a button.row-link presses it, 9.0.0), but not on its own buttons, fields or links, not at the end of a text selection; Ctrl, ⌘ or the
      middle button open it in a new tab, as a link would. By delegation: rows drawn later work too. A row with neither link
      nor data-href is left to the page (Bank opens its sheet). On iPhone a stretched link does not cover a table row: hence this. */
   var INTERACTIVE = 'a, button, input, textarea, select, label, summary, details, [role="button"]';
@@ -585,12 +585,14 @@
     if (!row || e.target.closest(INTERACTIVE)) return null;
     var sel = window.getSelection && window.getSelection();
     if (sel && !sel.isCollapsed) return null;
-    var link = row.querySelector("a.row-link");
-    return { link: link, href: row.getAttribute("data-href") || (link && link.href) };
+    var link = row.querySelector("a.row-link"), button = link ? null : row.querySelector("button.row-link");
+    return { link: link, button: button, href: row.getAttribute("data-href") || (link && link.href) };
   }
   document.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.altKey || e.shiftKey) return;
     var r = rowHref(e);
+    // a tile that filters (its button.row-link, aria-pressed, 9.0.0): a click anywhere on it presses its button
+    if (r && r.button) { r.button.click(); return; }
     if (!r || !r.href) return;
     if (e.metaKey || e.ctrlKey) { window.open(r.href, "_blank", "noopener"); return; }
     if (r.link) r.link.click(); else location.href = r.href;

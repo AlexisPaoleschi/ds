@@ -39,7 +39,7 @@ Sur iPhone et iPad, il ajoute `maximum-scale=1` à la balise viewport : toucher 
 | `selection.js` | `ds.selection(holder, {bar, count, sum, onPick, cls})` : choisir des lignes ou des tuiles, par leur case `.sel-box` (`.sel-all` pour toutes) |
 | `images.js` | `ds.images.renew` : redemander l’adresse signée d’une image qui a expiré |
 | `sheet.js` | `ds.sheet(el, {onOpen, onClose})` : ouvrir et fermer la fiche ; `ds.listSheet({parent, onClose})` (8.6.0) : la fiche d’une liste entière |
-| `pick.js` | `ds.pills(root)`, `ds.picker(holder, items, {value, first, limit, empty, placeholder, label, onPick, opener, check})` |
+| `pick.js` | `ds.pills(root)`, `ds.picker(holder, items, {value, first, limit, empty, placeholder, label, onPick, opener, check, hideEmpty})` ; `hideEmpty` (9.0.0) : la liste reste cachée tant qu’elle n’a rien à montrer, et Échap la range sans effacer ce qui est tapé |
 | `settings.js` | `ds.switch`, `ds.conn`, `ds.conns`, `ds.fields`, `ds.notifications` : la case qui enregistre, une connexion, les champs de chiffres, la liste des notifications (voir [Une page de réglages](#une-page-de-réglages)) |
 
 Les plus utilisées :

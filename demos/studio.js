@@ -179,6 +179,18 @@
     q.addEventListener("input", fill);
     fill();
   });
+  /* tiles that filter, pressed in turn (9.0.0), and a search whose list stays hidden while it has nothing to show */
+  each("toggles", function (tiles) {
+    tiles.addEventListener("click", function (e) {
+      var b = e.target.closest("button.row-link[aria-pressed]");
+      if (b) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    });
+  });
+  each("previewq", function (holder) {
+    ds.picker(holder, ["Le col au matin", "Making-of à Saly", "Annonce du workshop", "Brume dans la vallée", "L’heure dorée"].map(function (t, i) {
+      return { value: "p" + i, label: t, sub: ds.date(ds.day.add(ds.today(), -3 * i - 1), "day") };
+    }), { first: [], hideEmpty: true, placeholder: "Chercher un aperçu…", label: "Chercher un aperçu" });
+  });
   each("period", function (holder) {
     holder.replaceWith(ds.periodPick(null, SPANS, { value: 90, onPick: function (v) { ds.toast({ type: "info", text: "Période\u00a0: " + SPANS.filter(function (s) { return s[0] === v; })[0][1] }); } }));
   });

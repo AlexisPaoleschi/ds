@@ -44,13 +44,13 @@
   /* the line that compares wraps in a small tile (8.6.0: it took the figure's single line, and « +142,80€ par rapport à la
      marge » ended in « … » on a phone) */
   .tiles.is-compact .tile .tile-delta { white-space: normal; }
-  /* a tile's tone (.tile.is-good, .is-bad, .is-mid; ds.minitiles' tone) colours its line that compares, when that line
-     has no tone of its own, and never its figure, which keeps its theme's colour (8.6.0, the study of the tiles: it coloured the
+  /* a tile's tone (.tile.is-good, .is-bad, .is-mid; ds.minitiles' tone) colours its line that compares and its bottom
+     line (9.0.0: Studio's green « prêtes à poster »), when they have no tone of their own, and never its figure, which keeps its theme's colour (8.6.0, the study of the tiles: it coloured the
      figure) */
   .tiles .tile:is(.is-good, .is-bad, .is-mid) .tile-delta { font-weight: var(--type-strong-weight); }
-  .tiles .tile.is-good .tile-delta:not(.is-bad, .is-mid) { color: var(--good); }
-  .tiles .tile.is-bad .tile-delta:not(.is-good, .is-mid) { color: var(--bad); }
-  .tiles .tile.is-mid .tile-delta:not(.is-good, .is-bad) { color: var(--mid); }
+  .tiles .tile.is-good :is(.tile-delta, .tile-note):not(.is-bad, .is-mid) { color: var(--good); }
+  .tiles .tile.is-bad :is(.tile-delta, .tile-note):not(.is-good, .is-mid) { color: var(--bad); }
+  .tiles .tile.is-mid :is(.tile-delta, .tile-note):not(.is-good, .is-bad) { color: var(--mid); }
   /* a set number of columns (Bank's four sums, two by two on a phone): .tiles.is-cols, --tile-cols (4), and on a phone
      --tile-cols-phone (2) */
   .tiles.is-cols { grid-template-columns: repeat(var(--tile-cols, 4), minmax(0, 1fr)); }
@@ -71,6 +71,14 @@
      took the middle of the small letters, and set the arrow and the eye 0.75px under the words.
      Figures that must show whole get smaller (ds.fitFigures, ds.js). */
   .tile.is-link { cursor: pointer; }
+  /* a tile that filters (9.0.0, Studio's « En double », « Avec leur nom »): its label a button.row-link that a click on the
+     tile presses (ds.js), pressed (aria-pressed="true", on it or on the tile) edged and lit in gold, without the arrow
+     of a tile that goes elsewhere */
+  button.row-link { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: inherit; cursor: pointer; }
+  button.row-link:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); border-radius: var(--r-s); }
+  .tile.is-link:has(button.row-link[aria-pressed]) dt::after { display: none; }
+  .tile.is-link:is([aria-pressed="true"], :has(.row-link[aria-pressed="true"])) { background-image: linear-gradient(var(--accent-soft), var(--accent-soft)); box-shadow: inset 0 0 0 1px var(--accent-line); }
+  .tile.is-link:is([aria-pressed="true"], :has(.row-link[aria-pressed="true"])) dt { color: var(--accent-text); }
   .tile.is-link dt::after { content: ""; display: inline-block; width: var(--ico-sm); height: var(--ico-sm); margin-left: var(--s-6);
     vertical-align: calc((1cap - var(--ico-sm)) / 2); background: currentColor;
     -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat; }
@@ -119,6 +127,9 @@
   [data-theme="vitrine"] .tiles.is-compact { gap: var(--s-16); }
   [data-theme="vitrine"] .tiles.is-compact:not(.is-cols) { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .tiles.is-cols { grid-template-columns: repeat(var(--tile-cols-phone, 2), minmax(0, 1fr)); }
+  /* three small tiles on one row of a phone, in the Atelier (9.0.0: Studio's three went two then one at 390px) */
+  .tiles.is-compact:not(.is-cols, [data-theme="vitrine"] *):has(> .tile:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tiles.is-compact:not(.is-cols, [data-theme="vitrine"] *):has(> .tile:nth-child(3):last-child) > .tile { grid-column: auto; }
   /* a tile alone on its row takes the whole row (8.6.0: Bank's third bill tile, its operations' count) */
   .tiles.is-cols > .tile.is-wide { grid-column: 1 / -1; }
   [data-theme="vitrine"] .tiles.is-compact .tile { padding: var(--s-16); }

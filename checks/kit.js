@@ -447,6 +447,28 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       head: getComputedStyle(head).position, top: name.contains(hit) || hit === name };
   });
   assert(r.wide && r.held && r.moved === 120 && r.ground && r.head === 'sticky' && r.top, '.tbl.is-held: on a phone, the names stay at the left on the card’s ground while the figures scroll under them', r);
+  // Studio's previews (9.0.0): three small tiles on one row of a phone, a tile that filters pressed by a click anywhere on
+  // it, edged and lit in gold, a tile's tone on its bottom line; a search whose list stays hidden while it has nothing
+  r = await hp.evaluate(() => {
+    const tiles = document.querySelector('#theme-atelier [data-studio="toggles"]'), t = [...tiles.children], g = e => getComputedStyle(e);
+    tiles.scrollIntoView();
+    const tops = new Set(t.map(x => Math.round(x.getBoundingClientRect().top))).size;
+    const b = t[1].querySelector('button.row-link'); t[1].querySelector('dd').click();
+    const tone = v => { const i = document.createElement('i'); i.style.color = 'var(' + v + ')'; tiles.appendChild(i); const c = g(i).color; i.remove(); return c; };
+    return { tops, pressed: b.getAttribute('aria-pressed'), lit: g(t[1]).backgroundImage !== 'none' && g(t[1]).boxShadow.includes('inset'), plain: g(t[2]).boxShadow,
+      arrow: getComputedStyle(t[1].querySelector('dt'), '::after').display, good: g(t[0].querySelector('.tile-note')).color === tone('--good'), bad: g(t[2].querySelector('.tile-note')).color === tone('--bad') };
+  });
+  assert(r.tops === 1 && r.pressed === 'true' && r.lit && r.plain === 'none' && r.arrow === 'none' && r.good && r.bad,
+    'Studio’s previews: three small tiles on a phone’s row, a filtering tile pressed from anywhere on it and lit in gold, a tile’s tone on its bottom line', r);
+  const q = '#theme-atelier [data-studio="previewq"]', listOf = () => hp.evaluate(q => { const h = document.querySelector(q), l = h.querySelector('.picker-list');
+    return [l.hidden, l.querySelectorAll('.picker-opt').length, h.querySelector('input').value, h.querySelector('input').getAttribute('aria-expanded')]; }, q);
+  const pk = [await listOf()];
+  await hp.fill(q + ' input', 'zzz'); pk.push(await listOf());
+  await hp.fill(q + ' input', 'saly'); pk.push(await listOf());
+  await hp.press(q + ' input', 'Escape'); pk.push(await listOf());
+  await hp.press(q + ' input', 'End'); await hp.type(q + ' input', ' '); pk.push(await listOf());
+  assert(same(pk, [[true, 0, '', 'false'], [true, 0, 'zzz', 'false'], [false, 1, 'saly', 'true'], [true, 1, 'saly', 'false'], [false, 1, 'saly ', 'true']]),
+    'ds.picker hideEmpty: its list hidden with nothing to show, shown once something is found, Escape puts it away and keeps what was typed', pk);
   await hp.close();
   await b.close(); server.close();
 })();
