@@ -13,10 +13,31 @@ function send(req, res) {
 }
 // handle(req, res) answers what a check makes up and calls send for the rest
 function serve(handle) { return http.createServer(handle || send); }
+// every page's clock at noon in Paris on 13 December 2026: from 1 January 2027 the checks' dates of 2026 would say
+// their year, and a version's tag would wait on the calendar
+const day = Date.parse('2026-12-13T11:00:00Z');
+function pin(shift) {
+  const Real = Date, real = Real.now.bind(Real);
+  function Pinned(...a) {
+    if (!new.target) return new Real(Pinned.now()).toString();
+    return a.length ? new Real(...a) : new Real(Pinned.now());
+  }
+  // not enumerable, as Date's own: Playwright's clock (date.js) copies the enumerable ones over its own
+  const own = { now: () => real() + shift, parse: Real.parse, UTC: Real.UTC };
+  for (const k in own) Object.defineProperty(Pinned, k, { value: own[k], writable: true, configurable: true });
+  Pinned.prototype = Real.prototype;
+  Object.defineProperty(Pinned, 'name', { value: 'Date' }); Object.defineProperty(Pinned, 'length', { value: 7 });
+  Object.defineProperty(Real.prototype, 'constructor', { value: Pinned, writable: true, configurable: true });
+  globalThis.Date = Pinned;
+}
 // the browser checks/all.js shares (DS_BROWSER), else one of the check's own
 async function launch() {
   const { chromium } = require('playwright');
-  return process.env.DS_BROWSER ? chromium.connect(process.env.DS_BROWSER) : chromium.launch();
+  const b = await (process.env.DS_BROWSER ? chromium.connect(process.env.DS_BROWSER) : chromium.launch());
+  const shift = day - Date.now(), context = b.newContext.bind(b);
+  // browser.newPage goes through newContext too
+  b.newContext = async options => { const c = await context(options); await c.addInitScript(pin, shift); return c; };
+  return b;
 }
 // a page at rest: its fonts in, no transition or animation running but an endless one (a spinner), nothing scrolling
 // (three frames alike)
