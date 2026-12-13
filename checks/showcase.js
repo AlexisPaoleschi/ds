@@ -350,8 +350,11 @@ async function tools(b, base) {
   // the formats, and the avatars with their initial
   const fm = await p.evaluate(c => [...document.querySelectorAll(c + '[data-tools="formats"] .row-value')].map(x => x.textContent), col);
   const av = await p.evaluate(c => [...document.querySelectorAll(c + '[data-tools="avatars"] .avatar')].map(x => x.textContent).join(''), col);
-  assert(fm.length === 11 && fm[0] === '9 novembre 2026' && fm[1] === '9 nov.' && fm[2] === '9h05' && /^aujourd’hui à|^aujourd'hui à|^hier à/.test(fm[3]) && /^il y a /.test(fm[4])
-    && fm[6] === '1\u00a0235' && fm[7] === '−12,30€' && fm[8] === '12,3\u00a0%' && fm[9] === '1,2M' && /^\d{4}-\d{2}-\d{2}$/.test(fm[10]) && av === 'BRFH',
+  // a short date says its year only when it is not this one (9.0.0)
+  const thisYear = await p.evaluate(() => ds.today().slice(0, 4));
+  assert(fm.length === 13 && fm[0] === '9 novembre 2026' && fm[1] === (thisYear === '2026' ? '9 nov.' : '9 nov. 2026') && fm[2] === '18 avr. 2025' && fm[3] === '18 avr.' && fm[4] === '9h05'
+    && /^aujourd’hui à|^aujourd'hui à|^hier à/.test(fm[5]) && /^il y a /.test(fm[6])
+    && fm[8] === '1\u00a0235' && fm[9] === '−12,30€' && fm[10] === '12,3\u00a0%' && fm[11] === '1,2M' && /^\d{4}-\d{2}-\d{2}$/.test(fm[12]) && av === 'BRFH',
     'page vitrine, les formats (dates, heures, chiffres) et les avatars ' + JSON.stringify([fm, av]));
   // a pill says its menu's choice and lights while it holds one (ds.pills)
   await p.selectOption(col + '[data-b="ops"] .pill.is-filter select', 'bourso');

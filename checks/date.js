@@ -391,6 +391,27 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(spop.pop === spop.head && spop.pop > spop.title && spop.left === 0 && spop.below && spop.tabs, 'stable, sur téléphone : le choix aussi large que la carte, pas que son titre, ses onglets entiers ' + JSON.stringify(spop));
   assert(sp0.title === sp1.title && sp0.after === sp1.after && line, 'stable, sur téléphone : les flèches sur la ligne du titre, et rien ne bouge quand elles paraissent ' + JSON.stringify([sp0, sp1, line]));
   assert(errors.length === 0, 'aucune erreur dans la page ' + errors.join(' '));
+
+  // a short date's year (9.0.0): said only when it is not this one, Paris's year, around the first of January, on a
+  // device still in the old year (New York); year: false never, year: true always
+  const years = async at => {
+    const yc = await b.newContext({ viewport: { width: 800, height: 600 }, timezoneId: 'America/New_York' }), yp = await yc.newPage();
+    await yp.clock.setFixedTime(new Date(at));
+    await yp.goto(base + '/checks/date.html');
+    await yp.waitForFunction(() => window.ready);
+    const r = await yp.evaluate(() => ({ today: ds.day.today(), dec: ds.date('2026-12-31', 'day'), jan: ds.date('2027-01-05', 'day'), row: ds.date('2026-12-31', 'row'),
+      never: ds.date('2026-12-31', 'day', { year: false }), always: ds.date('2027-01-05', 'day', { year: true }), weekday: ds.date('2026-12-31', 'weekday'),
+      intl: ds.date('2026-12-31', { day: 'numeric', month: 'short' }), intlNever: ds.date('2026-12-31', { day: 'numeric', month: 'short', year: false }),
+      stamp: ds.date('2026-12-31T23:10:00Z', 'day'), when: ds.when('2026-12-20T10:00:00Z'), long: ds.date('2027-01-05') }));
+    await yc.close();
+    return r;
+  };
+  const y27 = await years('2026-12-31T23:30:00Z'), y26 = await years('2026-12-31T22:30:00Z');
+  assert(same(y27, { today: '2027-01-01', dec: '31 déc. 2026', jan: '5 janv.', row: '31 déc. 2026', never: '31 déc.', always: '5 janv. 2027', weekday: 'jeudi 31 décembre 2026',
+    intl: '31 déc. 2026', intlNever: '31 déc.', stamp: '1er janv.', when: 'le 20 déc. 2026 à 11h00', long: '5 janvier 2027' }),
+    'ds.date : le 1er janvier à 0h30 à Paris (encore le 31 à New York), l’année d’avant se dit, la nouvelle non ; year: false jamais, year: true toujours ' + JSON.stringify(y27));
+  assert(y26.today === '2026-12-31' && y26.dec === '31 déc.' && y26.jan === '5 janv. 2027' && y26.stamp === '1er janv. 2027' && y26.when === 'le 20 déc. à 11h00',
+    'ds.date : le 31 décembre à 23h30 à Paris, l’année en cours ne se dit pas, la suivante si ' + JSON.stringify(y26));
   await b.close();
   server.close();
 })();

@@ -96,15 +96,15 @@
     var now = ds.day.today(), en = english();
     if (k === now) return en ? "Today" : "Aujourd’hui";
     if (k === ds.day.add(now, -1)) return en ? "Yesterday" : "Hier";
-    var text = dateText(k, Object.assign({ weekday: "long", day: "numeric", month: "long" }, k.slice(0, 4) === now.slice(0, 4) ? {} : { year: "numeric" }));
+    var text = dateText(k, { weekday: "long", day: "numeric", month: "long" });
     return text.charAt(0).toUpperCase() + text.slice(1);
   }
-  ds.date = function (t, style) {
+  ds.date = function (t, style, o) {
     if ((style === "relative" || style === "heading") && t) {
       var k = typeof t === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : ds.day.key(_.date(t));
       return style === "relative" ? relative(k) : heading(k);
     }
-    return dateText(t, style);
+    return dateText(t, style, o);
   };
 
   /* ---------- the device's memory ---------- */

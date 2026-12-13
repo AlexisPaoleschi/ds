@@ -36,7 +36,7 @@
   });
   function words() { return _.words(WORDS); }
   function longDay(key) { return window.ds.date(key, "weekday"); }
-  function shortDay(key) { return window.ds.date(key, "day"); }
+  function shortDay(key, year) { return window.ds.date(key, "day", year == null ? null : { year: year }); }
 
   function mark(it) {
     var m = el("i", "cal-mark" + (it.mark && it.mark !== "square" ? " is-" + it.mark : "") + (it.open ? " is-open" : ""));
@@ -214,8 +214,9 @@
 
     function titleText() {
       if (st.view === "month") return [fmt(st.day, { month: "long" }), el("span", "periodtitle-year", " " + st.day.slice(0, 4))];
-      var a = st.view === "week" ? weekStart(st.day) : st.day;
-      return [shortDay(a) + " – " + shortDay(addDays(a, st.view === "week" ? 6 : 7))];
+      var a = st.view === "week" ? weekStart(st.day) : st.day, b = addDays(a, st.view === "week" ? 6 : 7);
+      // a year said once, at the end, when both days are in it
+      return [shortDay(a, a.slice(0, 4) === b.slice(0, 4) ? false : null) + " – " + shortDay(b)];
     }
     function panel(key) {
       var items = itemsOf(key), sec = el("section", "cal-day" + (key === today() ? " is-today" : ""));
@@ -278,7 +279,8 @@
       for (var i = 0; i < 7; i++) {
         var key = addDays(ws, i), items = itemsOf(key), col = el("div", "cal-wcol" + (key === t ? " is-today" : "")), h = el("h3", "", fmt(key, { weekday: "long" }));
         col.dataset.day = key;
-        h.append(el("span", "cal-wdate", shortDay(key)));
+        // the week's title says the year: its columns do not
+        h.append(el("span", "cal-wdate", shortDay(key, false)));
         col.append(h);
         if (items.length) { var ul = el("ul", "rows"); items.forEach(function (it) { ul.append(rowOf(it, key)); }); col.append(ul); }
         else col.append(el("p", "empty-note", "—"));

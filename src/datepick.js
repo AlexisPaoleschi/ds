@@ -54,8 +54,9 @@
   var daysBetween = window.ds.day.diff, addMonths = window.ds.day.addMonths;
   function monthLen(ym) { return +window.ds.day.monthEnd(ym).slice(8, 10); }
   function monthIndex(ym) { return +ym.slice(0, 4) * 12 + +ym.slice(5, 7) - 1; }
-  function date(t, style) { return window.ds.date(t, style); }
-  function dayText(key, year) { return date(key, year ? { day: "numeric", month: "short", year: "numeric" } : "day"); }
+  function date(t, style, o) { return window.ds.date(t, style, o); }
+  // year: true or false says it or not (a range's first day, its year said once at its end); left out, the rule of ds.date
+  function dayText(key, year) { return date(key, "day", year == null ? null : { year: year }); }
 
   // the period of a unit that holds a day: the day itself, its month, its year
   function of(mode, key) {

@@ -108,13 +108,14 @@ Jamais « 30/11/2026 », « 06h05 » ni « 8 j » sur une page : une date et une
 
 | Fonction | Écrit |
 |:--|:--|
-| `ds.when(t)` | « aujourd’hui à 6h05 », « hier à 21h04 », « le 1er nov. à 9h00 » |
+| `ds.when(t)` | « aujourd’hui à 6h05 », « hier à 21h04 », « le 1er nov. à 9h00 », « le 18 avr. 2025 à 9h00 » (l’année quand ce n’est pas celle-ci, 9.0.0) |
 | `ds.when(t, "long")` (8.5.0) | le mois en entier, l’année quand ce n’est pas celle-ci : « le 30 novembre à 6h05 », « le 3 janvier 2027 à 6h05 » ; pour une page de réglages |
 | `ds.ago(t)`, `ds.ago(t, "long")` | « à l’instant », « il y a 3 min », « il y a 1 h », « il y a 2 h 5 min », puis comme `ds.when` à partir de six heures |
 | `ds.soon(t)`, `ds.soon(t, "long")` | « dans un instant », « dans 2 min », puis comme `ds.when` à partir d’une heure |
 | `ds.date(t)` | « 30 novembre 2026 » ; `"weekday"`, `"month"`, `"day"`, `"row"`, `"short"` |
+| `ds.date(t, style, {year})` (9.0.0) | un jour et son mois disent leur année quand ce n’est pas celle-ci, à Paris : « 9 nov. », « 18 avr. 2025 », « lundi 9 novembre 2025 » ; `{year: false}` ne l’écrit jamais (une date sous un titre qui la dit, les colonnes d’une semaine du calendrier), `{year: true}` toujours ; dans des options d’Intl, `year: false` aussi |
 | `ds.date(t, "relative")` | « aujourd’hui », « demain », « dans 8 jours », « il y a 3 jours », en jours jusqu’à deux mois, puis en mois et en ans comme `ds.duration` (« il y a 7 mois », « il y a 1 an et 3 mois », 8.34.0) : « l’accès expire » + `ds.date(fin, "relative")` |
-| `ds.date(t, "heading")` | un jour au-dessus de ses lignes : « Vendredi 6 novembre » |
+| `ds.date(t, "heading")` | un jour au-dessus de ses lignes : « Vendredi 6 novembre », « Vendredi 6 novembre 2025 » |
 | `ds.time(t)` | « 6h05 », jamais « 06h05 » (sauf `{pad: true}`, pour une colonne) |
 | `ds.duration(jours)` | « 8 jours », « 2 mois », « 1 an et 3 mois » |
 | `ds.every(secondes)` | « toutes les 5 min », « toutes les heures », « toutes les 2 h » (8.6.0 : « toutes les 2h »), « tous les jours » |

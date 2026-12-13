@@ -105,6 +105,8 @@
   var formats = [
     ["ds.date(\"2026-11-09\")", ds.date("2026-11-09")],
     ["ds.date(\"2026-11-09\", \"day\")", ds.date("2026-11-09", "day")],
+    ["ds.date(\"2025-04-18\", \"day\")", ds.date("2025-04-18", "day")],
+    ["ds.date(\"2025-04-18\", \"day\", {year: false})", ds.date("2025-04-18", "day", { year: false })],
     ["ds.time(\"2026-11-09T08:05:00Z\")", ds.time("2026-11-09T08:05:00Z")],
     ["ds.when(il y a 5 min)", ds.when(new Date(now - 5 * 60000).toISOString())],
     ["ds.ago(il y a 3 h)", ds.ago(new Date(now - 3 * 3600000).toISOString())],

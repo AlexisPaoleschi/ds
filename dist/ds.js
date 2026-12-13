@@ -487,8 +487,8 @@
     if (k === dayKey(new Date(now - 864e5))) return w.yesterday;
     if (k === dayKey(new Date(now + 864e5))) return w.tomorrow;
     var o = { timeZone: TZ, day: "numeric", month: long ? "long" : "short" };
-    // the long style says the year of a day that is not in this one
-    if (long && k.slice(0, 4) !== dayKey(new Date(now)).slice(0, 4)) o.year = "numeric";
+    // the year of a day that is not in this one (the short style too since 9.0.0: « le 18 avr. 2025 à 6h05 »)
+    if (k.slice(0, 4) !== dayKey(new Date(now)).slice(0, 4)) o.year = "numeric";
     var text = _.intl("DateTimeFormat", english() ? "en-GB" : "fr-FR", o).format(d);
     return w.on + (english() ? text : text.replace(/^1 /, "1er "));
   }
@@ -526,21 +526,26 @@
     return m < 60 ? w.in(m + " min") : when(t, style);
   }
 
-  /* ds.date(t, style): a date in words, Paris's day: "long" « 9 novembre 2026 » (the default), "weekday" « lundi 9 novembre »,
-     "month" « novembre 2026 », "short" « 09/11/26 », "day" « 9 nov. », "row" a list's date, « 9 nov. » this year and
-     « 9 nov. 2025 » before or after it (every row of Bank and Studio), or Intl's own options; the first of a month is
-     « 1er » in French. A day without its time ("2026-11-09", or a month "2026-11") stays that day wherever the device is. */
+  /* ds.date(t, style, {year}): a date in words, Paris's day: "long" « 9 novembre 2026 » (the default), "weekday"
+     « lundi 9 novembre », "month" « novembre 2026 », "short" « 09/11/26 », "day" « 9 nov. » ("row" the same), or Intl's own
+     options; the first of a month is « 1er » in French. A day and its month say their year when it is not this one
+     (9.0.0, « oui pour l'année, seulement si ce n'est pas l'année courante » : « 18 avr. 2025 »); year: false never
+     writes it (a date under a title that says it), year: true always does. A day without its time ("2026-11-09", or a
+     month "2026-11") stays that day wherever the device is. */
   var STYLES = { long: { day: "numeric", month: "long", year: "numeric" }, weekday: { weekday: "long", day: "numeric", month: "long" },
     month: { month: "long", year: "numeric" }, short: { day: "2-digit", month: "2-digit", year: "2-digit" }, day: { day: "numeric", month: "short" } };
-  function dateText(t, style) {
+  function dateText(t, style, o) {
     if (t == null || t === "") return "";
     var opts = Object.assign({}, typeof style === "object" ? style : STYLES[style === "row" ? "day" : style || "long"]), d;
+    var year = o && o.year != null ? o.year : opts.year === false ? false : null;
+    if (opts.year === false || year === false) delete opts.year;
     var bare = typeof t === "string" && /^\d{4}-\d{2}(-\d{2})?$/.test(t);
     if (bare) { d = new Date(t.length === 7 ? t + "-15T12:00:00Z" : t + "T12:00:00Z"); opts.timeZone = "UTC"; }
     else { d = date(t); opts.timeZone = TZ; }
     if (isNaN(d.getTime())) return "—";
-    // a list's date says its year only when it is not this one
-    if (style === "row" && _.intl("DateTimeFormat", "en-GB", { timeZone: opts.timeZone, year: "numeric" }).format(d) !== window.ds.day.today().slice(0, 4)) opts.year = "numeric";
+    if (year === true && !opts.year) opts.year = "numeric";
+    else if (year == null && opts.day && opts.month && !opts.year &&
+      _.intl("DateTimeFormat", "en-GB", { timeZone: opts.timeZone, year: "numeric" }).format(d) !== window.ds.day.today().slice(0, 4)) opts.year = "numeric";
     var text = _.intl("DateTimeFormat", english() ? "en-GB" : "fr-FR", opts).format(d);
     return english() || opts.day !== "numeric" ? text : text.replace(/(^|\s)1 (?=\D)/, "$11er ");
   }
@@ -1117,15 +1122,15 @@
     var now = ds.day.today(), en = english();
     if (k === now) return en ? "Today" : "Aujourd’hui";
     if (k === ds.day.add(now, -1)) return en ? "Yesterday" : "Hier";
-    var text = dateText(k, Object.assign({ weekday: "long", day: "numeric", month: "long" }, k.slice(0, 4) === now.slice(0, 4) ? {} : { year: "numeric" }));
+    var text = dateText(k, { weekday: "long", day: "numeric", month: "long" });
     return text.charAt(0).toUpperCase() + text.slice(1);
   }
-  ds.date = function (t, style) {
+  ds.date = function (t, style, o) {
     if ((style === "relative" || style === "heading") && t) {
       var k = typeof t === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : ds.day.key(_.date(t));
       return style === "relative" ? relative(k) : heading(k);
     }
-    return dateText(t, style);
+    return dateText(t, style, o);
   };
 
   /* ---------- the device's memory ---------- */
