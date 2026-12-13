@@ -164,25 +164,31 @@ async function tools(b, base) {
   assert(seeOff[0] === 'hidden' && seeOn[0] === 'visible' && seeOff[1] && seeOff[2] === seeOn[2] && seeOff[3] === seeOn[3],
     'page vitrine, la case qui filtre : pas de flèche, un œil après son titre seulement sous la souris, le titre immobile ' + JSON.stringify([seeOff, seeOn]));
   // the arrow of a tile that opens and the eye of one that filters sit in the middle of the capitals of its title, measured
-  // on the ink (« pk l'oeil n'est pas centré avec le txt ? », 2 December 2026: they sat 0.75px low, on the small letters)
+  // on the ink (« pk l'oeil n'est pas centré avec le txt ? », 2 December 2026: they sat 0.75px low, on the small letters);
+  // averaged over four quarter-pixel shifts of the page, since the icon's box lands on a whole pixel and the letters do not
+  // (a page 0.75px lower put it 1px higher, as on GitHub's machine)
   {
     const q = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 4 }); await q.goto(base + '/index.html'); await q.waitForLoadState('networkidle'); await still(q);
-    const off = [];
-    for (const sel of ['#theme-atelier', '#theme-vitrine'].flatMap(t => [t + ' [data-demo-tiles] .tile.is-link:not(.is-see)', t + ' [data-demo-tiles] .tile.is-link.is-see'])) {
-      await q.hover(sel);
-      // measured on the whole tile, the arrow hanging in its margin when the word fills the label (8.14.1)
-      const box = await q.evaluate(s => { const t = document.querySelector(s).getBoundingClientRect(), dt = document.querySelector(s + ' dt').getBoundingClientRect(), a = document.querySelector(s + ' dt a').getBoundingClientRect();
-        return { top: dt.top - t.top, bottom: dt.bottom - t.top, left: dt.left - t.left, split: a.right - t.left }; }, sel);
-      const png = await q.locator(sel).screenshot();
-      off.push(await q.evaluate(async ({ b64, box }) => {
-        const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
-        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-        const d = g.getImageData(0, 0, c.width, c.height).data, y0 = Math.round(box.top * 4), y1 = Math.round(box.bottom * 4), x0 = Math.round(box.left * 4), cut = Math.round(box.split * 4), o = (y0 * c.width + x0) * 4;
-        const ink = (xa, xb) => { let top = -1, bot = -1; for (let y = y0; y < y1; y++) { for (let x = xa; x < xb; x++) { const i = (y * c.width + x) * 4;
-          if (Math.abs(d[i] - d[o]) + Math.abs(d[i + 1] - d[o + 1]) + Math.abs(d[i + 2] - d[o + 2]) > 120) { if (top < 0) { top = y; } bot = y; break; } } } return (top + bot) / 2; };
-        return Math.round((ink(cut + 2, c.width - 2) - ink(x0, cut)) / 4 * 100) / 100;
-      }, { b64: png.toString('base64'), box }));
+    const sels = ['#theme-atelier', '#theme-vitrine'].flatMap(t => [t + ' [data-demo-tiles] .tile.is-link:not(.is-see)', t + ' [data-demo-tiles] .tile.is-link.is-see']), sum = sels.map(() => 0);
+    for (const shift of [0, 0.25, 0.5, 0.75]) {
+      await q.evaluate(v => { document.body.style.paddingTop = v + 'px'; }, shift); await still(q);
+      for (const [n, sel] of sels.entries()) {
+        await q.hover(sel);
+        // measured on the whole tile, the arrow hanging in its margin when the word fills the label (8.14.1)
+        const box = await q.evaluate(s => { const t = document.querySelector(s).getBoundingClientRect(), dt = document.querySelector(s + ' dt').getBoundingClientRect(), a = document.querySelector(s + ' dt a').getBoundingClientRect();
+          return { top: dt.top - t.top, bottom: dt.bottom - t.top, left: dt.left - t.left, split: a.right - t.left }; }, sel);
+        const png = await q.locator(sel).screenshot();
+        sum[n] += await q.evaluate(async ({ b64, box }) => {
+          const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+          const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+          const d = g.getImageData(0, 0, c.width, c.height).data, y0 = Math.round(box.top * 4), y1 = Math.round(box.bottom * 4), x0 = Math.round(box.left * 4), cut = Math.round(box.split * 4), o = (y0 * c.width + x0) * 4;
+          const ink = (xa, xb) => { let top = -1, bot = -1; for (let y = y0; y < y1; y++) { for (let x = xa; x < xb; x++) { const i = (y * c.width + x) * 4;
+            if (Math.abs(d[i] - d[o]) + Math.abs(d[i + 1] - d[o + 1]) + Math.abs(d[i + 2] - d[o + 2]) > 120) { if (top < 0) { top = y; } bot = y; break; } } } return (top + bot) / 2; };
+          return (ink(cut + 2, c.width - 2) - ink(x0, cut)) / 4;
+        }, { b64: png.toString('base64'), box });
+      }
     }
+    const off = sum.map(v => Math.round(v / 4 * 100) / 100);
     assert(off.every(o => Math.abs(o) <= 0.5), 'page vitrine, la flèche et l’œil d’une case au milieu des capitales de son titre, Atelier puis Vitrine (écart en px) ' + JSON.stringify(off));
     await q.close();
   }
@@ -291,7 +297,8 @@ async function tools(b, base) {
   }
   // a form in its window (8.22.0): the window keeps its size, its buttons stay at the bottom, the room a short form
   // leaves above them (« s'il y a un espace, il faut qu'il soit au-dessus des boutons », 6 December 2026); a small form
-  // (.is-fit) stays as tall as what it shows
+  // (.is-fit) stays as tall as what it shows; measured on its lowest and highest buttons, since four of them leave less
+  // than 1px at 375px and go on two rows where the letters come out a little wider (GitHub's machine)
   for (const [w, h] of [[1440, 900], [375, 812]]) {
     const q = w === 1440 ? p : await b.newPage({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
     if (q !== p) { await q.goto(base + '/index.html?theme=both'); await q.waitForLoadState('networkidle'); await still(q); }
@@ -302,8 +309,9 @@ async function tools(b, base) {
       await q.waitForFunction(s => !document.querySelector(s).hidden, sel);
       await q.evaluate(s => Promise.all(document.querySelector(s + ' .sheet-panel').getAnimations().map(a => a.finished)), sel);
       pinned.push(await q.evaluate(s => { const pn = document.querySelector(s + ' .sheet-panel'), r = pn.getBoundingClientRect(), cs = getComputedStyle(pn), acts = pn.querySelector('.sheet-acts');
-        const btn = acts.querySelector('.btn').getBoundingClientRect(), last = acts.previousElementSibling.getBoundingClientRect();
-        return { h: Math.round(r.height), under: Math.round(r.bottom - parseFloat(cs.borderBottomWidth) - parseFloat(cs.paddingBottom) - btn.bottom), above: Math.round(btn.top - last.bottom), scroll: pn.scrollHeight > pn.clientHeight }; }, sel));
+        const btns = [...acts.querySelectorAll('.btn')].map(x => x.getBoundingClientRect()), last = acts.previousElementSibling.getBoundingClientRect();
+        const top = Math.min(...btns.map(x => x.top)), bottom = Math.max(...btns.map(x => x.bottom));
+        return { h: Math.round(r.height), under: Math.round(r.bottom - parseFloat(cs.borderBottomWidth) - parseFloat(cs.paddingBottom) - bottom), above: Math.round(top - last.bottom), scroll: pn.scrollHeight > pn.clientHeight }; }, sel));
       await q.keyboard.press('Escape');
     }
     const [form, fit] = pinned;
