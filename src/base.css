@@ -124,6 +124,12 @@
   .tone.is-gold { color: var(--accent-text); }
   .tone.is-ink { color: var(--ink); }
   .tone.is-strong { color: var(--ink); font-weight: var(--type-strong-weight); }
+/* a line cut short with « … » that keeps its letters whole (9.0.0): the room an accent or a foot needs given inside
+   (--glyph-room) and taken back outside, so that nothing moves. <span class="one-line">…</span>: a block, or a flex item.
+   ds's own short lines take the same rule */
+  .one-line { display: block; }
+  .one-line, .pill .pill-value, .combo-value, .tiles.is-compact .tile dd, .tabs.is-bar:has(> button:nth-of-type(5)) .tab-label {
+    min-width: 0; padding-block: var(--glyph-room); margin-block: calc(-1 * var(--glyph-room)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* a country's flag, an emoji, in the body's font so that a line in mono still draws it (4.26.1) */
   .flag { font-family: var(--type-text-font); }
   .delta { font-variant-numeric: tabular-nums; font-weight: var(--type-strong-weight); white-space: nowrap; }

@@ -9,7 +9,6 @@
     gap: var(--s-8); border: 1px solid var(--field-line); border-radius: var(--r-m); color: var(--ink); background: var(--field-bg); cursor: pointer;
     font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   [data-theme="vitrine"] .pill { --pill-py: var(--s-10); --pill-px: var(--s-16); }
-  .pill .pill-value { min-width: 0; padding-block: var(--glyph-room); margin-block: calc(-1 * var(--glyph-room)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pill::after, .combo::after { content: ""; flex: none; width: var(--ico-s); height: var(--ico-s); background: var(--faint);
     -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
   /* 16px, the least that keeps an iPhone from zooming in on the menu it opens */
@@ -28,7 +27,6 @@
   .combo { display: inline-flex; align-items: center; gap: var(--s-8); max-width: 100%; min-width: 0; box-sizing: border-box; min-height: var(--control-h); padding: 0 var(--field-px);
     font: var(--type-text-weight) var(--type-text-size)/var(--field-lh) var(--type-text-font); letter-spacing: var(--type-text-ls); text-align: left; text-transform: var(--type-text-case);
     color: var(--ink); background: var(--field-bg); border: 1px solid var(--field-line); border-radius: var(--r-m); cursor: pointer; }
-  .combo-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .combo[aria-expanded="true"] { border-color: var(--line-2); }
   .combo.is-empty { color: var(--accent-text); background: none; border-style: dashed; border-color: var(--accent-line); }
   .combo.is-empty::after { background: currentColor; }

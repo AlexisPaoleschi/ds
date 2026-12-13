@@ -75,14 +75,20 @@ async function cut(page, loc) {
       await page.goto(base + p, { waitUntil: 'load' });
       await page.waitForTimeout(500);
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }' });
-      // a row's second lines cut short as an app does (Bank's bills and trip lists, Studio's days of stories) (8.30.1)
-      await page.addStyleTag({ content: 'ul.rows .row-title small, ul.rows .row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }' });
+      // a row's second lines cut short as an app does (Bank's bills and trip lists, Studio's days of stories) (8.30.1), with
+      // .one-line since 9.0.0
+      await page.evaluate(() => document.querySelectorAll('ul.rows .row-title small, ul.rows .row-label').forEach(e => e.classList.add('one-line')));
       // the check itself sees a cut: a line of height 1 clipped at its box
       if (p === PAGES[0] && w === 375) {
         await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', '<p id="letters-self" style="display: block; width: 200px; margin: 40px; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Égypte</p>'));
         const self = await cut(page, page.locator('#letters-self'));
         assert(self && self.cut, 'la vérification voit une ligne de hauteur 1 qui coupe ses lettres');
-        await page.evaluate(() => document.getElementById('letters-self').remove());
+        // .one-line keeps them, even on a line of height 1 (9.0.0)
+        await page.evaluate(() => document.getElementById('letters-self').insertAdjacentHTML('afterend', '<span id="letters-one" class="one-line" style="width: 200px; margin: 40px; line-height: 1">Égypte Égypte Égypte Égypte</span>'));
+        const one = await cut(page, page.locator('#letters-one'));
+        const shape = await page.evaluate(() => { const e = document.getElementById('letters-one'), c = getComputedStyle(e); return [c.textOverflow, c.whiteSpace, e.getClientRects().length]; });
+        assert(one && !one.cut && shape.join() === 'ellipsis,nowrap,1', 'une ligne .one-line, même de hauteur 1 : une ligne, « … », l’accent d’un É et le pied d’un g entiers ' + JSON.stringify(shape));
+        await page.evaluate(() => { document.getElementById('letters-self').remove(); document.getElementById('letters-one').remove(); });
       }
       const n = await page.evaluate(mark, 'Égypte');
       const bad = [], moving = [];

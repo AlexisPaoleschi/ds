@@ -567,6 +567,12 @@
   .tone.is-gold { color: var(--accent-text); }
   .tone.is-ink { color: var(--ink); }
   .tone.is-strong { color: var(--ink); font-weight: var(--type-strong-weight); }
+/* a line cut short with « … » that keeps its letters whole (9.0.0): the room an accent or a foot needs given inside
+   (--glyph-room) and taken back outside, so that nothing moves. <span class="one-line">…</span>: a block, or a flex item.
+   ds's own short lines take the same rule */
+  .one-line { display: block; }
+  .one-line, .pill .pill-value, .combo-value, .tiles.is-compact .tile dd, .tabs.is-bar:has(> button:nth-of-type(5)) .tab-label {
+    min-width: 0; padding-block: var(--glyph-room); margin-block: calc(-1 * var(--glyph-room)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* a country's flag, an emoji, in the body's font so that a line in mono still draws it (4.26.1) */
   .flag { font-family: var(--type-text-font); }
   .delta { font-variant-numeric: tabular-nums; font-weight: var(--type-strong-weight); white-space: nowrap; }
@@ -999,7 +1005,7 @@
      phones a name is shortened (the bar takes the screen's width less 8px a side with any number of views since 8.30.3) */
   .tabs.is-bar:has(> button:nth-of-type(5)) { gap: var(--s-2); }
   .tabs.is-bar:has(> button:nth-of-type(5)) button { flex: 1 1 auto; min-width: 0; }
-  .tabs.is-bar:has(> button:nth-of-type(5)) .tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tabs.is-bar:has(> button:nth-of-type(5)) .tab-label { max-width: 100%; }
 }
 /* The pill: a short menu that says its choice (« 12 mois », « Récentes d’abord »), drawn as every list that opens: a
    field's frame and ground, the sprite's chevron on its right (4.7.0). The real <select> lies over it,
@@ -1012,7 +1018,6 @@
     gap: var(--s-8); border: 1px solid var(--field-line); border-radius: var(--r-m); color: var(--ink); background: var(--field-bg); cursor: pointer;
     font: var(--type-strong-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   [data-theme="vitrine"] .pill { --pill-py: var(--s-10); --pill-px: var(--s-16); }
-  .pill .pill-value { min-width: 0; padding-block: var(--glyph-room); margin-block: calc(-1 * var(--glyph-room)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pill::after, .combo::after { content: ""; flex: none; width: var(--ico-s); height: var(--ico-s); background: var(--faint);
     -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
   /* 16px, the least that keeps an iPhone from zooming in on the menu it opens */
@@ -1031,7 +1036,6 @@
   .combo { display: inline-flex; align-items: center; gap: var(--s-8); max-width: 100%; min-width: 0; box-sizing: border-box; min-height: var(--control-h); padding: 0 var(--field-px);
     font: var(--type-text-weight) var(--type-text-size)/var(--field-lh) var(--type-text-font); letter-spacing: var(--type-text-ls); text-align: left; text-transform: var(--type-text-case);
     color: var(--ink); background: var(--field-bg); border: 1px solid var(--field-line); border-radius: var(--r-m); cursor: pointer; }
-  .combo-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .combo[aria-expanded="true"] { border-color: var(--line-2); }
   .combo.is-empty { color: var(--accent-text); background: none; border-style: dashed; border-color: var(--accent-line); }
   .combo.is-empty::after { background: currentColor; }
@@ -1657,7 +1661,7 @@
   .tiles.is-compact { background: none; border: 0; border-radius: 0; gap: var(--s-8); margin-top: 0; overflow: visible; }
   .tiles.is-compact .tile { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-m); padding: var(--s-10) var(--s-12); }
   .tiles.is-compact .tile dt { display: block; margin-bottom: var(--s-6); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); color: var(--faint); }
-  .tiles.is-compact .tile dd { padding-block: var(--glyph-room); margin-block: calc(-1 * var(--glyph-room)); font: var(--type-title-3-weight) var(--type-title-3-size)/var(--title-lh) var(--type-title-3-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
+  .tiles.is-compact .tile dd { font: var(--type-title-3-weight) var(--type-title-3-size)/var(--title-lh) var(--type-title-3-font); letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
   /* in Vitrine, the site's small cards keep a tile's figure; in Atelier a small tile's figure is a block's title */
   [data-theme="vitrine"] .tiles.is-compact .tile dd { font: var(--type-figure-weight) var(--type-figure-size)/var(--title-lh) var(--type-figure-font); letter-spacing: var(--type-figure-ls); text-transform: var(--type-figure-case); }
   /* the line that compares wraps in a small tile (8.6.0: it took the figure's single line, and « +142,80€ par rapport à la
