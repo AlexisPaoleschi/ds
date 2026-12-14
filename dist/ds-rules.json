@@ -1,5 +1,5 @@
 {
- "version": "9.0.10",
+ "version": "9.1.0",
  "widths": [
   480,
   768,
@@ -1122,6 +1122,7 @@
   "tile-delta",
   "tile-list",
   "tile-marks",
+  "tile-marks-date",
   "tile-note",
   "tile-remove",
   "tile-unit",

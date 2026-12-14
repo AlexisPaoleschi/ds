@@ -1,5 +1,39 @@
 # Changelog
 
+## 9.1.0 · 14 décembre 2026
+
+Le jour du post dans le cartouche des logos d'une case photo. La demande vient d'Alexis, pour la grille « Images postées » de Studio : plus de légende en texte sur un voile (« Patreon · Série Patreon · 14 déc. »), seulement les logos des réseaux où la photo a paru et la date, dans le même petit cartouche sombre en bas à gauche que les cases de « Vérifier ».
+
+- `.tile-marks-date` : après les icônes de `.tile-marks`, le jour du post, `<span class="tile-marks-date">14 déc.</span>`.
+  - Au rôle légende (`--type-caption-…`), blanc comme les icônes, en chiffres tabulaires.
+  - Avec lui, le cartouche passe de 50 à 55 % de noir (`--veil`, le voile des fiches et des boîtes) : sur une photo toute blanche, le texte blanc de 12px n'avait que 4:1 à 50 %, sous les 4,5:1 qu'un mot demande ; il a 4,7:1 à 55 %. Les logos seuls n'en ont pas besoin.
+  - À côté des icônes, à l'écart du cartouche (`--s-6`), sur leur milieu, tant qu'il tient. Sinon (beaucoup de réseaux, une date avec l'année), il passe entier sous les icônes, jamais coupé ni au milieu d'un mot : le cartouche ne dépasse jamais la case.
+  - Le doigt sur lui ouvre la photo comme le reste de la case (le cartouche ne prend toujours aucun clic).
+  - L'appli dit aussi la date dans le nom du cartouche : `aria-label="Postée sur Patreon, X et Instagram, le 14 décembre"`.
+  - Sans lui, le cartouche ne change pas, au pixel près.
+- La vitrine montre trois photos postées sous « Photos déposées », avec leurs logos et leur date.
+- `checks/photo.js` vérifie, à 390 et 1280px, dans des cases de 140px :
+  - la date sur une ligne à côté de trois logos, à `--s-6` d'eux et sur leur milieu, au rôle légende, blanche, en chiffres tabulaires, à 4,5:1 au moins sur une photo toute blanche ;
+  - le doigt sur elle qui ouvre la photo ;
+  - le cartouche sans date inchangé (60 × 20px, 50 % de noir) ;
+  - quatre logos et « 14 déc. 2025 » : la date entière dessous ;
+  - le cartouche toujours dans la case.
+
+  Ces mesures échouent avec 9.0.10.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 9.1.0 …`.
+
+**Studio**
+- Les cases de « Images postées » quittent leur légende sur un voile pour le cartouche des cases de « Vérifier », suivi de la date :
+  `h("span", { class: "tile-marks", role: "img", "aria-label": "Postée sur Patreon, X et Instagram, le 14 décembre" }, [ico("patreon"), ico("xlogo"), ico("ig"), h("span", { class: "tile-marks-date", text: "14 déc." })])`.
+  - La date courte, comme dans la légende d'aujourd'hui (« 14 déc. »). Le nom du cartouche dit les réseaux et la date en entier.
+  - Les cases de « Vérifier » restent sans date.
+
+**Bank**, **Selecta**, **l'outil des workshops**, **le site**
+- Rien à changer.
+
 ## 9.0.10 · 14 décembre 2026
 
 Deux correctifs invisibles, trouvés en fiabilisant les tests de Studio et de Bank, et les mêmes défauts ailleurs dans ds. Rien ne change à l'écran.

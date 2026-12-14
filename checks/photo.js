@@ -790,6 +790,41 @@ function stylesheets() {
     await page.evaluate(() => { ds.viewer.close(); document.getElementById('tiles').remove(); });
     return t;
   };
+  // « seulement les logos des réseaux où la photo est parue, et la date » (Studio's « Images postées », 9.1.0), in tiles
+  // of 140px: three logos and a short date, three logos alone, four and a long date
+  const dated = async page => {
+    await page.evaluate(async () => {
+      const g = ds.h('div', { id: 'dated', class: 'photogrid is-flush', style: 'width: 280px' }, [[['patreon', 'xlogo', 'ig'], '14 déc.'], [['patreon', 'xlogo', 'ig'], ''], [['patreon', 'xlogo', 'bsky', 'ig'], '14 déc. 2025']].map(([nets, day], k) => {
+        const src = '/photo/' + (93 + k) + '.svg?w=300&h=200';
+        return ds.h('div', { 'data-src': src }, [ds.h('a', { href: src }, [ds.h('img', { src, width: '300', height: '200', alt: 'Photo ' + k })]),
+          ds.h('span', { class: 'tile-marks', role: 'img', 'aria-label': 'Postée' }, nets.map(i => ds.ico(i)).concat(day ? [ds.h('span', { class: 'tile-marks-date', text: day })] : []))]);
+      }));
+      document.body.prepend(g);
+      scrollTo(0, 0);
+      ds.photogrid(g, { sizes: [140], size: 140, masonry: false });
+      await document.fonts.ready;
+    });
+    await page.waitForFunction(() => [...document.querySelectorAll('#dated img')].every(i => i.complete && i.naturalWidth));
+    const d = await page.evaluate(() => {
+      const r = e => e.getBoundingClientRect(), mid = b => b.top + b.height / 2, [one, two, three] = document.querySelectorAll('#dated > div');
+      const within = (a, b) => a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5;
+      // the cartouche over the whitest photo, against its white text
+      const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+      const onWhite = m => { cv.fillStyle = '#fff'; cv.fillRect(0, 0, 1, 1); cv.fillStyle = getComputedStyle(m).backgroundColor; cv.fillRect(0, 0, 1, 1); cv.fillStyle = getComputedStyle(m).color; const ink = cv.fillStyle;
+        const d = cv.getImageData(0, 0, 1, 1).data, a = lum(d), b = lum([1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16))); return Math.round((Math.max(a, b) + .05) / (Math.min(a, b) + .05) * 100) / 100; };
+      const look = tile => { const m = tile.querySelector('.tile-marks'), day = m.querySelector('.tile-marks-date'), icons = [...m.querySelectorAll('.ico')].map(r), last = icons[icons.length - 1], mb = r(m);
+        return { tile: Math.round(r(tile).width), inside: within(mb, r(tile)), size: [Math.round(mb.width), Math.round(mb.height)], wrap: getComputedStyle(m).flexWrap, ground: getComputedStyle(m).backgroundColor, read: onWhite(m),
+          day: day && { lines: day.getClientRects().length, whole: within(r(day), mb) && day.scrollWidth <= Math.ceil(r(day).width), beside: r(day).left >= last.right, under: r(day).top >= last.bottom,
+            gap: Math.round((r(day).left - last.right) * 10) / 10, off: Math.abs(mid(r(day)) - mid(last)), font: getComputedStyle(day).fontSize, white: getComputedStyle(day).color === getComputedStyle(m).color,
+            digits: getComputedStyle(day).fontVariantNumeric } }; };
+      const b = r(one.querySelector('.tile-marks-date')), under = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+      return { short: look(one), bare: look(two), long: look(three), through: !!under && one.contains(under) && !one.querySelector('.tile-marks').contains(under),
+        caption: getComputedStyle(document.documentElement).getPropertyValue('--type-caption-size').trim(), white: getComputedStyle(one.querySelector('.tile-marks')).color,
+        medium: (() => { const e = ds.h('i', { style: 'background: var(--overlay-black-medium)' }); document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; })() };
+    });
+    await page.evaluate(() => document.getElementById('dated').remove());
+    return d;
+  };
   // « à 390px avec trois ou quatre liens » (9.0.2), under an iPhone's notch and bar
   const p390 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const m = await p390.newPage();
@@ -852,6 +887,7 @@ function stylesheets() {
   await m.evaluate(() => ds.viewer.close());
   const CO = [await corner(m)];
   const TI = [await tiles(m, true)];
+  const DA = [await dated(m)];
   const TO = [await told(m, false)];
   const WR = [await wraps(m)];
   assert(W4.lines === 2 && W4.inside && W4.apart && W4.wide && W4.under && W4.full && W3.lines === 2 && W3.inside && W3.apart && W3.wide,
@@ -877,6 +913,7 @@ function stylesheets() {
   SC.push(await centred(dp));
   CO.push(await corner(dp));
   TI.push(await tiles(dp, false));
+  DA.push(await dated(dp));
   TO.push(await told(dp, true));
   WR.push(await wraps(dp));
   const plain = await dp.evaluate(async () => {
@@ -912,6 +949,12 @@ function stylesheets() {
     'la croix d’une case toujours visible à 390px au doigt ; à 1280px à la souris, cachée au repos, montrée au survol de la case et au focus du clavier ' + JSON.stringify(TI.map(t => [t.rest, t.hover, t.away, t.focus])));
   assert(TI.every(t => t.marks.join() === '8,8' && t.icons === '12,12,12' && t.apart && t.through && t.quiet && t.bare && t.named === 1 && t.opened.caption === 'Photo 91'),
     'à 390px et à 1280px, les logos d’une case (.tile-marks) en bas à gauche, petits, sans texte ni voile, loin de la croix, leur nom lu ; le doigt sur eux ouvre la photo ; une case sans post n’a rien ' + JSON.stringify(TI.map(t => [t.marks, t.icons, t.apart, t.through, t.quiet, t.bare, t.named, t.opened.caption])));
+  assert(DA.every(d => d.short.tile === 140 && d.short.inside && d.short.day.lines === 1 && d.short.day.whole && d.short.day.beside && d.short.day.gap === 6 && d.short.day.off <= 0.5
+    && d.short.day.font === d.caption && d.short.day.white && d.white === 'rgb(255, 255, 255)' && d.short.day.digits === 'tabular-nums' && d.through
+    && d.bare.inside && d.bare.wrap === 'nowrap' && d.bare.size.join() === '60,20' && d.bare.ground === d.medium && d.long.inside && d.long.day.lines === 1 && d.long.day.whole && (d.long.day.beside || d.long.day.under)
+    && d.short.read >= 4.5 && d.long.read >= 4.5),
+    'à 390 et 1280px, dans une case de 140px, la date d’un post (.tile-marks-date) sur une ligne à côté de trois logos, à l’écart du cartouche, sur leur milieu, au rôle légende, blanche, en chiffres tabulaires, '
+    + 'lisible (4,5:1) même sur une photo toute blanche ; le doigt sur elle ouvre la photo ; sans date le cartouche ne change pas ; une date trop longue passe entière dessous ; le cartouche ne dépasse jamais la case (9.1.0) ' + JSON.stringify(DA));
   assert(TI.every(t => t.opened.size === t.opened.text), 'ds.viewer : la ligne de la légende au rôle texte, et non plus légende, à 390 et à 1280px (Alexis, 9.0.5) ' + JSON.stringify(TI.map(t => t.opened)));
   assert(TO.every(t => t.text === 'AP_1204 · Nora Vidal' && t.alt === t.text && t.inline && t.gold && t.role === 'true,true,none,none,none' && t.lines === 1 && t.named === 1
     && t.ring === 'Nora Vidal,solid,2px' && t.followed === '#annuaire/nora,false'),

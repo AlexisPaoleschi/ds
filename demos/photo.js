@@ -67,6 +67,19 @@
       drop.append(tile);
     });
     ds.photogrid(drop, { sizes: [140, 190], size: 140, masonry: false });
+    // Studio's « Images postées »: the logos, then the day it was posted, and no cross
+    var posted = col.querySelector('[data-photo="posted"]');
+    if (posted) [["venue-13", ["patreon", "xlogo", "ig"], "14 déc.", "14 décembre"], ["venue-106", ["bsky"], "9 déc.", "9 décembre"], ["venue-255", ["patreon", "xlogo", "bsky", "ig"], "28 nov.", "28 novembre"]].forEach(function (p) {
+      var tile = document.createElement("div"), where = p[1].map(function (n) { return NETS[n]; }), src = "demos/photos/" + p[0] + ".jpg";
+      var said = "Postée sur " + (where.length > 1 ? where.slice(0, -1).join(", ") + " et " + where[where.length - 1] : where[0]) + ", le " + p[3];
+      tile.setAttribute("data-src", src);
+      tile.setAttribute("data-caption", p[0] + ".jpg · " + said.charAt(0).toLowerCase() + said.slice(1));
+      tile.innerHTML = '<a href="' + src + '"><img src="' + src + '" width="800" height="600" alt="' + p[0] + '.jpg"></a>';
+      var marks = ds.h("span", { class: "tile-marks", role: "img", "aria-label": said }, p[1].map(function (n) { return ds.ico(n); }).concat([ds.h("span", { class: "tile-marks-date", text: p[2] })]));
+      tile.append(marks);
+      posted.append(tile);
+    });
+    if (posted) ds.photogrid(posted, { sizes: [140, 190], size: 140, masonry: false });
     // what the grid's second photo cannot say in its attributes: posted twice, its figures in the bar's corner, and an action
     ds.viewer.bind(grid, { fields: function (a, i) {
       return i === 1 ? { caption: a.getAttribute("data-caption") + " · postée deux fois", links: [{ href: "https://example.com/x/col", out: true, icon: "i-xlogo", label: "X", text: "10 juil.", title: "Le post sur X" },
