@@ -1,5 +1,51 @@
 # Changelog
 
+## 9.0.8 · 14 décembre 2026
+
+Le second niveau d'onglets, un nom en lien dans la légende de la visionneuse, et une légende jamais coupée, demandés par Alexis.
+
+- Le second niveau d'onglets (`ds.tabs` avec `sub: true`, `.tabs.is-sub`) est souligné, comme sur la maquette approuvée :
+  - Plus de cadre ni de fond. Le texte prend le rôle petit texte, sans capitales. L'onglet choisi est en or, sur un trait d'or de 2px. Un trait de 1px (`--line`) court sous toute la rangée, de la largeur de ce qui la contient.
+  - L'onglet choisi garde le poids du petit texte : en gras, comme sur la maquette, il changerait de largeur en étant choisi et sortirait du rôle.
+  - Chaque onglet peut avoir une icône (`[clé, nom, icône]`) et sa couleur en quatrième champ, une couleur CSS ou un jeton (`"--patreon"`), posée en `--tab-ico`. Sans couleur, l'icône prend celle du texte. Cela vaut pour tous les onglets.
+  - `end: ["modeles"]` met des onglets à part, au bout de la rangée (`.is-end`).
+  - Sur un téléphone, un onglet qui a une icône ne montre qu'elle, sauf l'onglet choisi, qui garde son nom. Chaque nom reste lu (`.tab-label`, le nom accessible de l'onglet). Cinq réseaux tiennent sur une ligne à 390px ; `scroll: true` la fait encore défiler si elle ne tient pas.
+  - L'anneau du clavier est sur le bord de l'onglet, que la rangée qui défile ne coupe plus. Le point d'or (`dots`) et le survol restent.
+- La légende de `ds.viewer` peut contenir des liens : `caption` reste un texte, ou devient une liste de morceaux, `["AP_1204 · ", {text: "Nora Vidal", href: "#annuaire/nora"}]`.
+  - Un texte s'écrit tel quel. `{text, href}` est un lien vers une page de l'appli (http(s) seulement, le filtre des liens de la barre ; une autre adresse reste du texte).
+  - Le lien est dans les lettres de la légende (son rôle, sa taille), en or (`--accent`), sans soulignement, capitales, flèche ni pastille. Il est souligné au survol et a l'anneau du clavier.
+  - Le toucher ferme la visionneuse et suit l'adresse, comme un lien de la barre.
+  - La légende se lit comme une phrase avec son lien. Ses mots sont l'`alt` de la photo.
+- La légende de la visionneuse n'est plus jamais coupée de « … » (« 1R6A3860-Modifier · jamais en preview, dans la série « Cla… » sur un téléphone). Elle passe à la ligne autant qu'il faut, sur téléphone comme sur ordinateur, au même rôle texte.
+  - La visionneuse garde pour chaque photo la place de la légende la plus longue, et une courte se pose au bas de cette place. D'une légende d'une ligne à une de trois, la photo ne bouge pas et la barre garde sa hauteur. Les flèches restent au milieu de la photo.
+  - Une photo donnée par une fonction ne dit sa légende qu'en arrivant : si elle est plus longue que les autres, la place grandit à ce moment-là.
+  - Seule la barre que ds dessine garde cette place. Une barre d'appli qui écrit sa légende elle-même (Selecta) la voit passer à la ligne, sans place gardée.
+- La vitrine montre :
+  - le second niveau avec les logos de quatre réseaux dans leur couleur et « Modèles » à part au bout ;
+  - une photo dont la légende nomme Awa Diop en lien (la troisième) ;
+  - une légende trop longue pour une ligne de téléphone (la deuxième).
+- Les vérifications :
+  - `checks/kit.js` mesure, à 1280 et 390px : le trait sous la rangée, l'onglet choisi en or sur son trait d'or et au petit texte, « Modèles » au bord droit, la couleur des icônes, le point d'or, chaque nom lu, l'anneau du clavier, le survol ; à 390px, les icônes seules sauf l'onglet choisi, sur une ligne.
+  - `checks/photo.js` mesure, à 390 et 1280px : le lien de la légende (sa couleur, son rôle, son nom lu, l'anneau, le toucher qui ferme et suit l'adresse, une adresse de script qui reste du texte) ; une légende sans lien, sans « … » ; une longue légende entière sur plusieurs lignes ; une photo qui ne bouge pas d'une légende courte à une longue.
+
+  Ces mesures échouent avec 9.0.7.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 9.0.8 …`.
+
+**Studio**
+- Les onglets des réseaux d'Analyse (`ANA_NETS`, vers la ligne 3595) : donner à chacun son icône et sa couleur, `["patreon-alexis", "Patreon", "patreon", "--patreon"], ["x", "X", "xlogo", "--x"], ["bluesky", "Bluesky", "bsky", "--bluesky"], ["instagram", "Instagram", "ig", "--instagram"], ["modeles-alexis", "Modèles", "users"]`, de même pour Alex & Kat et Katline (`"--newsletter"` pour la Newsletter).
+- Passer `end: ["modeles-alexis"]` à son `ds.tabs(…, { sub: true, … })` (vers la ligne 3646), avec les autres onglets à mettre à part, donnés en dernier.
+- La légende de la visionneuse : passer `caption` en morceaux, chaque nom en `{text: nom, href: "#annuaire/" + annAnchor(fiche)}`, ce que fait déjà `pvWhoParts` dans sa copie en cours. Les morceaux sont des textes et des `{text, href}`.
+- Une longue légende n'est plus coupée, sans rien changer.
+
+**Selecta**
+- Rien d'obligatoire. Sa légende (`#lightbox-name`, `.viewer-name`) passe à la ligne au lieu d'être coupée. Comme Selecta l'écrit dans sa propre barre, ds n'y garde pas la place de la plus longue : un nom de deux lignes y fait remonter la photo.
+
+**Bank**, **l'outil des workshops**, **le site**
+- Rien à changer. La légende de la capture du relais de Bank passe à la ligne si elle est longue.
+
 ## 9.0.7 · 14 décembre 2026
 
 Les pastilles des posts dans la visionneuse sur un téléphone, demandées par Alexis.

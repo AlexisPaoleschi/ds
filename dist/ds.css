@@ -1,4 +1,4 @@
-/* ds 9.0.7 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 9.0.8 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   @font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/ibm-plex-sans-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -597,12 +597,19 @@
   .tabs.is-scroll > :is(button, a, label) { flex: none; white-space: nowrap; }
   @media (max-width: 1280px) { .tabs.is-scroll { --tab-px: var(--s-10); } }
   @media (hover: hover) { .tabs > :is(a, label):not([aria-current="page"]):not([aria-current="true"]):not(:has(input:checked)):hover { color: var(--accent-text); } }
-  .tabs.is-sub { background: none; border: 0; padding: 0; gap: var(--s-6); }
-  .tabs.is-sub button { min-height: var(--s-24); font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font);
-    letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); color: var(--faint); border: 1px solid var(--line); border-radius: var(--r-m);
-    padding: var(--s-6) var(--s-12); }
-  .tabs.is-sub button[aria-selected="true"] { background: var(--chosen-bg); border-color: var(--chosen-line); color: var(--chosen-ink); }
-  @media (hover: hover) { .tabs.is-sub button[aria-selected="false"]:hover { color: var(--ink); border-color: var(--line-2); } }
+  .tabs.is-sub { --tab-gap: var(--s-12); --touch-x: calc(var(--tab-gap) / 2); gap: var(--tab-gap); box-sizing: border-box; width: calc(100% + 2 * var(--s-4)); max-width: none;
+    margin-inline: calc(-1 * var(--s-4)); padding: 0; border: 0; border-radius: 0; background: linear-gradient(var(--line), var(--line)) no-repeat center bottom / calc(100% - 2 * var(--s-4)) 1px; }
+  .tabs.is-sub button { display: inline-flex; align-items: center; gap: var(--s-6); min-height: var(--s-24); padding: var(--s-4) var(--s-4) var(--s-8);
+    font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case);
+    color: var(--dim); border: 0; border-radius: var(--r-s); }
+  .tabs.is-sub button:focus-visible { outline-offset: calc(-1 * var(--focus-offset)); }
+  .tabs.is-sub button[aria-selected="true"] { color: var(--accent-text); background: linear-gradient(var(--accent), var(--accent)) no-repeat center bottom / calc(100% - 2 * var(--s-4)) 2px; }
+  .tabs.is-sub .ico { flex: none; width: var(--ico-m); height: var(--ico-m); }
+  .tabs.is-sub .tabn { margin-left: 0; }
+  .tabs.is-sub > .is-end { margin-inline-start: auto; }
+  @media (pointer: coarse) { .tabs.is-sub > :last-child::before { inset-inline-end: 0; } }
+  @media (hover: hover) { .tabs.is-sub button[aria-selected="false"]:hover { color: var(--ink); } }
+  .tabs > * > .ico { color: var(--tab-ico, currentColor); }
   .tabs-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-10) var(--s-16); min-width: 0; }
   .tabs-line > .acts { margin: 0; }
   @media (max-width: 480px) { .tabs-line > .acts { flex: 1 1 100%; } }
@@ -610,6 +617,8 @@
   .tabs.is-bar button .ico { display: none; }
   .tabs .tabn { --pip-size: 6px; display: inline-block; margin-left: var(--s-6); vertical-align: middle; }
 @media (max-width: 768px) {
+  .tabs.is-sub { --tab-gap: var(--s-16); }
+  .tabs.is-sub button[aria-selected="false"] > .tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   header.top .tabs.is-bar, .tabs.is-bar { position: fixed; z-index: var(--z-bar); left: 50%; transform: translateX(-50%); bottom: var(--tabbar-bottom);
     width: var(--tabbar-w); height: var(--tabbar-h); justify-content: space-between; gap: var(--s-4); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-m);
     background: color-mix(in srgb, var(--panel) 84%, transparent); -webkit-backdrop-filter: blur(var(--blur-l)); backdrop-filter: blur(var(--blur-l)); box-shadow: var(--shadow-sheet); }
@@ -1796,7 +1805,9 @@
   .viewer-links .is-end { margin-inline-start: auto; }
   .viewer-links .is-end ~ .is-end { margin-inline-start: 0; }
   .viewer-links .viewer-site-logo { display: none; width: var(--ico-m); height: var(--ico-m); }
-  .viewer-name { flex: 1; min-width: 0; min-height: 1lh; overflow: hidden; color: var(--white); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); white-space: nowrap; text-overflow: ellipsis; text-shadow: var(--shadow-pop); font-family: var(--type-text-font); font-weight: var(--type-text-weight); text-transform: var(--type-text-case); }
+  .viewer-name { flex: 1; min-width: 0; min-height: 1lh; color: var(--white); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); overflow-wrap: anywhere; align-content: end; text-shadow: var(--shadow-pop); font-family: var(--type-text-font); font-weight: var(--type-text-weight); text-transform: var(--type-text-case); }
+  .viewer-name a { color: var(--accent); text-decoration: none; }
+  @media (hover: hover) { .viewer-name a:hover { text-decoration: underline; } }
   .viewer-hint { margin: 0; color: var(--overlay-white-medium); font-size: var(--type-caption-size); letter-spacing: var(--type-caption-ls); text-shadow: var(--shadow-pop); pointer-events: none; font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); text-transform: var(--type-caption-case); }
 @media (min-width: 769px) {
   .viewer-bar.is-tools { padding-right: calc(var(--space-lg) + var(--safe-right)); padding-left: calc(var(--space-lg) + var(--safe-left)); }

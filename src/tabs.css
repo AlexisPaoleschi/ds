@@ -13,13 +13,23 @@
   .tabs.is-scroll > :is(button, a, label) { flex: none; white-space: nowrap; }
   @media (max-width: 1280px) { .tabs.is-scroll { --tab-px: var(--s-10); } }
   @media (hover: hover) { .tabs > :is(a, label):not([aria-current="page"]):not([aria-current="true"]):not(:has(input:checked)):hover { color: var(--accent-text); } }
-/* lighter than the first, so that the two never read as one row */
-  .tabs.is-sub { background: none; border: 0; padding: 0; gap: var(--s-6); }
-  .tabs.is-sub button { min-height: var(--s-24); font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font);
-    letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); color: var(--faint); border: 1px solid var(--line); border-radius: var(--r-m);
-    padding: var(--s-6) var(--s-12); }
-  .tabs.is-sub button[aria-selected="true"] { background: var(--chosen-bg); border-color: var(--chosen-line); color: var(--chosen-ink); }
-  @media (hover: hover) { .tabs.is-sub button[aria-selected="false"]:hover { color: var(--ink); border-color: var(--line-2); } }
+/* underlined, lighter than the first, so that the two never read as one row (Alexis, 9.0.8); the tabs' room on either
+   side keeps the focus ring on their own edge, which a scrolling row would cut, the row reaching out as far */
+  .tabs.is-sub { --tab-gap: var(--s-12); --touch-x: calc(var(--tab-gap) / 2); gap: var(--tab-gap); box-sizing: border-box; width: calc(100% + 2 * var(--s-4)); max-width: none;
+    margin-inline: calc(-1 * var(--s-4)); padding: 0; border: 0; border-radius: 0; background: linear-gradient(var(--line), var(--line)) no-repeat center bottom / calc(100% - 2 * var(--s-4)) 1px; }
+  .tabs.is-sub button { display: inline-flex; align-items: center; gap: var(--s-6); min-height: var(--s-24); padding: var(--s-4) var(--s-4) var(--s-8);
+    font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case);
+    color: var(--dim); border: 0; border-radius: var(--r-s); }
+  .tabs.is-sub button:focus-visible { outline-offset: calc(-1 * var(--focus-offset)); }
+  .tabs.is-sub button[aria-selected="true"] { color: var(--accent-text); background: linear-gradient(var(--accent), var(--accent)) no-repeat center bottom / calc(100% - 2 * var(--s-4)) 2px; }
+  .tabs.is-sub .ico { flex: none; width: var(--ico-m); height: var(--ico-m); }
+  .tabs.is-sub .tabn { margin-left: 0; }
+  .tabs.is-sub > .is-end { margin-inline-start: auto; }
+  /* the last tab's finger room inside the row, which it made scroll */
+  @media (pointer: coarse) { .tabs.is-sub > :last-child::before { inset-inline-end: 0; } }
+  @media (hover: hover) { .tabs.is-sub button[aria-selected="false"]:hover { color: var(--ink); } }
+  /* an icon in the app's colour (a network's), the text's otherwise */
+  .tabs > * > .ico { color: var(--tab-ico, currentColor); }
 /* « sur la même ligne que Prévu, Réel et Comptes » (7 December 2026): they took a line for little */
   .tabs-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-10) var(--s-16); min-width: 0; }
   .tabs-line > .acts { margin: 0; }
@@ -29,6 +39,9 @@
   .tabs.is-bar button .ico { display: none; }
   .tabs .tabn { --pip-size: 6px; display: inline-block; margin-left: var(--s-6); vertical-align: middle; }
 @media (max-width: 768px) {
+  /* beside its icon, the chosen tab's name alone seen, so that the row holds on a line; the others' read */
+  .tabs.is-sub { --tab-gap: var(--s-16); }
+  .tabs.is-sub button[aria-selected="false"] > .tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   header.top .tabs.is-bar, .tabs.is-bar { position: fixed; z-index: var(--z-bar); left: 50%; transform: translateX(-50%); bottom: var(--tabbar-bottom);
     width: var(--tabbar-w); height: var(--tabbar-h); justify-content: space-between; gap: var(--s-4); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-m);
     background: color-mix(in srgb, var(--panel) 84%, transparent); -webkit-backdrop-filter: blur(var(--blur-l)); backdrop-filter: blur(var(--blur-l)); box-shadow: var(--shadow-sheet); }

@@ -86,7 +86,11 @@
     var items = [0, 1, 2, 3, 4, 5].map(function (i) {
       var it = { src: scene(20 + i, 1500, i % 3 === 1 ? 2000 : 1000), alt: "Sénégal 2027, photo " + (i + 1), caption: i % 2 ? "" : "Saly, la lagune · jour " + (i / 2 + 1) };
       if (i === 0) it.links = [{ href: "https://example.com/p/saly-1", out: true }, { href: "#photokit-demo-" + theme, text: "Recevoir des photos" }];
+      // a caption too long for a phone's line, never cut: every photo keeps the room of its lines
+      if (i === 1) it.caption = "1R6A3860-Modifier · jamais en preview, dans la série « Clair de lune sur la lagune », avec Awa Diop et Léa Martin";
       if (i === 2) it.link = { href: "https://example.com/p/saly-3" };
+      // a person's name in the caption, a link to their page in the app
+      if (i === 2) it.caption = ["Saly, la lagune · jour 2 · ", { text: "Awa Diop", href: "#posts-demo-" + theme }];
       // a duplicate: the same photo posted twice, its figures in the bar's corner, and the action that says it is wanted
       if (i === 4) {
         it.links = [{ href: "https://example.com/x/saly-5", out: true, icon: "i-xlogo", label: "X", text: "10 juil." },

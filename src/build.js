@@ -49,13 +49,16 @@
     if (o.label) nav.setAttribute("aria-label", o.label);
     nav.textContent = "";
     function pick(v) { if (o.onPick) o.onPick(v); }
+    var ends = [].concat(o.end == null ? [] : o.end).map(String);
     (items || []).forEach(function (x) {
       var on = String(x[0]) === String(o.value);
       var wait = o.dots ? o.dots[x[0]] : null, name = wait ? x[1] + ", " + wait : x[1];
       var dot = wait ? h("i", { class: "tabn", role: "img", "aria-label": wait, title: wait }) : null;
+      // a second level's names beside an icon in their own box: on a phone, only the chosen one's is seen (9.0.8)
       nav.append(h("button", { type: "button", role: "tab", "aria-selected": on ? "true" : "false", tabindex: on ? null : "-1", "data-v": String(x[0]),
+        class: ends.indexOf(String(x[0])) >= 0 ? "is-end" : null, style: x[2] && x[3] ? "--tab-ico:" + _.tone(x[3]) : null,
         title: o.bar ? name : null, "aria-label": o.bar ? name : null, onclick: function () { if (!on) pick(x[0]); } },
-        o.bar ? [x[2] ? ds.ico(x[2]) : null, h("span", { class: "tab-label", text: x[1] }), dot] : [x[2] ? ds.ico(x[2]) : null, x[1], dot]));
+        o.bar || (o.sub && x[2]) ? [x[2] ? ds.ico(x[2]) : null, h("span", { class: "tab-label", text: x[1] }), dot] : [x[2] ? ds.ico(x[2]) : null, x[1], dot]));
     });
     // none chosen: the first can still be reached with Tab
     if (!nav.querySelector('[aria-selected="true"]') && nav.firstElementChild) nav.firstElementChild.removeAttribute("tabindex");

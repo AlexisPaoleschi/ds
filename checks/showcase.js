@@ -196,11 +196,12 @@ async function tools(b, base) {
       const cs = getComputedStyle(t), on = t.querySelector('[aria-selected="true"]'), off = t.querySelector('[aria-selected="false"]'),
         top = getComputedStyle(t.parentElement.previousElementSibling.querySelector('.tabs'));
       const bs = [...t.querySelectorAll('button')].map(b => b.getBoundingClientRect());
-      return { box: cs.borderTopWidth === '0px' && cs.backgroundColor === 'rgba(0, 0, 0, 0)', framed: getComputedStyle(off).borderTopWidth === '1px',
-        chosen: getComputedStyle(on).backgroundColor !== getComputedStyle(off).backgroundColor, lighter: top.backgroundColor !== cs.backgroundColor,
-        oneLine: bs.every(b => Math.abs(b.top - bs[0].top) < 2), dot: !!t.querySelector('.tabn') }; }));
-    assert(subs.length === 2 && subs.every(x => x.box && x.framed && x.chosen && x.lighter && x.oneLine && x.dot),
-      `${opts.viewport.width}px, le second niveau d’onglets, plus léger que le premier ` + JSON.stringify(subs));
+      // underlined since 9.0.8: no frame, the chosen one on its gold line
+      return { box: cs.borderTopWidth === '0px' && cs.backgroundColor === 'rgba(0, 0, 0, 0)', bare: getComputedStyle(off).borderTopWidth === '0px' && getComputedStyle(off).backgroundImage === 'none',
+        chosen: getComputedStyle(on).backgroundImage !== 'none' && getComputedStyle(on).color !== getComputedStyle(off).color, lighter: top.backgroundColor !== cs.backgroundColor,
+        oneLine: bs.every(b => Math.abs(b.top - bs[0].top) < 2), dot: !!t.querySelector('.tabn'), end: Math.round(t.getBoundingClientRect().right - t.lastElementChild.getBoundingClientRect().right) }; }));
+    assert(subs.length === 2 && subs.every(x => x.box && x.bare && x.chosen && x.lighter && x.oneLine && x.dot && x.end === 0),
+      `${opts.viewport.width}px, le second niveau d’onglets, plus léger que le premier : souligné, « Modèles » au bout ` + JSON.stringify(subs));
     if (opts.hasTouch) {
       const cap = await q.evaluate(() => [...document.querySelectorAll('.photogrid > .has-tools')].filter(t => t.querySelector(':scope > .tile-caption') && t.querySelector(':scope > .tile-acts'))
         .map(t => Math.round(t.querySelector(':scope > .tile-acts').getBoundingClientRect().top - t.querySelector(':scope > .tile-caption').getBoundingClientRect().bottom)));

@@ -367,6 +367,54 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   assert(same(r, [['img', '2 posts sans modèle', '2 posts sans modèle'], null, ['img', '2 posts sans modèle', '2 posts sans modèle'], 'Analyse, 2 posts sans modèle', 'Agenda', 2]),
     'ds.tabs: the dot of a tab where something waits, said in its name', r);
 
+  // « des onglets soulignés, le logo de chaque réseau, Modèles à part » (Alexis, 9.0.8): a second level as Studio's Analyse
+  const under = async (page, mouse) => {
+    await page.evaluate(() => {
+      const old = document.getElementById('under'); if (old) old.remove();
+      window.underTheme = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'atelier';
+      const box = ds.h('div', { id: 'under', style: 'margin: 24px 16px' }); document.body.prepend(box); scrollTo(0, 0);
+      let value = 'x';
+      const draw = () => ds.tabs(box, [['patreon', 'Patreon', 'patreon', '--c-bleu'], ['x', 'X', 'xlogo', '--c-emeraude'], ['bsky', 'Bluesky', 'bsky', '--c-ciel'], ['ig', 'Instagram', 'ig', '--c-rouge'],
+        ['models', 'Modèles', 'users']], { value, sub: true, scroll: true, end: ['models'], label: 'Réseau', dots: { models: '3 posts sans modèle' }, onPick: v => { value = v; draw(); } });
+      draw();
+    });
+    await page.evaluate(() => document.fonts.ready);
+    const named = [];
+    for (const n of ['Patreon', 'X', 'Bluesky', 'Instagram']) named.push(await page.getByRole('tab', { name: n, exact: true }).count());
+    named.push(await page.getByRole('tab', { name: 'Modèles 3 posts sans modèle', exact: true }).count());
+    const out = await page.evaluate(() => {
+      const box = document.getElementById('under'), row = box.querySelector('.tabs'), r = e => e.getBoundingClientRect(), b = r(box), w = r(row), cs = e => getComputedStyle(e);
+      const tabs = [...row.children], on = row.querySelector('[aria-selected="true"]'), end = row.querySelector('[data-v="models"]'), probe = ds.h('i', { style: 'color: var(--c-emeraude)' });
+      document.body.append(probe); const green = cs(probe).color; probe.style.color = 'var(--accent)'; const gold = cs(probe).color; probe.remove();
+      const pad = parseFloat(cs(end).paddingRight), lead = parseFloat(cs(tabs[0]).paddingLeft);
+      return { lines: new Set(tabs.map(t => Math.round(r(t).top))).size, scrolls: row.scrollWidth > row.clientWidth + 1,
+        reach: [Math.round(r(tabs[0]).left + lead - b.left), Math.round(b.right - (r(end).right - pad))], rule: cs(row).backgroundImage !== 'none' && cs(row).backgroundSize.endsWith(' 1px') && Math.round(w.width - 8) === Math.round(b.width),
+        line: cs(on).backgroundImage.includes(gold.replace(/\s/g, '').replace(/,/g, ', ')) && cs(on).backgroundSize.endsWith(' 2px') && Math.round(r(on).bottom) === Math.round(w.bottom), others: tabs.filter(t => t !== on).every(t => cs(t).backgroundImage === 'none'),
+        ink: cs(on).color === gold, apart: Math.round(r(end).left - r(tabs[3]).right), shown: tabs.map(t => r(t.querySelector('.tab-label') || t).width > 2 ? 'nom' : 'logo').join(),
+        colour: cs(row.querySelector('[data-v="x"] .ico')).color === green, plain: cs(end.querySelector('.ico')).color === cs(end).color, dot: r(end.querySelector('.tabn')).width > 0, font: [cs(on).fontSize, cs(on).textTransform] };
+    });
+    out.named = named.join();
+    await page.focus('#under [data-v="x"]'); await page.keyboard.press('ArrowRight');
+    out.ring = await page.evaluate(() => { const a = document.activeElement, cs = getComputedStyle(a); return [a.dataset.v, a.getAttribute('aria-selected'), cs.outlineStyle, cs.outlineOffset].join(); });
+    if (mouse) {
+      await page.mouse.move(0, 0);
+      const rest = await page.evaluate(() => getComputedStyle(document.querySelector('#under [data-v="ig"]')).color);
+      await page.hover('#under [data-v="ig"]');
+      out.hover = await page.evaluate(([rest]) => { const c = getComputedStyle(document.querySelector('#under [data-v="ig"]')).color, probe = ds.h('i', { style: 'color: var(--ink)' }); document.body.append(probe);
+        const ink = getComputedStyle(probe).color; probe.remove(); return c !== rest && c === ink; }, [rest]);
+    }
+    await page.evaluate(() => { document.getElementById('under').remove(); document.documentElement.dataset.theme = window.underTheme; });
+    return out;
+  };
+  const UD = await under(p, true), up = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await up.goto(base + '/checks/kit.html'); await up.waitForFunction(() => window.ready);
+  const UP = await under(up, false); await up.close();
+  assert([UD, UP].every(u => u.lines === 1 && !u.scrolls && u.reach.join() === '0,0' && u.rule && u.line && u.others && u.ink && u.colour && u.plain && u.dot && u.named === '1,1,1,1,1'
+    && u.font.join() === '13px,none' && u.ring === 'bsky,true,solid,-2px'),
+    'ds.tabs, sub (9.0.8), à 1280 et 390px : soulignés, un trait sous toute la rangée, l’onglet choisi en or sur un trait d’or, au petit texte ; « Modèles » (end) au bord droit ; le logo dans la couleur donnée, ou celle du texte ; le point d’or ; chaque nom lu ; l’anneau du clavier sur le bord de l’onglet, que la rangée ne coupe pas', [UD, UP]);
+  assert(UD.shown === 'nom,nom,nom,nom,nom' && UD.apart > 100 && UD.hover && UP.shown === 'logo,nom,logo,logo,logo',
+    'ds.tabs, sub : à 1280px chaque nom écrit, « Modèles » loin des autres, survolé plus clair ; à 390px les logos seuls, sur une ligne, sauf celui de l’onglet choisi, qui garde son nom', [UD.shown, UD.apart, UD.hover, UP.shown]);
+
   r = await p.evaluate(() => { const m = ds.meter(30, 120, { label: '25 %', color: '--c-vert' }); const l = ds.legend([{ label: 'Payé', value: '12€' }, { label: 'Reste', value: '3€', open: true }]);
     return [m.className, m.getAttribute('aria-label'), m.firstChild.style.width, m.style.getPropertyValue('--n').trim(), ds.meter.html(50, 200), l.children.length, l.querySelector('.is-open') !== null, ds.legend.html([{ label: 'A', value: 1 }]),
       ds.median([3, 1, 2]), ds.median([4, 1, 3, 2]), ds.median([]), ds.mean([1, 2, 'x', 3]), ds.ico.html('eye')]; });

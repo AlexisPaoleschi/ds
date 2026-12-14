@@ -574,10 +574,11 @@ function stylesheets() {
   await q.evaluate(() => ds.viewer(null, Array.apply(null, Array(60)).map((_, k) => ({ src: '/photo/7.svg?w=1000&h=2400', caption: 'FULL SERIES – Volcano with Les petits regards and the whole crew at dawn (60 photos)' })), { start: 11 }));
   await still(q);
   const tall = await q.evaluate(() => { const x = document.querySelector('.viewer-close').getBoundingClientRect(), i = document.querySelector('.viewer-stage img:not(.viewer-peek)').getBoundingClientRect(),
-    c = document.querySelector('.viewer-count').getBoundingClientRect(), n = document.querySelector('.viewer-name'), cut = n.scrollWidth > n.clientWidth, top = n.getBoundingClientRect().top; ds.viewer.close();
-    return { cross: Math.round(x.bottom), top: Math.round(i.top), bottom: Math.round(i.bottom), count: Math.round(c.bottom), name: Math.round(top), cut: cut }; });
-  assert(tall.cross <= tall.top && tall.count <= tall.top && tall.name - tall.bottom >= 40 && tall.cut,
-    'sur téléphone, une photo haute commence sous la croix et le compteur, et finit 40px au moins au-dessus de sa légende ; un long titre est coupé ' + JSON.stringify(tall));
+    c = document.querySelector('.viewer-count').getBoundingClientRect(), n = document.querySelector('.viewer-name'), cut = n.scrollWidth > n.clientWidth + 1, top = n.getBoundingClientRect().top;
+    const lines = Math.round(n.getBoundingClientRect().height / parseFloat(getComputedStyle(n).lineHeight)); ds.viewer.close();
+    return { cross: Math.round(x.bottom), top: Math.round(i.top), bottom: Math.round(i.bottom), count: Math.round(c.bottom), name: Math.round(top), cut, lines }; });
+  assert(tall.cross <= tall.top && tall.count <= tall.top && tall.name - tall.bottom >= 40 && !tall.cut && tall.lines >= 2,
+    'sur téléphone, une photo haute commence sous la croix et le compteur, et finit 40px au moins au-dessus de sa légende ; un long titre passe à la ligne au lieu d’être coupé (9.0.8) ' + JSON.stringify(tall));
   await phone.close();
 
   // « 1er nov24 août 2025juil. 202… » (Studio, 9.0.2): dates of this year and of others under a strip's photos
@@ -672,6 +673,62 @@ function stylesheets() {
   });
   // « Retirer » in the middle of each tile was in the way of the finger that opens it (Studio, 9.0.5): a cross in the
   // corner that never opens the viewer; where the photo was posted as logos, no text, no veil, opening it as the rest
+  // « On voit pas ton txt » (9.0.8): a caption cut with « … »; on as many lines as it needs, and no photo moves for it
+  const wraps = page => page.evaluate(async () => {
+    const ready = () => new Promise(ok => { const t = setInterval(() => { const i = document.querySelector('.viewer.is-open .viewer-stage img:not(.viewer-peek)');
+      if (i && i.complete && i.naturalWidth && !i.classList.contains('is-loading') && !i.classList.contains('is-placeholder')) { clearInterval(t); requestAnimationFrame(() => requestAnimationFrame(ok)); } }, 20); });
+    const long = '1R6A3860-Modifier · jamais en preview, dans la série « Clair de lune sur la lagune », avec Awa Diop, Léa Martin et Nora Vidal, un matin de brume au bord de l’eau, '
+      + 'quand la lumière passe à peine les collines et que le village dort encore ; la série entière attend son tour, dix-huit photos, deux versions de chacune, et ce texte doit se lire jusqu’au bout';
+    const look = () => { const v = document.querySelector('.viewer.is-open'), r = e => e.getBoundingClientRect(), n = v.querySelector('.viewer-name'), i = r(v.querySelector('.viewer-stage img:not(.viewer-peek)'));
+      const g = document.createRange(); g.selectNodeContents(n); const text = [...g.getClientRects()], lh = parseFloat(getComputedStyle(n).lineHeight), mid = i.top + i.height / 2;
+      return { img: [i.left, i.top, i.width, i.height].map(Math.round).join(), bar: Math.round(r(v.querySelector('.viewer-bar')).height), lines: new Set(text.map(x => Math.round(x.top))).size,
+        whole: n.scrollWidth <= n.clientWidth + 1 && text.every(x => x.right <= r(n).right + 0.5), low: Math.round(r(n).bottom - Math.max(...text.map(x => x.bottom))) <= Math.ceil(lh / 2),
+        arrows: [v.querySelector('.viewer-prev'), v.querySelector('.viewer-next')].map(a => Math.round(r(a).top + r(a).height / 2 - mid)).join() }; };
+    const v = ds.viewer(null, [{ src: '/photo/62.svg?w=1200&h=800', caption: 'AP_1203 · une ligne' }, { src: '/photo/63.svg?w=1200&h=800', caption: long }, { src: '/photo/64.svg?w=1200&h=800', caption: 'AP_1205' }]);
+    await document.fonts.ready; await ready();
+    const one = look(); v.next(); await ready(); const two = look(); v.next(); await ready(); const back = look(); v.close();
+    return { one, two, back };
+  });
+  // « que le nom ouvre sa fiche de l'Annuaire » (Studio, 9.0.8): a caption in parts, a person's name a gold link
+  const told = async (page, mouse) => {
+    const open = (cap, i) => page.evaluate(async ([cap, i]) => {
+      ds.viewer(null, [{ src: '/photo/60.svg?w=1200&h=800', caption: cap }, { src: '/photo/61.svg?w=800&h=1200', caption: 'AP_1205 · Léa Martin' }], { start: i });
+      await document.fonts.ready;
+      await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    }, [cap, i]);
+    const NORA = ['AP_1204 · ', { text: 'Nora Vidal', href: '#annuaire/nora' }];
+    await open(NORA, 0);
+    const out = await page.evaluate(() => {
+      const v = document.querySelector('.viewer.is-open'), n = v.querySelector('.viewer-name'), a = n.querySelector('a'), cs = e => getComputedStyle(e), r = e => e.getBoundingClientRect();
+      const probe = ds.h('i', { style: 'color: var(--accent)' }); document.body.append(probe); const gold = cs(probe).color; probe.remove();
+      return { text: n.textContent, alt: v.querySelector('.viewer-stage img:not(.viewer-peek)').alt, inline: a && a.parentNode === n && !a.querySelector('svg') && !a.getAttribute('aria-hidden'),
+        gold: a && cs(a).color === gold, role: a && [cs(a).fontSize === cs(n).fontSize, cs(a).fontWeight === cs(n).fontWeight, cs(a).textTransform, cs(a).textDecorationLine, cs(a).borderTopStyle].join(),
+        lines: Math.round(r(n).height / parseFloat(cs(n).lineHeight)) };
+    });
+    out.named = await page.getByRole('link', { name: 'Nora Vidal', exact: true }).count();
+    if (mouse) {
+      await page.hover('.viewer.is-open .viewer-name a');
+      out.hover = await page.evaluate(() => getComputedStyle(document.querySelector('.viewer.is-open .viewer-name a')).textDecorationLine);
+      await page.mouse.move(2, 2);
+    }
+    for (let k = 0; k < 12 && !(await page.evaluate(() => !!document.activeElement.closest('.viewer-name'))); k++) await page.keyboard.press('Tab');
+    out.ring = await page.evaluate(() => { const a = document.activeElement, cs = getComputedStyle(a); return [a.textContent, cs.outlineStyle, cs.outlineWidth].join(); });
+    await page.click('.viewer.is-open .viewer-name a');
+    out.followed = await page.evaluate(async () => { await new Promise(ok => setTimeout(ok, 50)); const h = location.hash; history.replaceState(null, '', location.pathname); return [h, !!document.querySelector('.viewer.is-open')].join(); });
+    // a plain caption as before; a script's address is no link
+    await open(NORA, 1);
+    out.plain = await page.evaluate(() => { const n = document.querySelector('.viewer.is-open .viewer-name'), cs = getComputedStyle(n); return [n.textContent, n.children.length, cs.textOverflow, cs.overflow].join(); });
+    await page.evaluate(() => ds.viewer.close());
+    await open(['AP_1206 · ', { text: 'Nora', href: 'javascript:alert(1)' }], 0);
+    out.unsafe = await page.evaluate(() => { const n = document.querySelector('.viewer.is-open .viewer-name'); return [n.textContent, n.querySelectorAll('a').length].join(); });
+    await page.evaluate(() => ds.viewer.close());
+    // too long for its line: it wraps rather than hide the link
+    await open(['AP_1207 · le col au matin, dans la brume avant le lever du soleil, avec ', { text: 'Nora Vidal', href: '#annuaire/nora' }, ' et Léa Martin'], 0);
+    out.long = await page.evaluate(() => { const n = document.querySelector('.viewer.is-open .viewer-name'), a = n.querySelector('a'), r = e => e.getBoundingClientRect();
+      return { lines: Math.round(r(n).height / parseFloat(getComputedStyle(n).lineHeight)), inside: r(a).right <= r(n).right + 0.5 && r(a).bottom <= r(n).bottom + 0.5 && r(a).left >= r(n).left - 0.5 }; });
+    await page.evaluate(() => ds.viewer.close());
+    return out;
+  };
   const tiles = async (page, touch) => {
     await page.evaluate(() => {
       window.removed = [];
@@ -784,6 +841,8 @@ function stylesheets() {
   await m.evaluate(() => ds.viewer.close());
   const CO = [await corner(m)];
   const TI = [await tiles(m, true)];
+  const TO = [await told(m, false)];
+  const WR = [await wraps(m)];
   assert(W4.lines === 2 && W4.inside && W4.apart && W4.wide && W4.under && W4.full && W3.lines === 2 && W3.inside && W3.apart && W3.wide,
     'à 390px, quatre liens, ou trois et une action : les posts sur une ligne sous la légende, qui a toute la largeur, les pages et les actions sur la suivante ; rien ne déborde ni ne se chevauche ' + JSON.stringify([W4, W3]));
   assert(L.every(l => l.lines <= 2 && l.inside && l.apart && l.wide && l.under && l.whole && l.high >= 44) && L[0].lines === 2 && L[0].fades === 'tient: tient:'
@@ -807,6 +866,8 @@ function stylesheets() {
   SC.push(await centred(dp));
   CO.push(await corner(dp));
   TI.push(await tiles(dp, false));
+  TO.push(await told(dp, true));
+  WR.push(await wraps(dp));
   const plain = await dp.evaluate(async () => {
     ds.viewer(null, [{ src: '/photo/35.svg?w=1200&h=800', caption: 'Deux posts', links: [{ href: 'https://example.com/w/1', out: true, icon: 'i-patreon', label: 'Patreon', text: '18 févr. 2025' },
       { href: 'https://example.com/w/2', out: true, text: 'Patreon, 18 févr. 2025' }] }, { src: '/photo/36.svg?w=800&h=1200' }]);
@@ -841,6 +902,14 @@ function stylesheets() {
   assert(TI.every(t => t.marks.join() === '8,8' && t.icons === '12,12,12' && t.apart && t.through && t.quiet && t.bare && t.named === 1 && t.opened.caption === 'Photo 91'),
     'à 390px et à 1280px, les logos d’une case (.tile-marks) en bas à gauche, petits, sans texte ni voile, loin de la croix, leur nom lu ; le doigt sur eux ouvre la photo ; une case sans post n’a rien ' + JSON.stringify(TI.map(t => [t.marks, t.icons, t.apart, t.through, t.quiet, t.bare, t.named, t.opened.caption])));
   assert(TI.every(t => t.opened.size === t.opened.text), 'ds.viewer : la ligne de la légende au rôle texte, et non plus légende, à 390 et à 1280px (Alexis, 9.0.5) ' + JSON.stringify(TI.map(t => t.opened)));
+  assert(TO.every(t => t.text === 'AP_1204 · Nora Vidal' && t.alt === t.text && t.inline && t.gold && t.role === 'true,true,none,none,none' && t.lines === 1 && t.named === 1
+    && t.ring === 'Nora Vidal,solid,2px' && t.followed === '#annuaire/nora,false'),
+    'ds.viewer, à 390 et 1280px : une légende en morceaux, le nom un lien en or dans les lettres de la légende, sans soulignement, capitales ni flèche, lu dans sa phrase ; l’anneau du clavier ; le toucher ferme la visionneuse et suit l’adresse (Studio, 9.0.8) ' + JSON.stringify(TO));
+  assert(TO[1].hover === 'underline' && TO.every(t => t.plain === 'AP_1205 · Léa Martin,0,clip,visible' && t.unsafe === 'AP_1206 · Nora,0' && t.long.inside) && TO[0].long.lines >= 2,
+    'ds.viewer : souligné au survol ; une légende en texte, sans lien ; une adresse de script n’est pas un lien ; trop longue, une légende à lien passe à la ligne, le lien entier ' + JSON.stringify(TO.map(t => [t.hover, t.plain, t.unsafe, t.long])));
+  assert(WR.every(w => w.two.lines >= 2 && w.two.whole && w.one.lines === 1 && w.one.low && w.back.low && w.one.img === w.two.img && w.two.img === w.back.img && w.one.bar === w.two.bar && w.two.bar === w.back.bar
+    && [w.one, w.two, w.back].every(x => x.arrows.split(',').every(d => Math.abs(d) <= 1))),
+    'ds.viewer, à 390 et 1280px : une longue légende sur autant de lignes qu’il lui faut, jamais coupée ; d’une légende d’une ligne à une de plusieurs, la photo ne bouge pas, la barre garde sa hauteur, la courte au bas de sa place ; les flèches au milieu de la photo (9.0.8) ' + JSON.stringify(WR));
   const [cp, cd] = CO;
   assert(cp.end.order === 'Patreon | X | Bluesky | Instagram | Ne plus signaler | Ses chiffres (4)' && cp.end.lines === 2 && cp.end.same && cp.end.right === 0 && cp.end.left === 0 && cp.end.end && cp.end.apart > 12
     && cp.plain.order === 'Patreon | X | Bluesky | Instagram | Ses chiffres (4) | Ne plus signaler' && cp.plain.lines === 2 && cp.plain.left === 0 && cp.plain.apart < 0 && !cp.plain.end,

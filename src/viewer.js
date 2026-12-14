@@ -72,7 +72,7 @@
     el.addEventListener("click", function (e) {
       if (!c.isOpen) return;
       var t = e.target;
-      var go = t.closest(".viewer-links a.go-link:not([target])"), act = t.closest(".viewer-links button.go-link");
+      var go = t.closest(".viewer-links a.go-link:not([target]), .viewer-name a[href]"), act = t.closest(".viewer-links button.go-link");
       // an action stays in the viewer: the app answers with update()
       if (act) { if (act._dsAction && typeof act._dsAction.onClick === "function") act._dsAction.onClick(c.at, c.shown, c.handle); }
       else if (go) {
@@ -141,21 +141,53 @@
     if (c.links) c.links.hidden = !c.linked;
     if (c.bar && c.bar._dsOwn) c.bar.hidden = !c.named && !c.linked;
   }
-  function caption(c, text) {
-    if (text) c.named = true;
+  // a caption in parts, a person's name opening their sheet in the app (Studio, 9.0.8); its words the photo's alt
+  function plain(cap) {
+    return Array.isArray(cap) ? cap.map(function (p) { return typeof p === "string" ? p : p && typeof p.text === "string" ? p.text : ""; }).join("") : cap || "";
+  }
+  function inscribe(node, cap) {
+    if (!Array.isArray(cap)) node.textContent = plain(cap);
+    else node.replaceChildren.apply(node, cap.map(function (p) {
+      if (typeof p === "string") return p;
+      if (!p || typeof p.text !== "string") return "";
+      if (!allowed(p.href, false)) return p.text;
+      var a = _.el("a", "", p.text);
+      a.href = p.href;
+      return a;
+    }));
+    return node;
+  }
+  function caption(c, cap) {
+    if (plain(cap)) c.named = true;
     if (!c.name) return;
-    c.name.textContent = text;
+    inscribe(c.name, cap);
     lines(c);
+  }
+  // the longest caption's lines kept for every photo, so that none shrinks or moves for a longer one: a caption is no
+  // longer cut (« On voit pas ton txt », 9.0.8)
+  function room(c) {
+    var n = c.name;
+    if (!n || !c.isOpen || n.hidden) return;
+    var caps = c.items.map(function (x, i) { return (c.ready[i] || known(x)).caption; }).filter(plain);
+    var box = _.el("div", "", caps.map(function (cap) { return inscribe(_.el("span", "viewer-name"), cap); }));
+    box.setAttribute("aria-hidden", "true");
+    box.style.cssText = "position:absolute;visibility:hidden;display:grid;width:" + n.getBoundingClientRect().width + "px";
+    n.parentNode.appendChild(box);
+    var most = 0;
+    [].forEach.call(box.children, function (x) { most = Math.max(most, x.getBoundingClientRect().height); });
+    box.remove();
+    n.style.minHeight = most ? most + "px" : "";
   }
   function known(x) { return x && typeof x === "object" ? x : {}; }
   // a way out only to an https address, a page of the app only over http(s)
+  function allowed(href, out) {
+    if (typeof href !== "string") return false;
+    try { var u = new URL(href, location.href); } catch (e) { return false; }
+    return out ? u.protocol === "https:" : /^https?:$/.test(u.protocol);
+  }
   function linksOf(it) {
     var list = [].concat(it.links || [], it.link ? [Object.assign({ out: true }, it.link)] : []);
-    return list.filter(function (l) {
-      if (!l || typeof l.href !== "string") return false;
-      try { var u = new URL(l.href, location.href); } catch (e) { return false; }
-      return l.out ? u.protocol === "https:" : /^https?:$/.test(u.protocol);
-    });
+    return list.filter(function (l) { return l && allowed(l.href, l.out); });
   }
   function actionsOf(it) {
     return [].concat(it.actions || []).filter(function (x) { return x && typeof x.text === "string" && x.text; });
@@ -224,9 +256,10 @@
       c.cache[i] = Promise.resolve(next);
       if (c.ready[i]) c.ready[i] = next;
       if (!c.isOpen || c.at !== i) return;
-      if (next.caption) c.named = true;
-      c.img.alt = next.alt || next.caption || "";
+      if (plain(next.caption)) c.named = true;
+      c.img.alt = next.alt || plain(next.caption);
       caption(c, next.caption || "");
+      if ("caption" in fields) room(c);
       drawLinks(c, next);
     }
     if (typeof x === "function") item(c, i).then(put, function () {});
@@ -246,6 +279,7 @@
   }
   window.addEventListener("resize", function () {
     if (!open) return;
+    room(open);
     if (open.held) hold(open, open.held);
     fades(open);
   });
@@ -283,8 +317,10 @@
       if (token !== c.token) return;
       var seen = !!c.ready[i], wait = fetchPhoto(it), big = false;
       c.ready[i] = c.ready[i] || it;
-      img.alt = it.alt || it.caption || "";
+      img.alt = it.alt || plain(it.caption);
       caption(c, it.caption || "");
+      // a photo that came from a function: its caption known only now
+      if (!seen && typeof c.items[i] === "function") room(c);
       drawLinks(c, it);
       // the thumbnail in the photo's own box: at its own size (150×100), it jumped to the whole box when the photo came (9.0.2)
       if (it.thumb && !seen) {
@@ -439,7 +475,7 @@
     c.opts = opts;
     c.cache = {};
     c.ready = {};
-    c.named = c.items.some(function (x) { return !!known(x).caption; });
+    c.named = c.items.some(function (x) { return !!plain(known(x).caption); });
     c.linked = c.items.some(function (x) { return linksOf(known(x)).length > 0 || actionsOf(known(x)).length > 0; });
     if (!c.items.length) return c.handle;
     var from = opts.from || document.activeElement;
@@ -458,6 +494,9 @@
       el.classList.add("is-open");
       c.layer = _.layer(c.layer || { el: el, close: function () { shut(c); } });
     }
+    lines(c);
+    room(c);
+    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(function () { if (open === c) room(c); });
     show(c, opts.start || 0);
     el.focus({ preventScroll: true });
     return c.handle;

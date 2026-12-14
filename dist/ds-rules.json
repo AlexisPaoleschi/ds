@@ -1,5 +1,5 @@
 {
- "version": "9.0.7",
+ "version": "9.0.8",
  "widths": [
   480,
   768,
@@ -329,6 +329,7 @@
   "--t-loop",
   "--t-mid",
   "--t-slow",
+  "--tab-gap",
   "--tab-on-bg",
   "--tab-px",
   "--tab-py",
