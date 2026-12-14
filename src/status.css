@@ -13,7 +13,7 @@
   details.status li:not(.is-late) .status-detail { display: none; }
   details.status .status-every { color: var(--faint); font-family: var(--type-caption-font); font-size: var(--type-caption-size); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   details.status li.status-link { display: block; padding-top: var(--s-4); border-top: 1px solid var(--line); }
-  details.status li.status-link a { color: var(--accent-text); text-decoration: none; font-weight: var(--type-strong-weight); }
+  details.status li.status-link > a { color: var(--accent-text); text-decoration: none; font-weight: var(--type-strong-weight); }
   .wrap > footer { align-items: flex-start; color: var(--faint); display: flex; flex-wrap: nowrap; font-size: var(--type-caption-size); gap: var(--s-10); justify-content: space-between; font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   .wrap > footer details.status { min-width: 0; }
 @media (max-width: 768px) {

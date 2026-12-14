@@ -1,4 +1,4 @@
-/* ds 9.0.8 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 9.0.9 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   @font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/ibm-plex-sans-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -427,6 +427,7 @@
   img, video, canvas { max-width: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--type-text-font); font-size: var(--type-text-size); font-weight: var(--type-text-weight); line-height: var(--text-lh); -webkit-font-smoothing: antialiased; letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   a { color: inherit; }
+  a[x-apple-data-detectors] { color: inherit !important; font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; text-decoration: none !important; }
   b, strong { font-weight: var(--type-strong-weight); }
   .ico { width: var(--ico-m); height: var(--ico-m); flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   header.top { align-items: center; border-bottom: 1px solid var(--line-2); display: flex; gap: var(--s-12); justify-content: space-between; padding-bottom: var(--s-12); position: relative; }
@@ -698,7 +699,7 @@
   .card { background: var(--card-bg); border: 1px solid var(--card-line); border-radius: var(--r-l); padding: var(--card-pad); box-shadow: var(--card-shadow); min-width: 0; }
   :where(.card:not(.is-form, .is-bar), .sheet-panel:not(.sheet.is-list > *), .sheet.is-list > .sheet-panel > :is(.sheet-head, .sheet-list)) > :where(:not([hidden], .sheet-close, .sheet, dialog, .toast, .viewer))
     ~ :where(.tiles, .stats, .card-meta, .big-fig, ul.rows, .tbl-wrap, .tbl, .msg, .acts, .pills, .figline, .filter-chips, .facts, .parts, .ranks, .card-foot,
-      .periodhead, .empty-note, .selbar, .grid-cards, .with-aside, .photogrid, .dropzone, .thumb-strip, .search-field, .tabs, .periodpick.is-tabs, details.status,
+      .periodhead, .empty-note, .selbar, .grid-cards, .with-aside, .meter-block, .photogrid, .dropzone, .thumb-strip, .search-field, .tabs, .periodpick.is-tabs, details.status,
       .chart-line, .chart-lines, .chart-bars, .chart-heat, .chart-donut, .chart-split):where(:not([hidden], h4.sect:not(.is-ruled) + *, h4.sect.is-ruled + :is(ul.rows, .tbl-wrap, .tbl), :is(.card-title, .card-meta) + .card-meta)):not(html) {
       margin-top: var(--card-flow); }
   :where(.tiles, ul.rows, .facts, .empty-note, .card-meta) { margin: 0; }
@@ -1154,6 +1155,8 @@
   .meter { display: block; flex: 1 1 100%; height: 6px; overflow: hidden; border-radius: var(--r-s);
     background: color-mix(in srgb, var(--n, var(--accent)) var(--tint-soft), transparent); }
   .meter > i { display: block; height: 100%; border-radius: inherit; background: var(--n, var(--accent)); }
+  .meter-block { display: grid; gap: var(--s-6); min-width: 0; }
+  .meter-text { color: var(--dim); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); overflow-wrap: anywhere; }
   .tbl-wrap { overflow-x: auto; }
   .tbl-wrap.is-card { background: var(--card-bg); border: 1px solid var(--card-line); border-radius: var(--r-l); box-shadow: var(--card-shadow); }
   .tbl-wrap.is-card .tbl :is(th, td) { padding: var(--s-12) var(--s-20); border-top: 0; border-bottom: 1px solid var(--line); }
@@ -1366,9 +1369,9 @@
   .row-mark.is-good { color: var(--good); }
   .row-mark.is-faint { color: var(--faint); }
   ul.rows li.is-link { cursor: pointer; }
-  ul.rows > li.is-link:has(.row-title > a) { position: relative; }
-  ul.rows > li.is-link .row-title > a::after { content: ""; inset: 0; position: absolute; }
-  ul.rows > li.is-link:has(.row-title > a) :is(a, button, summary, input, select, label):not(.row-title > a) { position: relative; z-index: 1; }
+  ul.rows > li.is-link:has(.row-title > a:not([x-apple-data-detectors])) { position: relative; }
+  ul.rows > li.is-link .row-title > a:not([x-apple-data-detectors])::after { content: ""; inset: 0; position: absolute; }
+  ul.rows > li.is-link:has(.row-title > a:not([x-apple-data-detectors])) :is(a, button, summary, input, select, label):not(.row-title > a) { position: relative; z-index: 1; }
   .row-title > a { color: inherit; text-decoration: none; }
   @media (hover: hover) { a.row-title:hover, .row-title > a:hover, ul.rows li.is-link:hover .row-title { color: var(--accent-text); } }
   .tint { color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink), var(--ink)); }
@@ -1660,8 +1663,8 @@
   @media (hover: hover) { .go-link.is-quiet:hover { color: var(--accent-text); } }
   .go-links { display: flex; flex-direction: column; align-items: flex-start; margin-top: var(--s-6); }
   .go-links.is-center { align-items: center; text-align: center; }
-  :is(.out-link, :where(.settings) .conn a) { color: var(--accent-text); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--type-strong-font); text-decoration: none; white-space: nowrap; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
-  @media (hover: hover) { :is(.out-link, :where(.settings) .conn a):hover { text-decoration: underline; } }
+  :is(.out-link, :where(.settings) :is(.conn, .conn-acts) > a) { color: var(--accent-text); font: var(--type-strong-weight) var(--type-strong-size)/var(--lh-tight) var(--type-strong-font); text-decoration: none; white-space: nowrap; letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
+  @media (hover: hover) { :is(.out-link, :where(.settings) :is(.conn, .conn-acts) > a):hover { text-decoration: underline; } }
   .acts > .out-link { margin-left: auto; }
   .photogrid { --tile: 190px; --photogrid-gap: var(--s-4); position: relative; display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(var(--tile), 100%), 1fr)); gap: var(--photogrid-gap); }
@@ -2061,8 +2064,7 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .conn .name { align-items: center; display: flex; font-weight: var(--type-strong-weight); gap: var(--s-8); font-family: var(--type-strong-font); font-size: var(--type-strong-size); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   :where(.settings) .conn .det { color: var(--dim); font-size: var(--type-small-size); grid-column: 1; overflow-wrap: anywhere; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   :where(.settings) .conn .det.is-bad { color: var(--bad); }
-  :where(.settings) .conn a { grid-column: 2; grid-row: 1 / span 2; }
-  :where(.settings) .conn > :is(.btn, .conn-acts) { grid-column: 2; grid-row: 1 / span 2; }
+  :where(.settings) .conn > :is(a, .btn, .conn-acts) { grid-column: 2; grid-row: 1 / span 2; }
   :where(.settings) .conn-acts { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-6) var(--s-14); justify-content: flex-end; }
   :where(.settings) .notify { --notify-col: 6em; }
   :where(.settings) .notify > .conn:first-child { padding-top: var(--s-4); }
@@ -2114,8 +2116,8 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .loghead { align-items: center; border-bottom: 1px solid var(--line); color: var(--dim); display: flex; flex-wrap: wrap; font-size: var(--type-caption-size); gap: var(--s-6) var(--s-10); padding: var(--s-6) var(--s-12); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   :where(.settings) .loghead .live { align-items: center; display: inline-flex; gap: var(--s-8); }
   :where(.settings) .loghead .log-show { --tab-py: var(--s-2); --tab-px: var(--s-8); }
-  :where(.settings) .loghead a { color: var(--dim); margin-left: auto; text-decoration: none; white-space: nowrap; }
-  @media (hover: hover) { :where(.settings) .loghead a:hover { color: var(--accent-text); } }
+  :where(.settings) .loghead > a { color: var(--dim); margin-left: auto; text-decoration: none; white-space: nowrap; }
+  @media (hover: hover) { :where(.settings) .loghead > a:hover { color: var(--accent-text); } }
   :where(.settings) .logs { font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-text) var(--mono); max-height: 420px; overflow: auto; overscroll-behavior: contain; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   :where(.settings) .log-run { border-bottom: 1px solid var(--line); padding-bottom: var(--s-4); }
   :where(.settings) .log-run:not([open]) { padding-bottom: 0; }
@@ -2170,7 +2172,7 @@ main.page { max-width: var(--page-max); margin: 0 auto; padding-top: var(--space
   :where(.settings) .group > .field > .inp > input[inputmode=numeric] { margin-left: var(--s-8); }
   :where(.settings) .field .unit { max-width: 7.5em; }
   :where(.settings) .conn .det { grid-column: 1 / -1; }
-  :where(.settings) .conn a, :where(.settings) .conn > :is(.btn, .conn-acts) { grid-row: 1; }
+  :where(.settings) .conn > :is(a, .btn, .conn-acts) { grid-row: 1; }
   :where(.settings) .conn > .conn-acts { grid-column: 1 / -1; grid-row: auto; justify-content: flex-start; }
 }
 @media (max-width: 480px) {

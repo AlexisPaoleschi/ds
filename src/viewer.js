@@ -72,7 +72,7 @@
     el.addEventListener("click", function (e) {
       if (!c.isOpen) return;
       var t = e.target;
-      var go = t.closest(".viewer-links a.go-link:not([target]), .viewer-name a[href]"), act = t.closest(".viewer-links button.go-link");
+      var go = t.closest(".viewer-links a.go-link:not([target]), .viewer-name a[href]:not([x-apple-data-detectors])"), act = t.closest(".viewer-links button.go-link");
       // an action stays in the viewer: the app answers with update()
       if (act) { if (act._dsAction && typeof act._dsAction.onClick === "function") act._dsAction.onClick(c.at, c.shown, c.handle); }
       else if (go) {

@@ -727,6 +727,17 @@ function stylesheets() {
     out.long = await page.evaluate(() => { const n = document.querySelector('.viewer.is-open .viewer-name'), a = n.querySelector('a'), r = e => e.getBoundingClientRect();
       return { lines: Math.round(r(n).height / parseFloat(getComputedStyle(n).lineHeight)), inside: r(a).right <= r(n).right + 0.5 && r(a).bottom <= r(n).bottom + 0.5 && r(a).left >= r(n).left - 0.5 }; });
     await page.evaluate(() => ds.viewer.close());
+    // a link an iPhone lays on a word of it (9.0.9): the caption's colour, and the viewer leaves it to the phone
+    await open(['AP_1208 · ', { text: 'Nora Vidal', href: '#annuaire/nora' }, ' · 12 déc.'], 0);
+    out.detected = await page.evaluate(() => {
+      const n = document.querySelector('.viewer.is-open .viewer-name'), t = n.lastChild, w = t.splitText(t.data.indexOf('12 déc.')), a = document.createElement('a');
+      a.href = 'x-apple-data-detectors://0'; a.setAttribute('x-apple-data-detectors', 'true'); w.replaceWith(a); a.append(w);
+      let kept = null; const seen = e => { kept = e.defaultPrevented; e.preventDefault(); };
+      window.addEventListener('click', seen); a.click(); window.removeEventListener('click', seen);
+      const cs = getComputedStyle(a);
+      return [cs.color === getComputedStyle(n).color, cs.textDecorationLine, kept, !!document.querySelector('.viewer.is-open')].join();
+    });
+    await page.evaluate(() => ds.viewer.close());
     return out;
   };
   const tiles = async (page, touch) => {
@@ -907,6 +918,8 @@ function stylesheets() {
     'ds.viewer, à 390 et 1280px : une légende en morceaux, le nom un lien en or dans les lettres de la légende, sans soulignement, capitales ni flèche, lu dans sa phrase ; l’anneau du clavier ; le toucher ferme la visionneuse et suit l’adresse (Studio, 9.0.8) ' + JSON.stringify(TO));
   assert(TO[1].hover === 'underline' && TO.every(t => t.plain === 'AP_1205 · Léa Martin,0,clip,visible' && t.unsafe === 'AP_1206 · Nora,0' && t.long.inside) && TO[0].long.lines >= 2,
     'ds.viewer : souligné au survol ; une légende en texte, sans lien ; une adresse de script n’est pas un lien ; trop longue, une légende à lien passe à la ligne, le lien entier ' + JSON.stringify(TO.map(t => [t.hover, t.plain, t.unsafe, t.long])));
+  assert(TO.every(t => t.detected === 'true,none,false,true'),
+    'ds.viewer, à 390 et 1280px : un lien qu’un iPhone pose sur un mot de la légende (x-apple-data-detectors) garde sa couleur, sans soulignement, et la visionneuse le laisse au téléphone, ouverte (9.0.9) ' + JSON.stringify(TO.map(t => t.detected)));
   assert(WR.every(w => w.two.lines >= 2 && w.two.whole && w.one.lines === 1 && w.one.low && w.back.low && w.one.img === w.two.img && w.two.img === w.back.img && w.one.bar === w.two.bar && w.two.bar === w.back.bar
     && [w.one, w.two, w.back].every(x => x.arrows.split(',').every(d => Math.abs(d) <= 1))),
     'ds.viewer, à 390 et 1280px : une longue légende sur autant de lignes qu’il lui faut, jamais coupée ; d’une légende d’une ligne à une de plusieurs, la photo ne bouge pas, la barre garde sa hauteur, la courte au bas de sa place ; les flèches au milieu de la photo (9.0.8) ' + JSON.stringify(WR));

@@ -94,13 +94,15 @@
   function share(value, of) { return Math.max(0, Math.min(100, of ? value / of * 100 : 0)); }
   function meter(value, of, o) {
     o = o || {};
-    return h("span", { class: "meter" + (o.cls ? " " + o.cls : ""), role: o.label ? "img" : null, "aria-label": o.label || null, style: o.color ? "--n:" + tone(o.color) : null },
+    var bar = h("span", { class: "meter" + (o.cls && !o.text ? " " + o.cls : ""), role: o.label ? "img" : null, "aria-label": o.label || null, style: o.color ? "--n:" + tone(o.color) : null },
       [h("i", { style: "width:" + share(value, of).toFixed(1) + "%" })]);
+    return o.text ? h("div", { class: "meter-block" + (o.cls ? " " + o.cls : "") }, [h("span", { class: "meter-text" }, [o.text]), bar]) : bar;
   }
   meter.html = function (value, of, o) {
     o = o || {};
-    return '<span class="meter' + (o.cls ? " " + ds.esc(o.cls) : "") + '"' + (o.label ? ' role="img" aria-label="' + ds.esc(o.label) + '"' : "") + (o.color ? ' style="--n:' + ds.esc(tone(o.color)) + '"' : "") +
+    var bar = '<span class="meter' + (o.cls && !o.text ? " " + ds.esc(o.cls) : "") + '"' + (o.label ? ' role="img" aria-label="' + ds.esc(o.label) + '"' : "") + (o.color ? ' style="--n:' + ds.esc(tone(o.color)) + '"' : "") +
       '><i style="width:' + share(value, of).toFixed(1) + '%"></i></span>';
+    return o.text ? '<div class="meter-block' + (o.cls ? " " + ds.esc(o.cls) : "") + '"><span class="meter-text">' + ds.esc(o.text) + "</span>" + bar + "</div>" : bar;
   };
   function legend(items) {
     return h("div", { class: "chart-split-legend", "aria-hidden": "true" }, (items || []).map(function (x) {

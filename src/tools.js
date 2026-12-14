@@ -386,7 +386,7 @@
       }
       var several = !!(j.parts && j.parts.length);
       var block = el("div", "job", [
-        el("div", "name", [jobDot(j.state, w), j.label]),
+        el("div", "name", [jobDot(j.state, w), el("span", "", [j.label])]),
         several ? null : tag("div", "when", j.when || ""),
         j.summary ? tag("div", "job-sum" + (j.bad ? " is-bad" : ""), j.summary) : null,
         j.parts && j.parts.length ? el("ul", "job-parts", j.parts.map(function (p) { return jobPart(p, w); })) : null,

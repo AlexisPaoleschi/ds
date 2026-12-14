@@ -422,6 +422,70 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     '<div class="chart-split-legend" aria-hidden="true"><span><i class="swatch" style="--n:var(--accent)"></i>A <b>1</b></span></div>', 2, 2.5, null, 2, '<svg class="ico" aria-hidden="true"><use href="' + base + '/dist/icons.svg#i-eye"/></svg>']),
     'ds.meter, ds.legend, ds.median, ds.mean, ds.ico.html', r);
 
+  // « Disque : 214 Mo sur 2,9 Go » sat on its bar in Studio's Réglages (9.0.9)
+  const metered = page => page.evaluate(() => {
+    const was = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'atelier';
+    const box = ds.h('div', { id: 'metered', class: 'card', style: 'width: 300px' }); document.body.append(box);
+    const m = ds.meter(214, 2970, { text: 'Disque : 214 Mo sur 2,9 Go', label: '7 % du disque utilisé', color: '--bad', cls: 'disk' }), note = ds.h('p', { class: 'note', text: 'Disque' });
+    box.append(ds.h('h3', { class: 'ct', text: 'Serveur' }), m, note);
+    const t = m.firstChild, bar = m.lastChild, cs = e => getComputedStyle(e), r = e => e.getBoundingClientRect();
+    const out = { parts: [m.tagName, m.className, m.children.length, t.className, t.textContent, bar.className, bar.getAttribute('role'), bar.getAttribute('aria-label'), bar.firstChild.style.width, bar.style.getPropertyValue('--n').trim()].join('|'),
+      gap: +(r(bar).top - r(t).bottom).toFixed(1), step: parseFloat(cs(document.documentElement).getPropertyValue('--s-6')),
+      under: Math.abs(r(bar).left - r(t).left) < 0.5 && Math.abs(r(bar).width - r(m).width) < 0.5 && r(bar).height > 0,
+      role: [cs(t).fontSize === cs(note).fontSize, cs(t).fontWeight === cs(note).fontWeight, cs(t).fontFamily === cs(note).fontFamily, cs(t).lineHeight === cs(note).lineHeight, cs(t).color === cs(note).color].join(),
+      html: ds.meter.html(214, 2970, { text: 'Disque : 214 Mo & 2,9 Go', label: '7 %', cls: 'disk' }),
+      plain: [ds.meter(30, 120, { cls: 'x' }).outerHTML, ds.meter.html(30, 120, { cls: 'x', color: '--bad' }), ds.meter(30, 120, { text: '' }).className] };
+    box.remove(); document.documentElement.dataset.theme = was;
+    return out;
+  });
+  // the links an iPhone lays on a word (x-apple-data-detectors) leave a row as it was: its name on its line, its details in
+  // their column, in their own colours (Studio's Réglages, 9.0.9)
+  const detected = page => page.evaluate(() => {
+    const was = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'atelier';
+    const lay = (holder, word) => {
+      const walk = document.createTreeWalker(holder, NodeFilter.SHOW_TEXT);
+      for (let t; (t = walk.nextNode());) {
+        const i = t.data.indexOf(word); if (i < 0) continue;
+        const w = t.splitText(i); w.splitText(word.length);
+        const a = document.createElement('a'); a.href = 'x-apple-data-detectors://0'; a.setAttribute('x-apple-data-detectors', 'true'); a.setAttribute('x-apple-data-detectors-type', 'misc');
+        w.replaceWith(a); a.append(w); return a;
+      }
+      return null;
+    };
+    const draw = () => {
+      const box = ds.h('div', { class: 'settings', style: 'width: min(560px, 100%)' }); document.body.append(box);
+      box.append(ds.conn({ name: 'Google · agendas et tâches', tone: 'good', details: ['alexis.martin@example.com · lu il y a 4 min'], action: { href: '#', text: 'Renouveler l’accès' } }));
+      box.insertAdjacentHTML('beforeend', ds.conn.html({ name: 'Bluesky', tone: 'bad', details: ['@lea.bsky.social, relié le 2 déc.'], action: [{ href: '#', text: 'Relier' }, { href: 'https://bsky.app', site: 'Bluesky', text: 'profil' }] }));
+      const jobs = ds.h('div'); box.append(jobs); ds.jobs(jobs, [{ key: 'kd-google', label: 'Google · agendas et tâches', state: true, when: 'Toutes les 5 min' }]);
+      box.insertAdjacentHTML('beforeend', '<ul class="rows"><li class="is-link"><span class="row-date">12 déc.</span><span class="row-title">Agendas et tâches de la semaine</span></li></ul>');
+      return box;
+    };
+    const clean = draw(), laid = draw(), [c1, c2] = laid.querySelectorAll('.conn');
+    const links = [lay(c1.querySelector('.name'), 'tâches'), lay(c1.querySelector('.det'), 'alexis.martin@example.com'), lay(c2.querySelector('.name'), 'Bluesky'),
+      lay(c2.querySelector('.det'), '@lea.bsky.social'), lay(laid.querySelector('.job .name'), 'tâches'), lay(laid.querySelector('.row-title'), 'tâches')];
+    const r = e => e.getBoundingClientRect(), cs = e => getComputedStyle(e);
+    const parts = box => { const b = r(box); return [...box.querySelectorAll('.conn, .conn > *, .conn .name > *, .job, .job .name, .job .name > *, ul.rows li, .row-title')]
+      .map(e => [r(e).left - b.left, r(e).top - b.top, r(e).width, r(e).height].map(Math.round).join()); };
+    const was1 = parts(clean), now = parts(laid), moved = now.map((x, i) => x === was1[i] ? null : [i, was1[i], x]).filter(Boolean);
+    const LOOK = ['color', 'font-size', 'font-weight', 'font-family', 'letter-spacing', 'text-transform', 'white-space'];
+    const looks = links.map(a => a && LOOK.filter(k => cs(a).getPropertyValue(k) !== cs(a.parentNode).getPropertyValue(k)).concat(cs(a).textDecorationLine === 'none' ? [] : ['underline']).join());
+    const row = laid.querySelector('ul.rows li'), after = k => getComputedStyle(links[5], '::after').getPropertyValue(k);
+    const out = { found: links.filter(Boolean).length, moved, looks, row: [cs(row).position, /^(none|normal)$/.test(after('content')) ? 'none' : after('content'), after('position')].join() };
+    clean.remove(); laid.remove(); document.documentElement.dataset.theme = was;
+    return out;
+  });
+  const DP = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await DP.goto(base + '/checks/kit.html'); await DP.waitForFunction(() => window.ready);
+  const ME = [await metered(p), await metered(DP)], DE = [await detected(p), await detected(DP)];
+  await DP.close();
+  assert(ME.every(x => x.parts === 'DIV|meter-block disk|2|meter-text|Disque : 214 Mo sur 2,9 Go|meter|img|7 % du disque utilisé|7.2%|var(--bad)' && x.gap === x.step && x.step > 0 && x.under
+    && x.role === 'true,true,true,true,true'
+    && x.html === '<div class="meter-block disk"><span class="meter-text">Disque : 214 Mo &amp; 2,9 Go</span><span class="meter" role="img" aria-label="7 %"><i style="width:7.2%"></i></span></div>'
+    && same(x.plain, ['<span class="meter x"><i style="width:25.0%"></i></span>', '<span class="meter x" style="--n:var(--bad)"><i style="width:25.0%"></i></span>', 'meter'])),
+    'ds.meter, text (9.0.9), à 1280 et 390px : ses mots au-dessus de la barre, au petit texte d’une note, à --s-6 d’elle, la barre sur toute leur largeur ; cls sur l’ensemble ; sans text, la barre seule, comme avant', ME);
+  assert(DE.every(x => x.found === 6 && !x.moved.length && x.looks.every(l => l === '') && x.row === 'static,none,static'),
+    'les liens qu’un iPhone pose sur un mot (x-apple-data-detectors), à 1280 et 390px : dans le nom d’une connexion et d’une synchro, dans un détail, dans le titre d’une ligne, rien ne bouge (le nom sur sa ligne, le détail dans sa colonne), ils ont la couleur, les lettres et le soulignement des mots autour, et ne prennent pas toute la ligne (9.0.9)', DE);
+
   r = await p.evaluate(() => { const v = document.getElementById('acc'), l = v.nextElementSibling;
     return [getComputedStyle(v).fontSize, getComputedStyle(l).textTransform, getComputedStyle(v).color !== getComputedStyle(document.querySelector('.stat-value')).color]; });
   assert(same(r, ['28px', 'uppercase', true]), 'the row of figures: its value large, its word in small capitals, the one that matters in gold', r);
@@ -535,7 +599,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const html = ds.conn.html({ name: 'Notion', action: { href: 'https://notion.so', site: 'Notion', text: 'page <de> l’appli' } });
     box.remove(); return [links, busy, [b.disabled, ran], html]; });
   assert(same(r, [[['Render · variables ↗', '_blank'], ['Renouveler l’accès →', ''], ['Voir la capture →', '']], [true, true], [false, 1],
-    '<div class="conn"><span class="name">Notion</span><a href="https://notion.so" target="_blank" rel="noopener">Notion · page &lt;de&gt; l’appli ↗</a></div>']),
+    '<div class="conn"><span class="name"><span>Notion</span></span><a href="https://notion.so" target="_blank" rel="noopener">Notion · page &lt;de&gt; l’appli ↗</a></div>']),
     'ds.conn: links that say where they go, a button that runs, several actions, as HTML too', r);
   r = await p.evaluate(async () => { const box = document.createElement('div'); box.className = 'settings'; document.body.append(box); const calls = [], tick = () => new Promise(ok => setTimeout(ok, 30));
     const opts = { onToggle: (k, on, way) => { calls.push(['toggle', k, on, way === undefined ? null : way]); return Promise.resolve(); },

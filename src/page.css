@@ -5,6 +5,9 @@
   img, video, canvas { max-width: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--type-text-font); font-size: var(--type-text-size); font-weight: var(--type-text-weight); line-height: var(--text-lh); -webkit-font-smoothing: antialiased; letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   a { color: inherit; }
+  /* the links an iPhone lays on an address, a name or a word read as the words around them: in Studio's Réglages they
+     took the look of the row's action (9.0.9) */
+  a[x-apple-data-detectors] { color: inherit !important; font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; text-decoration: none !important; }
   /* the strong weight, never the browser's bold */
   b, strong { font-weight: var(--type-strong-weight); }
   .ico { width: var(--ico-m); height: var(--ico-m); flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }

@@ -1,5 +1,5 @@
 {
- "version": "9.0.8",
+ "version": "9.0.9",
  "widths": [
   480,
   768,
@@ -915,6 +915,8 @@
   "mark",
   "mem",
   "meter",
+  "meter-block",
+  "meter-text",
   "msg",
   "name",
   "newver",

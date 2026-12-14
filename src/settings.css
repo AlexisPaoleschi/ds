@@ -84,8 +84,8 @@
   :where(.settings) .conn .name { align-items: center; display: flex; font-weight: var(--type-strong-weight); gap: var(--s-8); font-family: var(--type-strong-font); font-size: var(--type-strong-size); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }
   :where(.settings) .conn .det { color: var(--dim); font-size: var(--type-small-size); grid-column: 1; overflow-wrap: anywhere; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   :where(.settings) .conn .det.is-bad { color: var(--bad); }
-  :where(.settings) .conn a { grid-column: 2; grid-row: 1 / span 2; }
-  :where(.settings) .conn > :is(.btn, .conn-acts) { grid-column: 2; grid-row: 1 / span 2; }
+  /* the row's own action, never a link an iPhone lays on a name or a detail (9.0.9) */
+  :where(.settings) .conn > :is(a, .btn, .conn-acts) { grid-column: 2; grid-row: 1 / span 2; }
   :where(.settings) .conn-acts { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-6) var(--s-14); justify-content: flex-end; }
   /* the switches before the kind's name: at the end of a wide row they were far from the name they set */
   :where(.settings) .notify { --notify-col: 6em; }
@@ -140,8 +140,8 @@
   :where(.settings) .loghead { align-items: center; border-bottom: 1px solid var(--line); color: var(--dim); display: flex; flex-wrap: wrap; font-size: var(--type-caption-size); gap: var(--s-6) var(--s-10); padding: var(--s-6) var(--s-12); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   :where(.settings) .loghead .live { align-items: center; display: inline-flex; gap: var(--s-8); }
   :where(.settings) .loghead .log-show { --tab-py: var(--s-2); --tab-px: var(--s-8); }
-  :where(.settings) .loghead a { color: var(--dim); margin-left: auto; text-decoration: none; white-space: nowrap; }
-  @media (hover: hover) { :where(.settings) .loghead a:hover { color: var(--accent-text); } }
+  :where(.settings) .loghead > a { color: var(--dim); margin-left: auto; text-decoration: none; white-space: nowrap; }
+  @media (hover: hover) { :where(.settings) .loghead > a:hover { color: var(--accent-text); } }
   :where(.settings) .logs { font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-text) var(--mono); max-height: 420px; overflow: auto; overscroll-behavior: contain; letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
   :where(.settings) .log-run { border-bottom: 1px solid var(--line); padding-bottom: var(--s-4); }
   :where(.settings) .log-run:not([open]) { padding-bottom: 0; }
@@ -201,7 +201,7 @@
   :where(.settings) .group > .field > .inp > input[inputmode=numeric] { margin-left: var(--s-8); }
   :where(.settings) .field .unit { max-width: 7.5em; }
   :where(.settings) .conn .det { grid-column: 1 / -1; }
-  :where(.settings) .conn a, :where(.settings) .conn > :is(.btn, .conn-acts) { grid-row: 1; }
+  :where(.settings) .conn > :is(a, .btn, .conn-acts) { grid-row: 1; }
   /* several actions do not hold beside a name on a phone */
   :where(.settings) .conn > .conn-acts { grid-column: 1 / -1; grid-row: auto; justify-content: flex-start; }
 }

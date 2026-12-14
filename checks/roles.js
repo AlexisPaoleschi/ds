@@ -39,7 +39,7 @@ function sourceFaults() {
         if (!mm) continue;
         const [, prop, val] = mm;
         const brand = /(^|[\s,])\.(top)?bar-brand|(^|[\s,])\.brand\b/.test(sel) || /\.topbar-brand|\.brand\b/.test(sel);
-        let rest = val.replace(/var\(--type-[a-z0-9-]+\)/g, '').replace(/var\(--mono\)/g, '');
+        let rest = val.replace(/\s*!important$/, '').replace(/var\(--type-[a-z0-9-]+\)/g, '').replace(/var\(--mono\)/g, '');
         if (brand) rest = rest.replace(/var\(--brand-[a-z]+\)/g, '');
         if (prop === 'font') rest = rest.replace(/\/\s*(var\(--[a-z0-9-]*lh[a-z0-9-]*\)|[\d.]+|normal)/g, '').replace(/\bitalic\b/g, '');
         if (prop === 'text-transform') rest = rest.replace(/\b(none|capitalize)\b/g, '').replace(/\buppercase\b/g, /::first-letter/.test(sel) || brand ? '' : 'uppercase');

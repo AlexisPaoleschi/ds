@@ -1,4 +1,4 @@
-/* ds 9.0.8 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 9.0.9 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   var _ = window.ds._, tag = _.el, el = _.el, ico = window.ds.ico, date = _.date, TZ = "Europe/Paris";
@@ -381,7 +381,7 @@
       }
       var several = !!(j.parts && j.parts.length);
       var block = el("div", "job", [
-        el("div", "name", [jobDot(j.state, w), j.label]),
+        el("div", "name", [jobDot(j.state, w), el("span", "", [j.label])]),
         several ? null : tag("div", "when", j.when || ""),
         j.summary ? tag("div", "job-sum" + (j.bad ? " is-bad" : ""), j.summary) : null,
         j.parts && j.parts.length ? el("ul", "job-parts", j.parts.map(function (p) { return jobPart(p, w); })) : null,

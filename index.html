@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ds.tiles($('[data-build="tiles"]'), [{ label: "Abonnés", color: "--c-bleu", swatch: true, value: "1 234", unit: "payants", delta: "+12 en 7 jours", tone: "good", note: "@lea ↗", href: "https://x.com" },
       { label: "Ventes", value: "57", delta: "−8 par rapport à octobre", tone: "bad", note: "en novembre" }, { label: "Paliers", value: "3", kids: [ds.h("ul", { class: "tile-list" }, [ds.h("li", {}, [ds.h("span", { text: "Soutien" }), ds.h("b", { text: "12" })]), ds.h("li", {}, [ds.h("span", { text: "Collection" }), ds.h("b", { text: "4" })])])] }]);
     $('[data-build="meter"]').append(ds.meter(640, 1000, { label: "64 %" }), ds.legend([{ label: "Payé", value: "640€" }, { label: "À venir", value: "360€", open: true }]));
+    $('[data-build="meter-text"]').append(ds.meter(214, 2970, { text: "Disque : 214 Mo sur 2,9 Go", label: "7 % du disque utilisé" }));
     ds.password(id("demo-pw"), { toggle: $('[data-forms="show"]'), generate: $('[data-forms="gen"]') });
     ds.stepper($('[data-forms="sold"]'), { value: 4, max: 6, of: true, label: "Places vendues, Photographe 2:1",
       onChange: n => { $('[data-forms="sold-note"]').firstChild.textContent = n === 6 ? "Tout est vendu. " : ds.count(6 - n, "place reste", "places restent") + " à vendre. "; } });
@@ -526,12 +527,13 @@ document.addEventListener("DOMContentLoaded", () => {
       </div></div>
     </div>
     <div class="card demo-flow" id="build-demo"><h3 class="ct">Des pièces que ds construit</h3>
-      <p class="note">Les onglets (le point d’or sur celui où quelque chose attend, <code class="k">dots</code>) et leur second niveau, souligné (<code class="k">sub</code>)&nbsp;: le logo de chaque réseau dans sa couleur, «&nbsp;Modèles&nbsp;» à part au bout (<code class="k">end</code>), et sur un téléphone les logos seuls, sauf celui de l’onglet choisi, qui garde son nom&nbsp;; les cases, les chiffres en ligne, la barre et sa légende, que chaque appli écrivait à la main. <code class="k">ds.card</code><code class="k">ds.tile</code><code class="k">ds.tiles</code><code class="k">ds.tabs</code><code class="k">ds.meter</code><code class="k">ds.legend</code></p>
+      <p class="note">Les onglets (le point d’or sur celui où quelque chose attend, <code class="k">dots</code>) et leur second niveau, souligné (<code class="k">sub</code>)&nbsp;: le logo de chaque réseau dans sa couleur, «&nbsp;Modèles&nbsp;» à part au bout (<code class="k">end</code>), et sur un téléphone les logos seuls, sauf celui de l’onglet choisi, qui garde son nom&nbsp;; les cases, les chiffres en ligne, la barre et sa légende, la barre sous ses mots (<code class="k">text</code>, 9.0.9), que chaque appli écrivait à la main. <code class="k">ds.card</code><code class="k">ds.tile</code><code class="k">ds.tiles</code><code class="k">ds.tabs</code><code class="k">ds.meter</code><code class="k">ds.legend</code></p>
       <div data-build="tabs"></div>
       <div data-build="subtabs"></div>
       <div data-build="tiles"></div>
       <div class="stats"><div class="stat"><span class="stat-value">120</span><span class="stat-label">Photos</span></div><div class="stat is-accent"><span class="stat-value">34<span class="stat-unit">sur 40</span></span><span class="stat-label">Sélectionnées</span></div><div class="stat"><span class="stat-value">6<span class="stat-unit">photos</span></span><span class="stat-label">Encore possibles</span></div></div>
       <div data-build="meter"></div>
+      <div data-build="meter-text"></div>
     </div>
     <div class="card is-raised demo-flow"><h3 class="ct">Un grand chiffre, un champ, une recherche</h3>
       <a class="big-fig" href="#"><span class="big-fig-label">Tous les comptes</span><span class="big-fig-value">12 345,67€</span><span class="big-fig-note">sur 6 comptes</span></a>
@@ -637,8 +639,8 @@ document.addEventListener("DOMContentLoaded", () => {
       <p class="spec-k"><code>ds.notifications</code></p><div class="settings" data-tools="notify"></div></div>
     <div class="card"><h3 class="ct">Les connexions</h3>
       <p class="spec-k"><code>.conn</code></p><div class="settings">
-      <div class="conn"><span class="name"><i class="sync-dot is-good" aria-hidden="true"></i>BoursoBank</span><span class="det">3 comptes, accès jusqu’au 14 févr. 2027</span><a href="#">Renouveler</a></div>
-      <div class="conn"><span class="name"><i class="sync-dot is-bad" aria-hidden="true"></i>Fortuneo</span><span class="det is-bad">Code refusé&nbsp;: la banque en enverra un autre demain</span><a href="#" role="button">Réessayer</a></div>
+      <div class="conn"><span class="name"><i class="sync-dot is-good" aria-hidden="true"></i><span>BoursoBank</span></span><span class="det">3 comptes, accès jusqu’au 14 févr. 2027</span><a href="#">Renouveler</a></div>
+      <div class="conn"><span class="name"><i class="sync-dot is-bad" aria-hidden="true"></i><span>Fortuneo</span></span><span class="det is-bad">Code refusé&nbsp;: la banque en enverra un autre demain</span><a href="#" role="button">Réessayer</a></div>
     </div></div>
     <div class="card"><h3 class="ct">Le flux en direct</h3>
       <p class="spec-k">Ce que le serveur envoie, à mesure <code>ds.stream</code></p>

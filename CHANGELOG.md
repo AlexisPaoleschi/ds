@@ -1,5 +1,56 @@
 # Changelog
 
+## 9.0.9 · 14 décembre 2026
+
+Deux défauts vus par Alexis sur un iPhone, dans les Réglages de Studio.
+
+- La barre et ses mots : `ds.meter(valeur, total, {text: "Disque : 214 Mo sur 2,9 Go", label, color})` rend les mots et la barre ensemble (`.meter-block`), les mots au-dessus (`.meter-text`), à `--s-6` d'elle. Studio écrivait « Disque : 214 Mo sur 2,9 Go » dans un `p.note` collé sur sa barre (0px entre les deux).
+  - Les mots sont au petit texte d'une note, en `--dim`, et passent à la ligne s'il le faut. La barre prend toute leur largeur.
+  - `cls` va sur l'ensemble, `label` et `color` sur la barre, comme avant.
+  - `ds.meter.html` écrit la même chose en HTML.
+  - Sans `text`, `ds.meter` rend la barre seule, au caractère près comme en 9.0.8.
+  - Enfant direct d'une carte, l'ensemble prend son pas (`--card-flow`), comme les autres pièces.
+- Les liens qu'un iPhone pose sur certains mots (`<a href="x-apple-data-detectors://…" x-apple-data-detectors="true">` : une adresse e-mail, un nom Bluesky, et même « Bluesky » ou « tâches ») ne défont plus une ligne.
+  - Le nom d'une connexion (`ds.conn`, `ds.conn.html`) et celui d'une synchro (`ds.jobs`) ont leur propre boîte à côté du point. Le point et cette boîte sont les deux seuls éléments de la ligne flexible : « Google · agendas et tâches » ne se coupe plus en « Google · agendas et » avec « tâches » à part, souligné, au milieu.
+  - Les règles de l'action d'une connexion (l'or, le texte fort, sur une ligne, dans la colonne de droite, sur deux rangées) ne visent plus que son action : `.conn > a` et `.conn-acts > a`, au lieu de tout lien de la ligne. Une adresse ou un nom dans un détail reste dans sa colonne, dans ses couleurs.
+  - Une règle de base, dans `ds.css` : `a[x-apple-data-detectors]` prend la couleur, les lettres (police, taille, graisse, espacement, casse) des mots autour, sans soulignement, en `!important` pour passer devant la règle de lien d'une pièce.
+  - Les autres règles qui visaient tout lien d'une pièce ont été relues :
+    - visent désormais leur seul lien : l'en-tête du journal d'une synchro (`.loghead > a`), le lien d'un pied d'état (`details.status li.status-link > a`) ;
+    - la ligne cliquable (`ul.rows > li.is-link`) n'étend plus sur toute la ligne qu'un vrai lien de son titre : un lien posé par l'iPhone sur un mot du titre prenait tout le toucher de la ligne ;
+    - la visionneuse laisse au téléphone un lien qu'il pose sur un mot de la légende, au lieu de se fermer et de le suivre ;
+    - les liens dans un texte (en Vitrine, une page de texte, le pied de page public `.site-footer`, l'événement du site et sa FAQ), ceux d'un titre (`.card-title > a`, `.rank-t a`) et ceux de la légende (`.viewer-name a`) gardent leur règle : la règle de base passe devant.
+  - Les cases, les tuiles et les légendes n'avaient aucune règle de ce genre.
+- La vitrine montre la barre sous ses mots, après la barre et sa légende. Ses lignes de connexion écrites à la main mettent leur nom dans sa boîte.
+- Les vérifications, à 1280 et 390px :
+  - `checks/kit.js` mesure la barre sous ses mots : les morceaux, les mots au rôle d'une note, `--s-6` entre eux et la barre, la barre de toute leur largeur, `cls` sur l'ensemble, le HTML, et une barre sans `text` inchangée.
+  - Il pose aussi de tels liens dans le nom d'une connexion (`ds.conn` et `ds.conn.html`) et d'une synchro, dans un détail et dans le titre d'une ligne cliquable. Rien ne bouge par rapport aux mêmes lignes sans lien ; chaque lien a la couleur, les lettres et le soulignement des mots autour ; la ligne n'est pas prise par lui.
+  - `checks/photo.js` pose un tel lien dans la légende : il en garde la couleur, sans soulignement, et la visionneuse reste ouverte.
+  - `checks/roles.js` lit une taille, une graisse ou une police sans son `!important` : `inherit !important` vient toujours du rôle des mots autour.
+
+  Ces mesures échouent avec 9.0.8 : la barre n'a pas ses mots, les détails passent dans la colonne de l'action, en or, la ligne cliquable est prise, et la visionneuse se ferme.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 9.0.9 …`.
+
+**Studio**
+- Le disque des Réglages (`drawDisk`, `static/settings.html`, vers la ligne 191) : remplacer le `p.note` et la barre par `ds.meter(d.used, d.total, {text: "Disque : " + d.text, label: share + " % du disque utilisé", color: share >= 75 ? "--bad" : null})`.
+  - Pour qu'il prenne le pas de la carte sous les synchros, poser l'ensemble à la place de `<div id="disque">`, enfant direct de la carte, son `id` gardé : il est alors à 12px (`--card-flow`) du bas de la dernière synchro.
+  - Gardé dans `#disque`, il est à 0px de ce bas (12px de son bouton « Journal ») ; le `p.note` lui donnait 8px.
+- Les connexions et les synchros : rien à changer, `ds.conns` et `ds.jobs` mettent leur nom dans sa boîte.
+
+**Selecta**
+- Rien à changer : ses connexions écrites à la main ont déjà leur nom dans un `<span>`, et leur lien « Voir Connexions → » est l'action de la ligne (`.conn > a`).
+
+**Bank**
+- Rien d'obligatoire. Ses lignes de comptes (`.acc.conn`, `static/settings.html`, vers la ligne 136) écrivent `<span class="name">` + le nom, sans boîte : un lien posé par l'iPhone sur un mot d'un nom de compte le couperait encore. `<span class="name"><span>` + nom + `</span></span>` l'en garde. Leurs détails sont gardés sans rien changer.
+
+**L'outil des workshops**
+- Rien d'obligatoire. Son disque (`room()`, `static/settings.html`, vers la ligne 131) écrit ses mots et sa barre l'un sur l'autre dans le résumé de la synchro « Serveur », comme Studio. Il peut prendre `ds.meter(s.used, s.room, {text: "Disque : " + s.words, color, label})`, mais ses mots y perdent le ton `--mid` d'un disque plein : seule la barre le garde.
+
+**Le site**
+- Rien à changer. Ses pages éteignent déjà ces liens (`format-detection`), et la règle de base les couvre sinon.
+
 ## 9.0.8 · 14 décembre 2026
 
 Le second niveau d'onglets, un nom en lien dans la légende de la visionneuse, et une légende jamais coupée, demandés par Alexis.

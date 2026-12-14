@@ -1,4 +1,4 @@
-/* ds 9.0.8 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 9.0.9 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -1080,13 +1080,15 @@
   function share(value, of) { return Math.max(0, Math.min(100, of ? value / of * 100 : 0)); }
   function meter(value, of, o) {
     o = o || {};
-    return h("span", { class: "meter" + (o.cls ? " " + o.cls : ""), role: o.label ? "img" : null, "aria-label": o.label || null, style: o.color ? "--n:" + tone(o.color) : null },
+    var bar = h("span", { class: "meter" + (o.cls && !o.text ? " " + o.cls : ""), role: o.label ? "img" : null, "aria-label": o.label || null, style: o.color ? "--n:" + tone(o.color) : null },
       [h("i", { style: "width:" + share(value, of).toFixed(1) + "%" })]);
+    return o.text ? h("div", { class: "meter-block" + (o.cls ? " " + o.cls : "") }, [h("span", { class: "meter-text" }, [o.text]), bar]) : bar;
   }
   meter.html = function (value, of, o) {
     o = o || {};
-    return '<span class="meter' + (o.cls ? " " + ds.esc(o.cls) : "") + '"' + (o.label ? ' role="img" aria-label="' + ds.esc(o.label) + '"' : "") + (o.color ? ' style="--n:' + ds.esc(tone(o.color)) + '"' : "") +
+    var bar = '<span class="meter' + (o.cls && !o.text ? " " + ds.esc(o.cls) : "") + '"' + (o.label ? ' role="img" aria-label="' + ds.esc(o.label) + '"' : "") + (o.color ? ' style="--n:' + ds.esc(tone(o.color)) + '"' : "") +
       '><i style="width:' + share(value, of).toFixed(1) + '%"></i></span>';
+    return o.text ? '<div class="meter-block' + (o.cls ? " " + ds.esc(o.cls) : "") + '"><span class="meter-text">' + ds.esc(o.text) + "</span>" + bar + "</div>" : bar;
   };
   function legend(items) {
     return h("div", { class: "chart-split-legend", "aria-hidden": "true" }, (items || []).map(function (x) {
@@ -2443,11 +2445,11 @@
   }
   function conn(c) {
     var h = window.ds.h;
-    return h("div", { class: "conn" }, [h("span", { class: "name" }, [c.tone ? h("i", { class: "sync-dot is-" + c.tone, "aria-hidden": "true" }) : null, c.name]),
+    return h("div", { class: "conn" }, [h("span", { class: "name" }, [c.tone ? h("i", { class: "sync-dot is-" + c.tone, "aria-hidden": "true" }) : null, h("span", {}, [c.name])]),
       ].concat((c.details || []).map(function (d) { return h("span", { class: "det" + (d && d.tone ? " is-" + d.tone : ""), text: d && d.text != null ? d.text : d }); }), [connAction(c.action)]));
   }
   conn.html = function (c) {
-    return '<div class="conn"><span class="name">' + (c.tone ? '<i class="sync-dot is-' + c.tone + '" aria-hidden="true"></i>' : "") + c.name + "</span>" +
+    return '<div class="conn"><span class="name">' + (c.tone ? '<i class="sync-dot is-' + c.tone + '" aria-hidden="true"></i>' : "") + "<span>" + c.name + "</span></span>" +
       (c.details || []).map(function (d) { return '<span class="det' + (d && d.tone ? " is-" + d.tone : "") + '">' + (d && d.text != null ? d.text : d) + "</span>"; }).join("") +
       connActionHtml(c.action) + "</div>";
   };

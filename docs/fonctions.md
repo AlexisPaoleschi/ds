@@ -49,6 +49,7 @@ Les plus utilisées :
 * `ds.parseNumber(texte)` lit un nombre comme on l’écrit (8.23.0) : « 1 250 », « 1250,5 », « 1,250.50 », « 1.250,50 », « −12 ». Il rend `null` pour un texte vide et `NaN` pour ce qu’il ne sait pas lire (« 1,2,3 », « 12abc », « 1.2.3 »).
 * `ds.number` et `ds.money` prennent `{decimals}`, `{min, max}` et `{signed}` ; `ds.percent(part, {decimals, signed})` écrit « 12 % » ; `ds.time(t, {pad})` « 9h05 ».
 * `ds.tabs(holder, items, {value, bar, sub, scroll, end, cls, key, label, dots, onPick})` : des onglets, chaque élément `[clé, nom, icône, couleur]`. La couleur de l’icône (9.0.8) : une couleur CSS ou un jeton (`"--c-bleu"`, `"--patreon"`), posé sur l’onglet en `--tab-ico` ; sans elle, l’icône prend la couleur du texte. `end: ["modeles"]` (9.0.8) met ces onglets à part, au bout de la rangée d’un second niveau (`.is-end`) : les donner en dernier. `dots: {clé: "2 posts sans modèle"}` met le point d’or sur l’onglet où quelque chose attend, ces mots au survol et dans son nom (8.16.0). `sub: true` en fait un second niveau sous les onglets d’une vue (`.tabs.is-sub`, 8.35.0) : depuis 9.0.8, des onglets soulignés, sans cadre ni fond, au petit texte, l’onglet choisi en or sur un trait d’or de 2px, un trait de 1px sous toute la rangée, de la largeur de ce qui la contient ; sur un téléphone, un onglet qui a une icône ne montre qu’elle, sauf l’onglet choisi, qui garde son nom, et chaque nom reste lu (`.tab-label`) ; la rangée tient sur une ligne, et défile avec `scroll: true` si elle ne la tient pas.
+* `ds.meter(valeur, total, {label, color, cls, text})` : la barre, remplie de `valeur` sur `total`, `label` lu par un lecteur d’écran, `color` un jeton. Avec `text` (9.0.9), ses mots au-dessus d’elle, en petit texte, un pas plus haut (`.meter-block`, `.meter-text`) : « Disque : 214 Mo sur 2,9 Go » ; `cls` va alors sur l’ensemble. Sans `text`, la barre seule, comme avant. `ds.meter.html` écrit la même chose en HTML.
 * `ds.delta(n, {format, invert})` écrit un écart signé dans son ton : « +12 » en vert, « −3 » en rouge, « 0 » sans ton (8.6.0 : « ±0 », que l’étude des cases écarte).
 * Les dates en mots, à l’heure de Paris (voir plus bas) : `ds.when`, `ds.ago`, `ds.soon`, `ds.date`, et les durées : `ds.duration`, `ds.every`, `ds.since`.
 * `ds.foldCard(card, key, {open})` fait du titre d’une carte le bouton qui la plie ; l’appareil s’en souvient comme d’un `details.fold`.
@@ -221,6 +222,10 @@ Une ligne `{name, tone, details, action}` : son point (`tone`, `"good"` ou `"bad
 
 `ds.conn.html(ligne)` écrit la même ligne en HTML, pour une page qui écrit des textes : son nom et ses détails en HTML,
 son action en HTML ou comme ci-dessus.
+
+Le nom a sa propre boîte à côté du point (9.0.9) : un lien qu’un iPhone pose sur un de ses mots (une adresse, un nom,
+« tâches ») reste dans la ligne, sans la couper. Une page qui écrit ses lignes à la main fait de même :
+`<span class="name"><i class="sync-dot is-good" aria-hidden="true"></i><span>Google · agendas et tâches</span></span>`.
 
 ### `ds.switch({label, on, help, text}, save)`
 
