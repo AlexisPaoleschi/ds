@@ -1,5 +1,28 @@
 # Changelog
 
+## 9.0.7 · 14 décembre 2026
+
+Les pastilles des posts dans la visionneuse sur un téléphone, demandées par Alexis.
+
+- Sur un téléphone, une pastille de post avec son logo (`icon`) ne montre plus que lui et ↗ : la date n'est plus écrite. Le nom du site et la date restent lus par un lecteur d'écran (le nom de la pastille, « Patreon, 8 mai ») et s'affichent sous le pointeur. Une pastille fait 70px au lieu de 111 à 126 (390px, Atelier). Deux posts et « Ses chiffres (2) → » tiennent désormais sur une ligne, sans fondu (299px pour 358) ; avec 6 posts, ou 5 et « Ses chiffres », la ligne défile encore, avec ses fondus.
+  - Un lien sans `icon` garde son texte sur un téléphone.
+  - « Ses chiffres » reste comme en 9.0.6.
+  - Sur un ordinateur, rien ne change à l'écran : « Patreon, 8 mai ↗ », sans logo, aussi large.
+  - Le nom et la date d'une pastille avec logo sont aussi son `title`, partout, avant celui de l'appli : « Patreon, 8 mai · Le col au matin ».
+  - Le nom et la date sont dans `.viewer-site-text`, qui remplace `.viewer-site-name` (seul ds l'écrivait).
+- La vitrine le dit sous sa visionneuse.
+- `checks/photo.js` mesure à 390px : la date d'une pastille cachée, son nom qui la garde, son `title` ; deux posts et « Ses chiffres (2) » sur une ligne sans fondu ; trois posts sans défiler, six qui défilent. À 1280px, la pastille garde son texte et sa largeur, et son `title` dit son nom et sa date. Ces mesures échouent avec 9.0.6.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 9.0.7 …`.
+
+**Studio**
+- Rien à changer. Le `title` qu'il passe aux pastilles (le titre du post) vient désormais après leur nom et leur date : « X, 11 déc. · Le col au matin ».
+
+**Selecta**, **Bank**, **l'outil des workshops**, **le site**
+- Rien à changer.
+
 ## 9.0.6 · 13 décembre 2026
 
 La barre de la visionneuse sur un téléphone, demandée par Alexis.

@@ -120,7 +120,7 @@
   /* at the end of the last line, in the bar's corner (Studio, 9.0.5) */
   .viewer-links .is-end { margin-inline-start: auto; }
   .viewer-links .is-end ~ .is-end { margin-inline-start: 0; }
-  /* a site's logo stands for its name on a phone only */
+  /* a site's logo stands for its name and day on a phone only */
   .viewer-links .viewer-site-logo { display: none; width: var(--ico-m); height: var(--ico-m); }
   /* the body text's role: as a caption, the photo's name and its people were too small to read (Alexis, 9.0.5) */
   .viewer-name { flex: 1; min-width: 0; min-height: 1lh; overflow: hidden; color: var(--white); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); white-space: nowrap; text-overflow: ellipsis; text-shadow: var(--shadow-pop); font-family: var(--type-text-font); font-weight: var(--type-text-weight); text-transform: var(--type-text-case); }
@@ -145,7 +145,7 @@
   :is(.viewer-sites, .viewer-acts)::-webkit-scrollbar { display: none; }
   .viewer-links .viewer-site-logo { display: block; }
   .viewer-links .go-link:has(> .viewer-site-logo) { position: relative; }
-  .viewer-site-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .viewer-site-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .viewer-links > :is(.has-more-left, .has-more-right) {
     -webkit-mask-image: linear-gradient(to right, transparent, var(--black) var(--fade-left, 0px), var(--black) calc(100% - var(--fade-right, 0px)), transparent);
     mask-image: linear-gradient(to right, transparent, var(--black) var(--fade-left, 0px), var(--black) calc(100% - var(--fade-right, 0px)), transparent); }

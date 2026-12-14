@@ -1,4 +1,4 @@
-/* ds 9.0.6 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 9.0.7 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -366,9 +366,10 @@
       a.href = l.href;
       var text = (l.text || (l.out ? w.out : w.go)).replace(/\s*[↗→]$/, ""), name = typeof l.label === "string" && l.label ? l.label + ", " : "";
       if (!logo) a.textContent = name + text;
-      else a.append(window.ds.ico(logo, "viewer-site-logo"), name ? _.el("span", "", [_.el("span", "viewer-site-name", name), text]) : text);
+      else a.append(window.ds.ico(logo, "viewer-site-logo"), _.el("span", "viewer-site-text", name + text));
       if (l.out) { a.target = "_blank"; a.rel = "noopener"; }
-      if (typeof l.title === "string" && l.title) a.title = l.title;
+      var tip = [logo ? name + text : "", typeof l.title === "string" ? l.title : ""].filter(Boolean).join(" · ");
+      if (tip) a.title = tip;
       if (l.end) a.classList.add("is-end");
       a.appendChild(window.ds.ico(l.out ? "external" : "arrow-right"));
       return a;

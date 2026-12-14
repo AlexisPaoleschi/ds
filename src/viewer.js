@@ -168,12 +168,13 @@
       var a = _.el("a", "go-link"), logo = typeof l.icon === "string" && /^(i-)?[a-z0-9-]+$/.test(l.icon) ? l.icon.replace(/^i-/, "") : "";
       a.href = l.href;
       var text = (l.text || (l.out ? w.out : w.go)).replace(/\s*[↗→]$/, ""), name = typeof l.label === "string" && l.label ? l.label + ", " : "";
-      // on a phone the site's logo, its name read but not seen: « Patreon, 12 juin 2024 » was 215px, two never held on a line (9.0.4);
-      // the name in the date's box, so that a computer spaces them as one text
+      // on a phone the site's logo alone, its name and day read but not seen, and under the pointer: two dated posts and
+      // « Ses chiffres (2) » did not hold on a line (Alexis, 9.0.7)
       if (!logo) a.textContent = name + text;
-      else a.append(window.ds.ico(logo, "viewer-site-logo"), name ? _.el("span", "", [_.el("span", "viewer-site-name", name), text]) : text);
+      else a.append(window.ds.ico(logo, "viewer-site-logo"), _.el("span", "viewer-site-text", name + text));
       if (l.out) { a.target = "_blank"; a.rel = "noopener"; }
-      if (typeof l.title === "string" && l.title) a.title = l.title;
+      var tip = [logo ? name + text : "", typeof l.title === "string" ? l.title : ""].filter(Boolean).join(" · ");
+      if (tip) a.title = tip;
       if (l.end) a.classList.add("is-end");
       a.appendChild(window.ds.ico(l.out ? "external" : "arrow-right"));
       return a;

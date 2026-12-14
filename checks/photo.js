@@ -649,7 +649,8 @@ function stylesheets() {
     };
     // no action: the end link at the right of the posts' line, which scrolls in the room left (Studio, 9.0.6)
     const alone = async (n, end) => {
-      const sites = [['patreon', '8 mai'], ['xlogo', '11 déc.'], ['bsky', '12 avr.'], ['ig', '9 juil.'], ['threads', '2 sept.']].slice(0, n).map(([icon, text], k) => ({ href: 'https://example.com/a/' + k, out: true, icon, text }));
+      const sites = [['patreon', 'Patreon', '8 mai'], ['xlogo', 'X', '11 déc.'], ['bsky', 'Bluesky', '12 avr.'], ['ig', 'Instagram', '9 juil.'], ['threads', 'Threads', '2 sept.']].slice(0, n)
+        .map(([icon, label, text], k) => ({ href: 'https://example.com/a/' + k, out: true, icon, label, text }));
       ds.viewer(null, [{ src: '/photo/38.svg?w=1200&h=800', caption: n + ' posts', links: sites.concat({ href: '#chiffres', text: 'Ses chiffres (' + n + ')', end }) }, { src: '/photo/39.svg?w=800&h=1200' }]);
       await document.fonts.ready;
       const frames = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
@@ -658,7 +659,8 @@ function stylesheets() {
       const all = [...links.querySelectorAll('a, button')], fig = all.find(x => /Ses chiffres/.test(x.textContent)), row = links.querySelector('.viewer-sites'), last = all.filter(x => x.target).pop();
       const pad = parseFloat(getComputedStyle(row).paddingRight) || 0, more = () => ['left', 'right'].map(k => row.classList.contains('has-more-' + k)).join();
       const out = { lines: new Set(all.map(x => Math.round(r(x).top))).size, top: Math.round(r(fig).top - r(all[0]).top), right: Math.round(box.right - r(fig).right),
-        left: Math.round(r(all[0]).left - box.left), room: Math.round(r(fig).left - (r(row).right - pad)), more: more() };
+        left: Math.round(r(all[0]).left - box.left), room: Math.round(r(fig).left - (r(row).right - pad)), more: more(),
+        days: [...row.querySelectorAll('.viewer-site-text')].map(x => Math.round(r(x).width)).join(), said: all.filter(x => x.target).map(x => x.textContent).join('|') };
       row.scrollLeft = row.scrollWidth;
       await frames();
       out.scrolled = more();
@@ -750,7 +752,7 @@ function stylesheets() {
         whole: all.every(a => a.scrollWidth <= a.clientWidth + 1 && getComputedStyle(a).flexShrink === '0'),
         fades: rows.map(o => (o.more ? 'défile' : 'tient') + ':' + (o.g.classList.contains('has-more-right') ? '→' : '') + (getComputedStyle(o.g).maskImage !== 'none' ? 'fondu' : '')).join(' '),
         logos: [...v.querySelectorAll('.viewer-site-logo')].map(x => getComputedStyle(x).display === 'none' ? 0 : Math.round(r(x).width)).join(),
-        names: [...v.querySelectorAll('.viewer-site-name')].map(x => Math.round(r(x).width)).join(),
+        names: [...v.querySelectorAll('.viewer-site-text')].map(x => Math.round(r(x).width)).join(), tips: [...v.querySelectorAll('.viewer-sites > a')].map(x => x.title).join('|'),
         count: { line: Math.abs(c.top - x.top) < 1 && Math.abs(c.height - x.height) < 1, top: Math.round(c.top), left: Math.round(c.left), above: c.bottom <= i.top }, pad: Math.round(pad) };
     });
   };
@@ -767,7 +769,7 @@ function stylesheets() {
   const W1 = await bottom([IG], [], true);
   const L = [];
   for (const n of [1, 3, 6]) L.push(await bottom(POSTS.slice(0, n), TWO, false));
-  // « le logo du réseau au lieu de son nom » (Studio, 9.0.4): two posts on a phone's line, the third scrolls
+  // « le logo du réseau au lieu de son nom » (Studio, 9.0.4), and of its date (Alexis, 9.0.7): three posts on a phone's line, six scroll
   const LOGOS = [['i-patreon', 'Patreon', '18 févr. 2025'], ['i-xlogo', 'X', '30 sept. 2024'], ['i-bsky', 'Bluesky', '12 avr. 2025'], ['i-ig', 'Instagram', '9 juil. 2025'],
     ['i-patreon', 'Patreon', '12 juin 2024'], ['i-xlogo', 'X', '3 mars 2025']].map(([icon, label, text], k) => ({ href: 'https://example.com/l/' + k, out: true, icon, label, text }));
   const G = [];
@@ -788,8 +790,8 @@ function stylesheets() {
     && L[1].fades.startsWith('défile:→fondu') && L[2].fades.startsWith('défile:→fondu') && end === 'viewer-sites has-more-left',
     'à 390px, un, trois ou six posts et deux actions : jamais plus de deux lignes sous la légende ; une pastille n’est jamais coupée, la ligne qui ne la tient pas défile de côté, fondue du côté où il en reste ' + JSON.stringify([L, end]));
   assert(G.every(g => g.lines === 2 && g.inside && g.apart && g.wide && g.whole && g.high >= 44 && /^16(,16)*$/.test(g.logos) && /^1(,1)*$/.test(g.names)) && G[0].fades === 'tient: tient:'
-    && G[1].fades.startsWith('défile:→fondu') && G[2].fades.startsWith('défile:→fondu') && named === 1,
-    'à 390px, un post avec son logo (icon) le montre à la place du nom du réseau (label), lu mais caché : deux tiennent sur la ligne, la troisième la fait défiler ' + JSON.stringify([G, named]));
+    && G[1].fades === 'tient: tient:' && G[2].fades.startsWith('défile:→fondu') && named === 1 && G[0].tips === 'Patreon, 18 févr. 2025|X, 30 sept. 2024',
+    'à 390px, un post avec son logo (icon) ne montre que lui et ↗, le nom du réseau (label) et la date lus mais cachés, et sous le pointeur (9.0.7) : trois tiennent sur la ligne, six la font défiler ' + JSON.stringify([G, named]));
   assert(W4.high >= 44 && W3.high >= 44 && W1.high >= 44, 'à 390px, les pastilles, les liens et l’action hauts d’un doigt (44px) ' + JSON.stringify([W4.high, W3.high, W1.high]));
   assert(W4.count.line && W4.count.left === 16 && W4.count.top === 16 && W4.count.above && W1.count.line && W1.count.top === 16 + 47 && W1.count.above && W1.pad === W4.pad + 34,
     'à 390px, le compteur en haut à gauche face à la croix, au-dessus de la photo, sous l’encoche ; la barre au-dessus de celle de l’iPhone ' + JSON.stringify([W4.count, W1.count, W4.pad, W1.pad]));
@@ -811,7 +813,7 @@ function stylesheets() {
     await document.fonts.ready;
     await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
     const a = [...document.querySelectorAll('.viewer.is-open .viewer-sites > a')], r = e => e.getBoundingClientRect();
-    const out = { texts: a.map(x => x.textContent).join(' | '), widths: a.map(x => Math.round(r(x).width * 10) / 10), logo: getComputedStyle(a[0].querySelector('.viewer-site-logo')).display };
+    const out = { texts: a.map(x => x.textContent).join(' | '), widths: a.map(x => Math.round(r(x).width * 10) / 10), logo: getComputedStyle(a[0].querySelector('.viewer-site-logo')).display, tips: a.map(x => x.title).join('|') };
     ds.viewer.close();
     return out;
   });
@@ -830,8 +832,8 @@ function stylesheets() {
   }
   await dctx.close();
   assert(cached.every(n => n === 1920), 'ds.viewer : une photo déjà ouverte (la grande dans le cache du navigateur) s’ouvre en grand chaque fois, et non à la taille de sa vignette ' + JSON.stringify(cached));
-  assert(plain.texts === 'Patreon, 18 févr. 2025 | Patreon, 18 févr. 2025' && plain.widths[0] === plain.widths[1] && plain.logo === 'none',
-    'à 1280px, un post avec son logo s’écrit comme un lien sans : son nom, sa date, sans logo, aussi large ' + JSON.stringify(plain));
+  assert(plain.texts === 'Patreon, 18 févr. 2025 | Patreon, 18 févr. 2025' && plain.widths[0] === plain.widths[1] && plain.logo === 'none' && plain.tips === 'Patreon, 18 févr. 2025|',
+    'à 1280px, un post avec son logo s’écrit comme un lien sans : son nom, sa date, sans logo, aussi large ; son nom et sa date aussi sous le pointeur (9.0.7) ' + JSON.stringify(plain));
   assert(TI.every(t => t.size.join() === '44,44' && t.corner.join() === '0,0' && t.reach && t.disc >= 22 && t.disc <= 28 && t.finger && t.removed.removed === '91' && !t.removed.open),
     'à 390px et à 1280px, la croix d’une case (.tile-remove) dans son coin en haut à droite, dans l’ordre de tabulation, un disque de 22 à 28px et une cible de 44px ; la toucher la retire sans ouvrir la visionneuse ' + JSON.stringify(TI.map(t => [t.size, t.corner, t.reach, t.disc, t.finger, t.removed])));
   assert(TI[0].rest === '1' && TI[1].rest === '0' && TI[1].hover === '1' && TI[1].away === '0' && TI[1].focus[0] === '1' && TI[1].focus[1],
@@ -845,10 +847,10 @@ function stylesheets() {
     'à 390px, un lien end: true au bord droit de la seconde ligne, les actions à gauche ; sans lui, rien ne bouge ' + JSON.stringify(cp));
   assert(cd.end.order === cp.end.order && cd.end.lines === 1 && cd.end.same && cd.end.right === 0 && cd.end.after === 12 && cd.end.apart > 12 && cd.plain.lines === 1 && cd.plain.after > 12,
     'à 1280px, un lien end: true dans le coin en bas à droite, sur la ligne des posts et de l’action qui les suit ; sans lui, rien ne bouge ' + JSON.stringify(cd));
-  assert(cp.two.lines === 1 && cp.two.top === 0 && cp.two.right === 0 && cp.two.left === 0 && cp.two.room === 12
+  assert(cp.two.lines === 1 && cp.two.top === 0 && cp.two.right === 0 && cp.two.left === 0 && cp.two.room === 12 && cp.two.more === 'false,false' && cp.two.days === '1,1' && cp.two.said === 'Patreon, 8 mai|X, 11 déc.'
     && cp.five.lines === 1 && cp.five.top === 0 && cp.five.right === 0 && cp.five.left === 0 && cp.five.room === 12 && cp.five.more === 'false,true' && cp.five.scrolled === 'true,false' && cp.five.last === 0
     && cp.bare.lines === 2,
-    'à 390px, sans action, le lien end: true au bord droit de la ligne des posts, qui défilent dans la place qui reste avec leurs fondus ; sans lui, deux lignes comme avant (Studio, 9.0.6) ' + JSON.stringify([cp.two, cp.five, cp.bare]));
+    'à 390px, sans action, le lien end: true au bord droit de la ligne des posts, qui défilent dans la place qui reste avec leurs fondus ; deux posts, leurs logos sans date (lue), tiennent sans fondu (9.0.7) ; sans lui, deux lignes comme avant (Studio, 9.0.6) ' + JSON.stringify([cp.two, cp.five, cp.bare]));
   assert(cd.two.lines === 1 && cd.two.right === 0 && cd.five.lines === 1 && cd.five.right === 0 && cd.bare.lines === 1,
     'à 1280px, sans action, rien ne change : une ligne, le lien end: true dans le coin ' + JSON.stringify([cd.two, cd.five, cd.bare]));
   assert(CO.every(c => c.end.titles === 'Le post 1,Le post 2,Le post 3,Le post 4'), 'ds.viewer : le title d’un lien s’affiche sous le pointeur (9.0.5) ' + JSON.stringify(CO.map(c => c.end.titles)));

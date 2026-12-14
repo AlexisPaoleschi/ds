@@ -1,5 +1,5 @@
 {
- "version": "9.0.6",
+ "version": "9.0.7",
  "widths": [
   480,
   768,
@@ -1162,7 +1162,7 @@
   "viewer-peek",
   "viewer-prev",
   "viewer-site-logo",
-  "viewer-site-name",
+  "viewer-site-text",
   "viewer-sites",
   "viewer-stage",
   "viewer-tools",
