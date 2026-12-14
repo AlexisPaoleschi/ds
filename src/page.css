@@ -39,8 +39,12 @@
   @keyframes failfade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
   
   header.top .busy .spin { --spin-size: 14px; display: block; }
+  /* turning only while it is seen: hidden, it turned on for nothing and held a test waiting for the page's animations
+     (Bank, 9.0.10) */
+  header.top:not(.is-loading) .busy .spin { animation: none; }
   .boot { display: grid; place-items: center; text-align: center; min-height: 52vh; padding: var(--s-24); transition: opacity var(--t-mid) ease; }
-  .boot.is-gone { opacity: 0; }
+  /* out of the way of a touch as it fades: over the page for its 0.3s, it took a tap meant for it (Studio, 9.0.10) */
+  .boot.is-gone { opacity: 0; pointer-events: none; }
   .boot .boot-title { margin: 0; font-size: var(--type-title-3-size); font-weight: var(--type-title-3-weight); color: var(--ink); font-family: var(--type-title-3-font); letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
   .boot .boot-text { margin: var(--s-8) 0 0; font-size: var(--type-small-size); color: var(--dim); min-height: 1.3em; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .boot .boot-retry { margin-top: var(--s-16); }

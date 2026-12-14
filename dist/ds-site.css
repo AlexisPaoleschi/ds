@@ -1,4 +1,4 @@
-/* ds 9.0.9 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 9.0.10 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root { --site-gutter: var(--s-40); }
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) { :root { --site-gutter: var(--s-24); } }
@@ -15,7 +15,7 @@
   .landscape-warning-text { font-size: var(--type-strong-size); font-weight: var(--type-strong-weight); letter-spacing: var(--type-strong-ls); text-align: center; color: var(--white); font-family: var(--type-strong-font); text-transform: var(--type-strong-case); }
   .page-loader { position: fixed; top: 0; left: 0; z-index: calc(var(--z-toast) + 2); display: flex; align-items: center; justify-content: center;
     width: 100%; height: 100%; background: var(--bg); transition: opacity var(--t-slow) ease, visibility var(--t-slow) ease; }
-  .page-loader.is-hidden { opacity: 0; visibility: hidden; }
+  .page-loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
   .subtitle { font-family: var(--type-subtitle-font); font-weight: var(--type-subtitle-weight); letter-spacing: var(--type-subtitle-ls); text-transform: var(--type-subtitle-case); color: var(--accent);
     text-shadow: var(--text-shadow-lg); font-size: var(--type-subtitle-size); }
   .golden-divider-after { position: relative; padding-bottom: var(--s-24); }

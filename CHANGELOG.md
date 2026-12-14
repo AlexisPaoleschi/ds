@@ -1,5 +1,29 @@
 # Changelog
 
+## 9.0.10 · 14 décembre 2026
+
+Deux correctifs invisibles, trouvés en fiabilisant les tests de Studio et de Bank, et les mêmes défauts ailleurs dans ds. Rien ne change à l'écran.
+
+- L'écran de chargement (`.boot`) ne prend plus les touchers pendant son fondu. Il restait devant la page (z-index 30) pendant ses 0,3 s, jusqu'à ce que `ds.boot.done` le cache (`hidden`) : dans Studio, `elementFromPoint` rendait l'écran de chargement, et un vrai toucher était perdu. `.boot.is-gone` prend `pointer-events: none`.
+  - Sa roue (`.boot .boot-progress .spin`) tourne pendant le fondu, qu'on voit, et s'arrête une fois l'écran caché : rien à changer.
+- La roue de l'en-tête (`header.top .busy .spin`) ne tourne plus que pendant le chargement (`header.top.is-loading`). Hors chargement, cachée (`visibility: hidden`), elle tournait sans fin : du calcul et de la batterie pour rien, et un test de Bank qui attendait la fin des animations de la page attendait toujours.
+  - Pendant `.is-loading`, elle tourne comme avant. La coche de `.is-loaded` et l'échec de `.is-failed` ne changent pas (la roue y était déjà retirée).
+- Les mêmes défauts ailleurs :
+  - La roue d'une photo de galerie ou d'un cadre (`.photogrid > * > .spinner`, `.photo-frame > .spinner`) ne tourne plus que si la photo est occupée (`.is-busy`). Cachée, elle tournait sans fin : 37 roues invisibles dans la galerie de la vitrine.
+  - L'écran de chargement du site (`.page-loader.is-hidden`) laisse lui aussi passer les touchers pendant son fondu. `window.hideLoader()` le cache (`hidden`) une fois fondu, ce qui arrête sa roue.
+- Les vérifications :
+  - `checks/kit.js` : pendant le fondu de l'écran de chargement, `elementFromPoint` rend la page et un vrai clic l'atteint ; sa roue tourne jusqu'à ce qu'il soit caché, puis s'arrête.
+  - `checks/behaviours.js` : la roue de l'en-tête est immobile au repos, avant et après un chargement, sans aucune animation sans fin dans la page ; elle tourne pendant `.is-loading` ; la coche et l'échec restent les mêmes. Sur la vitrine, sa galerie et l'accueil du site une fois chargés, aucune animation sans fin ne tourne sur un élément qu'on ne voit pas. Ses deux mesures de l'allure des roues les prennent pendant un chargement.
+
+  Ces mesures échouent avec 9.0.9 : le clic est perdu, la roue de l'en-tête tourne au repos, et les roues cachées tournent.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 9.0.10 …`.
+
+**Bank**, **Studio**, **Selecta**, **l'outil des workshops**, **le site**
+- Rien à changer. Un test qui attend la fin des animations de la page n'attend plus la roue de l'en-tête, et un toucher pendant le fondu de l'écran de chargement atteint la page.
+
 ## 9.0.9 · 14 décembre 2026
 
 Deux défauts vus par Alexis sur un iPhone, dans les Réglages de Studio.

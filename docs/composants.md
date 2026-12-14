@@ -249,6 +249,6 @@ cloche) prend les mêmes mots et la même flèche :
 | `testimonials.css` | le bandeau des témoignages, chacun dans une carte |
 | `sitetext.css` | le texte courant justifié sur téléphone, sans couper un mot |
 
-* L’écran de chargement s’ôte par `window.hideLoader()`, au plus tard après 5 s.
+* L’écran de chargement s’ôte par `window.hideLoader()`, au plus tard après 5 s. Un toucher le traverse pendant son fondu, et il est caché (`hidden`) une fois fondu, sa roue arrêtée (9.0.10).
 * L’invite à redresser un téléphone couché paraît quand `window.dsLandscapeWarning` est vrai.
 * Une page d’événement peut prendre `.section-subtitle`, `.info-box.is-left`, `.gallery-grid-duo`. Elle n’a plus de prix (6.0.0).

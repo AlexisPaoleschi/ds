@@ -99,7 +99,14 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.waitForFunction(() => scrollY === 0, null, { timeout: 3000 }).catch(() => {});
   const top = await p.evaluate(() => { const y = Math.round(scrollY); document.body.style.minHeight = ''; window.scrollTo(0, 0); return y; });
   assert(other === 1500 && top === 0, 'sur téléphone, un tap sur la vue déjà ouverte remonte en haut de la page, pas sur une autre ' + JSON.stringify([other, top]));
+  // the header's wheel turns only while it is seen: hidden, it turned on and held Bank's test waiting for the page's
+  // animations (9.0.10)
+  const turns = () => p.evaluate(() => ({ wheel: document.querySelector('header.top .busy .spin').getAnimations().map(a => a.effect.getComputedTiming().iterations + ' ' + a.playState).join() || 'none',
+    endless: document.getAnimations().filter(a => a.effect.getComputedTiming().iterations === Infinity).length }));
+  const T = { rest: await turns() };
   await p.evaluate(() => ds.busy.start('Lecture des banques…', { expected: 400 }));
+  T.loading = await turns();
+  T.angle = await p.evaluate(async () => { const s = document.querySelector('header.top .busy .spin'), at = () => getComputedStyle(s).transform; const a = at(); await new Promise(ok => setTimeout(ok, 150)); return a !== at(); });
   const b1 = await p.evaluate(() => ({ on: ds.busy.active(), seen: getComputedStyle(document.querySelector('.busy')).visibility, bt: document.querySelector('.busy .busy-text').textContent }));
   await p.waitForTimeout(700);
   const b2 = await p.evaluate(() => ({ pc: parseInt(document.querySelector('.busy .busy-share').textContent), boot: document.getElementById('boot-pc').textContent }));
@@ -108,6 +115,10 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.evaluate(() => ds.busy.done());
   await p.waitForFunction(() => !ds.busy.active() && document.querySelector('header.top').classList.contains('is-loaded') && !document.querySelector('.busy .busy-share').textContent, null, { timeout: 3000 }).catch(() => {});
   const b4 = await p.evaluate(() => ({ on: ds.busy.active(), done: document.querySelector('header.top').classList.contains('is-loaded'), pc: document.querySelector('.busy .busy-share').textContent }));
+  T.loaded = await turns();
+  T.tick = await p.evaluate(() => { const t = document.querySelector('header.top'), ok = t.querySelector('.busy .busy-ok'), cs = getComputedStyle(ok);
+    const names = t.querySelector('.busy').getAnimations({ subtree: true }).map(a => a.animationName);
+    return [cs.display, getComputedStyle(t.querySelector('.busy .spin')).display, names.includes('okdraw') && names.includes('okfade'), getComputedStyle(t.querySelector('.busy')).visibility].join(); });
   assert(b1.on && b1.seen === 'visible' && b1.bt === 'Lecture des banques…' && b2.pc > 10 && b2.boot === b2.pc + '%' && b3 >= b2.pc && !b4.on && b4.done && b4.pc === '',
     'la roue de l’en-tête : visible, le pourcentage monte seul et ne recule jamais, puis la coche ' + JSON.stringify([b1, b2, b3, b4]));
   await p.waitForTimeout(2100);
@@ -130,14 +141,19 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   await p.evaluate(() => { ds.busy.start('Lecture des banques…', { expected: 3000 }); });
   await p.waitForTimeout(300);
   await p.evaluate(() => ds.busy.fail());
+  T.failed = await turns();
   const bf = await p.evaluate(() => { const top = document.querySelector('header.top'), share = top.querySelector('.busy .busy-share'), probe = document.createElement('i');
     probe.style.color = 'var(--bad)'; top.append(probe); const bad = getComputedStyle(probe).color; probe.remove();
     return { failed: top.classList.contains('is-failed'), on: ds.busy.active(), seen: getComputedStyle(top.querySelector('.busy')).visibility, word: share.textContent,
       red: getComputedStyle(share).color === bad, heard: top.querySelector('.busy .busy-text').textContent }; });
   await p.waitForTimeout(4200);
   const bf2 = await p.evaluate(() => ({ failed: document.querySelector('header.top').classList.contains('is-failed'), word: document.querySelector('.busy .busy-share').textContent }));
+  T.after = await turns();
   assert(bf.failed && !bf.on && bf.seen === 'visible' && bf.word === 'Échec' && bf.red && bf.heard === 'Échec' && !bf2.failed && bf2.word === '',
     'ds.busy.fail : un chargement qui échoue le dit, « Échec » en rouge à la place du pourcentage, quatre secondes ' + JSON.stringify([bf, bf2]));
+  assert(T.rest.wheel === 'none' && T.rest.endless === 0 && T.loading.wheel === 'Infinity running' && T.angle && T.loaded.wheel === 'none' && T.failed.wheel === 'none'
+    && T.after.wheel === 'none' && T.after.endless === 0 && T.tick === 'grid,none,true,visible',
+    'la roue de l’en-tête ne tourne que pendant le chargement : immobile au repos, cachée, et aucune animation sans fin dans la page ; elle tourne pendant .is-loading ; la coche de .is-loaded et l’échec inchangés (9.0.10) ' + JSON.stringify(T));
   await p.evaluate(() => { ds.busy.start('Analyse', { expected: 400 }); ds.busy.say('calcul…'); ds.busy.pct(80); });
   await p.waitForTimeout(400);
   const w1 = await p.evaluate(() => [document.querySelector('.busy .busy-share').textContent, document.getElementById('boot-pc').textContent]);
@@ -521,7 +537,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const wheels = await p.evaluate(() => {
     const box = document.createElement('div');
     box.innerHTML = '<div class="toast is-busy"><i class="mark"></i></div><div class="msg"><span class="act"><i class="spin"></i></span></div>'
-      + '<header class="top"><span class="busy"><i class="spin"></i></span></header><div class="boot"><div class="boot-progress"><i class="spin"></i></div></div><i class="spinner"></i>';
+      + '<header class="top is-loading"><span class="busy"><i class="spin"></i></span></header><div class="boot"><div class="boot-progress"><i class="spin"></i></div></div><i class="spinner"></i>';
     document.body.append(box);
     const still = [];
     for (const theme of ['atelier', 'vitrine']) {
@@ -623,7 +639,7 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   const moving = await p.evaluate(() => {
     const box = document.createElement('div');
     box.innerHTML = '<div class="toast is-busy"><i class="mark"></i></div><div class="msg"><span class="act"><i class="spin"></i></span></div>'
-      + '<header class="top"><span class="busy"><i class="spin"></i></span></header><div class="boot"><div class="boot-progress"><i class="spin"></i></div></div>'
+      + '<header class="top is-loading"><span class="busy"><i class="spin"></i></span></header><div class="boot"><div class="boot-progress"><i class="spin"></i></div></div>'
       + '<i class="spinner"></i><button class="btn is-busy">Envoyer</button>';
     document.body.append(box);
     const moving = [];
@@ -921,6 +937,19 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(place.before[0] === place.after[0] && Math.abs(place.before[1] - place.after[1]) <= 1 && place.moved,
     'ds.keepPlace : une liste vidée puis redessinée, des lignes en plus au-dessus, garde à sa place la ligne qu’on lit ' + JSON.stringify(place));
   assert(errors.length === 0, 'aucune erreur dans la page ' + errors.join(' '));
+  // once a page is loaded, nothing turns on and on unseen: the header's wheel, a gallery's photos' wheels, the site's
+  // loader (9.0.10)
+  const unseen = {};
+  for (const page of ['index.html', 'gallery-detail.html', 'site-home.html']) {
+    const q = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    await q.goto(base + '/' + page); await q.waitForLoadState('networkidle');
+    const hidden = () => document.getAnimations().filter(a => a.effect.getComputedTiming().iterations === Infinity && !a.effect.target.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+      .map(a => String(a.effect.target.className) + (a.effect.pseudoElement || ''));
+    await q.waitForFunction('!(' + hidden + ')().length', null, { timeout: 8000 }).catch(() => {});
+    unseen[page] = await q.evaluate(hidden);
+    await q.close();
+  }
+  assert(Object.values(unseen).every(x => !x.length), 'une page chargée ne fait tourner aucune roue sans fin qu’on ne voit pas : celle de l’en-tête, celles des photos d’une galerie, celle du chargement du site (9.0.10) ' + JSON.stringify(unseen));
   await b.close();
   server.close();
 })();

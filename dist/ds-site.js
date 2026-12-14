@@ -1,4 +1,4 @@
-/* ds 9.0.9 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 9.0.10 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -226,7 +226,10 @@
 
   window.hideLoader = function () {
     var loader = document.querySelector(".page-loader");
-    if (loader) loader.classList.add("is-hidden");
+    if (!loader) return;
+    loader.classList.add("is-hidden");
+    var d = getComputedStyle(loader).transitionDuration, wait = (parseFloat(d) || 0) * (/ms/.test(d) ? 1 : 1000);
+    setTimeout(function () { loader.hidden = true; }, _.reduced() ? 0 : wait);
   };
   setTimeout(window.hideLoader, 5000);
 

@@ -58,6 +58,25 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     b.classList.remove('is-failed'); b.querySelector('.boot-retry').remove(); ds.boot.done(); await new Promise(ok => setTimeout(ok, 500));
     return [said, failed, b.hidden, ds.boot.shown()]; });
   assert(same(r, [['Chargement des comptes…', 'BoursoBank', true], [true, 1, 'Réessayer', 'Encore.'], true, false]), 'ds.boot: says, fails once with its retry, fades then hides', r);
+  // a touch reaches the page while the loading screen fades: over it for its 0.3s, it took the tap (Studio, 9.0.10); its
+  // fade made longer here, so that the touch lands in it however slow the machine
+  r = await p.evaluate(async () => {
+    const b = document.getElementById('boot'); b.hidden = false; b.classList.remove('is-gone', 'is-failed'); b.style.transitionDuration = '1.5s';
+    const prog = ds.h('div', { class: 'boot-progress' }, [ds.h('i', { class: 'spin' }), ds.h('span', { text: '40%' })]); b.firstElementChild.prepend(prog);
+    const t = ds.h('button', { type: 'button', id: 'under-boot', text: 'Ouvrir', style: 'position: fixed; left: 45%; top: 70%; z-index: 1' }); document.body.append(t);
+    window.touched = null; t.addEventListener('click', () => { window.touched = [b.classList.contains('is-gone'), b.hidden]; });
+    const q = t.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, covered = document.elementFromPoint(x, y) !== t;
+    await ds.boot.done();
+    return { x, y, covered, through: document.elementFromPoint(x, y) === t, fading: [b.classList.contains('is-gone'), b.hidden, getComputedStyle(b).opacity], turning: prog.querySelector('.spin').getAnimations().length };
+  });
+  await p.mouse.click(r.x, r.y);
+  r.after = await p.evaluate(async () => {
+    const b = document.getElementById('boot'); await new Promise(ok => { const t = Date.now(); (function wait() { if (b.hidden || Date.now() - t > 4000) ok(); else setTimeout(wait, 50); })(); });
+    const out = [window.touched, b.hidden, b.querySelector('.boot-progress .spin').getAnimations().length];
+    b.querySelector('.boot-progress').remove(); b.style.transitionDuration = ''; document.getElementById('under-boot').remove();
+    return out; });
+  assert(r.covered && r.through && same(r.fading.slice(0, 2), [true, false]) && r.turning === 1 && same(r.after, [[true, false], true, 0]),
+    'ds.boot.done : pendant le fondu de l’écran de chargement, un toucher atteint la page ; sa roue tourne jusqu’à ce qu’il soit caché, puis s’arrête (9.0.10)', r);
 
   r = await p.evaluate(() => { const a = ds.ext('https://instagram.com/x', 'Léa'), b = ds.ext('javascript:alert(1)', 'Zoé'), c = ds.ext('http://x.fr', 'Ana');
     const d = ds.h('a', { href: 'javascript:alert(1)', text: 'x' }), e = ds.h('a', { href: ' JavaScript:alert(1)' }), f = ds.h('img', { src: 'data:text/html,<b>' }), g = ds.h('a', { href: '/ok' });
