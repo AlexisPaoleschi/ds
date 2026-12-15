@@ -1,5 +1,58 @@
 # Changelog
 
+## 10.0.3 · 15 décembre 2026
+
+La colonne de lettres de `ds.alphabet` posée une fois en bas de l'écran, à portée du pouce. Filmée sur l'iPhone d'Alexis (440 × 956) dans l'Annuaire de Studio, celle de 10.0.1 avait quatre défauts :
+
+- elle tremblait pendant le défilement : son script la replaçait à chaque image, toujours en retard sur le doigt quand la page file sur sa lancée ;
+- elle glissait sous le doigt : toucher A remontait la liste, et la colonne, qui suivait le haut de la liste, descendait pendant que le doigt la tenait ;
+- elle disparaissait au rebond de la fin de la liste ;
+- elle était dure à attraper : 24px de large, des lettres de 18px de haut.
+
+Les quatre points validés par Alexis :
+
+- Une colonne qui ne bouge jamais.
+  - Elle est placée une fois, au chargement, quand la taille de l'écran ou la liste change, jamais au défilement. Le CSS la tient fixe, collée au-dessus de la barre du bas (12px au-dessus de `.tabs.is-bar`), au bas de l'écran sans barre.
+  - Elle ne monte jamais plus haut que le haut de la liste à l'ouverture de la page, quand il reste en dessous la place de 9 lettres : à l'ouverture, elle ne couvre ni la recherche ni les onglets au-dessus de la liste.
+  - Elle se montre dès que le haut de la liste passe au-dessus d'elle, et reste tant que la liste couvre sa place. Au rebond de la fin, elle reste, sur le vide après la liste, comme les contacts d'un iPhone. Deux `IntersectionObserver` le disent, sans rien lire au défilement.
+  - Ce qui suit la liste garde la règle de 10.0.1 : elle se cache avant de se poser sur une autre carte, des mots ou un contrôle, comme la carte « Soldes » sur la vitrine. Le pied de page de Studio, dont les mots sont à gauche, ne la cache pas.
+- Des lettres plus grandes quand l'écran le permet, choisies par Alexis sur les captures.
+  - 20px chacune quand toutes tiennent à cette taille, comme sur son iPhone : à 440 × 956, de 332 à 872px.
+  - Sinon 18px, jamais moins. Sur un écran trop court pour toutes, des points entre elles, comme un iPhone : à 375 × 667, A • D • H • K • N • Q • U • X • #. Le doigt atteint chaque lettre par sa place dans la colonne, celles des points comprises.
+- Une prise large comme un pouce : 44px (`--touch-target`), qui dépasse la première et la dernière lettre de 12px (`--alphabet-reach`). La prise s'étend d'abord vers le bord de l'écran. Les lettres ne changent pas. Une fois le doigt posé, il peut dériver de côté sans perdre les lettres.
+- La lettre sous le doigt allumée dans la colonne (`--accent` et `--on-accent`), en plus de la lettre en grand.
+- Trois nouveaux jetons du design system, dans `ds-rules.json` : `--alphabet-pitch` (18px), `--alphabet-pitch-tall` (20px) et `--alphabet-reach` (12px). Deux nouveaux états : `.alphabet-letter.is-dot`, `.alphabet-letter.is-on`.
+- La vitrine décrit la colonne dans la note de l'Annuaire.
+- `checks/gestures.js` bâtit un Annuaire comme celui de Studio (des cases, une carte avec sa recherche et ses onglets, 71 faux noms, un pied de page, la barre du bas). À 440 × 956, 375 × 667 et 1280 × 800, il fait défiler la page par pas de 120px, puis la tire de 120px au-delà de sa fin et la relâche. Il vérifie que :
+  - la colonne ne bouge pas d'un pixel, y compris au rebond ;
+  - elle n'est jamais cachée tant que la liste est à l'écran ;
+  - les lettres font toutes 20px à 440 × 956, 18px à 375 × 667, où viennent seulement des points, sur la ligne des lettres ;
+  - la prise fait au moins 44px de large et dépasse d'au moins 6px la première et la dernière lettre ;
+  - au haut de la page, elle est montrée et ne couvre ni la recherche ni les onglets ;
+  - chaque lettre est trouvée sous le doigt en son centre ;
+  - un doigt posé au-dessus de la première lettre, qui glisse jusque sous la dernière en dérivant de 120px de côté, laisse la colonne immobile, allume la lettre sous lui et passe par chacune ;
+  - une lettre cliquée par Playwright, comme dans les tests de Studio, mène à son titre.
+- Il refait le défilement sur l'Annuaire de la vitrine, que suit une carte, à 390 × 844 et 1280 × 800 : immobile, montrée tant que la liste couvre sa place, jamais sur ce que la page dessine autour.
+- Ces mesures échouent avec 10.0.2 :
+  - la colonne bouge pendant le défilement : de 12 à 248px à 440 × 956, de 12 à 54,5px à 375 × 667, de 12 à 250px à 1280 × 800 ;
+  - à 375 × 667, elle est cachée en haut de la page et au pas suivant ;
+  - à 440 × 956, des lettres de 18px ;
+  - la prise fait 24px de large et ne dépasse pas les lettres ;
+  - le doigt posé juste au-dessus de la première lettre n'attrape rien, et aucune lettre n'est allumée ;
+  - sur la vitrine, la colonne bouge.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 10.0.3 …`.
+
+**Studio**
+- Rien à changer.
+- Dans l'Annuaire, les lettres sont en bas de l'écran, au-dessus de la barre, à 20px chacune sur un grand iPhone. Elles ne bougent plus et restent jusqu'au bas de la page.
+- Son test `test_a_long_annuaire_goes_by_its_letters` passe tel quel : à 390 × 900, les 13 lettres tiennent, la colonne est visible en haut de la page, et la lettre M cliquée est trouvée sous le clic.
+
+**Bank**, **Selecta**, **l'outil des workshops**, **le site**
+- Rien à changer : aucun ne se sert de `ds.alphabet`.
+
 ## 10.0.2 · 15 décembre 2026
 
 Deux écarts de la fiche de l'Annuaire de Studio, vus par Alexis : « Il n'y a pas le même espace au-dessus de 120 photos et au-dessus de "sa ligne". Et il n'y a pas du tout d'espace en dessous de Dans Studio. »

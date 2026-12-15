@@ -402,8 +402,7 @@
     var shown = ds.h("div", { class: "alphabet-shown", "aria-hidden": "true", hidden: true });
     document.body.append(nav, shown);
     a.el = nav;
-    var heads = {}, letters = [], seen = false, busy = false, at = 0, frame = 0, grew = 0, band = null, free = Infinity;
-    function onScroll() { if (!frame) frame = requestAnimationFrame(function () { frame = 0; fit(); }); }
+    var heads = {}, letters = [], busy = false, at = 0, grew = 0, slots = "", sight = { above: false, below: false }, sights = [], rims = "";
     function onGrow() { if (!grew) grew = requestAnimationFrame(function () { grew = 0; place(); }); }
     function name(li) {
       if (a.o.key) return a.o.key(li);
@@ -411,26 +410,60 @@
       return (t ? t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild.textContent : t.textContent : li.textContent).trim();
     }
     function letter(li) { var c = ds.text.fold(name(li)).charAt(0).toUpperCase(); return c >= "A" && c <= "Z" ? c : "#"; }
+    // set once, never on a scroll, low in the thumb's reach: a column that followed the list lagged behind the finger on an
+    // iPhone, slid under it when it touched a letter, and went at the end's bounce (Studio, 10.0.3)
     function place() {
-      if (!seen || !list.classList.contains("has-alphabet")) { nav.hidden = true; return; }
+      if (!list.isConnected) return a.destroy();
+      if (!list.classList.contains("has-alphabet") || !list.getClientRects().length) { watchSight(null); return; }
+      var was = nav.hidden;
       nav.hidden = false;
-      var r = list.getBoundingClientRect(), wide = window.innerWidth > 768, card = list.closest(".card"),
-        gap = parseFloat(getComputedStyle(nav).getPropertyValue("--alphabet-gap")) || 0;
+      nav.style.removeProperty("--alphabet-pitch");
+      var r = list.getBoundingClientRect(), wide = window.innerWidth > 768, card = list.closest(".card"), cs = getComputedStyle(nav), px = function (k) { return parseFloat(cs.getPropertyValue(k)) || 0; },
+        gap = px("--alphabet-gap"), reach = px("--alphabet-reach"), pitch = px("--alphabet-pitch"), width = document.documentElement.clientWidth;
       // on a phone as far from the card's edge as from the rows: at the screen's edge, they sat across the card's (Studio, 9.0.4)
       var edge = wide ? r.right : card ? card.getBoundingClientRect().right : r.right;
-      nav.style.setProperty("--alphabet-right", Math.max(0, document.documentElement.clientWidth - edge) + (wide ? 0 : gap) + "px");
+      nav.style.setProperty("--alphabet-right", Math.max(0, width - edge) + (wide ? 0 : gap) + "px");
       list.style.removeProperty("--alphabet-room");
       var bar = [].filter.call(document.querySelectorAll(".tabs.is-bar"), function (t) { return t.getClientRects().length && getComputedStyle(t).position === "fixed"; })[0];
       nav.style.setProperty("--alphabet-bottom", bar ? Math.max(0, window.innerHeight - bar.getBoundingClientRect().top) + "px" : "");
-      // its place between the notch and the bar, as before 10.0.0, measured once
+      // the band between the notch and the bar; never above the list's top as the page opens, over its search and tabs
       nav.style.removeProperty("--alphabet-y"); nav.style.removeProperty("--alphabet-h");
-      var b = nav.getBoundingClientRect(), c = nav.children.length ? getComputedStyle(nav.children[0]) : null;
-      band = c && { top: b.top, bottom: b.bottom, letter: parseFloat(c.flexBasis) || b.height / nav.children.length, line: parseFloat(c.lineHeight) || parseFloat(c.fontSize) };
+      var b = nav.getBoundingClientRect(), top = r.top + window.scrollY + reach, least = b.top;
+      if (top > least && b.bottom - top >= 9 * pitch) least = top;
+      // every letter at its pitch, or as an iPhone's contacts on a short screen: letters with dots between, the finger still
+      // reaching each one by where it is
+      // bigger letters where all of them fit, as on a tall iPhone (Studio, 10.0.3)
+      var n = letters.length, room = b.bottom - least, tall = px("--alphabet-pitch-tall");
+      if (tall > pitch && n * tall <= room + 0.01) pitch = tall;
+      var fit = Math.floor(room / pitch + 0.01), m = fit >= n ? n : Math.max(3, fit % 2 ? fit : fit - 1);
+      nav.style.setProperty("--alphabet-pitch", pitch + "px");
+      paint(m);
+      nav.style.setProperty("--alphabet-h", m * pitch + "px");
+      nav.style.setProperty("--alphabet-y", "auto");
+      // a thumb's width to grab them, toward the screen's edge first, the letters where they were
+      var c = nav.getBoundingClientRect(), more = Math.max(0, px("--touch-target") - c.width), right = Math.min(more, Math.max(0, width - c.right));
+      nav.style.setProperty("--alphabet-reach-right", right + "px"); nav.style.setProperty("--alphabet-reach-left", more - right + "px");
       // and a gap before them: the rows ended at the letters, their lines and icons a few pixels from them (Studio, 9.0.2)
-      var over = list.getBoundingClientRect().right - nav.getBoundingClientRect().left + gap;
+      var over = r.right - (c.left - (more - right)) + gap;
       if (over > 0) list.style.setProperty("--alphabet-room", Math.ceil(over) + "px");
-      free = band ? below(list.getBoundingClientRect(), b.left, b.right, band.bottom - band.top) - gap : Infinity;
-      fit();
+      var free = below(list.getBoundingClientRect(), c.left - (more - right), c.right + right, c.height + 2 * reach) - gap;
+      nav.hidden = was;
+      watchSight({ above: c.top - reach, below: c.bottom + reach - free });
+    }
+    // shown while the list's top is above the letters and nothing drawn after it is under them: two edges that observers
+    // watch, so that no scroll runs a line of it
+    function watchSight(e) {
+      var key = e ? Math.round(e.above) + " " + Math.round(e.below) + " " + window.innerHeight : "";
+      if (key === rims) return;
+      rims = key;
+      sights.forEach(function (o) { o.disconnect(); }); sights = [];
+      sight = { above: false, below: false };
+      if (!e || !("IntersectionObserver" in window)) { nav.hidden = !e; return; }
+      var h = window.innerHeight, above = Math.max(1, Math.min(h, Math.round(e.above) + 1)), below = Math.max(0, Math.min(h - 1, Math.round(e.below)));
+      [["above", "0px 0px " + (above - h) + "px 0px"], ["below", -below + "px 0px 0px 0px"]].forEach(function (w) {
+        var o = new IntersectionObserver(function (es) { sight[w[0]] = es[es.length - 1].isIntersecting; nav.hidden = !(sight.above && sight.below); }, { rootMargin: w[1] });
+        o.observe(list); sights.push(o);
+      });
     }
     // how far below the list its column may run before it covers what the page draws there: another card, words, a
     // picture; a box with nothing drawn, Studio's footer, is room
@@ -454,24 +487,6 @@
       return near - r.bottom;
     }
     function after(n) { while (n && n !== document.body && !n.nextSibling) n = n.parentNode; return n && n !== document.body ? n.nextSibling : null; }
-    // as an iPhone's contacts (Studio, 10.0.1): always its own height and still in its place, never above the list's top,
-    // which it follows down, rising with its end up to the notch; past the card rather than squeezed or gone
-    function fit() {
-      if (!seen || !band || !list.classList.contains("has-alphabet")) { nav.hidden = true; return; }
-      var r = list.getBoundingClientRect(), n = nav.children.length, tall = n * band.letter, room = band.bottom - band.top, top;
-      if (tall <= room) {
-        top = Math.max(Math.min(band.top + (room - tall) / 2, r.bottom - tall), band.top, r.top);
-        nav.style.setProperty("--alphabet-h", tall + "px");
-      } else {
-        // a screen lower than the letters, a phone on its side: the whole of it, as before 10.0.0
-        top = Math.max(band.top, r.top); tall = band.bottom - top;
-        nav.style.setProperty("--alphabet-h", Math.max(0, tall) + "px");
-      }
-      nav.style.setProperty("--alphabet-y", top + "px");
-      // gone where it would run under the bar, the list barely in sight, or onto what follows the list, or once no row
-      // is beside it
-      nav.hidden = top + Math.min(tall, room) > Math.min(band.bottom, Math.max(r.bottom, r.bottom + free)) + 0.5 || tall < n * band.line || r.bottom <= band.top;
-    }
     function draw() {
       if (busy) return;
       if (!list.isConnected) return a.destroy();
@@ -490,13 +505,25 @@
       });
       letters = Object.keys(heads);
       list.classList.toggle("has-alphabet", on);
-      nav.replaceChildren.apply(nav, letters.map(function (l, i) {
-        return ds.h("button", { type: "button", class: "alphabet-letter", "data-letter": l, tabindex: i === Math.min(at, letters.length - 1) ? "0" : "-1",
-          "aria-label": l === "#" ? (en ? "Go to the others (#)" : "Aller aux autres (#)") : (en ? "Go to " : "Aller à la lettre ") + l, text: l });
-      }));
+      if (!on) { nav.replaceChildren(); slots = ""; }
       place();
       watch.observe(list, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
       busy = false;
+    }
+    // m slots: every letter, or letters with dots between them, the first and the last at the ends
+    function paint(m) {
+      var n = letters.length, key = letters.join("") + " " + m, kids = [];
+      if (key === slots) return;
+      slots = key;
+      for (var s = 0; s < m; s++) {
+        if (m < n && s % 2) { kids.push(ds.h("span", { class: "alphabet-letter is-dot", "aria-hidden": "true", text: "•" })); continue; }
+        var l = letters[m < 2 ? 0 : Math.round(s / (m - 1) * (n - 1))];
+        kids.push(ds.h("button", { type: "button", class: "alphabet-letter", "data-letter": l, tabindex: "-1",
+          "aria-label": l === "#" ? (en ? "Go to the others (#)" : "Aller aux autres (#)") : (en ? "Go to " : "Aller à la lettre ") + l, text: l }));
+      }
+      nav.replaceChildren.apply(nav, kids);
+      var bs = nav.querySelectorAll("button.alphabet-letter");
+      if (bs.length) bs[Math.min(at, bs.length - 1)].tabIndex = 0;
     }
     // to the group's first row: its heading may already be held at the top
     function go(l, focus) {
@@ -511,14 +538,16 @@
       shown.textContent = l; shown.hidden = false;
       clearTimeout(hide);
     }
-    function from(e) {
-      var bs = nav.querySelectorAll(".alphabet-letter");
-      if (!bs.length) return null;
-      var r = nav.getBoundingClientRect(), first = bs[0].getBoundingClientRect(), last = bs[bs.length - 1].getBoundingClientRect();
-      var i = Math.floor((e.clientY - first.top) / ((last.bottom - first.top) / bs.length));
-      return bs[Math.max(0, Math.min(bs.length - 1, i))].getAttribute("data-letter");
+    // where the finger is along the column, past its ends too: a slot each, or with dots each letter by its place
+    function pick(e) {
+      var k = nav.children, n = letters.length;
+      if (!k.length || !n) return null;
+      var r = nav.getBoundingClientRect(), h = r.height / k.length, p = k.length > 1 ? (e.clientY - r.top - h / 2) / (r.height - h) : 0;
+      p = Math.max(0, Math.min(1, p));
+      return { letter: letters[Math.round(p * (n - 1))], slot: k[Math.round(p * (k.length - 1))] };
     }
-    var sliding = false, last = null, pressed = 0;
+    var sliding = false, last = null, pressed = 0, lit = null;
+    function light(x) { if (lit === x) return; if (lit) lit.classList.remove("is-on"); lit = x; if (x) x.classList.add("is-on"); }
     nav.addEventListener("pointerdown", function (e) {
       if (e.button) return;
       sliding = true; last = null; pressed = Date.now();
@@ -528,25 +557,27 @@
     });
     function move(e) {
       if (!sliding) return;
-      var l = from(e);
-      if (!l || l === last) return;
-      last = l; show(l); go(l);
+      var x = pick(e);
+      if (!x) return;
+      light(x.slot);
+      if (x.letter === last) return;
+      last = x.letter; show(x.letter); go(x.letter);
     }
     nav.addEventListener("pointermove", move);
     function end() {
       if (!sliding) return;
       sliding = false;
-      hide = setTimeout(function () { shown.hidden = true; }, 600);
+      hide = setTimeout(function () { shown.hidden = true; light(null); }, 600);
     }
     nav.addEventListener("pointerup", end);
     nav.addEventListener("pointercancel", end);
     // a click with no press before it is the keyboard or a screen reader
     nav.addEventListener("click", function (e) {
-      var b = e.target.closest(".alphabet-letter");
+      var b = e.target.closest("button.alphabet-letter");
       if (b && Date.now() - pressed > 800) go(b.getAttribute("data-letter"), true);
     });
     nav.addEventListener("keydown", function (e) {
-      var bs = [].slice.call(nav.querySelectorAll(".alphabet-letter")), i = bs.indexOf(document.activeElement);
+      var bs = [].slice.call(nav.querySelectorAll("button.alphabet-letter")), i = bs.indexOf(document.activeElement);
       if (i < 0) return;
       var j = e.key === "ArrowDown" || e.key === "ArrowRight" ? i + 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? bs.length - 1 : null;
       if (j == null) return;
@@ -554,25 +585,22 @@
       j = Math.max(0, Math.min(bs.length - 1, j));
       bs[i].tabIndex = -1; bs[j].tabIndex = 0; bs[j].focus(); at = j;
     });
+    // measured again as the list comes in sight, a tab shown or the page laid out
     var view = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
       if (!list.isConnected) return a.destroy();
-      seen = es[es.length - 1].isIntersecting;
-      place();
+      if (es[es.length - 1].isIntersecting) place();
     }) : null;
-    if (view) view.observe(list); else seen = true;
-    // what grows above the list moves it with no scroll, at a page's top most of all
+    if (view) view.observe(list);
     var grow = "ResizeObserver" in window ? new ResizeObserver(onGrow) : null;
     var watch = new MutationObserver(function () { requestAnimationFrame(draw); });
     var onSize = function () { place(); };
     window.addEventListener("resize", onSize);
-    // capture: a page may scroll in a box of its own
-    document.addEventListener("scroll", onScroll, { passive: true, capture: true });
-    if (grow) grow.observe(document.body);
+    if (grow) { grow.observe(document.body); grow.observe(list); }
     a.draw = draw;
     a.destroy = function () {
       watch.disconnect(); if (view) view.disconnect(); if (grow) grow.disconnect();
       window.removeEventListener("resize", onSize);
-      document.removeEventListener("scroll", onScroll, { capture: true }); cancelAnimationFrame(frame); cancelAnimationFrame(grew);
+      sights.forEach(function (o) { o.disconnect(); }); cancelAnimationFrame(grew); clearTimeout(hide);
       nav.remove(); shown.remove();
       if (list.isConnected) {
         list.querySelectorAll(":scope > li.alphabet-head").forEach(function (x) { x.remove(); });
