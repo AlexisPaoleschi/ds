@@ -1,5 +1,5 @@
 {
- "version": "10.0.1",
+ "version": "10.0.2",
  "widths": [
   480,
   768,
@@ -263,6 +263,7 @@
   "--read-s",
   "--read-xl",
   "--red-400",
+  "--row-air",
   "--row-lit",
   "--row-py",
   "--row-thumb",

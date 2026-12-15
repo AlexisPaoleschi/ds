@@ -508,18 +508,20 @@ document.addEventListener("DOMContentLoaded", () => {
       </div></div>
     </div>
     <div class="card"><h3 class="ct">Une fiche et ses boutons <button class="btn is-act ct-tools" type="button" data-studio="ficheopen">Ouvrir la fiche</button></h3>
-      <p class="spec-k"><code>.sheet</code> <code>.pills</code> <code>.sheet-acts</code></p>
-      <p class="note">Une fiche dont les boutons restent en bas garde les écarts d’une fiche sans boutons&nbsp;: ses étiquettes tout près du nom, sa note, ses sections et leurs listes. Plus longue que la fenêtre, elle défile, et rien ne s’y écrase&nbsp;: ni la rangée de posts de «&nbsp;Dans Studio&nbsp;», ni les autres pièces. Sous chaque post, sa date, l’année d’une autre année sur sa propre ligne <code class="k">date</code>.</p>
+      <p class="spec-k"><code>.sheet</code> <code>.pills</code> <code>.sheet-acts</code> <code>.go-links</code></p>
+      <p class="note">Une fiche dont les boutons restent en bas garde les écarts d’une fiche sans boutons&nbsp;: ses étiquettes tout près du nom, sa note, ses sections et leurs listes. Plus longue que la fenêtre, elle défile, et rien ne s’y écrase&nbsp;: ni la rangée de posts de «&nbsp;Dans Studio&nbsp;», ni les autres pièces. Sous chaque post, sa date, l’année d’une autre année sur sa propre ligne <code class="k">date</code>. La rangée a les 6px de son titre, comme une liste&nbsp;; un lien se tient aussi loin des dates au-dessus de lui que des derniers mots d’une liste, et d’une case ou d’une photo aussi (10.0.2).</p>
       <div class="sheet" data-studio="fichesheet" hidden><div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Irina"><button class="sheet-close" type="button" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
         <p class="sheet-sub">Annuaire</p><h2 class="sheet-t">Irina</h2>
         <span class="pills"><span class="tag" style="--a: var(--c-bleu)">modèle</span><span class="tag" style="--a: var(--c-vert)">modèle workshop</span><span class="tag is-faint">confirmée</span></span>
         <p class="note">France · autres noms&nbsp;: Irina K.</p>
         <h4 class="sect">Réseaux</h4>
-        <ul class="rows"><li><span class="row-title">Instagram<small>@irina.exemple</small></span></li><li><span class="row-title">Patreon<small>Sa collection</small></span></li></ul>
+        <ul class="rows"><li><svg class="ico" aria-hidden="true"><use href="#i-ig"/></svg><span class="row-title"><a class="out-link" href="#">@irina.exemple ↗</a></span><span class="row-place">il y a 2 j</span></li><li><svg class="ico" aria-hidden="true"><use href="#i-patreon"/></svg><span class="row-title"><a class="out-link" href="#">Sa collection ↗</a></span><span class="row-place">il y a 5 j</span></li></ul>
+        <div class="go-links"><a class="go-link" href="#">Sa ligne dans Analyse › Modèles<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
         <h4 class="sect">Pratique</h4>
         <dl class="facts"><div><dt>Ville</dt><dd>Lyon</dd></div><div><dt>Disponible</dt><dd>en semaine</dd></div></dl>
         <h4 class="sect">Dans Studio</h4>
         <div data-studio="fichestrip"></div>
+        <div class="go-links"><a class="go-link" href="#">120 photos dans Previews<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
         <h4 class="sect">Derniers posts</h4>
         <ul class="rows"><li><span class="row-date">12 déc.</span><span class="row-title">Le col au matin</span></li><li><span class="row-date">9 déc.</span><span class="row-title">Making-of à Saly</span></li><li><span class="row-date">2 déc.</span><span class="row-title">Brume dans la vallée</span></li><li><span class="row-date">28 nov.</span><span class="row-title">L’heure dorée</span></li><li><span class="row-date">21 nov.</span><span class="row-title">Retour au village</span></li><li><span class="row-date">14 nov.</span><span class="row-title">Annonce du workshop</span></li></ul>
         <div class="sheet-acts"><button class="btn" type="button" data-sheet-close>Fermer</button><button class="btn is-save" type="button" data-sheet-close>Modifier</button></div>

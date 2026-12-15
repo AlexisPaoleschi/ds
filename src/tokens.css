@@ -130,6 +130,8 @@
   --space-md: var(--s-16); --space-lg: var(--s-24); --space-xl: var(--s-32);
   --band: var(--panel); --box-bg: var(--panel-2); --pop-line: var(--line-2);
   --row-lit: color-mix(in srgb, var(--ink) 3%, transparent);
+  /* under a list's last words, its row's padding and half its line's leading */
+  --row-air: calc(var(--s-8) + var(--s-2));
   /* so that a field, a menu and a button side by side line up */
   --control-h: 34px;
   --switch-off: var(--line-2); --switch-on: var(--good); --switch-knob: var(--ink); --switch-knob-r: 50%;
@@ -172,7 +174,7 @@
   color-scheme: light;
   --thumb-x-bg: var(--overlay-white-strong); --thumb-x-ring: var(--overlay-white-strong);
   --big-fig-gap: var(--s-12); --big-fig-pt: 0; --big-fig-pb: 0;
-  --bg: var(--cream-50); --panel: var(--white); --panel-2: var(--white); --band: var(--beige-100); --row-lit: var(--band);
+  --bg: var(--cream-50); --panel: var(--white); --panel-2: var(--white); --band: var(--beige-100); --row-air: calc(var(--s-8) + var(--s-6)); --row-lit: var(--band);
   --line: color-mix(in srgb, var(--gold-500) 20%, transparent); --line-2: var(--gold-500); --pop-line: var(--line);
   --ink: var(--coal-900); --dim: color-mix(in srgb, var(--coal-900) 85%, transparent); --faint: color-mix(in srgb, var(--coal-900) 60%, transparent);
   --chev-faint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-opacity='.6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");

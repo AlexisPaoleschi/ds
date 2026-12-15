@@ -1,5 +1,46 @@
 # Changelog
 
+## 10.0.2 · 15 décembre 2026
+
+Deux écarts de la fiche de l'Annuaire de Studio, vus par Alexis : « Il n'y a pas le même espace au-dessus de 120 photos et au-dessus de "sa ligne". Et il n'y a pas du tout d'espace en dessous de Dans Studio. »
+
+- La rangée de posts (`.thumb-strip`) a les 6px de son titre, comme une liste sous le sien.
+  - Elle était collée à « Dans Studio » (0px) dans une fiche à boutons, contre 6px de « Réseaux » à sa liste.
+  - La cause : la rangée remettait sa marge à zéro dans sa propre règle, plus forte que l'écart sous un titre de la fiche et que le pas d'une carte, qui sont sous `:where`.
+  - Sa remise à zéro rejoint celle des autres pièces, sous `:where`. Dans une carte, après une autre pièce, elle prend aussi le pas de la carte (12px), qu'elle n'avait pas.
+- Un lien sous une pièce (`.go-links`) se tient aussi loin de ce qu'elle dessine que des derniers mots d'une liste.
+  - Une liste garde sous ses derniers mots l'air de sa ligne (son `--row-py` et la moitié de son interligne). Une case, une photo ou une vignette n'en a pas.
+  - Dans le thème de Studio, de l'encre au-dessus aux mots du lien :
+    - « Sa ligne » sous une liste : 23px ;
+    - « 120 photos » sous les dates des posts : 17,1px avant, 23,1px maintenant ;
+    - sous les vignettes seules : 16,5px avant, 22,5px maintenant.
+  - Un nouveau jeton, `--row-air` : cet air sous les mots d'une ligne. Il vaut 10px dans Atelier, 14px dans Vitrine, dont l'interligne est plus grand.
+    - Un lien sous des cases, une grille de photos, des lignes en cartes ou un tableau en boîte le prend en plus de sa marge : 12,5px avant, 22,5px maintenant.
+    - Sous une rangée de posts, il le prend moins le pied de la rangée (`--s-4`, la place de sa barre de défilement).
+    - Sous des paires de mots (`.facts`), dont la ligne est plus haute, le lien a 2px de moins : 25px avant, 23px maintenant.
+    - Sous un tableau, il était déjà à 23px, comme sous une liste.
+  - Dans Vitrine, tout est à 1px des 27px sous une liste.
+- La vitrine : la fiche « Une fiche et ses boutons » a les deux liens de celle de Studio, « Sa ligne dans Analyse › Modèles » sous sa liste et « 120 photos dans Previews » sous ses posts. Ses lignes « Réseaux » ont la forme de celles de Studio (l'icône, le compte, le dernier post).
+- `checks/kit.js` vérifie, à 390 et 1280px, dans les deux thèmes, dans une carte, une fiche à boutons et une fiche sans :
+  - l'écart de l'encre d'une pièce aux mots du lien qui la suit est à 1px de celui sous une liste, pour une rangée de posts (avec et sans dates), des cases, une grille de photos, un tableau, des paires de mots, des lignes en cartes et un tableau en boîte ;
+  - la rangée est à 6px de son titre, comme une liste, et à un pas de carte (12px) de la pièce d'avant ;
+  - la rangée entre aussi dans la vérification de toutes les paires de pièces d'une fiche, avec et sans boutons.
+- Ces mesures échouent avec 10.0.1 :
+  - la rangée à 0px de son titre dans une fiche à boutons, et à 0px des cases avant elle dans une carte ;
+  - les liens à 16,5 et 17,1px sous la rangée, à 12,5px sous les cases.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 10.0.2 …`.
+
+**Studio**
+- Rien à changer.
+- Dans la fiche de l'Annuaire, « Dans Studio » a ses 6px au-dessus des posts, et « 120 photos dans Previews » est aussi loin des dates que « Sa ligne dans Analyse » de la liste.
+- La fiche « Tous les posts » éloigne aussi le lien de ses cases.
+
+**Bank**, **Selecta**, **l'outil des workshops**, **le site**
+- Rien à changer. Les liens de Bank suivent une ligne de texte, que ce changement ne touche pas.
+
 ## 10.0.1 · 15 décembre 2026
 
 La colonne de lettres de `ds.alphabet` se tient comme les contacts d'un iPhone. Sur l'iPhone d'Alexis, celle de 10.0.0 avait trois défauts dans l'Annuaire de Studio : elle bougeait pendant tout le défilement (de 370 à 825 tout en haut, de 175 à 630 vers la fin), elle se tassait (A à Z entre 80 et 365px) et elle disparaissait à la toute fin de la liste, alors qu'il en restait environ 270px à l'écran.

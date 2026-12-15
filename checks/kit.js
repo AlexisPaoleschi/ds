@@ -235,7 +235,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
         period: '<div class="periodhead"><div class="periodleft"><button class="periodtitle" type="button"><h3>Novembre</h3></button></div></div>', tabs: '<div class="tabs"><button type="button">Tous</button></div>',
         facts: '<dl class="facts"><div><dt>Ville</dt><dd>Lyon</dd></div></dl>', links: '<div class="go-links"><a class="go-link" href="#">Sa fiche</a></div>', empty: '<p class="empty-note">Rien.</p>',
         field: '<div class="field-group"><label class="field-label">Nom</label><input type="text"></div>', form: '<form class="field-stack"><div class="field-group"><label class="field-label">Nom</label><input type="text"></div></form>',
-        checks: '<fieldset class="checks"><legend>Choix</legend><label class="check"><input type="checkbox">Un</label></fieldset>', fold: '<details class="fold"><summary>Plus</summary>x</details>' };
+        checks: '<fieldset class="checks"><legend>Choix</legend><label class="check"><input type="checkbox">Un</label></fieldset>', fold: '<details class="fold"><summary>Plus</summary>x</details>',
+        strip: '<ol class="thumb-strip"><li><button class="thumb-strip-photo" type="button"></button></li></ol>' };
       const pair = (acts, a, c) => { const el = document.createElement('div'); el.className = 'sheet';
         el.innerHTML = '<div class="sheet-panel"><button class="sheet-close" type="button" aria-label="Fermer"></button><p class="sheet-sub">Annuaire</p>' + P[a] + P[c] + (acts ? '<div class="sheet-acts"><button class="btn" type="button">OK</button></div>' : '') + '</div>';
         box.append(el); const k = el.querySelector('.sheet-panel').children, g = k[3].getBoundingClientRect().top - k[2].getBoundingClientRect().bottom; el.remove(); return Math.round(g * 10) / 10; };
@@ -274,6 +275,68 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const ln = await long(lp); await lp.close();
   assert([lw, ln].every(r => r.column === 'column' && !r.squeezed.length && r.tile > 0 && r.strip >= r.tile && r.long && r.scrolls),
     'a long window with buttons at its foot scrolls, its strip of posts at full height and none of its pieces squeezed (the strip, tabs, a period picker, tiles, a table), at 1280px and at 390px', [lw, ln]);
+  // « Il n'y a pas le même espace au-dessus de 120 photos et au-dessus de "sa ligne". Et il n'y a pas du tout d'espace en dessous
+  // de Dans Studio » (Studio, 10.0.2): from what a piece draws to a go-link's words, and from a heading to a strip
+  const linksUnder = async (page, theme) => page.evaluate(async theme => {
+    document.documentElement.dataset.theme = theme;
+    const box = document.getElementById('build'), ico = n => '<svg class="ico" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
+    const link = t => '<div class="go-links"><a class="go-link" href="#">' + t + ico('arrow-right') + '</a></div>', tile = c => '<li><button class="thumb-strip-photo" type="button"></button>' + c + '</li>';
+    const img = '<a href="#"><img alt="" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2790%27 height=%2790%27/%3E"></a>';
+    const P = {
+      rows: '<ul class="rows"><li>' + ico('ig') + '<span class="row-title"><a class="out-link" href="#">@katline ↗</a></span><span class="row-place">il y a 2 j</span></li><li>' + ico('patreon')
+        + '<span class="row-title"><a class="out-link" href="#">Sa collection ↗</a></span><span class="row-place">il y a 5 j</span></li></ul>',
+      strip: '<ol class="thumb-strip">' + tile('').repeat(4) + '</ol>',
+      dates: '<ol class="thumb-strip">' + tile('<span class="thumb-strip-fig is-date"><span>12 déc.</span></span>').repeat(3) + tile('<span class="thumb-strip-fig is-date"><span>24 août</span><span>2025</span></span>') + '</ol>',
+      tiles: '<dl class="tiles"><div class="tile"><dt>Vues</dt><dd>840</dd></div><div class="tile"><dt>Likes</dt><dd>12</dd></div></dl>',
+      grid: '<div class="photogrid" style="--tile: 80px">' + img + img + '</div>',
+      table: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Nom</th><th>Vues</th></tr></thead><tbody><tr><td>Irina</td><td>840</td></tr><tr><td>Léa</td><td>12</td></tr></tbody></table></div>',
+      facts: '<dl class="facts"><div><dt>Ville</dt><dd>Lyon</dd></div></dl>',
+      cards: '<ul class="rows is-cards"><li><span class="row-title">Irina</span></li><li><span class="row-title">Léa</span></li></ul>',
+      boxed: '<div class="tbl-wrap is-card"><table class="tbl"><tbody><tr><td>Irina</td><td>840</td></tr></tbody></table></div>' };
+    // what a piece draws lowest: its words, pictures, painted boxes and bottom lines; a row's top line is at its top
+    const g = document.createRange();
+    function ink(el) {
+      let low = -Infinity;
+      (function walk(n) {
+        if (n.nodeType === 3) { if (n.data.trim()) { g.selectNodeContents(n); for (const r of g.getClientRects()) if (r.height) low = Math.max(low, r.bottom); } return; }
+        if (n.nodeType !== 1) return;
+        const c = getComputedStyle(n), r = n.getBoundingClientRect();
+        if (c.display === 'none' || c.visibility === 'hidden' || !r.height) return;
+        if (/^(img|svg)$/i.test(n.tagName) || c.backgroundImage !== 'none' || !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor) || (parseFloat(c.borderBottomWidth) && c.borderBottomStyle !== 'none')) low = Math.max(low, r.bottom);
+        else if (parseFloat(c.borderTopWidth) && c.borderTopStyle !== 'none') low = Math.max(low, r.top + parseFloat(c.borderTopWidth));
+        if (!/^(img|svg)$/i.test(n.tagName)) for (const k of n.childNodes) walk(k);
+      })(el);
+      return low;
+    }
+    const words = a => { g.selectNodeContents([...a.childNodes].find(n => n.nodeType === 3 && n.data.trim())); return g.getBoundingClientRect().top; };
+    const sheet = (id, kids, acts) => '<div class="sheet is-open" style="position: static"><div class="sheet-panel" id="' + id + '"><p class="sheet-sub">Annuaire</p><h2 class="sheet-t">Katline Roddes</h2>'
+      + kids + (acts ? '<div class="sheet-acts"><button class="btn" type="button">Modifier</button></div>' : '') + '</div></div>';
+    const where = kids => '<div class="card" id="in-card"><h3 class="ct">Annuaire</h3>' + kids + '</div>' + sheet('in-acts', kids, true) + sheet('in-sheet', kids, false);
+    const ids = ['in-card', 'in-acts', 'in-sheet'], gap = (a, b) => Math.round((b - a) * 10) / 10, out = { links: {} };
+    // the theme's letters first: a fallback's are higher or lower
+    box.innerHTML = where(Object.values(P).join('') + link('Sa ligne')); await document.fonts.ready;
+    for (const [k, html] of Object.entries(P)) {
+      box.innerHTML = where('<h4 class="sect">Réseaux</h4>' + html + link('Sa ligne dans Analyse › Modèles'));
+      out.links[k] = ids.map(id => { const e = document.getElementById(id); return gap(ink(e.querySelector('h4.sect + *')), words(e.querySelector('.go-link'))); });
+    }
+    box.innerHTML = where('<h4 class="sect">Réseaux</h4>' + P.rows + '<h4 class="sect">Dans Studio</h4>' + P.strip + link('120 photos dans Previews'));
+    const below = (h, id) => { const x = document.querySelectorAll('#' + id + ' h4.sect')[h]; return gap(x.getBoundingClientRect().bottom, x.nextElementSibling.getBoundingClientRect().top); };
+    out.heads = ids.map(id => [below(0, id), below(1, id)]);
+    box.innerHTML = '<div class="card" id="in-card"><h3 class="ct">Dans Studio</h3>' + P.tiles + P.strip + '</div>';
+    const st = document.querySelector('#in-card .thumb-strip');
+    out.flow = [gap(st.previousElementSibling.getBoundingClientRect().bottom, st.getBoundingClientRect().top), parseFloat(getComputedStyle(st).getPropertyValue('--card-flow'))];
+    box.textContent = ''; return out;
+  }, theme);
+  const lp390 = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await lp390.goto(base + '/checks/kit.html'); await lp390.waitForFunction(() => window.ready);
+  for (const theme of ['atelier', 'vitrine']) for (const [w, page] of [[390, lp390], [1280, p]]) {
+    const u = await linksUnder(page, theme), ref = u.links.rows;
+    assert(Object.values(u.links).every(x => x.every((v, i) => Math.abs(v - ref[i]) <= 1)),
+      theme + ' ' + w + 'px: a go-link’s words as far under a strip, its dates, tiles, photos, a table, pairs of words, cards or a boxed table as under a list’s last words, within 1px, in a card, a window with buttons and one without (10.0.2)', u.links);
+    assert(u.heads.every(([rows, strip]) => rows === 6 && strip === 6) && u.flow[0] === u.flow[1],
+      theme + ' ' + w + 'px: a strip 6px under its heading as a list under its own, in a card, a window with buttons and one without, and one step under the piece before it in a card (10.0.2)', { heads: u.heads, flow: u.flow });
+  }
+  await lp390.close();
   // « à gauche une note, à droite ses boutons, sur une même ligne » (Alexis, 9.0.2): a list's foot
   const foot = async page => page.evaluate(() => {
     const box = document.getElementById('build'), card = document.createElement('div'), ref = document.createElement('p');

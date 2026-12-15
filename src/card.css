@@ -6,7 +6,8 @@
       .periodhead, .empty-note, .selbar, .grid-cards, .with-aside, .meter-block, .photogrid, .dropzone, .thumb-strip, .search-field, .tabs, .periodpick.is-tabs, details.status,
       .chart-line, .chart-lines, .chart-bars, .chart-heat, .chart-donut, .chart-split):where(:not([hidden], h4.sect:not(.is-ruled) + *, h4.sect.is-ruled + :is(ul.rows, .tbl-wrap, .tbl), :is(.card-title, .card-meta) + .card-meta)):not(html) {
       margin-top: var(--card-flow); }
-  :where(.tiles, ul.rows, .facts, .empty-note, .card-meta) { margin: 0; }
+  /* the strip's too: its own reset beat the step, and a heading's 6px in a window with buttons (Studio, 10.0.2) */
+  :where(.tiles, ul.rows, .facts, .empty-note, .card-meta, .thumb-strip) { margin: 0; }
   .card.is-ruled { border-top: 3px solid var(--accent); }
   .card.is-raised { --card-bg: var(--panel-2); padding: var(--s-14) var(--s-16) var(--s-16); }
   .card.is-link { color: inherit; text-decoration: none; transition: transform var(--t-mid) ease, box-shadow var(--t-mid) ease; }

@@ -61,7 +61,7 @@
     background: var(--overlay-black-strong); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); letter-spacing: var(--type-caption-ls); }
   .row-thumb.is-video::after, .row-thumb.is-empty::before { content: ""; position: absolute; inset: 0; margin: auto; background: currentColor;
     -webkit-mask: var(--sign) center / contain no-repeat; mask: var(--sign) center / contain no-repeat; }
-  .thumb-strip { --strip-w: var(--s-56); display: flex; gap: var(--s-8); margin: 0; padding: 0 0 var(--s-4); list-style: none; overflow-x: auto; scrollbar-width: thin; }
+  .thumb-strip { --strip-w: var(--s-56); display: flex; gap: var(--s-8); padding: 0 0 var(--s-4); list-style: none; overflow-x: auto; scrollbar-width: thin; }
   /* as strong as ul.rows li and after it, so that a strip in a line keeps its tiles side by side */
   ol.thumb-strip > li { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: var(--s-4); width: var(--strip-w); margin: 0; padding: 0; border: 0; }
   .thumb-strip-photo { position: relative; display: block; box-sizing: border-box; width: 100%; aspect-ratio: 9 / 16; margin: 0; padding: 0; overflow: hidden;
