@@ -390,25 +390,47 @@
   };
   suggest.distance = distance;
 
-  var alphabets = [], ALL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split("");
+  var alphabets = [], ALL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split(""), handed = null;
+  // the grid's sheet, its cells kept as the list changes: what the focus is on stays
+  function letterGrid(en) {
+    var goTo = en ? "Go to a letter" : "Aller à une lettre", cells = ds.h("div", { class: "alphabet-grid" }, ALL.map(function (l) {
+      return ds.h("button", { type: "button", class: "alphabet-cell", "data-letter": l,
+        "aria-label": l === "#" ? (en ? "Go to the others (#)" : "Aller aux autres (#)") : (en ? "Go to " : "Aller à la lettre ") + l, text: l });
+    }));
+    var el = ds.h("div", { class: "sheet is-fit alphabet-sheet", hidden: true }, [ds.h("div", { class: "sheet-panel", role: "dialog", "aria-modal": "true", "aria-label": goTo }, [
+      ds.h("button", { type: "button", class: "sheet-close" }, [ds.ico("close")]), cells])]);
+    document.body.append(el);
+    var g = { el: el, cells: cells, owner: null };
+    g.sheet = ds.sheet(el, { onClose: function () { if (g.owner) g.owner.closed(); } });
+    cells.addEventListener("click", function (e) {
+      var b = e.target.closest("button.alphabet-cell");
+      if (!b || b.disabled || !g.owner) return;
+      g.sheet.close();
+      g.owner.go(b.getAttribute("data-letter"));
+    });
+    return g;
+  }
   function alphabet(list, o) {
     list = _.find(list);
     if (!list) return null;
     // a list drawn again out of sight left its letters behind: no observer says it went (Studio had three, 9.0.1)
     alphabets.slice().forEach(function (x) { if (!x.list.isConnected) x.destroy(); });
     if (list._dsAlphabet) { if (o) Object.assign(list._dsAlphabet.o, o); list._dsAlphabet.draw(); return list._dsAlphabet; }
+    // a list drawn again in the same task takes over what its old letters had going: the open grid closed a second after
+    // it opened, as Studio drew its page again when its syncs came in (10.1.1)
+    var left = handed;
+    if (left) { handed = null; clearTimeout(left.timer); }
     var en = _.english(), a = { list: list, o: Object.assign({ min: 20 }, o || {}) };
     var nav = ds.h("nav", { class: "alphabet", "aria-label": a.o.label || (en ? "Letters" : "Lettres"), hidden: true });
-    var shown = ds.h("div", { class: "alphabet-shown", "aria-hidden": "true", hidden: true });
+    var shown = left && left.slide ? left.slide.shown : ds.h("div", { class: "alphabet-shown", "aria-hidden": "true", hidden: true });
     // on a phone, a button in the thumb's reach and a grid of big letters: 27 at the screen's edge, beside the rows' icons,
     // asked the thumb for a precision it did not have (Studio, 10.1.0)
-    var narrow = window.matchMedia("(max-width: 768px)"), goTo = en ? "Go to a letter" : "Aller à une lettre";
-    var opener = ds.h("button", { type: "button", class: "alphabet-open", hidden: true, "aria-haspopup": "dialog", "aria-expanded": "false", "aria-label": goTo, text: "A–Z" });
-    var cells = ds.h("div", { class: "alphabet-grid" });
-    var sheetEl = ds.h("div", { class: "sheet is-fit alphabet-sheet", hidden: true }, [ds.h("div", { class: "sheet-panel", role: "dialog", "aria-modal": "true", "aria-label": goTo }, [
-      ds.h("button", { type: "button", class: "sheet-close" }, [ds.ico("close")]), cells])]);
-    document.body.append(nav, shown, opener, sheetEl);
-    var grid = ds.sheet(sheetEl, { onClose: function () { opener.setAttribute("aria-expanded", "false"); } });
+    var narrow = window.matchMedia("(max-width: 768px)");
+    var opener = ds.h("button", { type: "button", class: "alphabet-open", hidden: true, "aria-haspopup": "dialog", "aria-expanded": "false", "aria-label": en ? "Go to a letter" : "Aller à une lettre", text: "A–Z" });
+    var g = left && left.grid || letterGrid(en), grid = g.sheet;
+    g.owner = { go: function (l) { go(l); }, closed: function () { opener.setAttribute("aria-expanded", "false"); } };
+    if (grid.isOpen) { opener.setAttribute("aria-expanded", "true"); grid.before = opener; }
+    document.body.append(nav, shown, opener);
     a.el = nav; a.opener = opener; a.grid = grid;
     var heads = {}, letters = [], busy = false, at = 0, grew = 0, slots = "", sight = { above: false, below: false }, sights = [], rims = "";
     function onGrow() { if (!grew) grew = requestAnimationFrame(function () { grew = 0; place(); }); }
@@ -477,6 +499,10 @@
       if (!e) return;
       if (!("IntersectionObserver" in window)) { e.el.hidden = false; return; }
       var h = window.innerHeight, above = Math.max(1, Math.min(h, Math.round(e.above) + 1)), below = Math.max(0, Math.min(h - 1, Math.round(e.below)));
+      // told by the layout just read: the observers answer two frames later, and a list drawn again blinked its letters
+      var lr = list.getBoundingClientRect();
+      sight = { above: lr.top <= above && lr.bottom >= 0, below: lr.bottom >= below && lr.top <= h };
+      e.el.hidden = !(sight.above && sight.below);
       [["above", "0px 0px " + (above - h) + "px 0px"], ["below", -below + "px 0px 0px 0px"]].forEach(function (w) {
         var o = new IntersectionObserver(function (es) { sight[w[0]] = es[es.length - 1].isIntersecting; e.el.hidden = !(sight.above && sight.below); }, { rootMargin: w[1] });
         o.observe(list); sights.push(o);
@@ -524,10 +550,12 @@
       letters = Object.keys(heads);
       list.classList.toggle("has-alphabet", on);
       if (!on) { nav.replaceChildren(); slots = ""; }
-      cells.replaceChildren.apply(cells, ALL.map(function (l) {
-        return ds.h("button", { type: "button", class: "alphabet-cell", "data-letter": l, disabled: !heads[l],
-          "aria-label": l === "#" ? (en ? "Go to the others (#)" : "Aller aux autres (#)") : (en ? "Go to " : "Aller à la lettre ") + l, text: l });
-      }));
+      var f = document.activeElement;
+      [].forEach.call(g.cells.children, function (b) { b.disabled = !heads[b.getAttribute("data-letter")]; });
+      if (grid.isOpen) {
+        mark();
+        if (f && f.disabled && g.cells.contains(f)) (g.cells.querySelector(".is-on:not(:disabled)") || grid.panel).focus({ preventScroll: true });
+      }
       place();
       watch.observe(list, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
       busy = false;
@@ -561,13 +589,16 @@
       letters.forEach(function (l) { if (heads[l].getBoundingClientRect().top <= (parseFloat(getComputedStyle(heads[l]).top) || 0) + 1) on = l; });
       return on || letters[0];
     }
-    function openGrid() {
+    function mark() {
       var on = current();
-      [].forEach.call(cells.children, function (b) {
+      [].forEach.call(g.cells.children, function (b) {
         var is = b.getAttribute("data-letter") === on;
         b.classList.toggle("is-on", is);
         if (is) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
       });
+    }
+    function openGrid() {
+      mark();
       opener.setAttribute("aria-expanded", "true");
       grid.open(opener);
     }
@@ -575,12 +606,6 @@
     // the letter held at the top opens them too
     function onHead(e) { if (narrow.matches && list.classList.contains("has-alphabet") && e.target.closest && e.target.closest("li.alphabet-head")) openGrid(); }
     list.addEventListener("click", onHead);
-    cells.addEventListener("click", function (e) {
-      var b = e.target.closest("button.alphabet-cell");
-      if (!b || b.disabled) return;
-      grid.close();
-      go(b.getAttribute("data-letter"));
-    });
     var hide = 0;
     function show(l) {
       shown.textContent = l; shown.hidden = false;
@@ -594,11 +619,11 @@
       p = Math.max(0, Math.min(1, p));
       return { letter: letters[Math.round(p * (n - 1))], slot: k[Math.round(p * (k.length - 1))] };
     }
-    var sliding = false, last = null, pressed = 0, lit = null;
+    var sliding = false, last = null, pressed = 0, lit = null, pointer = null;
     function light(x) { if (lit === x) return; if (lit) lit.classList.remove("is-on"); lit = x; if (x) x.classList.add("is-on"); }
     nav.addEventListener("pointerdown", function (e) {
       if (e.button) return;
-      sliding = true; last = null; pressed = Date.now();
+      sliding = true; last = null; pressed = Date.now(); pointer = e.pointerId;
       try { nav.setPointerCapture(e.pointerId); } catch (x) { /* a pointer the browser no longer has */ }
       move(e);
       e.preventDefault();
@@ -649,9 +674,18 @@
       watch.disconnect(); if (view) view.disconnect(); if (grow) grow.disconnect();
       window.removeEventListener("resize", onSize);
       sights.forEach(function (o) { o.disconnect(); }); cancelAnimationFrame(grew); clearTimeout(hide);
-      if (grid.isOpen) grid.close();
+      // an open grid and a finger on the letters wait for the list's next letters until the task ends
+      var hand = { grid: grid.isOpen ? g : null, slide: sliding ? { pointer: pointer, last: last, pressed: pressed, shown: shown } : null };
+      g.owner = null;
+      if (!hand.grid) g.el.remove();
+      if (!hand.slide) shown.remove();
+      if (hand.grid || hand.slide) {
+        if (handed) { clearTimeout(handed.timer); drop(handed); }
+        handed = hand;
+        hand.timer = setTimeout(function () { if (handed === hand) { handed = null; drop(hand); } });
+      }
       list.removeEventListener("click", onHead);
-      nav.remove(); shown.remove(); opener.remove(); sheetEl.remove();
+      nav.remove(); opener.remove();
       if (list.isConnected) {
         list.querySelectorAll(":scope > li.alphabet-head").forEach(function (x) { x.remove(); });
         list.classList.remove("has-alphabet"); list.style.removeProperty("--alphabet-room");
@@ -662,7 +696,16 @@
     list._dsAlphabet = a;
     alphabets.push(a);
     draw();
+    if (left && left.slide) {
+      sliding = true; last = left.slide.last; pressed = left.slide.pressed; pointer = left.slide.pointer;
+      try { nav.setPointerCapture(pointer); } catch (x) { /* let go meanwhile */ }
+      light(nav.querySelector('button.alphabet-letter[data-letter="' + last + '"]'));
+    }
     return a;
+  }
+  function drop(hand) {
+    if (hand.grid) { hand.grid.sheet.close(); hand.grid.el.remove(); }
+    if (hand.slide) hand.slide.shown.remove();
   }
 
   ds.undo = undo; ds.optimistic = optimistic; ds.copy = copy; ds.openAll = openAll; ds.pop = pop; ds.alphabet = alphabet;

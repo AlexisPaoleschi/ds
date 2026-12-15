@@ -1,5 +1,45 @@
 # Changelog
 
+## 10.1.1 · 15 décembre 2026
+
+La grille de lettres de `ds.alphabet` se fermait seule. Filmé par Alexis dans l'Annuaire de Studio, sur son iPhone : il touche A–Z, la grille s'ouvre, et une seconde plus tard elle se ferme sans qu'il y touche.
+
+- La cause : Studio dessine de nouveau toute sa page quand ses données changent, ici quand ses synchros ont fini de se lire. Sa liste est neuve à chaque fois : `drawNow()` fait `destroy()` sur les anciennes lettres, puis `ds.alphabet()` sur la nouvelle liste, dans le même appel. `destroy()` fermait la grille ouverte, et celle des nouvelles lettres naissait fermée. Toute appli qui redessine sa liste quand une donnée arrive faisait de même.
+- Désormais, des lettres détruites pendant que leur grille est ouverte la laissent aux lettres faites ensuite, si elles viennent avant la fin de la tâche (`setTimeout` 0). Les deux façons de redessiner sont prises :
+  - `destroy()` puis `ds.alphabet()` sur la nouvelle liste, comme Studio ;
+  - l'ancienne liste seulement retirée, puis `ds.alphabet()` sur la nouvelle : les lettres d'une liste qui n'est plus dans la page partent à l'appel suivant (9.0.1).
+- La grille reste la même, ouverte : ni l'animation d'ouverture rejouée, ni clignotement.
+  - Ses cases ne sont plus refaites à chaque dessin, seulement mises à jour : la main reste sur sa case.
+  - La lettre tenue est relue dans la nouvelle liste, et les lettres sans personne sont éteintes d'après elle.
+  - Une lettre touchée mène dans la nouvelle liste, et la main revient au nouveau bouton.
+- Sans nouvelles lettres avant la fin de la tâche (l'appli a changé de vue), la grille se ferme comme avant, et rien ne reste.
+- Sur un ordinateur, un doigt ou une souris qui glisse sur la colonne pendant un dessin continue sur la nouvelle colonne, la lettre en grand gardée, au lieu de s'arrêter net. La lettre en grand s'en va une fois le doigt levé.
+- Ni le bouton ni la colonne ne clignotent plus à chaque dessin. Leurs observateurs ne répondent que deux images plus tard, et les nouvelles lettres restaient cachées jusque-là. Elles se montrent désormais d'après la mise en page qu'elles viennent de lire.
+- `checks/gestures.js`, sur l'Annuaire comme celui de Studio :
+  - à 440 × 956, la grille ouverte sur K, la main sur D, la liste dessinée de nouveau à la façon de Studio (6 noms en B de plus) puis l'ancienne seulement retirée (sans les Q) :
+    - la grille reste la même sur 10 images, sans animation ;
+    - la lettre tenue de la nouvelle liste est en or ;
+    - Q est éteint ;
+    - la main est sur D ;
+    - le bouton n'est jamais caché.
+  - Puis toucher P mène au titre P de la nouvelle liste, en haut, et rien ne reste des anciennes lettres.
+  - Des lettres détruites sans nouvelles ferment leur grille et ne laissent rien.
+  - À 1280 × 800, une liste dessinée de nouveau des deux façons pendant qu'une souris glisse de C à F, puis à M : le geste continue jusqu'à M dans la nouvelle liste, la lettre en grand, qui s'en va une fois lâché, et la colonne ne clignote pas.
+- Ces mesures échouent avec 10.1.0 :
+  - la grille se ferme au dessin, et la main tombe sur la page ;
+  - le bouton et la colonne sont cachés deux images ;
+  - le geste s'arrête au dessin : la lettre en grand disparaît, et M n'est pas atteint.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 10.1.1 …`.
+
+**Studio**
+- Rien à changer : son `drawNow()` garde `destroy()` puis `ds.alphabet()`. La grille reste ouverte quand ses synchros arrivent, et le bouton ne clignote plus.
+
+**Bank**, **Selecta**, **l'outil des workshops**, **le site**
+- Rien à changer : aucun ne se sert de `ds.alphabet`.
+
 ## 10.1.0 · 15 décembre 2026
 
 Sur un téléphone, les lettres d'une longue liste derrière un bouton A–Z, dans une grille de grandes lettres ; un pouce qui tire une fiche du bas vers le bas la ferme. Filmée de nouveau sur l'iPhone d'Alexis dans l'Annuaire de Studio, la colonne de 10.0.3 avait deux défauts :

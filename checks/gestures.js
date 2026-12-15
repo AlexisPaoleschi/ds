@@ -550,6 +550,85 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     assert(!errs.length, w + '×' + h + ' ds.alphabet sur un téléphone pas à pas : aucune erreur', errs);
     await q.close();
   }
+  // « ça ferme les lettres tout seul » (Studio, 10.1.1): Studio draws its page again as its syncs come in, its list new each
+  // time, by destroy() then ds.alphabet() on the new list, or with the old list only gone; the open grid stays open, as it
+  // was, a finger sliding on the letters goes on, and neither the button nor the letters blink
+  const redraw = (q, way, change) => q.evaluate(([way, change]) => new Promise(ok => {
+    const old = document.getElementById('ann'), a = old._dsAlphabet, sheet = document.querySelector('.alphabet-sheet:not([hidden])');
+    let rows = [...old.children].filter(li => !li.classList.contains('alphabet-head')).map(li => li.cloneNode(true));
+    if (change === 'more B') rows = rows.concat(['Bérangère', 'Blanche', 'Brune', 'Bianca', 'Bettina', 'Bérénice'].map(n => ds.h('li', {}, [ds.h('span', { class: 'row-title' }, [n + ' Zerbib', ds.h('small', { text: 'France' })])])))
+      .sort((x, y) => /^\d/.test(x.textContent) - /^\d/.test(y.textContent) || ds.text.compare(x.querySelector('.row-title').firstChild.textContent, y.querySelector('.row-title').firstChild.textContent));
+    if (change === 'no Q') rows = rows.filter(li => !/^Q/.test(li.textContent));
+    const n = ds.h('ul', { class: 'rows', id: 'ann' }, rows);
+    const el = () => innerWidth > 768 ? document.querySelector('nav.alphabet') : document.querySelector('.alphabet-open');
+    // as Studio's drawNow(): the parts drawn again, then the old letters destroyed and the new ones made, in one go
+    if (way === 'studio') { old.replaceWith(n); a.destroy(); ds.alphabet(n); } else { old.replaceWith(n); ds.alphabet(n); }
+    const frames = [];
+    let k = 0;
+    (function f() {
+      const s = document.querySelector('.alphabet-sheet:not([hidden])');
+      frames.push({ open: !!s, same: s === sheet, sheets: document.querySelectorAll('.alphabet-sheet').length, moving: s ? s.getAnimations({ subtree: true }).filter(x => x.playState === 'running').length : 0, hidden: el().hidden });
+      if (++k < 10) requestAnimationFrame(f); else ok(frames);
+    })();
+  }), [way, change]);
+  const atHead = (q, l) => q.evaluate(l => { const h = [...document.getElementById('ann').querySelectorAll(':scope > .alphabet-head')].find(x => x.textContent === l);
+    return [Math.round(h.getBoundingClientRect().top), Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom)]; }, l);
+  {
+    const q = await b.newPage({ viewport: { width: 440, height: 956 }, isMobile: true, hasTouch: true });
+    const errs = []; q.on('pageerror', e => errs.push(String(e)));
+    await studio(q, base);
+    await q.evaluate(() => { const k = [...document.getElementById('ann').querySelectorAll(':scope > .alphabet-head')].find(x => x.textContent === 'K'); scrollTo(0, scrollY + k.nextElementSibling.getBoundingClientRect().top + 90); });
+    await still(q);
+    const tap = async loc => { const x = await loc.boundingBox(); await q.touchscreen.tap(x.x + x.width / 2, x.y + x.height / 2); };
+    await tap(q.locator('.alphabet-open')); await q.waitForFunction(() => !document.querySelector('.alphabet-sheet').hidden); await still(q);
+    await q.evaluate(() => document.querySelector('.alphabet-cell[data-letter="D"]').focus());
+    const before = await grid(q);
+    const after = [];
+    for (const [way, change] of [['studio', 'more B'], ['removed', 'no Q']]) {
+      const frames = await redraw(q, way, change);
+      const g = await grid(q), focus = await q.evaluate(() => [document.activeElement.className, document.activeElement.textContent, document.querySelector('.alphabet-open').getAttribute('aria-expanded')]);
+      after.push({ way, frames: frames.filter(f => !f.open || !f.same || f.sheets !== 1 || f.moving || f.hidden), on: g.on, held: g.held, off: g.off, focus });
+    }
+    const ok1 = after.every(x => !x.frames.length && x.on.length === 1 && x.on[0][0] === x.held && x.on[0][1] && x.on[0][2] === 'true' && same(x.focus, ['alphabet-cell', 'D', 'true']))
+      && before.held === 'K' && after[0].held !== 'K' && !before.off.includes('Q') && after[0].off === before.off
+      && after[1].off === [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].filter(l => l === 'Q' || before.off.includes(l)).join('');
+    assert(ok1, '440×956 ds.alphabet : une liste dessinée de nouveau, à la façon de Studio (destroy() puis ds.alphabet() sur la nouvelle) ou l’ancienne seulement retirée, laisse la grille ouverte, la même, sans la rejouer ni clignoter, la lettre tenue de la nouvelle liste en or, la main sur D, et le bouton jamais caché (10.1.1)', { before: [before.held, before.off], after });
+    // closed as on 10.1.0, opened again for what follows
+    if (!(await grid(q)).open) { await tap(q.locator('.alphabet-open')); await q.waitForFunction(() => !document.querySelector('.alphabet-sheet').hidden); await still(q); }
+    await tap(q.locator('.alphabet-cell[data-letter="P"]')); await q.waitForFunction(() => document.querySelector('.alphabet-sheet').hidden); await still(q);
+    r = [await atHead(q, 'P'), (await grid(q)).focus, await q.evaluate(() => document.querySelectorAll('.alphabet-sheet, .alphabet-open, nav.alphabet, .alphabet-shown').length)];
+    assert(same(r, [[0, 0], 'bouton', 4]), '440×956 ds.alphabet : puis toucher P mène au titre P de la nouvelle liste, en haut, la main rendue au nouveau bouton, et rien ne reste des anciennes lettres (10.1.1)', r);
+    // no new letters in that task, the tab left: the grid closes as before, and nothing is left behind
+    await tap(q.locator('.alphabet-open')); await q.waitForFunction(() => !document.querySelector('.alphabet-sheet').hidden); await still(q);
+    r = await q.evaluate(() => new Promise(ok => { document.getElementById('ann')._dsAlphabet.destroy(); setTimeout(() => ok([document.querySelectorAll('.alphabet-sheet, .alphabet-open, nav.alphabet, .alphabet-shown').length, document.getElementById('ann').classList.contains('has-alphabet')]), 50); }));
+    assert(same(r, [0, false]), '440×956 ds.alphabet : des lettres détruites sans nouvelles ferment leur grille ouverte et ne laissent rien (10.1.1)', r);
+    assert(!errs.length, '440×956 ds.alphabet dessiné de nouveau : aucune erreur', errs);
+    await q.close();
+  }
+  for (const way of ['studio', 'removed']) {
+    const q = await b.newPage({ viewport: { width: 1280, height: 800 } });
+    const errs = []; q.on('pageerror', e => errs.push(String(e)));
+    await studio(q, base);
+    await q.evaluate(() => scrollTo(0, 600)); await still(q);
+    const slot = l => q.locator('nav.alphabet button.alphabet-letter[data-letter="' + l + '"]').boundingBox();
+    const C = await slot('C'), F = await slot('F');
+    await q.mouse.move(C.x + C.width / 2, C.y + C.height / 2); await q.mouse.down();
+    await q.mouse.move(F.x + F.width / 2, F.y + F.height / 2, { steps: 4 }); await still(q);
+    const frames = await redraw(q, way, way === 'studio' ? 'more B' : 'no Q');
+    const M = await slot('M');
+    await q.mouse.move(M.x + M.width / 2, M.y + M.height / 2, { steps: 6 }); await still(q);
+    const during = await q.evaluate(() => [document.querySelectorAll('.alphabet-shown').length, document.querySelector('.alphabet-shown').hidden, document.querySelector('.alphabet-shown').textContent,
+      [...document.querySelectorAll('nav.alphabet .alphabet-letter.is-on')].map(x => x.textContent).join('')]);
+    const atM = await atHead(q, 'M');
+    await q.mouse.up();
+    await q.waitForTimeout(800);
+    const afterUp = await q.evaluate(() => [document.querySelectorAll('.alphabet-shown').length, document.querySelector('.alphabet-shown').hidden, document.querySelectorAll('nav.alphabet .is-on').length, document.querySelectorAll('nav.alphabet').length]);
+    r = { frames: frames.filter(f => f.hidden).length, during, atM, afterUp };
+    assert(same(r, { frames: 0, during: [1, false, 'M', 'M'], atM: [0, 0], afterUp: [1, true, 0, 1] }),
+      '1280×800 ds.alphabet : une liste dessinée de nouveau ' + (way === 'studio' ? 'à la façon de Studio' : 'l’ancienne seulement retirée') + ' pendant qu’un doigt glisse sur les lettres : elles ne clignotent pas, le geste continue jusqu’à M dans la nouvelle liste, la lettre en grand, puis s’en va une fois lâché, sans rester (10.1.1)', r);
+    assert(!errs.length, '1280×800 ds.alphabet glissé pendant un dessin : aucune erreur', errs);
+    await q.close();
+  }
   // the showcase's Annuaire, a card after it: the letters, or the button on a phone, shown once its top is above them, never on what
   // the page draws around it
   for (const [w, h, touch] of [[390, 844, true], [1280, 800, false]]) {
