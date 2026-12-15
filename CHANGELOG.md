@@ -1,5 +1,69 @@
 # Changelog
 
+## 10.1.0 · 15 décembre 2026
+
+Sur un téléphone, les lettres d'une longue liste derrière un bouton A–Z, dans une grille de grandes lettres ; un pouce qui tire une fiche du bas vers le bas la ferme. Filmée de nouveau sur l'iPhone d'Alexis dans l'Annuaire de Studio, la colonne de 10.0.3 avait deux défauts :
+
+- elle demandait au pouce un geste de précision : 27 lettres au bord de l'écran, à côté des icônes des lignes ;
+- elle disparaissait encore vers la fin de la liste.
+
+Validé par Alexis : « Publie sans le titre et pousse tout ».
+
+- Sur un téléphone (768px et moins), plus de colonne. `ds.alphabet` pose un bouton rond A–Z (`.alphabet-open`, 48px) à 12px au-dessus de la barre du bas, aligné sur son bout droit, à portée du pouce (sans barre, à 12px du bas de l'écran).
+  - Il ne bouge jamais. Il se montre tant que la liste couvre sa place, et se cache avant de se poser sur ce qui suit la liste, à 8px (`--alphabet-gap`), comme la colonne.
+  - Il ouvre une fiche `ds.sheet` en bas de l'écran (`.sheet.is-fit.alphabet-sheet`), sans titre, avec sa seule croix : un dialogue nommé « Aller à une lettre » (« Go to a letter »).
+  - La grille (`.alphabet-grid`) : 27 lettres (A à Z, puis #) sur six colonnes, de 56px de haut (`.alphabet-cell`), 62px de large sur un iPhone de 440px. La lettre où l'on est en or (`.is-on`, `aria-current`), celles sans personne éteintes et inactives (`:disabled`).
+  - Toucher une lettre ferme la grille et mène à son titre, en haut ; la main revient au bouton. Toucher le titre de la lettre tenue en haut ouvre la grille aussi.
+  - Une lettre, Échap, un toucher autour, la croix ou le pouce qui tire la fiche vers le bas la ferment.
+  - `a.opener` et `a.grid` rendent le bouton et sa fiche.
+  - Le bouton peut couvrir les icônes d'une ligne qui passe sous lui : Alexis l'accepte.
+- Sur un ordinateur, la colonne de 10.0.3 reste.
+- `ds.sheet` : sur un téléphone, un pouce qui tire une fiche vers le bas la ferme au-delà de 64px, comme les fiches d'un téléphone. Elle suit le doigt, et revient en place en deçà.
+  - Ce qu'elle tient défile d'abord : une liste ou un panneau qui ont défilé remontent, et la fiche reste.
+  - Un geste de côté (les onglets des réseaux qui défilent), vers le haut, ou commencé sur un champ, la garde.
+- La disparition à la fin de la liste.
+  - Dans Studio, le pied de page est un `details.status` fermé, étiré sur toute la largeur sur un téléphone (`flex: 1 1 auto`).
+  - Chrome donne une boîte au panneau fermé (ses synchros), sous la liste, sans le dessiner. `ds.alphabet` le prenait pour ce qui suit la liste, et cachait les lettres dès qu'il passait sous elles.
+  - Il saute désormais ce que `checkVisibility()` dit non dessiné.
+- La vitrine décrit le bouton et la grille dans la note de l'Annuaire, et le geste dans celle de la liste dans sa fenêtre.
+- `checks/gestures.js` :
+  - Sur la vitrine, à 375, 390 et 430px, il vérifie :
+    - qu'il n'y a pas de colonne ;
+    - le bouton : 44px au moins, à 12px au-dessus de la barre, à son bout droit ;
+    - la grille : 27 lettres sur six colonnes de 56px, la lettre tenue en or, pas de titre, un dialogue nommé ;
+    - ce qui l'ouvre et la ferme : toucher P, toucher le titre tenu, Échap, un toucher autour, un petit geste qui la garde et un grand qui la ferme sans bouger la page, le clavier ;
+    - qu'une recherche retire le bouton, et qu'une lettre sans personne est éteinte.
+  - Son Annuaire comme celui de Studio porte maintenant le pied de page de Studio, un `ds.status` fermé étiré sur la largeur.
+    - À 1280 × 1000, 800 et 600, la colonne, du haut au bas de la page.
+    - À 440 × 956 et 375 × 667, le bouton : immobile du haut au bas de la page, au rebond de la fin et après un saut à Z par la grille, jamais caché tant qu'une part de la liste est au-dessus de lui.
+  - `ds.sheet` à 390px : une liste qui a défilé, un geste vers le haut, de côté ou sur un champ, et un panneau qui a défilé gardent la fiche ; un pouce qui tire son haut la ferme.
+- Ces mesures échouent avec 10.0.3 :
+  - à 1280 × 1000, 800 et 600, la colonne est cachée sur les derniers pas de la page (de 4 560px à la fin à 1280 × 1000), y compris au rebond ;
+  - un doigt qui glisse n'atteint plus les dernières lettres (U à Z à 1280 × 1000), et la lettre cliquée par Playwright n'est pas trouvée ;
+  - sur un téléphone, il n'y a ni bouton ni grille.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 10.1.0 …`.
+
+**Studio**
+- Dans l'Annuaire, sur un téléphone, le bouton A–Z au-dessus de la barre ouvre la grille. Sur un ordinateur, la colonne reste, et ne disparaît plus à la fin de la liste.
+- Ses fiches `ds.sheet` se ferment d'un pouce tiré vers le bas sur un téléphone.
+- Rien à changer dans ses pages.
+- Son test `test_a_long_annuaire_goes_by_its_letters` (`tests/test_annuaire_page.py`), à 390 × 900, attend la colonne. `nav.alphabet` reste caché sur un téléphone : `nav.wait_for(state="visible")` attend 30 s, puis échoue. Le test passe par le bouton :
+  - `.alphabet-open` visible et cliqué ;
+  - `.alphabet-sheet` visible, ses lettres actives (`.alphabet-cell:not(:disabled)`) égales aux 13 lettres ;
+  - `[data-letter="M"]` cliqué, la fiche cachée, puis Manon Robin en haut ;
+  - après la recherche « zo », le bouton caché ;
+  - après deux redessins, un seul `.alphabet-open`.
+- Ses 15 autres tests de l'Annuaire passent tels quels.
+
+**Bank**, **l'outil des workshops**
+- Rien à changer : aucun ne se sert de `ds.alphabet`. Leurs fiches `ds.sheet` se ferment aussi d'un pouce tiré vers le bas sur un téléphone.
+
+**Selecta**, **le site**
+- Rien à changer.
+
 ## 10.0.3 · 15 décembre 2026
 
 La colonne de lettres de `ds.alphabet` posée une fois en bas de l'écran, à portée du pouce. Filmée sur l'iPhone d'Alexis (440 × 956) dans l'Annuaire de Studio, celle de 10.0.1 avait quatre défauts :

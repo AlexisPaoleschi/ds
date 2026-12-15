@@ -39,6 +39,34 @@
       if (e.target.closest && e.target.closest(".sheet-close, [data-sheet-close]")) s.close();
     });
     _.aroundClick(el, function (t) { return t === el; }, function () { s.close(); });
+    // at a phone's bottom it lets go of a swipe down, as a phone's own sheets; what it holds scrolls first (Studio, 10.1.0)
+    var phone = window.matchMedia("(max-width: 768px)"), drag = null;
+    panel.addEventListener("touchstart", function (e) {
+      drag = null;
+      if (!s.isOpen || e.touches.length !== 1 || !phone.matches || (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]"))) return;
+      for (var n = e.target; n && n !== el; n = n.parentNode) if (n.scrollTop > 0) return;
+      drag = { x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0, on: false };
+    }, { passive: true });
+    panel.addEventListener("touchmove", function (e) {
+      if (!drag) return;
+      var dx = e.touches[0].clientX - drag.x, dy = e.touches[0].clientY - drag.y;
+      if (!drag.on) {
+        if (Math.abs(dx) + Math.abs(dy) < 8) return;
+        if (dy <= 0 || Math.abs(dx) > dy) { drag = null; return; }
+        drag.on = true;
+      }
+      if (e.cancelable) e.preventDefault();
+      drag.dy = dy;
+      panel.style.translate = "0 " + Math.max(0, dy) + "px";
+    }, { passive: false });
+    function letGo(close) {
+      var d = drag;
+      drag = null;
+      panel.style.translate = "";
+      if (close && d && d.on && d.dy > 64) s.close();
+    }
+    panel.addEventListener("touchend", function () { letGo(true); });
+    panel.addEventListener("touchcancel", function () { letGo(false); });
     return s;
   }
   var lists = 0;

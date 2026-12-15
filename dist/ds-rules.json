@@ -1,5 +1,5 @@
 {
- "version": "10.0.3",
+ "version": "10.1.0",
  "widths": [
   480,
   768,
@@ -486,8 +486,11 @@
   "add-plus",
   "add-t",
   "alphabet",
+  "alphabet-cell",
+  "alphabet-grid",
   "alphabet-head",
   "alphabet-letter",
+  "alphabet-open",
   "alphabet-shown",
   "apart",
   "auth-form",

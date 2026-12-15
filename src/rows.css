@@ -19,7 +19,7 @@
     bottom: calc(max(var(--alphabet-bottom, 0px), var(--safe-bottom)) + var(--s-12)); height: var(--alphabet-h, auto);
     right: max(var(--alphabet-right, var(--s-2)), var(--safe-right)); display: flex; flex-direction: column; justify-content: center; width: var(--s-24);
     touch-action: none; user-select: none; -webkit-user-select: none; }
-  /* inside the card a phone's 12px each side took 26px from the rows (Studio, 9.0.4) */
+  /* on a phone, what follows the list keeps the button 8px away */
   @media (max-width: 768px) { .alphabet { --alphabet-gap: var(--s-8); } }
   /* a thumb's width to grab them, a little over the first letter and under the last; the letters stay as they are
      (Studio, 10.0.3: « avec mon pouce, j'ai du mal à les attraper ») */
@@ -31,6 +31,19 @@
   .alphabet-letter.is-dot { cursor: inherit; }
   /* the letter under the finger, besides the big one */
   .alphabet-letter.is-on { background: var(--accent); color: var(--on-accent); }
+  /* on a phone, a button in the thumb's reach and a grid of big letters (Studio, 10.1.0) */
+  .alphabet-open { position: fixed; z-index: var(--z-edge); right: max(var(--alphabet-right, var(--s-16)), var(--safe-right)); bottom: calc(max(var(--alphabet-bottom, 0px), var(--safe-bottom)) + var(--s-12));
+    width: var(--s-48); height: var(--s-48); padding: 0; border: 1px solid var(--line); border-radius: 50%; background: color-mix(in srgb, var(--panel) 84%, transparent);
+    -webkit-backdrop-filter: blur(var(--blur-l)); backdrop-filter: blur(var(--blur-l)); box-shadow: var(--shadow-sheet); color: var(--accent-text); cursor: pointer;
+    font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); }
+  .alphabet-open[hidden] { display: none; }
+  .alphabet-grid { clear: both; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-6); }
+  .alphabet-cell { height: var(--s-56); min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--panel-2); color: var(--ink); cursor: pointer;
+    font: var(--type-title-2-weight) var(--type-title-2-size)/var(--lh-tight) var(--type-title-2-font); letter-spacing: var(--type-title-2-ls); text-transform: var(--type-title-2-case); }
+  .alphabet-cell:disabled { background: none; color: var(--faint); opacity: var(--o-muted); cursor: default; }
+  .alphabet-cell.is-on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  @media (hover: hover) { .alphabet-cell:not(:disabled, .is-on):hover { border-color: var(--accent-line); } }
+  @media (max-width: 768px) { ul.rows.has-alphabet > li.alphabet-head { cursor: pointer; } }
   .alphabet-shown { position: fixed; z-index: var(--z-over); inset: 0; display: grid; place-items: center; width: var(--s-80); height: var(--s-80); margin: auto;
     background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow-pop); color: var(--ink); pointer-events: none;
     font: var(--type-figure-weight) var(--type-figure-size)/var(--lh-tight) var(--type-figure-font); letter-spacing: var(--type-figure-ls); text-transform: var(--type-figure-case); }
