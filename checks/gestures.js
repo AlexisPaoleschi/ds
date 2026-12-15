@@ -214,31 +214,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const errs = []; q.on('pageerror', e => errs.push(String(e)));
     await q.goto(base + '/index.html');
     await q.waitForFunction(() => document.querySelector('[data-studio="annuaire"]').querySelector('.alphabet-head'));
-    // « le A et le B se posent sur 148 » (Studio, 10.0.0): at the top of the list, mid-list and at its end, the letters
-    // only beside the rows in sight, never on the tabs, the search or the title above; hidden while too few rows show
-    if (w === 390 || w === 1280) {
-      const held = async how => {
-        await q.evaluate(how => { const l = document.querySelector('[data-studio="annuaire"]');
-          if (how === 'haut') l.closest('.card').scrollIntoView({ block: 'start' });
-          else if (how === 'milieu') l.children[Math.floor(l.children.length / 2)].scrollIntoView({ block: 'center' });
-          else if (how === 'bas') l.lastElementChild.scrollIntoView({ block: 'center' });
-          else scrollBy(0, l.getBoundingClientRect().top - (innerHeight - 120)); }, how);
-        await still(q);
-        return q.evaluate(how => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => {
-          const l = document.querySelector('[data-studio="annuaire"]'), n = l._dsAlphabet.el, r = n.getBoundingClientRect(), lr = l.getBoundingClientRect();
-          const top = Math.max(lr.top, 0), bottom = Math.min(lr.bottom, innerHeight);
-          const above = [...l.closest('.card').children].filter(x => x.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING).map(x => x.getBoundingClientRect())
-            .filter(a => a.height && a.bottom > r.top && a.top < r.bottom && a.right > r.left && a.left < r.right).length;
-          const tall = [...n.children].map(x => x.getBoundingClientRect().height);
-          ok({ how, hidden: n.hidden, inside: r.top >= top - 0.5 && r.bottom <= bottom + 0.5, above, letter: Math.round(Math.min(...tall) * 10) / 10,
-            basis: parseFloat(getComputedStyle(n.children[0]).flexBasis), nav: [Math.round(r.top), Math.round(r.bottom)], list: [Math.round(top), Math.round(bottom)] });
-        }))), how);
-      };
-      const H = [await held('haut'), await held('milieu'), await held('bas'), await held('entre')];
-      assert(H.slice(0, 3).every(h => !h.hidden && h.inside && !h.above) && H[1].letter === H[1].basis && H[3].hidden,
-        w + 'px ds.alphabet: sous des onglets et une recherche, les lettres restent à côté des lignes en vue, en haut de la liste, à mi-liste et à sa fin, sans toucher ce qui est au-dessus ; '
-        + 'aussi hautes qu’avant quand la liste remplit l’écran ; cachées tant que trop peu de lignes se voient (10.0.0)', H);
-    }
     await q.evaluate(() => document.querySelector('[data-studio="annuaire"] > li:nth-child(30)').scrollIntoView({ block: 'center' }));
     const nav = '.alphabet:not([hidden])';
     await q.waitForSelector(nav);
@@ -333,6 +308,88 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       assert(same(r, [[1, 0], [1, 1], [1, 1]]), w + 'px ds.alphabet: une liste dessinée de nouveau, hors de vue ou cachée, ne laisse aucune barre de lettres derrière elle : une seule', r);
     }
     assert(!errs.length, w + 'px ds.alphabet: aucune erreur', errs);
+    await q.close();
+  }
+  // « comme les contacts d'un iPhone » (Studio, 10.0.1): step by step, the letters always 18px, never on anything of the
+  // page, shown as soon as more list than letters is in sight; on an Annuaire as Studio's, its card the page's last above
+  // its footer, still while the list fills the screen and whole on screen at its end; on the showcase, where a card
+  // follows, gone before they would cover it
+  const step = (q, sel) => q.evaluate(sel => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const l = document.querySelector(sel), n = l._dsAlphabet.el, r = n.getBoundingClientRect(), lr = l.getBoundingClientRect(), gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s-12'));
+    const bar = [...document.querySelectorAll('.tabs.is-bar')].find(t => t.getClientRects().length && getComputedStyle(t).position === 'fixed'), floor = bar ? bar.getBoundingClientRect().top : innerHeight;
+    const from = gap, to = floor - gap, letters = [...n.children].map(x => x.getBoundingClientRect().height), basis = parseFloat(getComputedStyle(n.children[0]).flexBasis), tall = n.children.length * basis;
+    // what the page draws: words, pictures, controls, painted boxes; the list's own card and page hold it
+    const skip = new Set([n, document.querySelector('.alphabet-shown')]), out = e => [...skip].some(x => x && x.contains(e)) || e.contains(l);
+    const hit = x => x.width && x.height && x.right > r.left + 0.5 && x.left < r.right - 0.5 && x.bottom > r.top + 0.5 && x.top < r.bottom - 0.5;
+    const name = e => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : '');
+    const painted = e => { if (/^(img|svg|canvas|video|iframe|input|button|select|textarea)$/i.test(e.tagName)) return true; const c = getComputedStyle(e);
+      return c.backgroundImage !== 'none' || c.boxShadow !== 'none' || !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor) || ['Top', 'Right', 'Bottom', 'Left'].some(k => parseFloat(c['border' + k + 'Width']) > 0 && c['border' + k + 'Style'] !== 'none'); };
+    const touched = [];
+    if (!n.hidden) {
+      for (const e of document.body.querySelectorAll('*')) if (!out(e) && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && painted(e) && hit(e.getBoundingClientRect())) touched.push(name(e));
+      const t = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let x; (x = t.nextNode());) if (x.data.trim() && !out(x.parentNode) && getComputedStyle(x.parentNode).visibility !== 'hidden') {
+        const g = document.createRange(); g.selectNodeContents(x);
+        if ([...g.getClientRects()].some(hit)) touched.push('« ' + x.data.trim().slice(0, 20) + ' »');
+      }
+    }
+    ok({ y: Math.round(scrollY), hidden: n.hidden, top: +r.top.toFixed(1), from: +lr.top.toFixed(1), bottom: +r.bottom.toFixed(1), letters: n.hidden ? null : [Math.min(...letters), Math.max(...letters)].map(v => +v.toFixed(1)), basis, tall,
+      sight: Math.round(Math.min(lr.bottom, to) - Math.max(lr.top, from)), fills: lr.top <= from && lr.bottom >= to, end: lr.bottom > from && lr.bottom <= to,
+      follows: lr.top > from && lr.top < to, whole: r.top >= 0 && r.bottom <= floor, touched: touched.slice(0, 3) });
+  })))), sel);
+  const walk = async (q, sel, from, to) => {
+    const S = [];
+    for (let y = from; ; y = Math.min(to, y + 90)) {
+      await q.evaluate(y => scrollTo(0, y), y);
+      S.push(await step(q, sel));
+      if (y >= to) break;
+    }
+    const shown = S.filter(x => !x.hidden);
+    return { S, bad: {
+      squeezed: shown.filter(x => x.letters[0] !== x.basis || x.letters[1] !== x.basis).map(x => [x.y, x.letters]),
+      hidden: S.filter(x => x.hidden && x.sight > x.tall + 1).map(x => [x.y, x.sight]),
+      touched: shown.filter(x => x.touched.length).map(x => [x.y, x.touched]),
+      above: shown.filter(x => x.top < x.from - 0.5).map(x => [x.y, x.top, x.from]),
+      moved: S.filter((x, i) => i && x.fills && S[i - 1].fills && Math.abs(x.top - S[i - 1].top) >= 0.5).map(x => x.y),
+      end: S.filter(x => x.end && (x.hidden || !x.whole)).map(x => [x.y, x.hidden, x.top, x.bottom]) } };
+  };
+  for (const [w, h, touch] of [[390, 844, true], [1280, 800, false]]) {
+    const q = await b.newPage({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch });
+    const errs = []; q.on('pageerror', e => errs.push(String(e)));
+    await q.goto(base + '/checks/names.html');
+    await q.waitForFunction(() => window.ds && ds.alphabet);
+    await q.evaluate(() => {
+      const FIRST = 'Adèle Alice Anouk Bérénice Camille Capucine Chloé Clémence Daphné Élodie Émilie Eva Fanny Gabrielle Hélène Inès Irina Jade Juliette Kenza Léa Louise Maëlle Manon Nina Noémie Océane Pauline Quitterie Rebecca Romane Salomé Sarah Théa Ursula Valentine Victoire Wendy Xénia Yasmine Zoé'.split(' ');
+      const names = FIRST.concat(FIRST.slice(0, 29)).map((f, i) => f + ' ' + ['Bernard', 'Durand', 'Garnier', 'Martin', 'Moreau', 'Petit', 'Roux'][(i + (i >= FIRST.length ? 3 : 0)) % 7]).sort((x, y) => ds.text.compare(x, y));
+      const list = ds.h('ul', { class: 'rows', id: 'ann' }, names.map((n, i) => ds.h('li', {}, [ds.h('span', { class: 'row-title' }, [n, ds.h('small', { text: ['France', 'Belgique', 'Suisse'][i % 3] })]),
+        ds.h('span', {}, [ds.h('a', { class: 'icon-link', href: '#', 'aria-label': 'Instagram de ' + n }, [ds.ico('ig')])])])));
+      const tiles = ds.h('div'); ds.tiles(tiles, [{ label: 'Fiches', value: String(names.length) }, { label: 'À compléter', value: '4' }]);
+      const search = ds.h('span', { class: 'search-field' }, [ds.h('input', { type: 'search', 'aria-label': 'Chercher', placeholder: 'Chercher : nom, compte…' })]);
+      const roles = ds.tabs(null, [['all', 'Tous · ' + names.length], ['m', 'Modèles · 40'], ['p', 'Photographes · 29']], { value: 'all', scroll: true, label: 'Rôle' });
+      // room under the card, as Studio's page, whose list ends 270px down the screen; its footer's words on the left
+      const page = ds.h('main', { class: 'wrap', style: 'padding-bottom: 60vh' }, [tiles, ds.card({ icon: 'contact', title: 'Annuaire', kids: [search, roles, list] }),
+        ds.h('footer', {}, [ds.h('details', { class: 'status' }, [ds.h('summary', {}, [ds.h('i', { class: 'status-dot' }), 'Synchros à jour · il y a 2 min'])])])]);
+      const bar = ds.tabs(null, [['agenda', 'Agenda', 'cal'], ['analyse', 'Analyse', 'rise'], ['annuaire', 'Annuaire', 'contact']], { bar: true, value: 'annuaire', label: 'Sections' });
+      document.body.replaceChildren(page, bar);
+      ds.alphabet(list);
+      scrollTo(0, 0);
+    });
+    await still(q);
+    const most = await q.evaluate(() => document.scrollingElement.scrollHeight - innerHeight), A = await walk(q, '#ann', 0, most), S = A.S, ends = S.filter(x => x.end);
+    assert(Object.values(A.bad).every(v => !v.length) && S.filter(x => x.fills).length > 2 && ends.length > 2 && S.some(x => x.follows && !x.hidden) && ends.some(x => x.bottom > x.top + x.tall - 1 && x.sight < x.tall),
+      w + '×' + h + ' ds.alphabet, un Annuaire comme celui de Studio, du haut de la page à son bas : les lettres toujours à 18px, jamais cachées dès que plus de liste que de lettres se voit, sur rien de la page, '
+      + 'immobiles tant que la liste remplit l’écran, entières à l’écran à la fin de la liste, au-delà de la carte quand il en reste peu (10.0.1)',
+      { bad: A.bad, pas: S.length, fin: ends.length, haut: S.slice(0, 4).map(x => [x.y, x.hidden, x.top]), bas: S.slice(-3).map(x => [x.y, x.hidden, x.top, x.bottom, x.sight]) });
+    await q.goto(base + '/index.html');
+    await q.waitForFunction(() => document.querySelector('[data-studio="annuaire"] .alphabet-head'));
+    await q.evaluate(() => document.querySelector('[data-studio="annuaire"]').closest('.card').scrollIntoView({ block: 'start' }));
+    await still(q);
+    const span = await q.evaluate(() => { const r = document.querySelector('[data-studio="annuaire"]').getBoundingClientRect(); return [Math.round(scrollY + r.top - innerHeight), Math.round(scrollY + r.bottom)]; });
+    const V = await walk(q, '[data-studio="annuaire"]', span[0], span[1]);
+    assert(!V.bad.squeezed.length && !V.bad.hidden.length && !V.bad.touched.length && !V.bad.above.length && V.S.some(x => !x.hidden),
+      w + '×' + h + ' ds.alphabet, la vitrine, où une carte suit l’Annuaire : les lettres toujours à 18px, jamais cachées dès que plus de liste que de lettres se voit, sur rien de la page, ni la carte qui suit (10.0.1)',
+      { bad: V.bad, pas: V.S.length, bas: V.S.slice(-8).map(x => [x.y, x.hidden, x.top, x.bottom, x.sight]) });
+    assert(!errs.length, w + '×' + h + ' ds.alphabet pas à pas : aucune erreur', errs);
     await q.close();
   }
   await b.close();

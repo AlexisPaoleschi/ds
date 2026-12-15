@@ -402,8 +402,9 @@
     var shown = ds.h("div", { class: "alphabet-shown", "aria-hidden": "true", hidden: true });
     document.body.append(nav, shown);
     a.el = nav;
-    var heads = {}, letters = [], seen = false, busy = false, at = 0, frame = 0;
+    var heads = {}, letters = [], seen = false, busy = false, at = 0, frame = 0, grew = 0, band = null, free = Infinity;
     function onScroll() { if (!frame) frame = requestAnimationFrame(function () { frame = 0; fit(); }); }
+    function onGrow() { if (!grew) grew = requestAnimationFrame(function () { grew = 0; place(); }); }
     function name(li) {
       if (a.o.key) return a.o.key(li);
       var t = li.querySelector(".row-title");
@@ -421,21 +422,55 @@
       list.style.removeProperty("--alphabet-room");
       var bar = [].filter.call(document.querySelectorAll(".tabs.is-bar"), function (t) { return t.getClientRects().length && getComputedStyle(t).position === "fixed"; })[0];
       nav.style.setProperty("--alphabet-bottom", bar ? Math.max(0, window.innerHeight - bar.getBoundingClientRect().top) + "px" : "");
+      // its place between the notch and the bar, as before 10.0.0, measured once
+      nav.style.removeProperty("--alphabet-y"); nav.style.removeProperty("--alphabet-h");
+      var b = nav.getBoundingClientRect(), c = nav.children.length ? getComputedStyle(nav.children[0]) : null;
+      band = c && { top: b.top, bottom: b.bottom, letter: parseFloat(c.flexBasis) || b.height / nav.children.length, line: parseFloat(c.lineHeight) || parseFloat(c.fontSize) };
       // and a gap before them: the rows ended at the letters, their lines and icons a few pixels from them (Studio, 9.0.2)
       var over = list.getBoundingClientRect().right - nav.getBoundingClientRect().left + gap;
       if (over > 0) list.style.setProperty("--alphabet-room", Math.ceil(over) + "px");
+      free = band ? below(list.getBoundingClientRect(), b.left, b.right, band.bottom - band.top) - gap : Infinity;
       fit();
     }
-    // only beside the rows in sight: at the top of a page they ran up onto its tabs (Studio, 10.0.0); too few rows in
-    // sight for each letter its own line, none until more come, rather than letters on each other
+    // how far below the list its column may run before it covers what the page draws there: another card, words, a
+    // picture; a box with nothing drawn, Studio's footer, is room
+    function below(r, left, right, reach) {
+      var near = Infinity, n = after(list), range = document.createRange();
+      function cut(x) { if (x.width && x.height && x.right > left && x.left < right && x.bottom > r.bottom && x.top < near) near = Math.max(x.top, r.bottom); }
+      while (n) {
+        if (n.nodeType === 3) {
+          if (n.textContent.trim()) { range.selectNodeContents(n); [].forEach.call(range.getClientRects(), cut); }
+          n = after(n);
+        } else if (n.nodeType !== 1 || n === nav || n === shown) n = after(n);
+        else {
+          var c = getComputedStyle(n), x = n.getBoundingClientRect();
+          if (c.display === "none" || c.position === "fixed" || c.visibility === "hidden") { n = after(n); continue; }
+          if (x.top > r.bottom + reach || x.top >= near) break;
+          var drawn = /^(img|svg|canvas|video|iframe|input|button|select|textarea)$/i.test(n.tagName) || c.backgroundImage !== "none" || c.boxShadow !== "none"
+            || !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor) || ["Top", "Right", "Bottom", "Left"].some(function (k) { return c["border" + k + "Style"] !== "none" && parseFloat(c["border" + k + "Width"]); });
+          if (drawn) { cut(x); n = after(n); } else n = n.firstChild || after(n);
+        }
+      }
+      return near - r.bottom;
+    }
+    function after(n) { while (n && n !== document.body && !n.nextSibling) n = n.parentNode; return n && n !== document.body ? n.nextSibling : null; }
+    // as an iPhone's contacts (Studio, 10.0.1): always its own height and still in its place, never above the list's top,
+    // which it follows down, rising with its end up to the notch; past the card rather than squeezed or gone
     function fit() {
-      if (!seen || !list.classList.contains("has-alphabet")) { nav.hidden = true; return; }
-      var r = list.getBoundingClientRect(), bs = nav.children;
-      nav.style.setProperty("--alphabet-from", Math.ceil(r.top) + "px");
-      nav.style.setProperty("--alphabet-to", Math.ceil(window.innerHeight - r.bottom) + "px");
-      nav.hidden = false;
-      var c = bs.length ? getComputedStyle(bs[0]) : null;
-      if (c && nav.clientHeight < bs.length * (parseFloat(c.lineHeight) || parseFloat(c.fontSize))) nav.hidden = true;
+      if (!seen || !band || !list.classList.contains("has-alphabet")) { nav.hidden = true; return; }
+      var r = list.getBoundingClientRect(), n = nav.children.length, tall = n * band.letter, room = band.bottom - band.top, top;
+      if (tall <= room) {
+        top = Math.max(Math.min(band.top + (room - tall) / 2, r.bottom - tall), band.top, r.top);
+        nav.style.setProperty("--alphabet-h", tall + "px");
+      } else {
+        // a screen lower than the letters, a phone on its side: the whole of it, as before 10.0.0
+        top = Math.max(band.top, r.top); tall = band.bottom - top;
+        nav.style.setProperty("--alphabet-h", Math.max(0, tall) + "px");
+      }
+      nav.style.setProperty("--alphabet-y", top + "px");
+      // gone where it would run under the bar, the list barely in sight, or onto what follows the list, or once no row
+      // is beside it
+      nav.hidden = top + Math.min(tall, room) > Math.min(band.bottom, Math.max(r.bottom, r.bottom + free)) + 0.5 || tall < n * band.line || r.bottom <= band.top;
     }
     function draw() {
       if (busy) return;
@@ -526,7 +561,7 @@
     }) : null;
     if (view) view.observe(list); else seen = true;
     // what grows above the list moves it with no scroll, at a page's top most of all
-    var grow = "ResizeObserver" in window ? new ResizeObserver(function () { onScroll(); }) : null;
+    var grow = "ResizeObserver" in window ? new ResizeObserver(onGrow) : null;
     var watch = new MutationObserver(function () { requestAnimationFrame(draw); });
     var onSize = function () { place(); };
     window.addEventListener("resize", onSize);
@@ -537,7 +572,7 @@
     a.destroy = function () {
       watch.disconnect(); if (view) view.disconnect(); if (grow) grow.disconnect();
       window.removeEventListener("resize", onSize);
-      document.removeEventListener("scroll", onScroll, { capture: true }); cancelAnimationFrame(frame);
+      document.removeEventListener("scroll", onScroll, { capture: true }); cancelAnimationFrame(frame); cancelAnimationFrame(grew);
       nav.remove(); shown.remove();
       if (list.isConnected) {
         list.querySelectorAll(":scope > li.alphabet-head").forEach(function (x) { x.remove(); });

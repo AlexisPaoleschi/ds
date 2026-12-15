@@ -1,5 +1,44 @@
 # Changelog
 
+## 10.0.1 · 15 décembre 2026
+
+La colonne de lettres de `ds.alphabet` se tient comme les contacts d'un iPhone. Sur l'iPhone d'Alexis, celle de 10.0.0 avait trois défauts dans l'Annuaire de Studio : elle bougeait pendant tout le défilement (de 370 à 825 tout en haut, de 175 à 630 vers la fin), elle se tassait (A à Z entre 80 et 365px) et elle disparaissait à la toute fin de la liste, alors qu'il en restait environ 270px à l'écran.
+
+- Ses lettres gardent toujours leur hauteur, 18px, et ne sont plus jamais serrées.
+- Elle a sa place d'avant 10.0.0 : centrée entre l'encoche et la barre du bas, mesurée une fois. Elle ne bouge pas d'un pixel tant que la liste remplit l'écran.
+- En haut de la liste, elle ne monte jamais au-dessus de son haut : ni sur les onglets, ni sur la recherche, ni sur le titre de la carte.
+  - Quand ce haut est plus bas que sa place, elle commence au haut de la liste et le suit pendant le défilement, jusqu'à retrouver sa place.
+  - Elle n'est cachée que si elle passerait alors sous la barre du bas, c'est-à-dire quand la liste entre à peine à l'écran.
+- En bas de la liste, elle remonte avec sa fin, à sa hauteur, jusqu'à ce que son haut arrive sous l'encoche, avec le même écart qu'avant.
+  - Elle reste là jusqu'au bas de la page : quand il reste peu de liste, elle dépasse la carte plutôt que de se serrer ou de se cacher.
+  - Le choix, quand la page dessine quelque chose juste après la liste : elle se cache plutôt que de se poser dessus. Ce quelque chose, c'est une autre carte, des mots, une image ou un contrôle, à moins de 12px de ses lettres (8px sur un téléphone).
+  - Un espace vide n'empêche rien, ni un pied de page dont les mots sont à gauche, comme celui de Studio : son Annuaire, dernière carte de la page, garde ses lettres jusqu'en bas.
+  - Sur la vitrine, la carte « Soldes » commence 33px sous la dernière ligne de l'Annuaire. À 390px, la colonne s'y cache quand il reste moins de 461px de liste à l'écran, pour 486px de lettres.
+- Un écran moins haut que les lettres, un téléphone couché, garde la colonne d'avant, du haut de la liste à la barre, ses lettres resserrées.
+- Au toucher et au glissé, rien ne change.
+- `checks/gestures.js` vérifie, à 390 × 844 et 1280 × 800, sur un Annuaire bâti comme celui de Studio, en faisant défiler la page de son haut à son bas par pas de 90px. À chaque pas :
+  - les lettres font 18px ;
+  - la colonne n'est pas cachée dès que plus de liste que de lettres se voit ;
+  - elle ne monte pas au-dessus du haut de la liste et ne touche rien de ce que la page dessine (des mots, une image, un contrôle, une boîte peinte) ;
+  - entre deux pas où la liste remplit l'écran, elle ne bouge pas d'un pixel ;
+  - à la fin de la liste, elle est visible et entière à l'écran, et dépasse la carte quand il reste moins de liste que de lettres.
+- Elle refait le même parcours sur l'Annuaire de la vitrine, que suit une carte : 18px, jamais cachée sans raison, sur rien de la page.
+- Ces mesures échouent avec 10.0.0 :
+  - à 390px, des lettres serrées à 17,6 puis 14,1px vers la fin de la liste, et la colonne cachée aux trois derniers pas ;
+  - à 1280px, des lettres à 14,2px puis la colonne cachée ;
+  - sur la vitrine, des lettres jusqu'à 12,1px.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 10.0.1 …`.
+
+**Studio**
+- Rien à changer. Les lettres de l'Annuaire gardent leurs 18px et leur place au milieu de l'écran, suivent le haut de la liste en haut de la page, et restent jusqu'en bas de la page.
+- Si le volet des synchros du pied de page est ouvert, elles se cachent à la fin de la liste plutôt que de se poser sur lui.
+
+**Bank**, **Selecta**, **l'outil des workshops**, **le site**
+- Rien à changer : aucun ne se sert de `ds.alphabet`.
+
 ## 10.0.0 · 15 décembre 2026
 
 Du code qu'aucune appli n'utilise plus, retiré, et la colonne de lettres de `ds.alphabet` qui ne sort plus de sa liste. Majeure : des classes et deux fonctions disparaissent. Seule la colonne de lettres de Studio change à l'écran.
