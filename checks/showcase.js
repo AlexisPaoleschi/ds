@@ -294,12 +294,11 @@ async function tools(b, base) {
   assert(st1.under < 0 && st1.right === 0 && st1.oneLine && st2.under > 0 && st2.left === 0 && st2.right === 0 && st2.ends.join() === '0,0' && st2.fill <= 16 && st2.oneLine,
     'page vitrine, .periodnav.is-step : au bout du titre sur ordinateur, sur sa propre ligne d’un bord à l’autre sur téléphone ' + JSON.stringify([st1, st2]));
   const fm = await p.evaluate(c => [...document.querySelectorAll(c + '[data-tools="formats"] .row-value')].map(x => x.textContent), col);
-  const av = await p.evaluate(c => [...document.querySelectorAll(c + '[data-tools="avatars"] .avatar')].map(x => x.textContent).join(''), col);
   const thisYear = await p.evaluate(() => ds.today().slice(0, 4));
   assert(fm.length === 13 && fm[0] === '9 novembre 2026' && fm[1] === (thisYear === '2026' ? '9 nov.' : '9 nov. 2026') && fm[2] === '18 avr. 2025' && fm[3] === '18 avr.' && fm[4] === '9h05'
     && /^aujourd’hui à|^aujourd'hui à|^hier à/.test(fm[5]) && /^il y a /.test(fm[6])
-    && fm[8] === '1\u00a0235' && fm[9] === '−12,30€' && fm[10] === '12,3\u00a0%' && fm[11] === '1,2M' && /^\d{4}-\d{2}-\d{2}$/.test(fm[12]) && av === 'BRFH',
-    'page vitrine, les formats (dates, heures, chiffres) et les avatars ' + JSON.stringify([fm, av]));
+    && fm[8] === '1\u00a0235' && fm[9] === '−12,30€' && fm[10] === '12,3\u00a0%' && fm[11] === '1,2M' && /^\d{4}-\d{2}-\d{2}$/.test(fm[12]),
+    'page vitrine, les formats (dates, heures, chiffres) ' + JSON.stringify(fm));
   await p.selectOption(col + '[data-b="ops"] .pill.is-filter select', 'bourso');
   const pl = await p.evaluate(c => { const l = document.querySelector(c + '[data-b="ops"] .pill.is-filter'); return [l.querySelector('.pill-value').textContent, l.classList.contains('is-on')]; }, col);
   assert(pl.join() === 'BoursoBank,true', 'page vitrine, ds.pills : la pilule dit le choix de son menu et s’allume ' + JSON.stringify(pl));

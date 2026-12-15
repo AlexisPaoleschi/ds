@@ -115,7 +115,6 @@
   .info-box { margin-bottom: var(--s-32); padding: var(--s-40); background: var(--accent-soft); border: 1px solid var(--line); }
   .info-box-last { margin-bottom: 0; }
   .info-box p { margin-bottom: 0; }
-  .info-booking-terms-box { margin-top: var(--s-40); margin-bottom: var(--s-40); }
   .info-title { margin-bottom: var(--s-24); font-family: var(--type-title-2-font); font-size: var(--type-title-2-size); font-weight: var(--type-title-2-weight); letter-spacing: var(--type-title-2-ls);
     color: var(--accent); text-transform: var(--type-title-2-case); }
   .info-list { list-style: none; padding-left: 0; }

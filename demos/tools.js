@@ -115,8 +115,4 @@
   each("samecols", function (box) { ds.sameCols(box.querySelectorAll("table")); });
 
   each("sortmenu", function (card) { ds.sortable(card.querySelector("table"), { by: "date", up: true, menu: card.querySelector(".tbl-sortmenu select") }); });
-
-  each("avatars", function (row) {
-    ["BoursoBank", "Revolut", "Fortuneo", "Hello bank!"].forEach(function (name) { row.append(ds.avatar(null, { name: name })); });
-  });
 })();

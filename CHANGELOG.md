@@ -1,5 +1,39 @@
 # Changelog
 
+## 10.0.0 · 15 décembre 2026
+
+Du code qu'aucune appli n'utilise plus, retiré, et la colonne de lettres de `ds.alphabet` qui ne sort plus de sa liste. Majeure : des classes et deux fonctions disparaissent. Seule la colonne de lettres de Studio change à l'écran.
+
+- Retiré, après avoir cherché chaque nom dans Bank, Studio, Selecta, l'outil des workshops et le site (`master`, et `develop` pour Corsica) :
+  - La lecture des journaux d'avant 8.4.0 : une ligne « ===== … » n'ouvre plus de passage dans `ds.jobs`. Les applis refusent déjà d'en écrire, par leurs tests.
+  - `.card.is-small` et ses trois jetons, `--card-s-pad`, `--card-s-gap`, `--card-s-badge`, qui quittent aussi `ds-rules.json`.
+  - `ul.rows.is-tree`, les lignes et leurs sous-lignes.
+  - `.tile-list`, la petite liste sous le chiffre d'une case.
+  - `.info-booking-terms-box` : le site a retiré ses prix le 25 novembre.
+  - `ds.avatar` et `ds.mean` : seules la vitrine et les vérifications s'en servaient.
+  - Leurs démos sur la vitrine et leurs vérifications.
+- Gardé :
+  - Un ✖ ou un ⚠ dans le texte d'une ligne de journal en fait toujours une erreur ou une attention : Studio en écrit encore un.
+  - La classe `.avatar` (et `.is-round`) : le site la pose sur les modèles de ses événements. Seule la fonction qui la dessinait part.
+  - `.video-frame` : Corsica s'en sert sur `develop` du site.
+- La colonne de lettres (`ds.alphabet`) ne sort plus de la partie visible de sa liste. Sur l'iPhone d'Alexis, l'Annuaire de Studio ouvert en haut de la page, la colonne, fixée du haut au bas de l'écran, montait sur ses onglets : « A » et « B » sur « Photographes · 148 ».
+  - Son haut ne remonte jamais au-dessus du haut de la liste : ni sur les onglets, ni sur la recherche, ni sur le titre de la carte. Son bas ne descend jamais sous le bas de la liste, ni sous la barre d'onglets du bas. L'encoche et la barre de l'iPhone restent évitées, comme avant.
+  - Elle se recale pendant le défilement (un écouteur passif, une fois par image, aussi quand la page défile dans une boîte), au redimensionnement, et quand ce qui est au-dessus de la liste grandit sans défilement.
+  - Le choix, quand trop peu de liste se voit : la colonne se cache tant que chaque lettre n'a pas au moins la hauteur de son texte (A à Z et « # » : 297px dans le thème de Studio, 27 lettres de 11px), et revient dès qu'assez de lignes se voient. Plutôt que des lettres serrées les unes sur les autres, illisibles et impossibles à viser.
+  - Entre les deux, les lettres se resserrent comme avant. Une fois la liste à l'écran, elles ont leur hauteur d'avant (18px).
+  - La vitrine : l'Annuaire a des onglets (« Tous · 70 », « Modèles · 17 », « Photographes · 20 ») au-dessus de sa recherche, comme celui de Studio.
+  - `checks/gestures.js` vérifie, à 390 et 1280px, la carte en haut de l'écran, à mi-liste et à la fin de la liste : la colonne reste dans la partie visible de la liste et ne touche aucun élément au-dessus d'elle, ses lettres à 18px à mi-liste ; quand la liste entre à peine par le bas de l'écran, elle est cachée. Ces mesures échouent avec 9.1.0 : en haut de la liste, la colonne touchait les cinq éléments au-dessus d'elle.
+
+### Ce que chaque appli change en prenant la version
+
+Toutes : copier avec `scripts/sync.sh 10.0.0 …`.
+
+**Studio**
+- Rien à changer. Les lettres de l'Annuaire ne montent plus sur ses onglets. Elles se cachent tant que trop peu de fiches se voient, par exemple quand l'Annuaire entre à peine par le bas de l'écran.
+
+**Bank**, **Selecta**, **l'outil des workshops**, **le site**
+- Rien à changer : aucun ne se sert de ce qui est retiré.
+
 ## 9.1.0 · 14 décembre 2026
 
 Le jour du post dans le cartouche des logos d'une case photo. La demande vient d'Alexis, pour la grille « Images postées » de Studio : plus de légende en texte sur un voile (« Patreon · Série Patreon · 14 déc. »), seulement les logos des réseaux où la photo a paru et la date, dans le même petit cartouche sombre en bas à gauche que les cases de « Vérifier ».

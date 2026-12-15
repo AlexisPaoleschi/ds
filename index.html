@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let net = "patreon"; const subtabs = () => ds.tabs($('[data-build="subtabs"]'), [["patreon", "Patreon", "patreon", "--c-bleu"], ["x", "X", "xlogo", "--c-emeraude"], ["bsky", "Bluesky", "bsky", "--c-ciel"],
       ["ig", "Instagram", "ig", "--c-rouge"], ["models", "Modèles", "users"]], { value: net, sub: true, scroll: true, end: ["models"], label: "Réseau", dots: { models: "3 posts sans modèle" }, onPick: v => { net = v; subtabs(); } }); subtabs();
     ds.tiles($('[data-build="tiles"]'), [{ label: "Abonnés", color: "--c-bleu", swatch: true, value: "1 234", unit: "payants", delta: "+12 en 7 jours", tone: "good", note: "@lea ↗", href: "https://x.com" },
-      { label: "Ventes", value: "57", delta: "−8 par rapport à octobre", tone: "bad", note: "en novembre" }, { label: "Paliers", value: "3", kids: [ds.h("ul", { class: "tile-list" }, [ds.h("li", {}, [ds.h("span", { text: "Soutien" }), ds.h("b", { text: "12" })]), ds.h("li", {}, [ds.h("span", { text: "Collection" }), ds.h("b", { text: "4" })])])] }]);
+      { label: "Ventes", value: "57", delta: "−8 par rapport à octobre", tone: "bad", note: "en novembre" }, { label: "Paliers", value: "3", note: "Soutien et Collection" }]);
     $('[data-build="meter"]').append(ds.meter(640, 1000, { label: "64 %" }), ds.legend([{ label: "Payé", value: "640€" }, { label: "À venir", value: "360€", open: true }]));
     $('[data-build="meter-text"]').append(ds.meter(214, 2970, { text: "Disque : 214 Mo sur 2,9 Go", label: "7 % du disque utilisé" }));
     ds.password(id("demo-pw"), { toggle: $('[data-forms="show"]'), generate: $('[data-forms="gen"]') });
@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     id("demo-amount").addEventListener("input", euros); id("demo-cur").addEventListener("change", euros); euros();
     ds.autosave(id("demo-note"), { note: $('[data-forms="note"]'), save: v => new Promise(ok => setTimeout(() => ok(v.trim()), 300)) });
     const scores = [1.4, 0.8, 1.1, 2.3];
-    $('[data-rest="figures"]').innerHTML = "Visibilité médiane " + ds.number(ds.median(scores), 2) + ", moyenne " + ds.number(ds.mean(scores), 2) + ", d’un mois à l’autre " + ds.delta.html(12) + " et " + ds.delta.html(-3) + ".";
+    $('[data-rest="figures"]').innerHTML = "Visibilité médiane " + ds.number(ds.median(scores), 2) + ", d’un mois à l’autre " + ds.delta.html(12) + " et " + ds.delta.html(-3) + ".";
     $('[data-rest="boot"]').addEventListener("click", () => {
       const was = document.querySelector(".boot");
       if (was) { was.hidden = false; was.classList.remove("is-gone", "is-failed"); was.querySelector(".boot-retry")?.remove(); }
@@ -381,8 +381,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <tr class="tbl-group"><td colspan="2"><span class="tbl-group-head"><span>Vendredi 6 novembre</span><span class="tbl-group-sum tone is-good">+1 200,00€</span></span></td></tr>
         <tr><td class="tbl-name">Loyer studio<span class="row-label">PRLV SEPA STUDIO 1106</span><span class="row-note">Novembre, charges comprises</span></td><td class="is-num">−800,00€</td></tr>
         <tr><td class="tbl-name">Patreon</td><td class="is-num">+2 000,00€</td></tr></tbody></table></div>
-      <p class="spec-k">Des lignes et leurs sous-lignes, puis les pages d’avant et d’après <code>ul.rows.is-tree</code> <code>.pager</code></p>
-      <ul class="rows is-tree"><li><span class="row-title">Shopping<small>3 sous-catégories</small></span><ul class="rows"><li><span class="row-title">Vêtements</span></li><li><span class="row-title">Cadeaux</span></li></ul></li></ul>
+      <p class="spec-k">Les pages d’avant et d’après <code>.pager</code></p>
       <nav class="pager"><a class="go-link" href="#">← Plus récentes</a><a class="go-link" href="#">Plus anciennes →</a></nav>
     </div>
     <section class="card" data-demo-foldcard><h3 class="ct">Une carte qui se plie</h3><p class="note">Un clic sur son titre la plie, Entrée ou Espace aussi&nbsp;; l’appareil s’en souvient. <code class="k">ds.foldCard</code></p></section>
@@ -547,8 +546,6 @@ document.addEventListener("DOMContentLoaded", () => {
     <h2 class="cat" data-cat="chiffres">Chiffres, dates et périodes</h2>
     <div class="card"><h3 class="ct">Dire une date, un chiffre</h3>
       <p class="spec-k"><code>ds.date</code><code>ds.when</code><code>ds.money</code>…</p><ul class="rows" data-tools="formats"></ul></div>
-    <div class="card"><h3 class="ct">La marque d’une banque</h3>
-      <p class="spec-k">Son initiale sur sa couleur, quand elle n’a pas de logo <code>ds.avatar</code></p><div class="row" data-tools="avatars"></div></div>
     <div class="card" data-tools="step"><h3 class="ct"><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg>Un mois entre ses flèches<span class="periodnav is-step ct-tools"><button class="btn is-icon" type="button" aria-label="Mois précédent"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><label class="pill"><span class="pill-value"></span><select aria-label="Mois"><option>novembre 2026</option><option>octobre 2026</option><option>septembre 2026</option></select></label><button class="btn is-icon" type="button" aria-label="Mois suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></span></h3>
       <p class="note">Au bout du titre d’une carte&nbsp;; sur un téléphone, il passe sous le titre, les flèches aux deux bords et le mois entre elles. <code class="k">.periodnav.is-step</code></p>
     </div>
@@ -831,7 +828,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <ul class="rows is-cards"><li style="position: relative"><img class="row-thumb" alt="" src="demos/photos/avatar-399.jpg"><span class="row-title">IMG_0412.jpg</span><button class="thumb-x" type="button" aria-label="Retirer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></li></ul>
       <p class="spec-k">La barre de la visionneuse, avec ses outils <code>.viewer-bar.is-tools</code></p>
       <div class="viewer-bar is-tools" style="position: relative; margin-top: var(--s-12); background: var(--overlay-black-strong)"><div class="viewer-tools"><span class="viewer-name">IMG_0412.jpg</span><span class="viewer-count">14 / 248</span><button class="btn is-icon" type="button" aria-label="Choisir"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button></div><p class="viewer-hint">Flèches pour passer d’une photo à l’autre, espace pour choisir.</p></div>
-      <p class="spec-k">Une moyenne, un écart d’un mois à l’autre <code>ds.median</code> <code>ds.mean</code> <code>ds.delta</code></p>
+      <p class="spec-k">Une médiane, un écart d’un mois à l’autre <code>ds.median</code> <code>ds.delta</code></p>
       <p data-rest="figures"></p>
       <p class="note"><button class="btn" type="button" data-rest="boot">Voir l’écran de chargement</button> L’écran du premier chargement, son fondu, son échec et son «&nbsp;Réessayer&nbsp;». Il laisse en haut la place de la barre d’une appli&nbsp;; la vitrine n’en a pas, le haut de la page reste donc visible. <code class="k">ds.boot</code></p>
       <p class="note"><button class="btn" type="button" data-rest="confirm">Renommer</button> une fenêtre qui demande un nom et propose une case <code class="k">ds.confirm</code>&nbsp;; <button class="btn" type="button" data-rest="pick" aria-expanded="false">Choisir un voyage</button> un sélecteur dont une option propose une action <code class="k">ds.picker</code>.</p>
@@ -939,6 +936,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="card"><h3 class="ct">Annuaire</h3>
       <p class="spec-k">Une longue liste par lettre <code>ds.alphabet</code> <code>.alphabet</code> <code>.alphabet-letter</code> <code>.alphabet-head</code> <code>.alphabet-shown</code> <code>.has-alphabet</code></p>
       <p class="note">Ses lettres à droite, comme les contacts d’un téléphone (sur un téléphone, dans la carte, aussi loin de son bord que des lignes)&nbsp;: les toucher ou y glisser le pouce mène à la lettre, montrée en grand le temps du geste&nbsp;; la lettre de chaque groupe reste en haut tant qu’il défile. Les lignes s’arrêtent à 12px des lettres (8px sur un téléphone), leurs traits et leurs icônes au bout, sans qu’une icône passe à la ligne. Peu de lignes, après une recherche, et lettres comme en-têtes s’en vont.</p>
+      <div data-studio="anntabs"></div>
       <span class="search-field"><input type="search" data-studio="annq" aria-label="Chercher un nom" placeholder="Chercher un nom"></span>
       <ul class="rows" data-studio="annuaire"></ul></div>
     <div class="card"><h3 class="ct">Soldes</h3>

@@ -363,20 +363,6 @@
     return f(n / 1000000, a < 10000000 ? 1 : 0) + "M";
   }
 
-  function avatar(holder, data, o) {
-    data = data || {}; o = o || {};
-    var name = data.name, src = data.src, cls = o.cls;
-    var span = h("span", { class: "avatar" + (cls ? " " + cls : ""), "aria-hidden": "true" }, [String(name || "?").trim().charAt(0).toUpperCase() || "?"]);
-    if (src) {
-      var img = h("img", { src: src, alt: "", loading: "lazy" });
-      img.addEventListener("error", function () { img.remove(); });
-      span.appendChild(img);
-    }
-    holder = _.find(holder);
-    if (holder) holder.replaceChildren(span);
-    return span;
-  }
-
   function fold(root) {
     (root || document).querySelectorAll("details[data-fold]").forEach(function (d) {
       var v = _.read("ds-fold:" + d.getAttribute("data-fold"));
@@ -636,7 +622,6 @@
   window.ds.time = time;
   window.ds.api = api;
   window.ds.compact = compact;
-  window.ds.avatar = avatar;
   window.ds.fold = fold;
   window.ds.foldCard = foldCard;
   window.ds.fitFigures = fitFigures;

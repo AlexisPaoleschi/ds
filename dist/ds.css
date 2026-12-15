@@ -1,4 +1,4 @@
-/* ds 9.1.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 10.0.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   @font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/ibm-plex-sans-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -156,7 +156,6 @@
   --topbar-btn-h: var(--btn-h); --topbar-btn-px: var(--btn-px);
   --sheet-pad: var(--s-20);
   --cover-zoom: 1.03; --cover-time: var(--t-mid); --cover-badge: var(--s-10);
-  --card-s-pad: var(--s-12); --card-s-gap: var(--s-6); --card-s-badge: var(--s-8);
   --badge-lh: var(--lh-tight); --badge-py: var(--s-2); --badge-px: var(--s-6);
   --footer-py: var(--s-24);
   --tint-ink-on-tint: calc(var(--tint-ink) * .75);
@@ -221,7 +220,6 @@
   --topbar-py: var(--s-20); --topbar-px: var(--s-40); --topbar-gap: var(--s-32);
   --topbar-btn-h: 55px; --topbar-btn-px: var(--s-36);
   --cover-zoom: 1.05; --cover-time: .6s; --cover-badge: var(--s-20);
-  --card-s-pad: var(--s-20); --card-s-gap: var(--s-12); --card-s-badge: var(--s-12);
   --zoom-track: var(--line);
   --dialog-btn-px: var(--s-24); --sheet-acts-btn-px: var(--s-20);
   --dialog-w: var(--read-m);
@@ -839,8 +837,6 @@
   .card-body > .card-foot { margin-top: auto; padding-top: var(--s-4); }
   .card-foot > .go-link { margin-left: auto; }
   .card-title > a { color: inherit; text-decoration: none; }
-  .card.is-small {--card-pad: var(--card-s-pad);
-    --card-gap: var(--card-s-gap); --cover-badge: var(--card-s-badge); }
   .card.is-ruled.is-tinted { border-top-color: var(--n, var(--accent)); }
   .card.is-tinted > .ct { color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink), var(--ink)); }
   .is-lit { animation: lit calc(var(--t-mid) * 6) ease-out; }
@@ -1076,9 +1072,6 @@
   @media (hover: hover) { .tile a.tile-note:hover { color: var(--ink); text-decoration: underline; } }
   .tile .tile-delta.is-bad { color: var(--bad); }
   .tile .tile-delta.is-mid { color: var(--mid); }
-  .tile .tile-list { border-top: 1px solid var(--line); display: grid; gap: var(--s-4); list-style: none; margin: var(--s-12) 0 0; padding: var(--s-10) 0 0; }
-  .tile .tile-list li { color: var(--dim); display: flex; font-size: var(--type-small-size); gap: var(--s-10); justify-content: space-between; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  .tile .tile-list b { color: var(--ink); font: var(--type-strong-weight) var(--type-small-size)/var(--lh-ui) var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .stats { align-items: flex-end; display: flex; flex-wrap: wrap; gap: var(--s-16) var(--stat-gap); }
   .stat { display: flex; flex-direction: column; line-height: var(--lh-ui); }
   .stat-value { color: var(--ink); font: var(--type-figure-weight) var(--type-figure-size)/var(--lh-ui) var(--type-figure-font); font-variant-numeric: tabular-nums; letter-spacing: var(--type-figure-ls); text-transform: var(--type-figure-case); }
@@ -1292,7 +1285,8 @@
   ul.rows.has-alphabet > li { scroll-margin-top: calc(var(--alphabet-top) + var(--alphabet-head-h, 0px)); }
   ul.rows > li.alphabet-head:focus-visible { outline-offset: calc(-1 * var(--focus-offset)); }
   ul.rows.has-alphabet { padding-right: var(--alphabet-room, 0px); }
-  .alphabet { --alphabet-gap: var(--s-12); position: fixed; z-index: var(--z-edge); top: calc(var(--alphabet-top) + var(--s-12)); bottom: calc(max(var(--alphabet-bottom, 0px), var(--safe-bottom)) + var(--s-12));
+  .alphabet { --alphabet-gap: var(--s-12); position: fixed; z-index: var(--z-edge); top: max(calc(var(--alphabet-top) + var(--s-12)), var(--alphabet-from, 0px));
+    bottom: max(calc(max(var(--alphabet-bottom, 0px), var(--safe-bottom)) + var(--s-12)), var(--alphabet-to, 0px));
     right: max(var(--alphabet-right, var(--s-2)), var(--safe-right)); display: flex; flex-direction: column; justify-content: center; width: var(--s-24);
     touch-action: none; user-select: none; -webkit-user-select: none; }
   @media (max-width: 768px) { .alphabet { --alphabet-gap: var(--s-8); } }
@@ -1363,7 +1357,6 @@
 @media (max-width: 768px) {
   .row-thumb { --row-thumb: var(--s-40); }
 }
-  ul.rows.is-tree > li > ul.rows { flex-basis: 100%; margin-left: var(--s-16); }
   ul.rows li.is-done :is(.row-date, .row-title, .row-value) { color: var(--faint); }
   .row-mark { display: inline-flex; flex: none; color: var(--dim); }
   .row-mark .ico { width: var(--ico-sm); height: var(--ico-sm); }

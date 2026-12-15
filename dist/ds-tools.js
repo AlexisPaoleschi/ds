@@ -1,4 +1,4 @@
-/* ds 9.1.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 10.0.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   var _ = window.ds._, tag = _.el, el = _.el, ico = window.ds.ico, date = _.date, TZ = "Europe/Paris";
@@ -144,19 +144,13 @@
       tag("span", "log-took", x.took != null && x.took !== "" ? took(x.took) : "")]);
   }
   function runsOf(lines) {
-    var blocks = [], byId = {}, legacy = null, loose = null;
+    var blocks = [], byId = {}, loose = null;
     lines.forEach(function (x, i) {
       var b;
       if (x.run != null && x.run !== "") {
         b = byId[x.run];
         if (!b) { b = byId[x.run] = { id: "r" + x.run, start: null, end: null, lines: [], t: x.t }; blocks.push(b); }
-        legacy = null; loose = null;
-      } else if (/^=====/.test(String(x.text || ""))) {
-        b = legacy = { id: "l" + x.t + "-" + i, start: { t: x.t, by: "", text: String(x.text).replace(/^=+\s*|\s*=+$/g, "") }, end: null, lines: [], t: x.t, old: true };
-        blocks.push(b); loose = null;
-        return;
-      } else if (legacy) {
-        b = legacy;
+        loose = null;
       } else {
         if (!loose) { loose = { id: "o" + x.t + "-" + i, loose: true, lines: [], t: x.t }; blocks.push(loose); }
         b = loose;
@@ -181,7 +175,7 @@
     if (b.end) {
       if (b.end.took != null && b.end.took !== "") out.push(w.tookIn(took(b.end.took)));
       if (b.end.text) out.push(b.end.text);
-    } else if (running || !b.old) out.push(w.runOn);
+    } else out.push(w.runOn);
     var sum = tag("span", "log-sum", out.join(" · "));
     [[b.errors, w.errors, "is-bad"], [b.warnings, w.warnings, "is-mid"]].forEach(function (c) {
       if (!c[0]) return;

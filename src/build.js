@@ -123,7 +123,6 @@
     var m = Math.floor(a.length / 2);
     return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
   }
-  function mean(xs) { var a = figures(xs); return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
 
   // read at each call, so that a page may set it at any time before it draws
   ds.lists = ds.lists || {};
@@ -153,5 +152,5 @@
     return b;
   }
 
-  ds.tile = tile; ds.tiles = tiles; ds.card = card; ds.tabs = tabs; ds.meter = meter; ds.legend = legend; ds.median = median; ds.mean = mean; ds.seeAll = seeAll; ds.cut = cut;
+  ds.tile = tile; ds.tiles = tiles; ds.card = card; ds.tabs = tabs; ds.meter = meter; ds.legend = legend; ds.median = median; ds.seeAll = seeAll; ds.cut = cut;
 })();

@@ -102,8 +102,8 @@ Sur la ligne `end`, `text` dit le résultat (« 1 post ajouté », « rien de ch
 * « Tout » montre tout sauf le détail, « Soucis » les attentions et les erreurs, « Détail » tout ; le choix reste sur l'appareil ;
 * sur un téléphone, l'heure, le niveau et la durée tiennent sur une ligne, le « où » et le message dessous.
 
-Une ligne écrite avant 8.4.0 (seulement `{t, level, text}`) se lit encore : ses ✖ et ⚠ donnent son niveau, et une
-ligne « ===== … » ouvre un passage. Ce n'est que pour le temps où les applis passent aux morceaux.
+Un ✖ ou un ⚠ dans le texte d'une ligne la fait encore lire comme une erreur ou une attention. Une ligne « ===== … »
+n'ouvre plus de passage depuis 10.0.0 : seul `run` en ouvre un.
 
 ## Les vérifications
 

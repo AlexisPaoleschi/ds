@@ -15,7 +15,8 @@
   ul.rows.has-alphabet > li { scroll-margin-top: calc(var(--alphabet-top) + var(--alphabet-head-h, 0px)); }
   ul.rows > li.alphabet-head:focus-visible { outline-offset: calc(-1 * var(--focus-offset)); }
   ul.rows.has-alphabet { padding-right: var(--alphabet-room, 0px); }
-  .alphabet { --alphabet-gap: var(--s-12); position: fixed; z-index: var(--z-edge); top: calc(var(--alphabet-top) + var(--s-12)); bottom: calc(max(var(--alphabet-bottom, 0px), var(--safe-bottom)) + var(--s-12));
+  .alphabet { --alphabet-gap: var(--s-12); position: fixed; z-index: var(--z-edge); top: max(calc(var(--alphabet-top) + var(--s-12)), var(--alphabet-from, 0px));
+    bottom: max(calc(max(var(--alphabet-bottom, 0px), var(--safe-bottom)) + var(--s-12)), var(--alphabet-to, 0px));
     right: max(var(--alphabet-right, var(--s-2)), var(--safe-right)); display: flex; flex-direction: column; justify-content: center; width: var(--s-24);
     touch-action: none; user-select: none; -webkit-user-select: none; }
   /* inside the card a phone's 12px each side took 26px from the rows (Studio, 9.0.4) */
@@ -96,7 +97,6 @@
 @media (max-width: 768px) {
   .row-thumb { --row-thumb: var(--s-40); }
 }
-  ul.rows.is-tree > li > ul.rows { flex-basis: 100%; margin-left: var(--s-16); }
   ul.rows li.is-done :is(.row-date, .row-title, .row-value) { color: var(--faint); }
   .row-mark { display: inline-flex; flex: none; color: var(--dim); }
   .row-mark .ico { width: var(--ico-sm); height: var(--ico-sm); }

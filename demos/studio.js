@@ -154,13 +154,19 @@
   var people = FIRST.map(function (f, i) { return f + " " + LAST[i % LAST.length]; }).concat(FIRST.slice(0, 28).map(function (f, i) { return f + " " + LAST[(i + 3) % LAST.length]; }), ["2B Studio"]);
   people.sort(function (x, y) { return /^[^a-z]/i.test(ds.text.fold(x)) - /^[^a-z]/i.test(ds.text.fold(y)) || ds.text.compare(x, y); });
   each("annuaire", function (list) {
-    var q = list.parentNode.querySelector('[data-studio="annq"]');
+    // as Studio's Annuaire: its tabs, then its search, above the list
+    var q = list.parentNode.querySelector('[data-studio="annq"]'), tabs = list.parentNode.querySelector('[data-studio="anntabs"]'), kind = "all";
+    var KINDS = [["all", "Tous"], ["models", "Modèles", "modèle"], ["photo", "Photographes", "photographe"]];
+    function roles(n) { return pick([["modèle"], ["photographe", "client workshop"], ["maquilleuse"], ["modèle", "modèle workshop"], ["assistante"]], people.indexOf(n) + n.length); }
+    function has(n, k) { return !k[2] || roles(n).indexOf(k[2]) >= 0; }
     function fill() {
-      var shown = people.filter(function (n) { return ds.text.matches(n, q.value); });
+      var now = KINDS.filter(function (k) { return k[0] === kind; })[0];
+      if (tabs) ds.tabs(tabs, KINDS.map(function (k) { return [k[0], k[1] + " · " + people.filter(function (n) { return has(n, k); }).length]; }), { value: kind, sub: true, label: "Personnes", onPick: function (v) { kind = v; fill(); } });
+      var shown = people.filter(function (n) { return has(n, now) && ds.text.matches(n, q.value); });
       // as Studio's rows: the name, its roles, its country, and up to three profiles held together at the end
       list.replaceChildren.apply(list, shown.map(function (n, i) {
         var li = node("li"), t = node("span", "row-title", n), tags = node("span", "row-tags"), links = node("span");
-        pick([["modèle"], ["photographe", "client workshop"], ["maquilleuse"], ["modèle", "modèle workshop"], ["assistante"]], i + n.length).forEach(function (r) { tags.append(node("span", "tag", r)); });
+        roles(n).forEach(function (r) { tags.append(node("span", "tag", r)); });
         t.append(tags, node("small", null, pick(["🇫🇷 France", "🇧🇪 Belgique", "🇨🇭 Suisse", "🇮🇹 Italie"], i + 2 * n.length)));
         [["ig", "Instagram"], ["xlogo", "X"], ["patreon", "Patreon"]].slice(0, 1 + (i + n.length) % 3).forEach(function (x) {
           var a = node("a", "icon-link"); a.href = "#"; a.setAttribute("aria-label", x[1] + " de " + n); a.append(ds.ico(x[0])); links.append(a);

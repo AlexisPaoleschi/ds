@@ -1,4 +1,4 @@
-/* ds 9.1.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 10.0.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -550,20 +550,6 @@
     return f(n / 1000000, a < 10000000 ? 1 : 0) + "M";
   }
 
-  function avatar(holder, data, o) {
-    data = data || {}; o = o || {};
-    var name = data.name, src = data.src, cls = o.cls;
-    var span = h("span", { class: "avatar" + (cls ? " " + cls : ""), "aria-hidden": "true" }, [String(name || "?").trim().charAt(0).toUpperCase() || "?"]);
-    if (src) {
-      var img = h("img", { src: src, alt: "", loading: "lazy" });
-      img.addEventListener("error", function () { img.remove(); });
-      span.appendChild(img);
-    }
-    holder = _.find(holder);
-    if (holder) holder.replaceChildren(span);
-    return span;
-  }
-
   function fold(root) {
     (root || document).querySelectorAll("details[data-fold]").forEach(function (d) {
       var v = _.read("ds-fold:" + d.getAttribute("data-fold"));
@@ -811,7 +797,6 @@
   window.ds.time = time;
   window.ds.api = api;
   window.ds.compact = compact;
-  window.ds.avatar = avatar;
   window.ds.fold = fold;
   window.ds.foldCard = foldCard;
   window.ds.fitFigures = fitFigures;
@@ -1109,7 +1094,6 @@
     var m = Math.floor(a.length / 2);
     return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
   }
-  function mean(xs) { var a = figures(xs); return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
 
   ds.lists = ds.lists || {};
   function rowsOf(n) {
@@ -1138,7 +1122,7 @@
     return b;
   }
 
-  ds.tile = tile; ds.tiles = tiles; ds.card = card; ds.tabs = tabs; ds.meter = meter; ds.legend = legend; ds.median = median; ds.mean = mean; ds.seeAll = seeAll; ds.cut = cut;
+  ds.tile = tile; ds.tiles = tiles; ds.card = card; ds.tabs = tabs; ds.meter = meter; ds.legend = legend; ds.median = median; ds.seeAll = seeAll; ds.cut = cut;
 })();
 (function () {
   "use strict";
@@ -1867,7 +1851,8 @@
     var shown = ds.h("div", { class: "alphabet-shown", "aria-hidden": "true", hidden: true });
     document.body.append(nav, shown);
     a.el = nav;
-    var heads = {}, letters = [], seen = false, busy = false, at = 0;
+    var heads = {}, letters = [], seen = false, busy = false, at = 0, frame = 0;
+    function onScroll() { if (!frame) frame = requestAnimationFrame(function () { frame = 0; fit(); }); }
     function name(li) {
       if (a.o.key) return a.o.key(li);
       var t = li.querySelector(".row-title");
@@ -1875,7 +1860,8 @@
     }
     function letter(li) { var c = ds.text.fold(name(li)).charAt(0).toUpperCase(); return c >= "A" && c <= "Z" ? c : "#"; }
     function place() {
-      if (nav.hidden) return;
+      if (!seen || !list.classList.contains("has-alphabet")) { nav.hidden = true; return; }
+      nav.hidden = false;
       var r = list.getBoundingClientRect(), wide = window.innerWidth > 768, card = list.closest(".card"),
         gap = parseFloat(getComputedStyle(nav).getPropertyValue("--alphabet-gap")) || 0;
       var edge = wide ? r.right : card ? card.getBoundingClientRect().right : r.right;
@@ -1885,6 +1871,16 @@
       nav.style.setProperty("--alphabet-bottom", bar ? Math.max(0, window.innerHeight - bar.getBoundingClientRect().top) + "px" : "");
       var over = list.getBoundingClientRect().right - nav.getBoundingClientRect().left + gap;
       if (over > 0) list.style.setProperty("--alphabet-room", Math.ceil(over) + "px");
+      fit();
+    }
+    function fit() {
+      if (!seen || !list.classList.contains("has-alphabet")) { nav.hidden = true; return; }
+      var r = list.getBoundingClientRect(), bs = nav.children;
+      nav.style.setProperty("--alphabet-from", Math.ceil(r.top) + "px");
+      nav.style.setProperty("--alphabet-to", Math.ceil(window.innerHeight - r.bottom) + "px");
+      nav.hidden = false;
+      var c = bs.length ? getComputedStyle(bs[0]) : null;
+      if (c && nav.clientHeight < bs.length * (parseFloat(c.lineHeight) || parseFloat(c.fontSize))) nav.hidden = true;
     }
     function draw() {
       if (busy) return;
@@ -1908,7 +1904,6 @@
         return ds.h("button", { type: "button", class: "alphabet-letter", "data-letter": l, tabindex: i === Math.min(at, letters.length - 1) ? "0" : "-1",
           "aria-label": l === "#" ? (en ? "Go to the others (#)" : "Aller aux autres (#)") : (en ? "Go to " : "Aller à la lettre ") + l, text: l });
       }));
-      nav.hidden = !on || !seen;
       place();
       watch.observe(list, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
       busy = false;
@@ -1970,17 +1965,20 @@
     var view = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
       if (!list.isConnected) return a.destroy();
       seen = es[es.length - 1].isIntersecting;
-      nav.hidden = !seen || !list.classList.contains("has-alphabet");
       place();
     }) : null;
     if (view) view.observe(list); else seen = true;
+    var grow = "ResizeObserver" in window ? new ResizeObserver(function () { onScroll(); }) : null;
     var watch = new MutationObserver(function () { requestAnimationFrame(draw); });
     var onSize = function () { place(); };
     window.addEventListener("resize", onSize);
+    document.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    if (grow) grow.observe(document.body);
     a.draw = draw;
     a.destroy = function () {
-      watch.disconnect(); if (view) view.disconnect();
+      watch.disconnect(); if (view) view.disconnect(); if (grow) grow.disconnect();
       window.removeEventListener("resize", onSize);
+      document.removeEventListener("scroll", onScroll, { capture: true }); cancelAnimationFrame(frame);
       nav.remove(); shown.remove();
       if (list.isConnected) {
         list.querySelectorAll(":scope > li.alphabet-head").forEach(function (x) { x.remove(); });

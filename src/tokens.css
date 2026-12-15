@@ -162,7 +162,6 @@
   --topbar-btn-h: var(--btn-h); --topbar-btn-px: var(--btn-px);
   --sheet-pad: var(--s-20);
   --cover-zoom: 1.03; --cover-time: var(--t-mid); --cover-badge: var(--s-10);
-  --card-s-pad: var(--s-12); --card-s-gap: var(--s-6); --card-s-badge: var(--s-8);
   --badge-lh: var(--lh-tight); --badge-py: var(--s-2); --badge-px: var(--s-6);
   --footer-py: var(--s-24);
   --tint-ink-on-tint: calc(var(--tint-ink) * .75);
@@ -232,7 +231,6 @@
   --topbar-py: var(--s-20); --topbar-px: var(--s-40); --topbar-gap: var(--s-32);
   --topbar-btn-h: 55px; --topbar-btn-px: var(--s-36);
   --cover-zoom: 1.05; --cover-time: .6s; --cover-badge: var(--s-20);
-  --card-s-pad: var(--s-20); --card-s-gap: var(--s-12); --card-s-badge: var(--s-12);
   --zoom-track: var(--line);
   --dialog-btn-px: var(--s-24); --sheet-acts-btn-px: var(--s-20);
   /* wider, so that its title holds on one line (« Retirer la couverture de cette galerie ? ») and its buttons side by

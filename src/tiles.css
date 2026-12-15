@@ -13,9 +13,6 @@
   @media (hover: hover) { .tile a.tile-note:hover { color: var(--ink); text-decoration: underline; } }
   .tile .tile-delta.is-bad { color: var(--bad); }
   .tile .tile-delta.is-mid { color: var(--mid); }
-  .tile .tile-list { border-top: 1px solid var(--line); display: grid; gap: var(--s-4); list-style: none; margin: var(--s-12) 0 0; padding: var(--s-10) 0 0; }
-  .tile .tile-list li { color: var(--dim); display: flex; font-size: var(--type-small-size); gap: var(--s-10); justify-content: space-between; font-family: var(--type-small-font); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
-  .tile .tile-list b { color: var(--ink); font: var(--type-strong-weight) var(--type-small-size)/var(--lh-ui) var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   .stats { align-items: flex-end; display: flex; flex-wrap: wrap; gap: var(--s-16) var(--stat-gap); }
   .stat { display: flex; flex-direction: column; line-height: var(--lh-ui); }
   .stat-value { color: var(--ink); font: var(--type-figure-weight) var(--type-figure-size)/var(--lh-ui) var(--type-figure-font); font-variant-numeric: tabular-nums; letter-spacing: var(--type-figure-ls); text-transform: var(--type-figure-case); }

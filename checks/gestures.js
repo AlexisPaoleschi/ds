@@ -214,6 +214,31 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const errs = []; q.on('pageerror', e => errs.push(String(e)));
     await q.goto(base + '/index.html');
     await q.waitForFunction(() => document.querySelector('[data-studio="annuaire"]').querySelector('.alphabet-head'));
+    // « le A et le B se posent sur 148 » (Studio, 10.0.0): at the top of the list, mid-list and at its end, the letters
+    // only beside the rows in sight, never on the tabs, the search or the title above; hidden while too few rows show
+    if (w === 390 || w === 1280) {
+      const held = async how => {
+        await q.evaluate(how => { const l = document.querySelector('[data-studio="annuaire"]');
+          if (how === 'haut') l.closest('.card').scrollIntoView({ block: 'start' });
+          else if (how === 'milieu') l.children[Math.floor(l.children.length / 2)].scrollIntoView({ block: 'center' });
+          else if (how === 'bas') l.lastElementChild.scrollIntoView({ block: 'center' });
+          else scrollBy(0, l.getBoundingClientRect().top - (innerHeight - 120)); }, how);
+        await still(q);
+        return q.evaluate(how => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => {
+          const l = document.querySelector('[data-studio="annuaire"]'), n = l._dsAlphabet.el, r = n.getBoundingClientRect(), lr = l.getBoundingClientRect();
+          const top = Math.max(lr.top, 0), bottom = Math.min(lr.bottom, innerHeight);
+          const above = [...l.closest('.card').children].filter(x => x.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING).map(x => x.getBoundingClientRect())
+            .filter(a => a.height && a.bottom > r.top && a.top < r.bottom && a.right > r.left && a.left < r.right).length;
+          const tall = [...n.children].map(x => x.getBoundingClientRect().height);
+          ok({ how, hidden: n.hidden, inside: r.top >= top - 0.5 && r.bottom <= bottom + 0.5, above, letter: Math.round(Math.min(...tall) * 10) / 10,
+            basis: parseFloat(getComputedStyle(n.children[0]).flexBasis), nav: [Math.round(r.top), Math.round(r.bottom)], list: [Math.round(top), Math.round(bottom)] });
+        }))), how);
+      };
+      const H = [await held('haut'), await held('milieu'), await held('bas'), await held('entre')];
+      assert(H.slice(0, 3).every(h => !h.hidden && h.inside && !h.above) && H[1].letter === H[1].basis && H[3].hidden,
+        w + 'px ds.alphabet: sous des onglets et une recherche, les lettres restent à côté des lignes en vue, en haut de la liste, à mi-liste et à sa fin, sans toucher ce qui est au-dessus ; '
+        + 'aussi hautes qu’avant quand la liste remplit l’écran ; cachées tant que trop peu de lignes se voient (10.0.0)', H);
+    }
     await q.evaluate(() => document.querySelector('[data-studio="annuaire"] > li:nth-child(30)').scrollIntoView({ block: 'center' }));
     const nav = '.alphabet:not([hidden])';
     await q.waitForSelector(nav);

@@ -100,7 +100,7 @@ function classNames() {
     tryIt('viewerBind', () => typeof ds.viewer.bind);
     const built = {
       rank: () => ds.rank(null, [{ name: 'Léa', value: '3' }]), minitiles: () => ds.minitiles(null, [{ label: 'Posts', value: '4' }]),
-      verdict: () => ds.verdict(null, 1.3), periodPick: () => ds.periodPick(null, [[30, '30 jours']], { value: 30 }), avatar: () => ds.avatar(null, { name: 'Léa' }),
+      verdict: () => ds.verdict(null, 1.3), periodPick: () => ds.periodPick(null, [[30, '30 jours']], { value: 30 }),
       line: () => ds.chart.line(null, [{ x: '2026-11-01', v: 1 }, { x: '2026-11-02', v: 2 }]), bars: () => ds.chart.bars(null, [{ key: 'a', value: 1 }]),
       heat: () => ds.chart.heat(null, {}, { to: '2026-11-09' }), spark: () => ds.chart.spark(null, [1, 2]), split: () => ds.chart.split(null, [{ label: 'a', value: 1 }]),
       donut: () => ds.chart.donut(null, [{ key: 'a', label: 'A', value: 1 }])
@@ -108,7 +108,7 @@ function classNames() {
     for (const k in built) tryIt(k, () => built[k]() instanceof HTMLElement ? 'élément' : 'autre');
     return out;
   });
-  const builders = ['rank', 'minitiles', 'verdict', 'periodPick', 'avatar', 'line', 'bars', 'heat', 'spark', 'split', 'donut'];
+  const builders = ['rank', 'minitiles', 'verdict', 'periodPick', 'line', 'bars', 'heat', 'spark', 'split', 'donut'];
   assert(Object.entries(none).every(([k, v]) => k === 'viewerBind' ? v === 'function' : builders.includes(k) ? v === 'élément' : v === 'null'),
     'sans conteneur rien ne plante : un composant rend null, un dessin rend seulement son élément ' + JSON.stringify(none));
 

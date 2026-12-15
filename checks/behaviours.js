@@ -473,14 +473,10 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
     const b = ds.h('button', { class: 'btn', type: 'button', onclick: () => clicked++, disabled: false }, ['Lancer ', ds.ico('play'), null]);
     b.click();
     out.push(b.outerHTML.includes('onclick') ? 'inline' : 'listener', clicked, b.querySelector('svg use').getAttribute('href'));
-    const a = ds.avatar(null, { name: 'superu', src: 'data:image/png;base64,broken' }); document.body.append(a);
-    out.push(a.textContent);
     return out;
   });
-  await p.waitForFunction(() => document.querySelector('.avatar img') === null, null, { timeout: 3000 }).catch(() => {});
-  const avatarImg = await p.evaluate(() => document.querySelector('.avatar img') === null);
-  assert(JSON.stringify(bits) === JSON.stringify(['9\u00a0850', '57,9k', '578k', '1,2M', '-57,9k', '57.9k', 'listener', 1, '#i-play', 'S']) && avatarImg,
-    'ds.compact, ds.h et ds.ico, ds.avatar (l’initiale reste quand l’image manque) ' + JSON.stringify(bits));
+  assert(JSON.stringify(bits) === JSON.stringify(['9\u00a0850', '57,9k', '578k', '1,2M', '-57,9k', '57.9k', 'listener', 1, '#i-play']),
+    'ds.compact, ds.h et ds.ico ' + JSON.stringify(bits));
   await p.evaluate(() => { document.querySelector('details[data-fold="test-fold"]').open = true; });
   await still(p);
   await p.reload(); await p.waitForFunction(() => window.side);

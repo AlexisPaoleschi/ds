@@ -162,7 +162,5 @@
   .card-body > .card-foot { margin-top: auto; padding-top: var(--s-4); }
   .card-foot > .go-link { margin-left: auto; }
   .card-title > a { color: inherit; text-decoration: none; }
-  .card.is-small {--card-pad: var(--card-s-pad);
-    --card-gap: var(--card-s-gap); --cover-badge: var(--card-s-badge); }
   .card.is-ruled.is-tinted { border-top-color: var(--n, var(--accent)); }
   .card.is-tinted > .ct { color: color-mix(in oklab, var(--n, var(--accent)) var(--tint-ink), var(--ink)); }
