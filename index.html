@@ -92,7 +92,8 @@ document.addEventListener("DOMContentLoaded", () => {
   .page > h1 { margin: 0 0 var(--s-6); font: var(--type-title-1-weight) var(--type-title-1-size)/var(--lh-tight) var(--type-title-1-font); letter-spacing: var(--type-title-1-ls); text-transform: var(--type-title-1-case); }
   .page > p { margin: 0 0 var(--s-24); color: var(--dim); max-width: 780px; }
   /* from 1400px: the menu on the left, a scroll bar on the right, 1137px at 1440, 2 × 558px */
-  .themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr)); gap: var(--s-20); }
+  /* side by side only when each theme's header bar fits: Vitrine's needs 680px (1440px screens ran past it, 16 December 2026) */
+  .themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(680px, 100%), 1fr)); gap: var(--s-20); }
   .themes[data-show="atelier"], .themes[data-show="vitrine"] { grid-template-columns: minmax(0, 1fr); }
   .themes[data-show="atelier"] > .theme[data-theme="vitrine"], .themes[data-show="vitrine"] > .theme[data-theme="atelier"] { display: none; }
   .theme-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8) var(--s-12); margin: 0 0 var(--s-16); }

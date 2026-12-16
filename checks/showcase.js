@@ -189,8 +189,9 @@ async function tools(b, base) {
       const n = t.parentElement.querySelector(':scope > a').getBoundingClientRect(), ts = [...t.children].map(x => x.getBoundingClientRect());
       return { under: ts[0].top >= n.bottom - 1, oneLine: ts.every(b => Math.abs(b.top - ts[0].top) < 2) }; }));
     const phone = opts.viewport.width <= 768;
-    // in the vitrine's narrow column, Camille's two tags do not fit beside her name: they go under it together
-    assert(tags.length === 4 && tags.every(t => t.oneLine) && (phone ? tags.every(t => t.under) : tags.filter(t => !t.under).length === 2),
+    // in a theme's narrow column, Camille's two tags do not fit beside her name: they go under it together; in a wide one,
+    // every row's tags stand beside its name
+    assert(tags.length === 4 && tags.every(t => t.oneLine) && (phone ? tags.every(t => t.under) : tags.filter(t => !t.under).length >= 2),
       `${opts.viewport.width}px, les étiquettes d’une ligne ${phone ? 'sous son nom' : 'à côté de son nom'}, ensemble ` + JSON.stringify(tags));
     const subs = await q.evaluate(() => [...document.querySelectorAll('[data-build="subtabs"] > .tabs.is-sub')].map(t => {
       const cs = getComputedStyle(t), on = t.querySelector('[aria-selected="true"]'), off = t.querySelector('[aria-selected="false"]'),
@@ -461,5 +462,15 @@ function touch() {
     await q.close();
   }
   await tools(b, base);
+  // « tout est bon ? »: at 1440px the Vitrine theme's header bar ran past the page (16 December 2026)
+  for (const w of [1024, 1280, 1366, 1440, 1536, 1680, 1920, 2560]) {
+    const q = await b.newPage({ viewport: { width: w, height: 900 } });
+    await q.goto(base + '/index.html'); await q.waitForLoadState('networkidle'); await still(q);
+    const past = await q.evaluate(() => { const W = document.documentElement.clientWidth;
+      return [...document.querySelectorAll('header.top')].filter(h => h.scrollWidth > h.clientWidth + 1 || h.getBoundingClientRect().right > W + 1).map(h => h.closest('section').id)
+        .concat(document.documentElement.scrollWidth > W + 1 ? ['la page'] : []); });
+    assert(!past.length, `index.html, ${w}px : rien ne dépasse de la page, la barre du haut de chaque thème tient dans sa colonne`, past);
+    await q.close();
+  }
   await b.close(); server.close();
 })();
