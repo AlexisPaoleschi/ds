@@ -192,6 +192,16 @@ function stylesheets() {
     return [shown, none];
   });
   assert(JSON.stringify(late) === JSON.stringify(['C', 'Liste indisponible.']), 'set(items, {first, empty}) : la liste lue plus tard, avec ce qu’elle montre d’abord ' + JSON.stringify(late));
+  const starts = await p.evaluate(() => {
+    const names = ['Amelia', 'Julia', 'Lia', 'Lia Rossi', 'Liana'].map(n => ({ value: n, label: n })), out = [];
+    [{}, { start: true }].forEach(o => {
+      const h = document.createElement('div'); document.body.appendChild(h);
+      const q = ds.picker(h, names, o).input; q.value = 'lia'; q.dispatchEvent(new Event('input', { bubbles: true }));
+      out.push([...h.querySelectorAll('.picker-name')].map(x => x.textContent).join(',')); h.remove();
+    });
+    return out;
+  });
+  assert(JSON.stringify(starts) === JSON.stringify(['Amelia,Julia,Lia,Lia Rossi,Liana', 'Lia,Lia Rossi,Liana']), '{start} : « lia » ne propose que les noms dont un mot commence par lia ' + JSON.stringify(starts));
   await p.click('#banks .picker-q');
   await p.keyboard.type('credit');
   const k3 = await p.evaluate(() => [...document.querySelectorAll('#banks .picker-name')].map(o => o.textContent).join(','));

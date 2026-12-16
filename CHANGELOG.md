@@ -1,5 +1,14 @@
 # Changelog
 
+## 10.2.0 · 16 décembre 2026
+
+Une recherche de personne qui ne trouve que celles dont le nom commence par ce qui est tapé. Vu par Alexis dans Previews de Studio : « Lia » y trouvait aussi Amelia, Julia et d'autres, dont les photos s'ajoutaient à celles de Lia.
+
+- `ds.text.matches(text, query, {start: true})` : chaque mot cherché doit commencer un mot du texte. « lia » trouve « Lia », « Lia Rossi », « Liana » et le compte « psichede.lia », mais plus « Amelia » ni « Julia ». Un mot commence après une espace ou un signe (point, tiret, @…). Sans l'option, rien ne change.
+- `ds.picker(holder, items, {start: true})` : sa liste suit la même règle. Sans l'option, elle cherche toujours n'importe où dans le nom.
+- `checks/kit.js` compare les deux façons sur sept noms, et `checks/bank.js` vérifie qu'un sélecteur avec `start` ne propose plus que Lia, Lia Rossi et Liana quand on tape « lia ».
+- Dans une appli : rien à changer. Studio s'en sert dans Previews.
+
 ## 10.1.1 · 15 décembre 2026
 
 La grille de lettres de `ds.alphabet` se fermait seule. Filmé par Alexis dans l'Annuaire de Studio, sur son iPhone : il touche A–Z, la grille s'ouvre, et une seconde plus tard elle se ferme sans qu'il y touche.

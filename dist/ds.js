@@ -1,4 +1,4 @@
-/* ds 10.1.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 10.2.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -808,9 +808,14 @@
   var ds = window.ds, _ = ds._, english = _.english;
 
   function fold(t) { return String(t == null ? "" : t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
-  function matches(text, query) {
-    var hay = fold(text);
-    return fold(query).split(/\s+/).filter(Boolean).every(function (w) { return hay.indexOf(w) >= 0; });
+  function matches(text, query, o) {
+    var hay = fold(text), start = !!(o && o.start);
+    return fold(query).split(/\s+/).filter(Boolean).every(function (w) {
+      for (var i = hay.indexOf(w); i >= 0; i = hay.indexOf(w, i + 1)) {
+        if (!start || !i || !/[\p{L}\p{N}]/u.test(hay.charAt(i - 1))) return true;
+      }
+      return false;
+    });
   }
   function compare(a, b) {
     return _.intl("Collator", english() ? "en" : "fr", { sensitivity: "base", numeric: true }).compare(String(a == null ? "" : a), String(b == null ? "" : b));
@@ -2443,10 +2448,8 @@
         var start = o.first ? o.first.map(function (v) { return items.filter(function (x) { return fold(x.value) === fold(v); })[0]; }).filter(Boolean) : items;
         return start.slice(0, limit);
       }
-      var parts = q.split(/\s+/);
       return items.filter(function (x) {
-        var text = fold([x.label, x.sub, x.group, x.keywords].join(" "));
-        return parts.every(function (part) { return text.indexOf(part) >= 0; });
+        return window.ds.text.matches([x.label, x.sub, x.group, x.keywords].join(" "), q, { start: o.start });
       }).slice(0, limit);
     }
     function option(x, i) {

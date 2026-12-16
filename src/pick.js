@@ -78,10 +78,8 @@
         var start = o.first ? o.first.map(function (v) { return items.filter(function (x) { return fold(x.value) === fold(v); })[0]; }).filter(Boolean) : items;
         return start.slice(0, limit);
       }
-      var parts = q.split(/\s+/);
       return items.filter(function (x) {
-        var text = fold([x.label, x.sub, x.group, x.keywords].join(" "));
-        return parts.every(function (part) { return text.indexOf(part) >= 0; });
+        return window.ds.text.matches([x.label, x.sub, x.group, x.keywords].join(" "), q, { start: o.start });
       }).slice(0, limit);
     }
     function option(x, i) {

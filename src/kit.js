@@ -3,9 +3,15 @@
   var ds = window.ds, _ = ds._, english = _.english;
 
   function fold(t) { return String(t == null ? "" : t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
-  function matches(text, query) {
-    var hay = fold(text);
-    return fold(query).split(/\s+/).filter(Boolean).every(function (w) { return hay.indexOf(w) >= 0; });
+  // start: a name sought from its first letters, « lia » finding Lia and psichede.lia but not Amelia (Studio, 16 Dec 2026)
+  function matches(text, query, o) {
+    var hay = fold(text), start = !!(o && o.start);
+    return fold(query).split(/\s+/).filter(Boolean).every(function (w) {
+      for (var i = hay.indexOf(w); i >= 0; i = hay.indexOf(w, i + 1)) {
+        if (!start || !i || !/[\p{L}\p{N}]/u.test(hay.charAt(i - 1))) return true;
+      }
+      return false;
+    });
   }
   function compare(a, b) {
     return _.intl("Collator", english() ? "en" : "fr", { sensitivity: "base", numeric: true }).compare(String(a == null ? "" : a), String(b == null ? "" : b));

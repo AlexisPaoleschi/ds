@@ -18,6 +18,11 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     ['Zoé', 'élodie', 'Anne', '10', '9'].sort(ds.text.compare), ds.text.slug('Ce qui rapporte !')]);
   assert(same(r, ['cafe elodie', true, false, ['9', '10', 'Anne', 'élodie', 'Zoé'], 'ce-qui-rapporte']), 'ds.text: fold, matches, compare, slug', r);
 
+  r = await p.evaluate(() => ['Lia', 'Lia Rossi', '@psichede.lia', 'Amelia', 'Julia Lopez', 'Liana', 'Élodie Brun'].map(t => [ds.text.matches(t, 'lia'), ds.text.matches(t, 'lia', { start: true })])
+    .concat([[ds.text.matches('Élodie Brun', 'elo bru', { start: true }), ds.text.matches('Élodie Brun', 'lodie', { start: true })]]));
+  assert(same(r, [[true, true], [true, true], [true, true], [true, false], [true, false], [true, true], [false, false], [true, false]]),
+    'ds.text.matches {start}: chaque mot cherché commence un mot du texte (« lia » trouve Lia et psichede.lia, plus Amelia ni Julia)', r);
+
   r = await p.evaluate(() => [ds.plural(0, 'opération'), ds.plural(1, 'opération'), ds.plural(2, 'opération'), ds.plural(3, 'œil', 'yeux'), ds.count(1234, 'opération'),
     ds.list(['Léa']), ds.list(['Léa', 'Irina', 'Zoé']), ds.list(['A', 'B'], { or: true })]);
   assert(same(r, ['opération', 'opération', 'opérations', 'yeux', '1 234 opérations', 'Léa', 'Léa, Irina et Zoé', 'A ou B']), 'ds.plural, ds.count, ds.list', r);
