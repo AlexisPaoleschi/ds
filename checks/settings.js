@@ -82,5 +82,28 @@ function layout() {
     assert(!errors.length, `${at} : aucune erreur`, errors);
     await p.close();
   }
+  // « Est-ce qu'on a moyen d'afficher la version du ds qq part sur les settings des applications ? » (10.3.0)
+  const version = fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
+  for (const w of [375, 1280]) {
+    const p = await b.newPage({ viewport: { width: w, height: 900 } }), errors = [];
+    p.on('pageerror', e => errors.push(e.message));
+    await p.goto(base + '/settings.html'); await p.waitForLoadState('networkidle'); await still(p);
+    const about = await p.evaluate(() => {
+      const line = document.querySelector('.wrap > .about-line'), a = line && line.querySelector('a'), card = line && line.previousElementSibling;
+      if (!line) return null;
+      const r = line.getBoundingClientRect(), c = card.getBoundingClientRect(), st = getComputedStyle(line), lh = parseFloat(st.lineHeight);
+      const alone = ds.aboutLine({ app: 'Bank' }).textContent, none = ds.aboutLine().textContent;
+      return { text: line.textContent, last: !line.nextElementSibling, href: a.href, target: a.target, rel: a.rel, gap: Math.round(r.top - c.bottom),
+        oneLine: r.height < lh * 1.5, centred: st.textAlign, gold: getComputedStyle(a).color !== st.color, under: getComputedStyle(a).textDecorationLine, alone, none };
+    });
+    const at = `settings.html, ${w}px`;
+    assert(about && about.last, `${at} : la ligne de version est la dernière de la page, sous la dernière carte`, about);
+    assert(about && about.text === `Studio · version 559acca · design system ${version}`, `${at} : elle dit l’appli, son commit coupé à 7 signes et le numéro du design system chargé`, about && about.text);
+    assert(about && about.alone === `Bank · design system ${version}` && about.none === `design system ${version}`, `${at} : sans version, elle ne dit que l’appli et le design system`, about && [about.alone, about.none]);
+    assert(about && about.href === 'https://alexispaoleschi-ds.onrender.com/' && about.target === '_blank' && /noopener/.test(about.rel), `${at} : « design system » mène à la vitrine, dans un autre onglet`, about);
+    assert(about && about.gap >= 30 && about.oneLine && about.centred === 'center' && about.gold && about.under === 'none', `${at} : centrée, sur une ligne, écartée de la carte, le lien en or sans soulignement`, about);
+    assert(!errors.length, `${at} : aucune erreur`, errors);
+    await p.close();
+  }
   await b.close(); server.close();
 })();

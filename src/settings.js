@@ -222,5 +222,17 @@
     if (holder) holder.replaceChildren(out);
     return out;
   }
+  // the line under a settings page: the app, its version and the design system the page loaded (10.3.0)
+  var SHOWCASE = "https://alexispaoleschi-ds.onrender.com/";
+  function aboutLine(o) {
+    o = o || {};
+    var h = window.ds.h, v = String(o.version || "").trim();
+    // a commit as the server knows it, cut as git shows it
+    if (/^[0-9a-f]{12,}$/i.test(v)) v = v.slice(0, 7);
+    var head = [o.app || "", v ? "version " + v : ""].filter(Boolean).join(" · ");
+    return h("p", { class: "about-line" }, [head ? head + " · " : null,
+      h("a", { href: SHOWCASE, target: "_blank", rel: "noopener", text: "design system" + (window.ds.release ? " " + window.ds.release : "") })]);
+  }
   window.ds.switch = settingSwitch; window.ds.conn = conn; window.ds.conns = conns; window.ds.fields = fields; window.ds.notifications = notifications;
+  window.ds.aboutLine = aboutLine;
 })();

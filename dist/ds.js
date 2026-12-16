@@ -1,4 +1,4 @@
-/* ds 10.2.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 10.3.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -1920,7 +1920,7 @@
       nav.style.setProperty("--alphabet-pitch", pitch + "px");
       paint(m);
       nav.style.setProperty("--alphabet-h", m * pitch + "px");
-      nav.style.setProperty("--alphabet-y", "auto");
+      nav.style.setProperty("--alphabet-y", Math.max(least, (b.top + b.bottom - m * pitch) / 2) + "px");
       var c = nav.getBoundingClientRect(), more = Math.max(0, px("--touch-target") - c.width), right = Math.min(more, Math.max(0, width - c.right));
       nav.style.setProperty("--alphabet-reach-right", right + "px"); nav.style.setProperty("--alphabet-reach-left", more - right + "px");
       var over = r.right - (c.left - (more - right)) + gap;
@@ -2773,5 +2773,16 @@
     if (holder) holder.replaceChildren(out);
     return out;
   }
+  var SHOWCASE = "https://alexispaoleschi-ds.onrender.com/";
+  function aboutLine(o) {
+    o = o || {};
+    var h = window.ds.h, v = String(o.version || "").trim();
+    if (/^[0-9a-f]{12,}$/i.test(v)) v = v.slice(0, 7);
+    var head = [o.app || "", v ? "version " + v : ""].filter(Boolean).join(" · ");
+    return h("p", { class: "about-line" }, [head ? head + " · " : null,
+      h("a", { href: SHOWCASE, target: "_blank", rel: "noopener", text: "design system" + (window.ds.release ? " " + window.ds.release : "") })]);
+  }
   window.ds.switch = settingSwitch; window.ds.conn = conn; window.ds.conns = conns; window.ds.fields = fields; window.ds.notifications = notifications;
+  window.ds.aboutLine = aboutLine;
 })();
+window.ds.release = "10.3.0";

@@ -471,7 +471,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const own = k.filter(x => x.tagName === 'BUTTON').every(x => { const b = x.getBoundingClientRect(); return document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2) === x; });
     const mids = k.map(x => { const g = document.createRange(); g.selectNodeContents(x); const b = g.getBoundingClientRect(); return (b.left + b.right) / 2; });
     const over = zone ? ['annq', 'roles'].map(id => document.getElementById(id)).filter(Boolean).filter(e => { const x = e.getBoundingClientRect(); return x.right > zone.left && x.left < zone.right && x.bottom > zone.top && x.top < zone.bottom; }).map(e => e.id) : [];
-    ok({ y: Math.round(scrollY), hidden: n.hidden, top: +r.top.toFixed(1), slots: k.map(x => x.textContent).join(''), pitches: [...new Set(k.map(x => +x.getBoundingClientRect().height.toFixed(1)))], basis,
+    ok({ y: Math.round(scrollY), hidden: n.hidden, top: +r.top.toFixed(1), height: +r.height.toFixed(1), slots: k.map(x => x.textContent).join(''), pitches: [...new Set(k.map(x => +x.getBoundingClientRect().height.toFixed(1)))], basis,
       zone: zone && { wide: zone.right - zone.left, above: Math.round(r.top - zone.top), below: Math.round(zone.bottom - r.bottom), top: zone.top }, over,
       inView: lr.bottom > 0 && lr.top < floor, listTop: Math.round(lr.top), floor: Math.round(floor), own, centred: k.length ? +(Math.max(...mids) - Math.min(...mids)).toFixed(1) : 0 });
   })))));
@@ -489,6 +489,10 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       own: shown.filter(x => !x.own).map(x => x.y), centred: shown.filter(x => x.centred > 1).map(x => [x.y, x.centred]),
       covers: S[0].hidden ? ['caché en haut'] : S[0].over.concat(S[0].zone.top < S[0].listTop ? ['au-dessus de la liste'] : []) };
     const dots = S[0].slots.includes('•');
+    // in the middle of the band between the top and the floor, unless that rises above the list's top as the page opens (10.3.0)
+    const p0 = S[0], from = p0.listTop + 12, mid = (12 + p0.floor - 12 - p0.height) / 2, least = p0.floor - 12 - from >= 9 * p0.basis ? from : 12, want = Math.max(least, mid);
+    assert(Math.abs(p0.top - want) <= 1 && (h !== 1000 || p0.floor - 12 - (p0.top + p0.height) > 150), w + '×' + h + ' ds.alphabet sur un ordinateur : les lettres au milieu de l’écran, ou juste sous le haut de la liste quand le milieu serait au-dessus ; plus jamais posées en bas d’un grand écran (10.3.0)',
+      { top: p0.top, want, mid, least, height: p0.height, floor: p0.floor, listTop: p0.listTop });
     assert(Object.values(bad).every(v => !v.length) && S.length > 20 && (h === 600 ? dots : !dots && S[0].slots.split('').sort().join('') === all),
       w + '×' + h + ' ds.alphabet, un Annuaire comme celui de Studio, du haut de la page à son bas et au rebond de la fin : les lettres immobiles, jamais cachées tant que la liste est à l’écran, jamais sur sa recherche ni ses onglets, '
       + (h === 600 ? 'des points entre elles, sur leur ligne, sur un écran trop court, ' : '') + (h === 1000 ? 'chacune à 20px, toutes tenant à cette taille, ' : 'chacune à 18px, ') + 'trouvée sous le doigt en son centre, une prise de 44px de large qui dépasse la première et la dernière (10.0.3), pas cachées par le volet fermé du pied de page (10.1.0)',

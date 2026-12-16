@@ -476,7 +476,9 @@
       nav.style.setProperty("--alphabet-pitch", pitch + "px");
       paint(m);
       nav.style.setProperty("--alphabet-h", m * pitch + "px");
-      nav.style.setProperty("--alphabet-y", "auto");
+      // in the middle of the screen, not at its bottom (« sur ordi, il faut absolument remettre les lettres au centre »,
+      // 10.3.0); still under the list's top as the page opens, so lower on a short screen
+      nav.style.setProperty("--alphabet-y", Math.max(least, (b.top + b.bottom - m * pitch) / 2) + "px");
       // a thumb's width to grab them, toward the screen's edge first, the letters where they were
       var c = nav.getBoundingClientRect(), more = Math.max(0, px("--touch-target") - c.width), right = Math.min(more, Math.max(0, width - c.right));
       nav.style.setProperty("--alphabet-reach-right", right + "px"); nav.style.setProperty("--alphabet-reach-left", more - right + "px");

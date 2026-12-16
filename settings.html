@@ -118,6 +118,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var shownTheme = document.documentElement.getAttribute("data-theme");
   document.querySelectorAll("[data-theme-link]").forEach(function (a) { if (a.getAttribute("data-theme-link") === shownTheme) a.setAttribute("aria-current", "page"); });
   var now = Date.now(), min = 60000, hour = 60 * min, day = 24 * hour;
+  // the line under the page: the app, the commit its server runs (cut to 7) and this design system
+  document.querySelector(".wrap").append(ds.aboutLine({ app: "Studio", version: "559acca8d41f0b2e93c7a6f15d0e8b4c2a9f7e31" }));
 
   ds.jobs(document.getElementById("jobs"), [
     { key: "demo-patreon", label: "Patreon", state: false,

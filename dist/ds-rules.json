@@ -1,5 +1,5 @@
 {
- "version": "10.2.1",
+ "version": "10.3.0",
  "widths": [
   480,
   768,
@@ -480,6 +480,7 @@
   "--zoom-track"
  ],
  "classes": [
+  "about-line",
   "act",
   "acts",
   "add-btn",

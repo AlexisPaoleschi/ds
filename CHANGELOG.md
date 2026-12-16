@@ -1,5 +1,23 @@
 # Changelog
 
+## 10.3.0 · 16 décembre 2026
+
+La ligne de version en bas d'une page de réglages. Demandé par Alexis : « Est-ce qu'on a moyen d'afficher la version du ds qq part sur les settings des applications ? », puis « Oui ajoute-la partout ».
+
+- `ds.aboutLine({app, version})` écrit « Bank · version a8edadd · design system 10.3.0 », à poser sous la dernière carte. Un commit entier est coupé à 7 signes ; sans version, la ligne ne dit que l'appli et le design system.
+- `ds.release` : le numéro du design system que la page a chargé, écrit par `scripts/build.sh` à la fin de `ds.js`. Une vieille copie gardée par le téléphone s'y voit.
+- « design system 10.3.0 » mène à la vitrine, dans un autre onglet.
+- `.about-line` : centrée, en légende grise, le lien en or sans soulignement, à 24 px sous la carte. Elle n'est pas rangée sous `.settings`, pour les réglages de l'admin de Selecta.
+- `settings.html` la montre, et `checks/settings.js` vérifie ses mots, son lien et sa place à 375 et 1280 px.
+- Dans une appli : poser la ligne à la fin de sa page de réglages. Bank, Studio, l'outil des workshops et Selecta le font.
+
+Les lettres de `ds.alphabet` au milieu de l'écran, sur un ordinateur. Vu par Alexis dans l'Annuaire de Studio : « sur ordi, il faut absolument remettre les lettres au centre. J'aime pas quand c'est en bas comme ça ».
+
+- La colonne se pose au milieu de la bande entre le haut de l'écran et son bas (ou la barre), et non plus en bas.
+- Elle reste sous le haut de la liste à l'ouverture de la page, donc un peu plus bas sur un écran court, et immobile pendant le défilement, comme depuis 10.0.3.
+- `checks/gestures.js` vérifie sa place à 1280 × 1000, 800 et 600 px : au milieu, ou juste sous le haut de la liste quand le milieu serait au-dessus.
+- Sur un téléphone, rien ne change : le bouton A–Z et sa grille.
+
 ## 10.2.1 · 16 décembre 2026
 
 Le lien sous la ligne d'un grand chiffre. Vu par Alexis sur l'accueil de Bank : « 6 opérations à classer » touchait les cases sous lui, puis, une fois écarté, « pas besoin d'autant d'espace » sur un téléphone.

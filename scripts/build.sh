@@ -25,7 +25,8 @@ strip="node scripts/strip.js"
 { echo "$head"; cat $foundation $marks $controls $surfaces $data $public $pages $states | $strip css; } > dist/ds.css
 { echo "$head"; cat $tools_controls $tools_surfaces $tools_data $states | $strip css; } > dist/ds-tools.css
 # the sheet, the search picker and a settings page's pieces too, so that Selecta and the site have them (4.25.0)
-{ echo "$head"; cat src/core.js src/ds.js src/kit.js src/build.js src/forms.js src/validate.js src/gestures.js src/selection.js src/images.js src/sheet.js src/pick.js src/settings.js | $strip js; } > dist/ds.js
+# its own number last, which ds.aboutLine writes under a settings page (10.3.0)
+{ echo "$head"; cat src/core.js src/ds.js src/kit.js src/build.js src/forms.js src/validate.js src/gestures.js src/selection.js src/images.js src/sheet.js src/pick.js src/settings.js | $strip js; echo "window.ds.release = \"$version\";"; } > dist/ds.js
 { echo "$head"; cat $js_tools | $strip js; } > dist/ds-tools.js
 # its values written plainly: a mail client reads no CSS variable
 cp src/mail.json dist/ds-mail.json
