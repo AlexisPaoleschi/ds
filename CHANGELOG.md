@@ -1,5 +1,14 @@
 # Changelog
 
+## 10.2.1 · 16 décembre 2026
+
+Le lien sous la ligne d'un grand chiffre. Vu par Alexis sur l'accueil de Bank : « 6 opérations à classer » touchait les cases sous lui, puis, une fois écarté, « pas besoin d'autant d'espace » sur un téléphone.
+
+- `.go-links` juste après `a.big-fig-link` garde sous lui la marge que la ligne a sous elle, 16 px, quand quelque chose le suit. Avant, rien ne l'écartait de ce qui venait dessous quand l'appli y mettait des cases sans marge du haut.
+- Sur un téléphone (768 px et moins), il se met à 6 px sous la ligne et à 10 px de ce qui suit : le chiffre, sa ligne et le lien se lisent d'un bloc.
+- `checks/kit.js` mesure les deux écarts dans une carte comme l'accueil de Bank : 16 et 16 px à 1280 px, 6 et 10 px à 375 px.
+- Dans une appli : rien à changer. Bank retire la règle qui écartait ses cases du lien.
+
 ## 10.2.0 · 16 décembre 2026
 
 Une recherche de personne qui ne trouve que celles dont le nom commence par ce qui est tapé. Vu par Alexis dans Previews de Studio : « Lia » y trouvait aussi Amelia, Julia et d'autres, dont les photos s'ajoutaient à celles de Lia.

@@ -760,5 +760,19 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     [true, 1, 'saly ', 'false'], [true, 1, 'saly ', 'false'], [false, 1, 'saly', 'true']]),
     'ds.picker hideEmpty: its list hidden with nothing to show, shown once something is found, Escape puts it away and keeps what was typed; a choice puts it away until the next letter, back in the field too', pk);
   await hp.close();
+
+  // « 6 opérations à classer » touched Bank's boxes, then « pas besoin d'autant d'espace » on a phone (16 Dec 2026)
+  const gp = await ctx.newPage(); gp.on('pageerror', e => errors.push(String(e)));
+  await gp.goto(base + '/checks/kit.html'); await gp.waitForFunction(() => window.ready);
+  const figGaps = async w => { await gp.setViewportSize({ width: w, height: 900 }); return gp.evaluate(() => {
+    const box = document.getElementById('build');
+    box.innerHTML = '<section class="card"><a class="big-fig" href="#"><span class="big-fig-label">Tous les comptes</span><span class="big-fig-value">8 042,35€</span></a>'
+      + '<a class="big-fig-link" href="#">En décembre : 2 450€ reçus</a><div class="go-links is-center"><a class="go-link" href="#">6 opérations à classer</a></div>'
+      + '<dl class="tiles is-compact is-cols" style="margin-top: 0"><div class="tile"><dt>Disponible</dt><dd>1 842,35€</dd></div></dl></section>';
+    const r = s => box.querySelector(s).getBoundingClientRect();
+    return [Math.round(r('.go-links').top - r('.big-fig-link').bottom), Math.round(r('.tiles').top - r('.go-links').bottom)]; }); };
+  const fg = [await figGaps(1280), await figGaps(375)];
+  assert(same(fg, [[16, 16], [6, 10]]), 'a link line under a big figure\'s line: 16px over and under it on a computer, 6 and 10px on a phone (it touched Bank\'s boxes)', fg);
+  await gp.close();
   await b.close(); server.close();
 })();
