@@ -71,6 +71,8 @@
   :is(.acts, .card-foot, .page-tools, header.top, .pills, .sheet-acts, .dialog-b, .ct-tools) { --touch-x: calc(var(--s-6) / 2); --touch-y: calc(var(--s-6) / 2); }
   /* every button on a photo, not its pills alone (9.0.3): side by side on a touch screen, stacked with a mouse */
   .tile-acts { --touch-x: calc(var(--s-6) / 2); }
+  /* a name's buttons, 8px apart (10.4.0) */
+  .sheet-title-row { --touch-x: calc(var(--s-8) / 2); }
   @media (hover: hover) { .tile-acts { --touch-y: calc(var(--s-8) / 2); } }
   /* a whole finger's height even in .acts: it stands on its own line (« Tout retirer » under the buttons) */
   .go-link.is-quiet { --touch-y: var(--touch-target); }

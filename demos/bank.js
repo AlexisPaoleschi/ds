@@ -40,8 +40,9 @@
       var cells = tr.cells, name = cells[2].firstChild.textContent, amount = cells[5].textContent, good = cells[5].classList.contains("is-good");
       var day = ds.date(cells[1].getAttribute("data-value"), "weekday") + " 2026";
       sheetEl.querySelector('[data-b="sheetbody"]').innerHTML =
-        '<p class="sheet-sub">' + esc(day) + '</p><div class="demo-sheet-head"><h2 class="sheet-t" id="' + title + '">' + esc(name) + '</h2>' +
-        '<button class="btn is-icon" type="button" data-b="rename" aria-label="Renommer «\u00a0' + esc(name) + '\u00a0»"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg></button></div>' +
+        '<p class="sheet-sub">' + esc(day) + '</p><div class="sheet-title-row"><h2 class="sheet-t" id="' + title + '">' + esc(name) + '</h2>' +
+        '<button class="btn is-icon" type="button" data-b="rename" aria-label="Renommer «\u00a0' + esc(name) + '\u00a0»"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg></button>' +
+        '<button class="btn is-icon" type="button" aria-label="Toutes les opérations nommées\u00a0' + esc(name) + '"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button></div>' +
         '<p class="sheet-fig' + (good ? " is-good" : "") + '">' + esc(amount) + '</p><dl class="facts">' +
         '<div><dt>Catégorie</dt><dd>' + esc(cells[4].textContent) + '</dd></div>' +
         '<div><dt>Compte</dt><dd>' + cells[3].innerHTML + '</dd></div>' +

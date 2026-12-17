@@ -1,5 +1,5 @@
 {
- "version": "10.3.0",
+ "version": "10.4.0",
  "widths": [
   480,
   768,
@@ -1059,6 +1059,7 @@
   "sheet-panel",
   "sheet-sub",
   "sheet-t",
+  "sheet-title-row",
   "side",
   "side-layout",
   "sidehead",

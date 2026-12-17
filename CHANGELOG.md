@@ -1,5 +1,15 @@
 # Changelog
 
+## 10.4.0 · 17 décembre 2026
+
+Le nom d'une fiche suivi de ses boutons. Demandé par Alexis, sur la fiche d'une opération de Bank : « Il y aurait pas des problèmes d'espacement en haut à côté du nom », puis « Déplacer dans le ds ».
+
+- `.sheet-title-row` : le nom (`.sheet-t`) et ses boutons carrés (`.btn.is-icon`) sur une ligne, centrés l'un sur l'autre, 8 px entre eux. Le nom se coupe sur plusieurs lignes avant les boutons.
+- Les boutons, plus hauts qu'un nom d'une ligne, sont à 6 px de la petite ligne du dessus et à 6 px de ce qui suit. Bank les dessinait lui-même : ils étaient à 2 px sous la date et à 8 px au-dessus du montant.
+- Dans une fiche à boutons en bas (`.sheet-acts`), la ligne laisse la place du bouton Fermer et s'espace comme un nom seul.
+- La fiche d'une opération de la vitrine la montre, avec le crayon et l'œil.
+- Dans une appli : `<div class="sheet-title-row"><h2 class="sheet-t">…</h2><button class="btn is-icon">…</button></div>`. Bank s'en sert pour Renommer et l'œil.
+
 ## 10.3.0 · 16 décembre 2026
 
 La ligne de version en bas d'une page de réglages. Demandé par Alexis : « Est-ce qu'on a moyen d'afficher la version du ds qq part sur les settings des applications ? », puis « Oui ajoute-la partout ».

@@ -12,7 +12,7 @@
   .sheet.is-list > .sheet-panel { display: flex; flex-direction: column; overflow: hidden; }
   .sheet.is-list > .sheet-panel > .sheet-close { position: absolute; top: var(--s-10); right: var(--s-10); margin: 0; }
   .sheet.is-list .sheet-head { flex: none; }
-  .sheet.is-list .sheet-head > :is(.sheet-sub, .sheet-t), .sheet > .sheet-panel:has(> .sheet-acts) > :is(.sheet-sub, .sheet-t) { margin-right: calc(var(--btn-icon-h) + var(--s-8)); }
+  .sheet.is-list .sheet-head > :is(.sheet-sub, .sheet-t), .sheet > .sheet-panel:has(> .sheet-acts) > :is(.sheet-sub, .sheet-t, .sheet-title-row) { margin-right: calc(var(--btn-icon-h) + var(--s-8)); }
   .sheet.is-list .sheet-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
     margin: 0 calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-pad)); padding: 0 var(--sheet-pad) var(--sheet-pad); }
   .sheet.is-list .sheet-list:has(~ .sheet-acts) { margin-bottom: 0; padding-bottom: 0; }
@@ -36,6 +36,11 @@
     font: var(--type-title-1-weight) var(--type-title-1-size)/var(--head-lh) var(--type-title-1-font); letter-spacing: var(--type-title-1-ls); text-transform: var(--type-title-1-case); }
   /* its tags close under it: the flow put them 12px away (Studio, 9.0.1) */
   .sheet-t + .pills { margin-top: var(--s-8); }
+  /* the name with its square buttons on one line (Bank's rename and eye): the buttons, taller than a one-line name,
+     as far from the small line above as from what follows; they stood 2px under the day and 8px over the amount
+     (« Il y aurait pas des problèmes d'espacement en haut à côté du nom », Bank, 10.4.0) */
+  .sheet-title-row { display: flex; align-items: center; gap: var(--s-8); margin-block: var(--s-6); }
+  .sheet-title-row > .sheet-t { flex: 0 1 auto; min-width: 0; margin-block: 0; }
   .sheet-fig { margin: var(--s-6) 0 var(--s-16); color: var(--ink); font: var(--type-figure-weight) var(--type-figure-size)/var(--lh-tight) var(--type-figure-font); font-variant-numeric: tabular-nums; letter-spacing: var(--type-figure-ls); text-transform: var(--type-figure-case); }
   .sheet-fig.is-good { color: var(--good); }
   .sheet-fig.is-bad { color: var(--bad); }
@@ -56,8 +61,8 @@
   /* a column, where margins add up instead of merging: the merge done here, so that a window with buttons is spaced as
      one without (Studio's roles stood 14px from the name, 9.0.2). Under a title or a heading, their 6px as a floor that a
      piece's own step overrides (none of size zero but these); under a figure or a period head, theirs alone */
-  .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > :is(.sheet-t, h4.sect:not(.is-ruled)) { margin-bottom: 0; }
-  :where(.sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > :is(.sheet-t, h4.sect:not(.is-ruled))) + * { margin-top: var(--s-6); }
+  .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > :is(.sheet-t, .sheet-title-row, h4.sect:not(.is-ruled)) { margin-bottom: 0; }
+  :where(.sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > :is(.sheet-t, .sheet-title-row, h4.sect:not(.is-ruled))) + * { margin-top: var(--s-6); }
   .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > .sheet-t + h4.sect,
   .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > :is(.sheet-t, h4.sect:not(.is-ruled)) + .checks { margin-top: var(--s-6); }
   .sheet:not(.is-list) > .sheet-panel:has(> .sheet-acts) > :is(.sheet-fig, .periodhead:not(:has(+ h4.sect))) + * { margin-top: 0; }
