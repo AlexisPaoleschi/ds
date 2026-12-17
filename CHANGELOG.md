@@ -1,5 +1,15 @@
 # Changelog
 
+## 10.5.0 · 17 décembre 2026
+
+Le cartouche vert d'une photo qui devrait marcher. Demandé par Alexis pour « Vérifier avant de poster » de Studio, où les photos jamais postées qui marchent quelque part passent en tête : « on peut mélanger à poster et jamais postées ».
+
+- `.tile-marks.is-good` : le cartouche des logos (`.tile-marks`) sur le vert du succès (`--good`), à la même place et de la même taille, avec ou sans date.
+- `--on-good`, l'encre posée sur `--good` : sombre dans les deux thèmes, 8,5:1 sur le vert de l'Atelier, 6,1:1 sur l'or foncé de Vitrine (le blanc n'y lisait que 2,8:1).
+- La carte « Photos déposées » de la vitrine le montre sur une photo jamais postée, « Marche sur Patreon et X ».
+- `checks/photo.js` vérifie, dans les deux thèmes, son fond, ses logos lisibles dessus (4,5:1 au moins), sa place et sa hauteur, celles du cartouche des posts.
+- Dans une appli : `<span class="tile-marks is-good" role="img" aria-label="Marche sur Patreon et X">` et ses icônes. Studio s'en sert dans Vérifier.
+
 ## 10.4.0 · 17 décembre 2026
 
 Le nom d'une fiche suivi de ses boutons. Demandé par Alexis, sur la fiche d'une opération de Bank : « Il y aurait pas des problèmes d'espacement en haut à côté du nom », puis « Déplacer dans le ds ».

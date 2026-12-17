@@ -89,6 +89,8 @@
   --accent-text: var(--accent);
   --on-accent: var(--night-800);
   --good: var(--green-400); --bad: var(--red-400); --mid: var(--yellow-400);
+  /* the ink on a --good ground (10.5.0): dark in both themes, 8.5:1 on the green, 6.1:1 on Vitrine's dark gold */
+  --on-good: var(--night-800);
   --soft-mix: 12%; --line-mix: 35%;
   --tint-ink: 100%;
   --display: var(--font-archivo); --body: var(--font-plex); --mono: var(--font-plex-mono);
@@ -182,6 +184,8 @@
   /* a choice made knowing they read less on white (2.2:1) */
   --accent-text: var(--accent); --on-accent: var(--white);
   --good: var(--gold-600); --bad: var(--wine-600); --mid: var(--rust-600); --soft-mix: 8%;
+  /* white on the dark gold reads 2.8:1: the cartouche of a photo that works takes the ink */
+  --on-good: var(--ink);
   /* two golds for off and on could not be told apart */
   --switch-off: color-mix(in srgb, var(--coal-900) 45%, transparent); --switch-on: var(--accent); --switch-knob: var(--white); --switch-knob-r: 0;
   /* so that every colour reads on white and on the beige */
