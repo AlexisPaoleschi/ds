@@ -95,9 +95,13 @@ async function page(b, base) {
       rules: document.getElementById('regles').classList.contains('is-folded'), navTop: Math.round(nav.getBoundingClientRect().top), lit: lit && lit.dataset.cat,
       reste: !!col.querySelector('.cat[data-cat="reste"]'), y: Math.round(scrollY) };
   });
-  const release = await p.evaluate(() => [ds.release, document.querySelector('h1 [data-release]').textContent, document.querySelector('[data-release-line]').textContent]);
-  assert(release[0] && release[1] === 'version ' + release[0] && release[2].startsWith('Publiée le ') && /version par version$/.test(release[2]),
-    'vitrine : le titre dit la version chargée, et la ligne dessous sa date, ce qu’elle change et l’historique', release);
+  await p.waitForFunction(() => !document.querySelector('[data-news]').hidden, null, { timeout: 5000 }).catch(() => {});
+  const release = await p.evaluate(async () => { const top = (await (await fetch('CHANGELOG.md')).text()).match(/^## (\S+)/m)[1];
+    return [ds.release, top, document.querySelector('h1 [data-release]').textContent, [...document.querySelectorAll('[data-news-rows] .row-title')].map(x => x.firstChild.textContent),
+      [...document.querySelectorAll('[data-news-rows] small')].map(x => x.textContent), document.querySelector('[data-news] .go-link').href]; });
+  assert(release[0] && release[0] === release[1] && release[2] === 'version ' + release[0] && release[3].length === 3 && release[3][0] === release[0]
+    && release[4].every(x => x.length > 10 && /\.$/.test(x)) && /CHANGELOG\.md$/.test(release[5]),
+    'vitrine : le titre dit la version chargée, celle du haut du CHANGELOG, et « Nouveautés » ses trois dernières, chacune par sa première phrase, puis l’historique', release);
   let r = await state();
   assert(r.bank[0] === 'false' && r.bank[1] && r.bank[2] > 3 && r.studio[0] === 'false' && r.rules && !r.lit && !r.reste,
     'vitrine : Bank, Studio et Selecta repliées à la première visite, les règles aussi, plus de « Tout le reste »', r);

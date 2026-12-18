@@ -38,6 +38,10 @@ Une entrée par version, la plus récente en haut, son titre fait du numéro et 
 - Ce qui change, pour qui, et ce qui se voit.
 ```
 
+Sa première phrase dit l’essentiel, en mots de tous les jours : la vitrine montre les trois dernières versions dans
+« Nouveautés », sous son titre, chacune par cette phrase jusqu’à ses deux-points. L’encadré se remplit seul depuis le
+CHANGELOG, et `checks/showcase.js` échoue si sa première ligne n’est pas la version que la page a chargée.
+
 ## Refaire `dist/` et vérifier
 
 ```bash
