@@ -207,6 +207,10 @@ document.addEventListener("DOMContentLoaded", () => {
     font: var(--type-title-1-weight) var(--type-title-1-size)/var(--lh-tight) var(--type-title-1-font); letter-spacing: var(--type-title-1-ls); text-transform: var(--type-title-1-case); }
   .theme > .cat.is-part[data-cat="composants"] { margin-top: var(--s-8); }
   .page > .rules { margin: 0 0 var(--s-24); }
+  /* the version this page has loaded, by its title, and what it changed */
+  .page > h1 .tag { margin-left: var(--s-8); vertical-align: middle; }
+  .release-line { margin: 0 0 var(--s-12); color: var(--dim); }
+  .release-line a { color: var(--accent-text); }
   .rules ul { margin: 0; padding-left: var(--s-20); }
   .rules li { margin: var(--s-4) 0; color: var(--dim); }
   .rules b { color: var(--ink); }
@@ -216,7 +220,8 @@ document.addEventListener("DOMContentLoaded", () => {
 </head>
 <body>
 <div class="page">
-  <h1>Design system</h1>
+  <h1>Design system <span class="tag" data-release></span></h1>
+  <p class="release-line" data-release-line></p>
   <p>Ce que Bank, Studio, Selecta et le site alexispaoleschi.com ont en commun&nbsp;: les couleurs, les tailles, les espaces et chaque pièce, dans les deux thèmes, Atelier pour les outils et Vitrine pour les sites publics. Chaque appli en garde une copie et ne garde dans ses pages que ce qui tient à son métier.</p>
   <nav class="cat-nav" aria-label="Catégories"><b>D’abord</b><a class="btn is-pill" href="#regles">Règles</a><b>Thèmes</b><a class="btn is-pill" href="#theme-atelier">Atelier</a><a class="btn is-pill" href="#theme-vitrine">Vitrine</a><b>Composants</b><a class="btn is-pill" href="#cat-fondations" data-cat="fondations">Fondations</a><a class="btn is-pill" href="#cat-boutons" data-cat="boutons">Boutons et liens</a><a class="btn is-pill" href="#cat-champs" data-cat="champs">Champs et formulaires</a><a class="btn is-pill" href="#cat-navigation" data-cat="navigation">Navigation</a><a class="btn is-pill" href="#cat-cartes" data-cat="cartes">Cartes, listes et tableaux</a><a class="btn is-pill" href="#cat-fenetres" data-cat="fenetres">Fenêtres et fiches</a><a class="btn is-pill" href="#cat-chiffres" data-cat="chiffres">Chiffres, dates et périodes</a><a class="btn is-pill" href="#cat-graphiques" data-cat="graphiques">Graphiques</a><a class="btn is-pill" href="#cat-messages" data-cat="messages">Messages et états</a><a class="btn is-pill" href="#cat-gestes" data-cat="gestes">Gestes et outils</a><a class="btn is-pill" href="#cat-photos" data-cat="photos">Photos et couvertures</a><a class="btn is-pill" href="#cat-site" data-cat="site">Pour un site</a><b>Mises en situation</b><a class="btn is-pill" href="#cat-bank" data-cat="bank">Bank</a><a class="btn is-pill" href="#cat-studio" data-cat="studio">Studio</a><a class="btn is-pill" href="#cat-selecta" data-cat="selecta">Selecta</a><b>Pages entières</b><a class="btn is-pill" href="settings.html">Réglages</a><a class="btn is-pill" href="site.html">Site</a><a class="btn is-pill" href="gallery.html">Galeries Selecta</a></nav>
   <div class="find" data-find></div>
@@ -1082,6 +1087,19 @@ document.addEventListener("DOMContentLoaded", () => {
   addEventListener("resize", () => { lit = undefined; light(); });
   // the same link touched again still opens what it leads to
   nav.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute("href") === location.hash) reach(); });
+  // the version the page has loaded (ds.release), what it changed from the CHANGELOG served beside it, and the
+  // whole history on GitHub
+  document.addEventListener("DOMContentLoaded", () => {
+    const v = ds.release, tag = document.querySelector("[data-release]"), line = document.querySelector("[data-release-line]");
+    if (!v) { tag.remove(); line.remove(); return; }
+    tag.textContent = "version " + v;
+    line.append("", ds.h("a", { href: "https://github.com/AlexisPaoleschi/ds/blob/main/CHANGELOG.md", target: "_blank", rel: "noopener",
+      text: "Ce qui a changé, version par version" }));
+    fetch("CHANGELOG.md").then(r => r.ok ? r.text() : "").then(t => {
+      const m = t.match(/^## (\S+) · ([^\n]+)\n\n([^\n]+)/m);
+      if (m && m[1] === v) line.firstChild.textContent = "Publiée le " + m[2] + "\u00a0: " + m[3][0].toLowerCase() + m[3].slice(1) + " ";
+    }).catch(() => {});
+  });
   // once every demo is drawn, open or not: a demo measures its place
   document.addEventListener("DOMContentLoaded", () => setTimeout(() => {
     rulesFold = ds.foldCard(document.getElementById("regles"), "ds-showcase-rules", { open: false });
