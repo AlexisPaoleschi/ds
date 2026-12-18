@@ -81,6 +81,42 @@ function wide() {
   return { scroll: document.documentElement.scrollWidth, out: out.slice(0, 6), cut: cut.slice(0, 6) };
 }
 
+// the showcase itself on a phone: its menu stays at the top and lights the part on screen, the situations and the
+// rules wait folded, the search leads to a piece
+async function page(b, base) {
+  const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const errors = []; p.on('pageerror', e => errors.push(e.message));
+  await p.goto(base + '/index.html?folded'); await p.waitForLoadState('networkidle'); await still(p);
+  const state = () => p.evaluate(() => {
+    const col = document.querySelector('#themes > .theme[data-theme="atelier"]'), h = c => col.querySelector(`:scope > .cat[data-cat="${c}"]`);
+    const kids = c => { const out = []; for (let n = h(c).nextElementSibling; n && !n.matches('.cat'); n = n.nextElementSibling) out.push(n.hidden); return out; };
+    const nav = document.querySelector('.cat-nav'), lit = nav.querySelector('a[aria-current="true"]');
+    return { bank: [h('bank').getAttribute('aria-expanded'), kids('bank').every(x => x), kids('bank').length], studio: [h('studio').getAttribute('aria-expanded'), kids('studio').every(x => !x)],
+      rules: document.getElementById('regles').classList.contains('is-folded'), navTop: Math.round(nav.getBoundingClientRect().top), lit: lit && lit.dataset.cat,
+      reste: !!col.querySelector('.cat[data-cat="reste"]'), y: Math.round(scrollY) };
+  });
+  let r = await state();
+  assert(r.bank[0] === 'false' && r.bank[1] && r.bank[2] > 3 && r.studio[0] === 'false' && r.rules && !r.lit && !r.reste,
+    'vitrine : Bank, Studio et Selecta repliées à la première visite, les règles aussi, plus de « Tout le reste »', r);
+  await p.evaluate(() => document.querySelector('#theme-atelier .cat[data-cat="graphiques"]').scrollIntoView()); await still(p);
+  r = await state();
+  assert(r.navTop === 0 && r.lit === 'graphiques', 'vitrine : le menu reste en haut de l’écran et allume la catégorie à l’écran', r);
+  await p.tap('#theme-atelier .cat[data-cat="bank"]'); await still(p);
+  await p.evaluate(() => { location.hash = '#cat-studio'; }); await still(p);
+  r = await state();
+  const kept = await p.evaluate(() => [localStorage.getItem('ds-showcase-open:bank'), localStorage.getItem('ds-showcase-open:studio')].join());
+  assert(r.bank[0] === 'true' && !r.bank[1] && r.studio.join() === 'true,true' && kept === '1,1', 'vitrine : un toucher sur Bank l’ouvre, l’adresse de Studio l’ouvre, et la page s’en souvient', [r, kept]);
+  await p.evaluate(() => scrollTo(0, 0));
+  await p.tap('[data-find] input'); await p.keyboard.type('thumb-x'); await still(p);
+  const list = await p.evaluate(() => [...document.querySelectorAll('[data-find] .picker-list button, [data-find] .picker-list [role="option"]')].map(x => x.textContent.trim()).slice(0, 3));
+  await p.keyboard.press('Enter'); await still(p);
+  const found = await p.evaluate(() => { const k = [...document.querySelectorAll('#theme-atelier code')].find(c => c.textContent === '.thumb-x'), r = k.getBoundingClientRect();
+    return r.top > document.querySelector('.cat-nav').getBoundingClientRect().bottom && r.bottom < innerHeight; });
+  assert(list.length && /thumb-x/.test(list[0]) && found, 'vitrine : chercher « thumb-x » le propose et y mène, sous le menu', [list, found]);
+  assert(!errors.length, 'vitrine : aucune erreur ' + JSON.stringify(errors));
+  await p.close();
+}
+
 async function tools(b, base) {
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = []; p.on('pageerror', e => errors.push(e.message));
@@ -135,7 +171,7 @@ async function tools(b, base) {
   // « pk l'oeil n'est pas centré avec le txt ? » (2 December 2026: 0.75px low); averaged over four quarter-pixel shifts
   // of the page, since the icon's box lands on a whole pixel and the letters do not (as on GitHub's machine)
   {
-    const q = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 4 }); await q.goto(base + '/index.html'); await q.waitForLoadState('networkidle'); await still(q);
+    const q = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 4 }); await q.goto(base + '/index.html?theme=both'); await q.waitForLoadState('networkidle'); await still(q);
     const sels = ['#theme-atelier', '#theme-vitrine'].flatMap(t => [t + ' [data-demo-tiles] .tile.is-link:not(.is-see)', t + ' [data-demo-tiles] .tile.is-link.is-see']), sum = sels.map(() => 0);
     for (const shift of [0, 0.25, 0.5, 0.75]) {
       await q.evaluate(v => { document.body.style.paddingTop = v + 'px'; }, shift); await still(q);
@@ -462,6 +498,7 @@ function touch() {
     await q.close();
   }
   await tools(b, base);
+  await page(b, base);
   // « tout est bon ? »: at 1440px the Vitrine theme's header bar ran past the page (16 December 2026)
   for (const w of [1024, 1280, 1366, 1440, 1536, 1680, 1920, 2560]) {
     const q = await b.newPage({ viewport: { width: w, height: 900 } });

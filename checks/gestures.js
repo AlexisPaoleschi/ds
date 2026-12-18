@@ -239,8 +239,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     assert(r.icons > 0 && !r.wrapped.length, w + 'px ds.alphabet: aucune icône d’une ligne ne passe à la ligne pour leur faire place (nom, rôles, pays et trois profils, comme l’Annuaire de Studio)', r.wrapped);
     assert(r.card[0] > 0 && r.card[1] >= room, w + 'px ds.alphabet: les lettres dans la carte', { carte: r.card, lignes: r.rows });
     assert(r.clear && r.inside && r.tabs === 1 && r.label === 'Lettres' && same(r.names, ['Aller à la lettre A', 'Aller aux autres (#)']), w + 'px ds.alphabet: les lettres ne couvrent aucune ligne, restent dans l’écran, un seul arrêt de Tab, des noms à lire', r);
+    // where a letter's title stands, from where it sticks: under the page's bar (--alphabet-top), the showcase's menu
     const at = l => q.evaluate(l => { const h = [...document.querySelectorAll('[data-studio="annuaire"] > .alphabet-head')].find(x => x.textContent === l);
-      return [Math.round(h.getBoundingClientRect().top), Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom)]; }, l);
+      return [Math.round(h.getBoundingClientRect().top - parseFloat(getComputedStyle(h).top)), Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom)]; }, l);
     const box = async l => (await q.locator(nav + ' [data-letter="' + l + '"]').boundingBox());
     const tap = async l => { const bx = await box(l); await q.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); };
     await tap('P');
@@ -343,8 +344,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
         Object.assign(bar.style, { position: '', transform: '' }); dispatchEvent(new Event('resize')); })); }));
     assert(same(r, [12, 0]), w + 'px ds.alphabet : le bouton à 12px au-dessus de la barre du bas, à son bout droit, à portée du pouce', r);
     await still(q);
+    // where a letter's title stands, from where it sticks: under the page's bar (--alphabet-top), the showcase's menu
     const at = l => q.evaluate(l => { const h = [...document.querySelectorAll('[data-studio="annuaire"] > .alphabet-head')].find(x => x.textContent === l);
-      return [Math.round(h.getBoundingClientRect().top), Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom)]; }, l);
+      return [Math.round(h.getBoundingClientRect().top - parseFloat(getComputedStyle(h).top)), Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom)]; }, l);
     // the showcase draws its Annuaire in each theme, Atelier's first and shown
     const tap = async sel => { const x = await q.locator(sel).first().boundingBox(); await q.touchscreen.tap(x.x + x.width / 2, x.y + x.height / 2); };
     const open = async () => { await tap('.alphabet-open'); await q.waitForFunction(() => !document.querySelector('.alphabet-sheet').hidden); await still(q); };

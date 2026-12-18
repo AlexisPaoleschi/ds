@@ -98,7 +98,7 @@ En ligne sur [alexispaoleschi-ds.onrender.com](https://alexispaoleschi-ds.onrend
 
 | Page | Ce qu’elle montre |
 |:--|:--|
-| `index.html` | chaque composant, dans les deux thèmes |
+| `index.html` | chaque composant, dans les deux thèmes, rangé par catégorie, avec un menu et une recherche ; les mises en situation de Bank, Studio et Selecta, repliées à la première visite |
 | `site.html` | le kit du site, comme une page d’événement le dessine |
 | `site-*.html` | une copie des vraies pages du site : l’accueil, deux événements, leur liste, la newsletter, un document légal |
 | `gallery.html` et `gallery-*.html` | une copie des vraies pages de Selecta, de la connexion aux réglages |

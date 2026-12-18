@@ -106,8 +106,9 @@ document.addEventListener("DOMContentLoaded", () => {
   /* so that a card shown here is as wide as in an app (the selection bar's three pills fit as they do in Bank) */
   @media (max-width: 480px) { .page { padding-inline: var(--s-16); } .theme { padding: var(--s-8) 0; border-inline: 0; } }
   .icons-g { margin: var(--s-16) 0 var(--s-8); font: var(--type-strong-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); color: var(--accent-text); }
-  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--s-10) var(--s-8); }
-  .icons div { display: flex; align-items: center; gap: var(--s-8); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); color: var(--dim); }
+  /* « chevron-right » whole: two columns on a phone, never a name cut in two */
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: var(--s-10) var(--s-8); }
+  .icons div { display: flex; align-items: center; gap: var(--s-8); white-space: nowrap; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); color: var(--dim); }
   .icons .ico { width: var(--ico-l); height: var(--ico-l); color: var(--ink); }
   .theme > h2 { margin: 0; font: var(--type-title-2-weight) var(--type-title-2-size)/var(--lh-tight) var(--type-title-2-font); letter-spacing: var(--type-title-2-ls); text-transform: var(--type-title-2-case); }
   .theme > h2 small { display: block; margin-top: var(--s-4); font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); color: var(--dim); }
@@ -127,8 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
   .spec-k code + code { margin-left: var(--s-6); }
   .theme > .spec-k { margin: var(--s-16) 0 calc(-1 * var(--s-6)); }
   code.k { color: var(--faint); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  .page > .page-links a { color: var(--accent-text); }
-  [data-studio="worked"] > .go-links { margin-top: var(--s-14); padding-top: var(--s-6); border-top: 1px solid var(--line); }
+    [data-studio="worked"] > .go-links { margin-top: var(--s-14); padding-top: var(--s-6); border-top: 1px solid var(--line); }
   .spec-k:first-child, .ct + .spec-k { margin-top: 0; }
   /* room between them, as an app's own layout gives them */
   .card.demo-flow > * + :not(.note) { margin-top: var(--s-16); }
@@ -136,10 +136,11 @@ document.addEventListener("DOMContentLoaded", () => {
     .spec { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-8); }
     .spec > dd:not(:last-child) { margin-bottom: var(--s-12); }
   }
-  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--s-8); }
+  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: var(--s-8); }
   .sw div { border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-ui) var(--mono); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); color: var(--dim); }
   .sw i { display: block; height: 30px; }
-  .sw span { display: block; padding: var(--s-4) var(--s-6); }
+  .sw span { display: block; padding: var(--s-4) var(--s-6); white-space: nowrap; }
+  .note + .sw { margin-top: var(--s-8); }
   .scale { display: grid; gap: var(--s-6); }
   .scale div { display: flex; align-items: baseline; gap: var(--s-12); min-width: 0; }
   .scale .role-x { min-width: 0; padding-block: var(--glyph-room); margin-block: calc(-1 * var(--glyph-room)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -167,20 +168,37 @@ document.addEventListener("DOMContentLoaded", () => {
   .bar-demo { container-type: inline-size; min-width: 0; }
   @container (max-width: 768px) { .bar-demo .topbar .is-wide { display: none; } }
   .demo .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-6); margin-top: var(--s-8); }
-  .cat-nav { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--s-8); margin: 0 0 var(--s-24);
-    padding: var(--s-12) 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+  /* the menu stays at the top of the screen on a phone and a tablet, the page's whole width; in the left column on a
+     very large screen */
+  .cat-nav { position: sticky; top: 0; z-index: var(--z-bar); display: flex; flex-wrap: nowrap; align-items: center; gap: var(--s-8);
+    margin: 0 calc(var(--s-20) * -1) var(--s-16); padding: var(--s-12) var(--s-20); overflow-x: auto; scrollbar-width: none;
+    background: var(--bg); border-bottom: 1px solid var(--line); }
+  @media (max-width: 480px) { .cat-nav { margin-inline: calc(var(--s-16) * -1); padding-inline: var(--s-16); } }
   .cat-nav > * { flex: none; }
-  @media (min-width: 1280px) {
-    .page { display: grid; grid-template-columns: calc(var(--s-80) * 2.5) minmax(0, 1fr); column-gap: var(--s-24); align-items: start; }
-    .page > :not(.cat-nav) { grid-column: 2; }
-    .cat-nav { grid-column: 1; grid-row: 1 / span 8; position: sticky; top: var(--s-16); flex-direction: column; align-items: stretch; gap: var(--s-6);
-      margin: 0; padding: 0; overflow: visible; border: 0; }
-    .cat-nav > .btn { justify-content: flex-start; }
-    .cat-nav b { margin: var(--s-12) 0 var(--s-2); }
-  }
   .cat-nav b { margin: 0 var(--s-4) 0 var(--s-8); color: var(--accent-text); font: var(--type-caps-weight) var(--type-caps-size)/var(--lh-tight) var(--type-caps-font);
     letter-spacing: var(--type-caps-ls); text-transform: var(--type-caps-case); }
   .cat-nav b:first-child { margin-left: 0; }
+  /* the part of the page on screen */
+  .cat-nav a[aria-current="true"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+  @media (min-width: 1280px) {
+    .page { display: grid; grid-template-columns: calc(var(--s-80) * 2.5) minmax(0, 1fr); column-gap: var(--s-24); align-items: start; }
+    .page > :not(.cat-nav) { grid-column: 2; }
+    .cat-nav { grid-column: 1; grid-row: 1 / span 8; top: var(--s-16); flex-direction: column; align-items: stretch; gap: var(--s-6);
+      max-height: calc(100dvh - var(--s-32)); margin: 0; padding: 0; overflow: auto; background: none; border: 0; }
+    .cat-nav > .btn { justify-content: flex-start; }
+    .cat-nav b, .cat-nav b:first-child { margin: var(--s-12) 0 var(--s-2); }
+  }
+  /* a part reached from the menu or the search is not hidden under the menu */
+  .page [id], .theme * { scroll-margin-top: calc(var(--nav-h, 0px) + var(--s-12)); }
+  /* the menu is the page's bar: a list's letters stick under it, as under an app's */
+  .theme { --alphabet-top: calc(var(--safe-top) + var(--nav-h, 0px)); }
+  .find { max-width: calc(var(--s-80) * 6); margin: 0 0 var(--s-16); }
+  .find .picker { margin-top: 0; }
+  /* the situations, folded until opened */
+  .theme > [hidden] { display: none !important; }
+  .theme > .cat[aria-expanded] { cursor: pointer; user-select: none; }
+  .theme > .cat .cat-chev { margin-left: var(--s-8); color: var(--dim); vertical-align: middle; }
+  .theme > .cat[aria-expanded="true"] .cat-chev { transform: rotate(180deg); }
   .theme > .cat { margin: var(--s-32) 0 0; padding-top: var(--s-16); border-top: 2px solid var(--accent); color: var(--ink);
     font: var(--type-title-2-weight) var(--type-title-2-size)/var(--lh-tight) var(--type-title-2-font); letter-spacing: var(--type-title-2-ls); text-transform: var(--type-title-2-case); }
   .theme > .cat small { display: block; margin-top: var(--s-4); color: var(--dim);
@@ -200,8 +218,9 @@ document.addEventListener("DOMContentLoaded", () => {
 <div class="page">
   <h1>Design system</h1>
   <p>Ce que Bank, Studio, Selecta et le site alexispaoleschi.com ont en commun&nbsp;: les couleurs, les tailles, les espaces et chaque pièce, dans les deux thèmes, Atelier pour les outils et Vitrine pour les sites publics. Chaque appli en garde une copie et ne garde dans ses pages que ce qui tient à son métier.</p>
+  <nav class="cat-nav" aria-label="Catégories"><b>D’abord</b><a class="btn is-pill" href="#regles">Règles</a><b>Thèmes</b><a class="btn is-pill" href="#theme-atelier">Atelier</a><a class="btn is-pill" href="#theme-vitrine">Vitrine</a><b>Composants</b><a class="btn is-pill" href="#cat-fondations" data-cat="fondations">Fondations</a><a class="btn is-pill" href="#cat-boutons" data-cat="boutons">Boutons et liens</a><a class="btn is-pill" href="#cat-champs" data-cat="champs">Champs et formulaires</a><a class="btn is-pill" href="#cat-navigation" data-cat="navigation">Navigation</a><a class="btn is-pill" href="#cat-cartes" data-cat="cartes">Cartes, listes et tableaux</a><a class="btn is-pill" href="#cat-fenetres" data-cat="fenetres">Fenêtres et fiches</a><a class="btn is-pill" href="#cat-chiffres" data-cat="chiffres">Chiffres, dates et périodes</a><a class="btn is-pill" href="#cat-graphiques" data-cat="graphiques">Graphiques</a><a class="btn is-pill" href="#cat-messages" data-cat="messages">Messages et états</a><a class="btn is-pill" href="#cat-gestes" data-cat="gestes">Gestes et outils</a><a class="btn is-pill" href="#cat-photos" data-cat="photos">Photos et couvertures</a><a class="btn is-pill" href="#cat-site" data-cat="site">Pour un site</a><b>Mises en situation</b><a class="btn is-pill" href="#cat-bank" data-cat="bank">Bank</a><a class="btn is-pill" href="#cat-studio" data-cat="studio">Studio</a><a class="btn is-pill" href="#cat-selecta" data-cat="selecta">Selecta</a><b>Pages entières</b><a class="btn is-pill" href="settings.html">Réglages</a><a class="btn is-pill" href="site.html">Site</a><a class="btn is-pill" href="gallery.html">Galeries Selecta</a></nav>
+  <div class="find" data-find></div>
   <div class="theme-pick"><span class="theme-pick-k">Thème montré</span><div class="tabs" role="group" aria-label="Thème montré"><button type="button" data-theme-pick="atelier" aria-pressed="false">Atelier</button><button type="button" data-theme-pick="vitrine" aria-pressed="false">Vitrine</button><button type="button" data-theme-pick="both" aria-pressed="false">Les deux</button></div></div>
-  <p class="page-links">Les pages entières&nbsp;: <a href="settings.html">les réglages</a>&nbsp;; <a href="site.html">le kit du site</a> et les pages du site, <a href="site-home.html">l’accueil</a>, <a href="site-event.html">Lyon 2026</a>, <a href="site-senegal.html">Sénégal 2027</a>, <a href="site-events.html">la liste des ateliers</a>, <a href="site-newsletter.html">la newsletter</a>, <a href="site-doc.html">un document légal</a>&nbsp;; <a href="gallery.html">le kit galerie</a> et les pages de Selecta, <a href="gallery-login.html">la connexion</a>, <a href="gallery-dashboard.html">le tableau de bord</a>, <a href="gallery-list.html">les galeries</a>, <a href="gallery-detail.html">une galerie</a>, <a href="gallery-notices.html">les notifications</a>, <a href="gallery-settings.html">les réglages</a>, <a href="gallery-client.html">la galerie d’une cliente</a>.</p>
   <div class="card rules" id="regles">
     <h2 class="ct">Règles</h2>
     <ul>
@@ -219,7 +238,6 @@ document.addEventListener("DOMContentLoaded", () => {
       <li><b>Messages.</b> Le retour d’une action passe par la bulle, une question par la fenêtre, jamais par une boîte du navigateur.</li>
     </ul>
   </div>
-  <nav class="cat-nav" aria-label="Catégories"><b>D’abord</b><a class="btn is-pill" href="#regles">Règles</a><b>Thèmes</b><a class="btn is-pill" href="#theme-atelier">Atelier</a><a class="btn is-pill" href="#theme-vitrine">Vitrine</a><b>Composants</b><a class="btn is-pill" href="#cat-fondations" data-cat="fondations">Fondations</a><a class="btn is-pill" href="#cat-boutons" data-cat="boutons">Boutons et liens</a><a class="btn is-pill" href="#cat-champs" data-cat="champs">Champs et formulaires</a><a class="btn is-pill" href="#cat-navigation" data-cat="navigation">Navigation</a><a class="btn is-pill" href="#cat-cartes" data-cat="cartes">Cartes, listes et tableaux</a><a class="btn is-pill" href="#cat-chiffres" data-cat="chiffres">Chiffres, dates et périodes</a><a class="btn is-pill" href="#cat-graphiques" data-cat="graphiques">Graphiques</a><a class="btn is-pill" href="#cat-messages" data-cat="messages">Messages et états</a><a class="btn is-pill" href="#cat-photos" data-cat="photos">Photos et couvertures</a><a class="btn is-pill" href="#cat-site" data-cat="site">Pour un site</a><a class="btn is-pill" href="#cat-reste" data-cat="reste">Tout le reste</a><b>Mises en situation</b><a class="btn is-pill" href="#cat-bank" data-cat="bank">Bank</a><a class="btn is-pill" href="#cat-studio" data-cat="studio">Studio</a><a class="btn is-pill" href="#cat-selecta" data-cat="selecta">Selecta</a><b>Pages entières</b><a class="btn is-pill" href="settings.html">Réglages</a><a class="btn is-pill" href="site.html">Site</a><a class="btn is-pill" href="gallery.html">Galeries Selecta</a></nav>
   <div class="themes" id="themes"></div>
 </div>
 <template id="theme">
@@ -228,7 +246,11 @@ document.addEventListener("DOMContentLoaded", () => {
     <h2 class="cat is-part" data-cat="composants">Composants<small>Chaque pièce de base, par catégorie, dans les deux thèmes.</small></h2>
     <h2 class="cat" data-cat="fondations">Fondations<small>Couleurs, rôles de texte, espaces et icônes.</small></h2>
     <div class="card"><h3 class="ct">Couleurs</h3>
-      <div class="sw" data-swatches="--bg --panel --panel-2 --line --line-2 --ink --dim --faint --accent --accent-text --good --bad --mid --c-rouge --c-corail --c-orange --c-ambre --c-jaune --c-vert --c-emeraude --c-turquoise --c-ciel --c-bleu --c-violet --c-mauve --c-rose --c-ardoise"></div>
+      <h4 class="sect">Le sens</h4>
+      <div class="sw" data-swatches="--bg --panel --panel-2 --line --line-2 --ink --dim --faint --accent --accent-text --good --bad --mid"></div>
+      <h4 class="sect">La palette</h4>
+      <p class="note">Une couleur par banque, catégorie ou agenda, jamais pour dire bon ou mauvais.</p>
+      <div class="sw" data-swatches="--c-rouge --c-corail --c-orange --c-ambre --c-jaune --c-vert --c-emeraude --c-turquoise --c-ciel --c-bleu --c-violet --c-mauve --c-rose --c-ardoise"></div>
     </div>
     <div class="card"><h3 class="ct">Rôles de texte et espaces</h3>
       <div class="scale" data-roles="cover:Lyon display:Grand titre cover-line:Somone title-1:Titre 1 title-2:Titre 2 title-3:Titre 3 figure:12 480 subtitle:Sous-titre text:Texte strong:Texte fort small:Petit texte caption:Légende caps:Capitales smallcaps:Petites capitales button:Bouton"></div>
@@ -258,7 +280,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="card"><h3 class="ct">Icônes</h3>
       <div data-icons></div>
     </div>
-    <h2 class="cat" data-cat="boutons">Boutons et liens</h2>
+    <h2 class="cat" data-cat="boutons">Boutons et liens<small>Les boutons, les liens et les mots qui changent de ton.</small></h2>
     <div class="card"><h3 class="ct">Boutons <button class="go-link ct-tools" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Nouveau voyage</button></h3>
       <dl class="spec">
         <dt><a class="btn" href="#">Voir les opérations</a></dt><dd>Aller ailleurs&nbsp;: une autre page, une liste.<code>.btn</code></dd>
@@ -293,7 +315,12 @@ document.addEventListener("DOMContentLoaded", () => {
         <tbody><tr><td class="tbl-name">Irina</td><td class="tbl-colgroup-start is-good">2j</td><td class="is-bad">40j</td><td class="tbl-colgroup-start is-good">1 104</td><td class="is-mid">495</td><td class="tbl-colgroup-start">120€</td></tr><tr><td class="tbl-name">Léa</td><td class="tbl-colgroup-start is-good">12j</td><td class="is-faint">—</td><td class="tbl-colgroup-start is-bad">445</td><td class="is-faint">—</td><td class="tbl-colgroup-start is-faint">—</td></tr></tbody></table></div>
       <dl class="facts"><div><dt>Session</dt><dd>7 jours</dd></div><div><dt>Blocage</dt><dd>après 5 essais</dd></div></dl>
     </div>
-    <h2 class="cat" data-cat="champs">Champs et formulaires</h2>
+    <div class="card"><h3 class="ct">Tons et liens dans le texte</h3>
+      <p>Les tons d’un mot&nbsp;: <span class="tone is-gold">en attente</span>, <span class="tone is-ink">ce chiffre</span>, <span class="tone is-strong">ce total</span>, <span class="tone is-mid">pas vu</span>.
+        Un lien et sa seconde ligne&nbsp;: <a class="link" href="#">Retour de Lisbonne<small>remboursement</small></a>
+        Les profils d’une personne&nbsp;: <a class="icon-link" href="#" aria-label="Instagram"><svg class="ico" aria-hidden="true"><use href="#i-ig"/></svg></a><a class="icon-link" href="#" aria-label="Site"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg></a></p>
+    </div>
+    <h2 class="cat" data-cat="champs">Champs et formulaires<small>Les champs, les cases, les onglets et les listes à choisir.</small></h2>
     <div class="card"><h3 class="ct">Champs</h3>
       <div><input style="width:100%" placeholder="Nom, libellé ou montant" value="Restau"><small class="field-note is-bad">Choisis une catégorie dans la liste.</small></div>
       <div class="row" style="margin-top: var(--s-10)"><select><option>Loisirs › Restaurant</option></select><input type="date" value="2026-08-15"><label class="row"><input type="checkbox" checked> Seulement cette opération</label></div>
@@ -350,12 +377,19 @@ document.addEventListener("DOMContentLoaded", () => {
       <button class="add-btn" type="button" data-b="addbank"><span class="add-plus" aria-hidden="true"><svg class="ico"><use href="#i-plus"/></svg></span><span class="add-t"><b>Connecter une banque</b><small>Toutes les banques françaises reliées à Enable Banking</small></span></button>
       <div data-b="banks" hidden></div>
     </div>
-    <h2 class="cat" data-cat="navigation">Navigation<small>Barres, onglets, tiroir, adresse, lien retour.</small></h2>
+    <h2 class="cat" data-cat="navigation">Navigation<small>Barres, onglets, adresse de la page, lien retour.</small></h2>
     <header class="top"><span class="brand">Bank</span>
       <span class="busy" role="status" aria-live="polite"><i class="spin"></i><i class="busy-ok" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.6"/></svg></i><span class="busy-share"></span><span class="busy-text"></span></span>
       <div class="tabs is-bar" role="tablist"><button type="button" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg><span class="tab-label">Comptes</span></button><button type="button" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg><span class="tab-label">Opérations</span><i class="tabn"></i></button><button type="button" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-plane"/></svg><span class="tab-label">Voyages</span></button></div><button class="btn is-icon" type="button" disabled aria-label="Rien à annuler" title="Rien à annuler"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg></button><button class="btn is-icon newver" type="button" aria-label="Recharger la page" title="Recharger la page"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg><i class="newver-pip" aria-hidden="true"></i></button><a class="btn is-icon" href="#" aria-label="Réglages" title="Réglages"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></a></header>
     <p class="note">La barre des vues passe en bas sur un téléphone&nbsp;; un tap sur la vue déjà ouverte remonte en haut de la page, comme dans les applis d’un téléphone. <code class="k">.tabs.is-bar</code></p>
     <div class="bar-demo"><header class="topbar is-site"><div class="topbar-in"><a class="topbar-brand" href="#">Lyon 2026</a><nav class="topbar-nav is-center is-wide"><a class="topbar-link" href="#">Modèles</a><a class="topbar-link" href="#">Lieu</a><a class="topbar-link" href="#">Programme</a><a class="topbar-link" href="#">FAQ</a></nav><a class="btn is-save" href="#">Réserver</a></div></header></div>
+    <div class="card"><h3 class="ct">Une barre d’appli serrée</h3>
+      <p class="spec-k">Une barre d’appli serrée&nbsp;: la période, un filtre posé, les réglages, la cloche <code>header.top</code> <code>.filter-pip</code></p>
+      <header class="top"><span class="busy"></span><div class="periodtitle"><span>Novembre 2026</span><span class="chev">▾</span></div>
+        <span style="position: relative; display: inline-flex"><button class="btn is-icon" type="button" aria-label="Filtres"><svg class="ico" aria-hidden="true"><use href="#i-filter"/></svg></button><span class="pip filter-pip" aria-hidden="true" title="Un filtre cache des lignes"></span></span>
+        <button class="btn is-icon" type="button" aria-label="Réglages"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg></button>
+        <a class="topbar-icon" href="#" aria-label="Notifications"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></a></header>
+    </div>
     <div class="card"><h3 class="ct">L’adresse de la page</h3>
       <p class="spec-k"><code>ds.route</code> et <code>ds.seek</code></p>
       <p class="note">Ce que la page lit après le # (un lien), puis ce que ds.route.go y écrit sans faire sauter la page&nbsp;: <code data-tools="route">—</code></p>
@@ -365,7 +399,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <h3 class="card-title" style="margin-top: var(--s-12)">Claire &amp; Hugo</h3>
       <p class="row-place" style="margin: 0">Le lien retour, en haut d’une page ou d’une carte&nbsp;: la flèche de la planche, puis le nom de la page d’avant. Sur une photo, il devient le bouton du site. <code class="k">.back-link</code> <code class="k">.on-photo</code></p>
     </div>
-    <h2 class="cat" data-cat="cartes">Cartes, listes et tableaux</h2>
+    <h2 class="cat" data-cat="cartes">Cartes, listes et tableaux<small>Cartes, cases, listes et tableaux, et le tiroir des filtres à côté.</small></h2>
     <div class="card"><h3 class="ct">Résumés, parties et arbres</h3>
       <p class="spec-k">Une banque de plusieurs comptes&nbsp;: la fin de mois estimée sous la ligne du compte, puisque sa droite porte déjà son solde&nbsp;; un compte mal lu, un point rouge après son nom, son solde gardé en face <code>.sum-head</code> <code>.sum-line</code> <code>.sum-note</code> <code>.pip.is-bad</code></p>
       <div class="card is-ruled"><a class="sum-head" href="#"><span class="sum-name">BoursoBank</span><span class="sum-fig">4 210,00€</span></a>
@@ -480,6 +514,65 @@ document.addEventListener("DOMContentLoaded", () => {
         <tr><td class="tbl-main">Jeanne Exemple<span class="tbl-phone">01/05/26 · Kat · <span class="tint" style="--n: var(--c-ambre)">Liquide</span> · Solde</span></td><td class="tbl-wide" data-value="2026-05-01">1er mai 2026</td><td class="tbl-wide">Kat</td><td class="tbl-wide"><span class="who" style="--n: var(--c-ambre)">Liquide</span></td><td class="is-num tbl-end">1 200€</td></tr>
       </tbody></table></div>
     </div>
+    <div class="card"><h3 class="ct">Lignes et tableaux, en détail</h3>
+      <p class="spec-k">Un drapeau devant un nom, une colonne plus discrète, une note sous une case ou après elle <code>.flag</code> <code>.is-quiet</code> <code>.cell-note</code></p>
+      <div class="tbl-wrap"><table class="tbl"><tbody><tr><td><span class="flag">🇫🇷</span>Léa</td><td class="is-quiet">Courses</td><td>2 jours<small class="cell-note">prévu 28 nov.</small></td><td>12 jours<small class="cell-note is-inline">· à publier</small></td></tr></tbody></table></div>
+      <p class="spec-k">Une ligne dont le lieu passe dessous <code>.row-break</code></p>
+      <ul class="rows"><li><span class="row-title">Séance photo<small>14h – 16h</small></span><span class="tag">Katline</span><i class="row-break" aria-hidden="true"></i><span class="row-place">Studio de Lyon</span></li></ul>
+      <p class="spec-k">Une ligne coupée de «&nbsp;…&nbsp;» qui garde ses lettres, ici celle d’une ligne et sa seconde ligne <code>.one-line</code></p>
+      <ul class="rows"><li><span class="row-title"><span class="one-line">Voyage en Égypte : Gizeh, Louxor, Assouan, puis la croisière sur le Nil jusqu’à Abou Simbel</span><small class="one-line">12 jours · 3 villes · 2 vols · 1 croisière · 4 guides · 248,00€ par jour</small></span><span class="row-value">−2 976,00€</span></li></ul>
+      <p class="spec-k">Une ligne avec sa vignette, une seconde ligne sous son montant, en retard <code>.row-thumb</code> <code>.row-sub</code> <code>.tag.is-bad</code></p>
+      <ul class="rows"><li><img class="row-thumb" alt="" src="demos/photos/venue-193.jpg"><span class="row-title">Loyer du studio<small>le 1er du mois</small></span><span class="row-value">800€<span class="row-sub">prélevé</span></span><span class="tag is-bad">en retard</span></li></ul>
+      <p class="spec-k">La seconde ligne d’une opération, sous elle <code>tr.is-cont</code></p>
+      <div class="tbl-wrap"><table class="tbl"><tbody><tr><td>12 nov.</td><td>Carrefour</td><td class="tone is-bad">−42,10€</td></tr><tr class="is-cont"><td></td><td colspan="2"><span class="tone is-gold">à classer</span></td></tr></tbody></table></div>
+      <p class="spec-k">Un voyage en carte&nbsp;: son total, ce qui est remboursé, ses parts <code>.row-line</code> <code>.parts</code> <code>.phone-break</code></p>
+      <ul class="rows is-cards"><li><span class="row-title">Lisbonne<small>3 → 7 mai · 5 jours<span class="phone-break"><span class="sep"> · </span>248,00€ par jour · 12 opérations</span></small></span><span class="row-value">−1 240,00€</span>
+        <span class="row-line tone is-good">Remboursé 120,00€</span>
+        <div class="parts is-ruled"><div class="is-head"><span><i class="swatch" style="--n: var(--c-ciel)" aria-hidden="true"></i>Transport</span><span>−412,00€</span></div>
+          <div class="is-sub"><span>Avion</span><span>−312,00€</span></div><div class="is-sub"><span>Métro</span><span>−100,00€</span></div>
+          <div class="is-head"><span><i class="swatch" style="--n: var(--c-rose)" aria-hidden="true"></i>Logement</span><span>−828,00€</span></div>
+          <div class="is-head is-good"><span>Remboursé</span><span>+120,00€</span></div></div></li></ul>
+    </div>
+    <div class="card"><h3 class="ct">Groupes, plis et colonnes</h3>
+      <p class="spec-k">Des groupes côte à côte <code>.groups</code></p>
+      <div class="groups"><div><h4 class="sect">BoursoBank</h4><p class="note">Compte joint, Livret A</p></div><div><h4 class="sect">Revolut</h4><p class="note">Compte courant</p></div></div>
+      <p class="spec-k">Une phrase mise à part <code>.apart</code></p>
+      <div class="apart"><p class="lede">Supprimés, ils ne reviennent pas aux prochaines lectures.</p></div>
+      <p class="spec-k">Des règles dans un pli : un nom, où il va, combien ; une règle ignorée, barrée <code>.fold-t</code> <code>.fold-d</code> <code>.pair</code></p>
+      <div class="folds"><details class="fold" open><summary><span class="fold-t">Apprises</span><span class="fold-n">3</span></summary>
+        <p class="fold-d">Apprises de tes choix&nbsp;: la prochaine opération du marchand ira au même endroit.</p>
+        <div class="pair"><span class="pair-k">Super U <small>SUPER U 0412</small></span><span class="pair-v">Courses</span><span class="pair-n">Dépense · 12 opérations</span></div>
+        <div class="pair"><span class="pair-k">Rapprochement</span><a class="pair-v" href="#">48 opérations</a><span class="pair-n is-wide">Deux opérations de même montant entre tes comptes se répondent.</span></div>
+        <div class="pair is-off"><span class="pair-k">Dakar</span><span class="pair-v">Voyages</span><span class="pair-n">ignorée&nbsp;: un lieu seul ne dit pas le commerçant</span></div>
+      </details></div>
+      <p class="spec-k">Des cartes côte à côte <code>.grid-cards</code></p>
+      <div class="grid-cards"><div class="card is-raised"><p class="note">Une carte</p></div><div class="card is-raised"><p class="note">et une deuxième</p></div></div>
+      <p class="spec-k">Jamais plus de trois par ligne, chacune plus large que son minimum <code>.grid-cards</code> avec <code>--grid-cols: 3</code></p>
+      <div class="grid-cards" id="demo-cols" style="--grid-min: 160px; --grid-cols: 3"><div class="card is-raised"><p class="note">Une</p></div><div class="card is-raised"><p class="note">deux</p></div><div class="card is-raised"><p class="note">trois</p></div><div class="card is-raised"><p class="note">la quatrième passe dessous</p></div></div>
+      <p class="spec-k">N’importe quels enfants, ici des boîtes vides, au moins <code>--col-s</code> (240px) chacun, plus près <code>--grid-gap</code>&nbsp;; <code>--col-m</code> (320px, par défaut) et <code>--col-l</code> (480px) pour des colonnes plus larges <code>.grid-cards</code></p>
+      <div class="grid-cards" style="--grid-min: var(--col-s); --grid-gap: var(--s-8)"><p class="empty-note is-box">Aucun reçu</p><p class="empty-note is-box">Aucune facture</p><p class="empty-note is-box">Aucun remboursement</p></div>
+      <p class="spec-k">Une colonne et le panneau collé à côté d’elle, qui passe au-dessus sur une tablette et un téléphone <code>.with-aside</code>, plus large <code>.with-aside.is-wide</code></p>
+      <div class="with-aside"><div><p class="note">La colonne principale&nbsp;: ce qu’on regarde, ce qu’on remplit. Elle prend toute la place que le panneau laisse.</p><p class="note">Sur un ordinateur, le panneau reste en vue quand elle défile.</p></div><aside class="card is-raised"><p class="note">Le panneau&nbsp;: la sélection, le résultat d’un calcul.</p></aside></div>
+    </div>
+    <div class="card demo-flow" id="build-demo"><h3 class="ct">Des pièces que ds construit</h3>
+      <p class="note">Les onglets (le point d’or sur celui où quelque chose attend, <code class="k">dots</code>) et leur second niveau, souligné (<code class="k">sub</code>)&nbsp;: le logo de chaque réseau dans sa couleur, «&nbsp;Modèles&nbsp;» à part au bout (<code class="k">end</code>), et sur un téléphone les logos seuls, sauf celui de l’onglet choisi, qui garde son nom&nbsp;; les cases, les chiffres en ligne, la barre et sa légende, la barre sous ses mots (<code class="k">text</code>, 9.0.9), que chaque appli écrivait à la main. <code class="k">ds.card</code><code class="k">ds.tile</code><code class="k">ds.tiles</code><code class="k">ds.tabs</code><code class="k">ds.meter</code><code class="k">ds.legend</code></p>
+      <div data-build="tabs"></div>
+      <div data-build="subtabs"></div>
+      <div data-build="tiles"></div>
+      <div class="stats"><div class="stat"><span class="stat-value">120</span><span class="stat-label">Photos</span></div><div class="stat is-accent"><span class="stat-value">34<span class="stat-unit">sur 40</span></span><span class="stat-label">Sélectionnées</span></div><div class="stat"><span class="stat-value">6<span class="stat-unit">photos</span></span><span class="stat-label">Encore possibles</span></div></div>
+      <div data-build="meter"></div>
+      <div data-build="meter-text"></div>
+    </div>
+    <div class="card is-raised demo-flow"><h3 class="ct">Un grand chiffre, un champ, une recherche</h3>
+      <a class="big-fig" href="#"><span class="big-fig-label">Tous les comptes</span><span class="big-fig-value">12 345,67€</span><span class="big-fig-note">sur 6 comptes</span></a>
+      <a class="big-fig-link" href="#">En novembre&nbsp;: 2 345€ reçus · 1 234€ dépensés</a>
+      <div class="go-links is-center"><a class="go-link" href="#">3 opérations à classer<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+      <div class="field-group"><label class="field-label" for="demo-mail">Adresse e-mail</label><input id="demo-mail" type="email" placeholder="nom@exemple.fr"></div>
+      <span class="search-field has-help"><input type="search" placeholder="Chercher&nbsp;: nom, montant…" aria-label="Rechercher" aria-describedby="demo-q-help"><button type="button" class="search-clear" aria-label="Effacer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><button type="button" class="search-info" aria-expanded="false" aria-label="Ce que la recherche comprend"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg></button>
+        <span class="search-help" id="demo-q-help" role="tooltip"><dl><dt>loyer</dt><dd>le mot, où qu’il soit</dd><dt>-amazon</dt><dd>sans ce mot</dd><dt>&gt;100</dt><dd>plus de 100€</dd></dl></span></span>
+      <p class="note">Une carte parmi d’autres, un grand chiffre, ce qu’il compte dessous et la ligne du mois qui mène aux opérations, le lien centré sous elle, un champ, l’aide d’une recherche&nbsp;; la barre pleine d’une appli est celle de la cloche, plus bas. <code class="k">.card.is-raised</code> <code class="k">.big-fig</code> <code class="k">.big-fig-note</code> <code class="k">.big-fig-link</code> <code class="k">.go-links.is-center</code> <code class="k">.search-info</code> <code class="k">.topbar.is-solid</code></p>
+    </div>
+    <h2 class="cat" data-cat="fenetres">Fenêtres et fiches<small>Ce qui s’ouvre par-dessus la page&nbsp;: fenêtres, fiches et questions.</small></h2>
     <div class="card"><h3 class="ct">Une liste dans sa fenêtre <button class="btn is-act ct-tools" type="button" data-studio="listopen">Voir ses posts</button></h3>
       <p class="spec-k"><code>.sheet.is-list</code></p>
       <p class="note">La fenêtre garde sa hauteur d’un réseau à l’autre, 24 posts ou un seul&nbsp;: son haut reste en place, seule la liste défile. Son haut et sa liste s’espacent d’un pas, comme les pièces d’une carte&nbsp;; les étiquettes restent tout près du nom. Sur un téléphone, comme toute fenêtre posée en bas, un pouce qui la tire vers le bas la ferme&nbsp;; une liste qui a défilé remonte d’abord (10.1.0).</p>
@@ -526,25 +619,13 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="sheet-acts"><button class="btn" type="button" data-sheet-close>Fermer</button><button class="btn is-save" type="button" data-sheet-close>Modifier</button></div>
       </div></div>
     </div>
-    <div class="card demo-flow" id="build-demo"><h3 class="ct">Des pièces que ds construit</h3>
-      <p class="note">Les onglets (le point d’or sur celui où quelque chose attend, <code class="k">dots</code>) et leur second niveau, souligné (<code class="k">sub</code>)&nbsp;: le logo de chaque réseau dans sa couleur, «&nbsp;Modèles&nbsp;» à part au bout (<code class="k">end</code>), et sur un téléphone les logos seuls, sauf celui de l’onglet choisi, qui garde son nom&nbsp;; les cases, les chiffres en ligne, la barre et sa légende, la barre sous ses mots (<code class="k">text</code>, 9.0.9), que chaque appli écrivait à la main. <code class="k">ds.card</code><code class="k">ds.tile</code><code class="k">ds.tiles</code><code class="k">ds.tabs</code><code class="k">ds.meter</code><code class="k">ds.legend</code></p>
-      <div data-build="tabs"></div>
-      <div data-build="subtabs"></div>
-      <div data-build="tiles"></div>
-      <div class="stats"><div class="stat"><span class="stat-value">120</span><span class="stat-label">Photos</span></div><div class="stat is-accent"><span class="stat-value">34<span class="stat-unit">sur 40</span></span><span class="stat-label">Sélectionnées</span></div><div class="stat"><span class="stat-value">6<span class="stat-unit">photos</span></span><span class="stat-label">Encore possibles</span></div></div>
-      <div data-build="meter"></div>
-      <div data-build="meter-text"></div>
+    <p class="spec-k">La fenêtre qui demande avant de supprimer <code>ds.confirm</code></p>
+    <div class="dialog" role="dialog" aria-label="Exemple de fenêtre"><h2 class="dialog-t">Supprimer le voyage «&nbsp;Vendée 2026&nbsp;»&nbsp;?</h2><p class="dialog-text">Ses opérations restent, sans voyage.</p><div class="dialog-b"><button type="button" class="btn dialog-no">Annuler</button><button type="button" class="btn dialog-ok is-danger">Supprimer</button></div></div>
+    <div class="card"><h3 class="ct">Une question avec un champ, une liste avec une action</h3>
+      <p class="note"><button class="btn" type="button" data-rest="confirm">Renommer</button> une fenêtre qui demande un nom et propose une case <code class="k">ds.confirm</code>&nbsp;; <button class="btn" type="button" data-rest="pick" aria-expanded="false">Choisir un voyage</button> un sélecteur dont une option propose une action <code class="k">ds.picker</code>.</p>
+      <div data-rest="picker" hidden></div>
     </div>
-    <div class="card is-raised demo-flow"><h3 class="ct">Un grand chiffre, un champ, une recherche</h3>
-      <a class="big-fig" href="#"><span class="big-fig-label">Tous les comptes</span><span class="big-fig-value">12 345,67€</span><span class="big-fig-note">sur 6 comptes</span></a>
-      <a class="big-fig-link" href="#">En novembre&nbsp;: 2 345€ reçus · 1 234€ dépensés</a>
-      <div class="go-links is-center"><a class="go-link" href="#">3 opérations à classer<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
-      <div class="field-group"><label class="field-label" for="demo-mail">Adresse e-mail</label><input id="demo-mail" type="email" placeholder="nom@exemple.fr"></div>
-      <span class="search-field has-help"><input type="search" placeholder="Chercher&nbsp;: nom, montant…" aria-label="Rechercher" aria-describedby="demo-q-help"><button type="button" class="search-clear" aria-label="Effacer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><button type="button" class="search-info" aria-expanded="false" aria-label="Ce que la recherche comprend"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg></button>
-        <span class="search-help" id="demo-q-help" role="tooltip"><dl><dt>loyer</dt><dd>le mot, où qu’il soit</dd><dt>-amazon</dt><dd>sans ce mot</dd><dt>&gt;100</dt><dd>plus de 100€</dd></dl></span></span>
-      <p class="note">Une carte parmi d’autres, un grand chiffre, ce qu’il compte dessous et la ligne du mois qui mène aux opérations, le lien centré sous elle, un champ, l’aide d’une recherche&nbsp;; la barre pleine d’une appli est celle de la cloche, plus bas. <code class="k">.card.is-raised</code> <code class="k">.big-fig</code> <code class="k">.big-fig-note</code> <code class="k">.big-fig-link</code> <code class="k">.go-links.is-center</code> <code class="k">.search-info</code> <code class="k">.topbar.is-solid</code></p>
-    </div>
-    <h2 class="cat" data-cat="chiffres">Chiffres, dates et périodes</h2>
+    <h2 class="cat" data-cat="chiffres">Chiffres, dates et périodes<small>Dates, montants, mois et périodes, à dire et à choisir.</small></h2>
     <div class="card"><h3 class="ct">Dire une date, un chiffre</h3>
       <p class="spec-k"><code>ds.date</code><code>ds.when</code><code>ds.money</code>…</p><ul class="rows" data-tools="formats"></ul></div>
     <div class="card" data-tools="step"><h3 class="ct"><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg>Un mois entre ses flèches<span class="periodnav is-step ct-tools"><button class="btn is-icon" type="button" aria-label="Mois précédent"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><label class="pill"><span class="pill-value"></span><select aria-label="Mois"><option>novembre 2026</option><option>octobre 2026</option><option>septembre 2026</option></select></label><button class="btn is-icon" type="button" aria-label="Mois suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></span></h3>
@@ -587,7 +668,15 @@ document.addEventListener("DOMContentLoaded", () => {
       <p class="row-place" style="margin: 0 0 var(--s-10)">Vendée 2026&nbsp;: <b data-date="trip-read"></b></p>
       <div data-date="trip"></div>
     </div>
-    <h2 class="cat" data-cat="graphiques">Graphiques</h2>
+    <div class="card"><h3 class="ct">Des chiffres dans une ligne</h3>
+      <p class="spec-k">Une partie et une note à son bout <code>.sect-note</code></p>
+      <h4 class="sect">Actions Air Liquide <span class="sect-note tone is-good">+1,2 % à 17h</span></h4>
+      <p class="spec-k">Deux heures et leur durée sur une ligne&nbsp;: le matin, le soir <code>.figline</code></p>
+      <p class="figline"><span>☀ <b>7h52 → 8h40</b><i>48 min</i></span><span><b>16h10 → 17h02</b><i>52 min</i> ☾</span></p>
+      <p class="spec-k">Une médiane, un écart d’un mois à l’autre <code>ds.median</code> <code>ds.delta</code></p>
+      <p data-rest="figures"></p>
+    </div>
+    <h2 class="cat" data-cat="graphiques">Graphiques<small>Les graphiques que ds dessine.</small></h2>
     <div class="card"><h3 class="ct">Dépenses par catégorie</h3>
       <p class="spec-k"><code>ds.chart.donut</code></p>
       <div class="pills" style="margin-bottom: var(--s-14)"><label class="pill"><span class="pill-value"></span><select data-date="pie-month" aria-label="Mois"></select></label></div>
@@ -607,26 +696,16 @@ document.addEventListener("DOMContentLoaded", () => {
       <p class="spec-k"><code>ds.chart.line</code> avec aujourd’hui (<code>now</code>)</p><div data-studio="ahead"></div></div>
     <div class="card"><h3 class="ct">Agenda</h3>
       <p class="spec-k"><code>ds.calendar</code></p><div data-studio="calendar"></div></div>
-    <h2 class="cat" data-cat="messages">Messages et états<small>Bulles, fenêtres, messages durables, synchros, premier chargement.</small></h2>
+    <h2 class="cat" data-cat="messages">Messages et états<small>Messages durables, bulles, état des sources et des synchros, premier chargement.</small></h2>
     <p class="spec-k">Un message qui reste&nbsp;: réussi, puis en échec <code>.msg</code></p>
     <div class="msg is-good"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span class="txt"><b>Synchronisé.</b> 3 comptes lus.</span></div>
     <div class="msg is-bad"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><span class="txt"><b>BoursoBank n’a pas répondu.</b> <small>Nouvel essai dans 10 minutes.</small></span></div>
-    <div class="card"><h3 class="ct">Le partage</h3>
-      <div class="msg" role="status"><svg class="ico" aria-hidden="true"><use href="#i-transfer"/></svg><div class="txt"><b>Kat doit 412,50€ à Alex</b><small>Ce qui reste (3 180€) se partage en deux&nbsp;: 1 590€ chacun.</small></div></div>
-      <div class="acts"><button class="btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Noter le transfert</button></div>
-      <div class="tbl-wrap"><table class="tbl is-cards"><thead><tr><th></th><th class="is-num">A reçu</th><th class="is-num">A payé</th><th class="is-num">Détient</th></tr></thead><tbody>
-        <tr><td class="tbl-main">Alex</td><td class="is-num" data-label="A reçu">4 200€</td><td class="is-num" data-label="A payé">2 897,50€</td><td class="is-num tbl-end">1 302,50€</td></tr>
-        <tr><td class="tbl-main">Kat</td><td class="is-num" data-label="A reçu">2 950€</td><td class="is-num" data-label="A payé">1 072,50€</td><td class="is-num tbl-end">1 877,50€</td></tr>
-      </tbody></table></div>
-      <p class="spec-k">Ce qu’on en fait, en boutons sous le message plutôt qu’à côté de ses mots, puis le tableau, qui garde son air <code>.msg + .acts</code> <code>.msg + .tbl-wrap</code></p></div>
     <p class="spec-k">Les bulles qui passent&nbsp;: en cours, réussie avec «&nbsp;Annuler&nbsp;», en échec avec «&nbsp;Réessayer&nbsp;» <code>ds.toast</code></p>
     <div class="toasts">
       <div class="toast is-busy" role="status"><span class="mark" aria-hidden="true"></span><span class="txt">Lecture des banques… 4/7</span><button type="button" class="toast-close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
       <div class="toast is-good" role="status"><span class="mark" aria-hidden="true"></span><span class="txt">Loisirs › Restaurant pour Tik Tak</span><button type="button" class="act">Annuler</button><button type="button" class="toast-close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
       <div class="toast is-bad" role="alert"><span class="mark" aria-hidden="true"></span><span class="txt">BoursoBank n’a pas répondu</span><button type="button" class="act">Réessayer</button><button type="button" class="toast-close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     </div>
-    <p class="spec-k">La fenêtre qui demande avant de supprimer <code>ds.confirm</code></p>
-    <div class="dialog" role="dialog" aria-label="Exemple de fenêtre"><h2 class="dialog-t">Supprimer le voyage «&nbsp;Vendée 2026&nbsp;»&nbsp;?</h2><p class="dialog-text">Ses opérations restent, sans voyage.</p><div class="dialog-b"><button type="button" class="btn dialog-no">Annuler</button><button type="button" class="btn dialog-ok is-danger">Supprimer</button></div></div>
     <p class="spec-k">À essayer&nbsp;: la roue de la barre Bank, plus haut, qui charge, un chargement en échec, une source en panne <code>ds.busy</code> <code>ds.trouble</code></p>
     <div class="row"><button class="btn" type="button" data-demo="busy">Charger</button><button class="btn" type="button" data-demo="busyfail">Chargement en échec</button><button class="btn" type="button" data-demo="trouble">Source en panne</button></div>
     <div class="card"><h3 class="ct">L’état des sources</h3>
@@ -649,6 +728,10 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="row"><button class="btn is-icon" type="button" data-studio="version"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg></button><button class="btn" type="button" data-studio="version-new">Annoncer une version</button></div>
       <ul class="rows" data-studio="keep" style="margin-top: var(--s-14)"></ul>
     </div>
+    <div class="card"><h3 class="ct">L’écran du premier chargement</h3>
+      <p class="note"><button class="btn" type="button" data-rest="boot">Voir l’écran de chargement</button> L’écran du premier chargement, son fondu, son échec et son «&nbsp;Réessayer&nbsp;». Il laisse en haut la place de la barre d’une appli&nbsp;; la vitrine n’en a pas, le haut de la page reste donc visible. <code class="k">ds.boot</code></p>
+    </div>
+    <h2 class="cat" data-cat="gestes">Gestes et outils<small>Les petits outils et les gestes que chaque appli écrivait pour elle.</small></h2>
     <div class="card"><h3 class="ct">Petits outils</h3>
       <div class="folds">
       <details class="fold" data-fold="demo-fold" open><summary>Règles des courses <span class="fold-n">12</span></summary>
@@ -702,7 +785,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <p class="note">Une page redessinée quand des données arrivent&nbsp;: les lignes venues au-dessus ne poussent pas celle qu’on lit. Descends dans la liste, puis ajoute. <code class="k">ds.keepPlace</code></p>
       <ul class="rows"><li><span class="row-date">09h00</span><span class="row-title">Shooting avec Léa</span></li><li><span class="row-date">11h30</span><span class="row-title">Retouches de la série</span></li><li><span class="row-date">14h00</span><span class="row-title">Rendez-vous comptable</span></li><li><span class="row-date is-none">—</span><span class="row-title">Poster la série Ksenia</span></li><li><span class="row-date">18h00</span><span class="row-title">Pilates</span></li></ul>
     </div>
-    <h2 class="cat" data-cat="photos">Photos et couvertures</h2>
+    <h2 class="cat" data-cat="photos">Photos et couvertures<small>La visionneuse, les grilles, l’envoi de photos et les couvertures.</small></h2>
     <div class="card"><h3 class="ct">Visionneuse <button class="btn is-act ct-tools" type="button" data-photo="open">Ouvrir</button></h3>
       <p class="row-place" style="margin: 0">La croix, le voile ou Échap la ferment&nbsp;; les flèches, ← → ou le doigt tournent les photos, tirée vers le bas elle se ferme. Les deux voisines se chargent d’avance&nbsp;; la quatrième se fait attendre, pour voir la roue. Le compteur en haut à gauche, face à la croix&nbsp;; la légende sur toute la largeur du bas, jamais coupée, sur autant de lignes qu’il lui faut (la deuxième), la place de la plus longue gardée pour chaque photo, et sous elle la ligne des liens, en or, qui passe à la ligne quand ils ne tiennent pas&nbsp;: le post sur un autre site, en pastille bordée (nouvel onglet), deux ou trois pour un doublon&nbsp;; une page de l’appli, qui ferme la visionneuse avant d’y aller&nbsp;; une action, «&nbsp;C’est voulu&nbsp;» sur la cinquième, qui ne ferme rien et à laquelle l’appli répond par <code class="k">update</code>. Un nom dans la légende peut être un lien, en or, vers sa page dans l’appli (la troisième photo)&nbsp;: <code class="k">caption</code> en morceaux. Sur un téléphone, une pastille ne montre que le logo de son site et ↗, son nom et sa date lus et sous le pointeur&nbsp;; «&nbsp;Ses chiffres&nbsp;» au bout de la barre, sur la ligne des posts quand la photo n’a pas d’action (la sixième). <code class="k">ds.viewer</code> <code class="k">links</code> <code class="k">actions</code> <code class="k">.viewer-links</code></p>
       <p class="row-place" style="margin: var(--s-8) 0 0; color: var(--accent-text)" data-photo="seen">Aucune photo montrée.</p>
@@ -745,6 +828,17 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="photogrid is-flush" id="pk-grid"></div>
       <p class="note">Une case sur chaque photo (Maj pour toute une plage), l’anneau doré des choisies, les boutons sur le voile, la roue pendant le travail, une légende au pied. Aussi&nbsp;: la file d’envoi, un gros fichier en morceaux <code class="k">ds.upload</code>, une grille qui retient sa disposition <code class="k">ds.photogrid({layoutKey, layouts})</code>, des liens de photos refaits avant qu’ils expirent <code class="k">ds.images.renew</code>.</p>
     </div>
+    <div class="card"><h3 class="ct">Envoyer des photos, en détail</h3>
+      <p class="spec-k">Une couverture à déposer, puis la même sans photo pendant l’envoi <code>.dropzone.is-compact</code> <code>.photo-frame</code></p>
+      <div class="dropzone is-compact"><p>Une couverture, à glisser ici</p><div class="dropzone-acts"><button class="btn is-save" type="button">Choisir</button></div></div>
+      <div class="photo-frame" style="margin-top: var(--s-12)"><div class="photo-frame-empty"></div><div class="spinner is-medium on-photo"></div></div>
+      <p class="spec-k">Où en est un envoi <code>.upload-total</code></p>
+      <div class="note is-faint upload-total"><span class="meter" role="progressbar" aria-valuenow="40" aria-label="Envoi"><i style="width: 40%"></i></span><span>2 sur 5</span></div>
+      <p class="spec-k">Une photo prête à partir, qu’on retire d’une croix <code>.thumb-x</code></p>
+      <ul class="rows is-cards"><li style="position: relative"><img class="row-thumb" alt="" src="demos/photos/avatar-399.jpg"><span class="row-title">IMG_0412.jpg</span><button class="thumb-x" type="button" aria-label="Retirer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></li></ul>
+      <p class="spec-k">La barre de la visionneuse, avec ses outils <code>.viewer-bar.is-tools</code></p>
+      <div class="viewer-bar is-tools" style="position: relative; margin-top: var(--s-12); background: var(--overlay-black-strong)"><div class="viewer-tools"><span class="viewer-name">IMG_0412.jpg</span><span class="viewer-count">14 / 248</span><button class="btn is-icon" type="button" aria-label="Choisir"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button></div><p class="viewer-hint">Flèches pour passer d’une photo à l’autre, espace pour choisir.</p></div>
+    </div>
     <article class="card has-cover" data-photo="renew"><div class="card-cover"><img data-signed-image="cover-142" src="demos/photos/wide-142.jpg" srcset="demos/photos/card-142.jpg 1120w, demos/photos/wide-142.jpg 1920w" sizes="(max-width: 768px) 100vw, 50vw" width="1120" height="630" alt="Couverture de démonstration"></div>
       <div class="card-body"><h3 class="card-title">Des liens qui expirent</h3><p class="spec-k"><code>ds.images.renew</code></p>
         <p>Une image signée dont l’adresse a expiré redemande la sienne au serveur, son <code class="k">srcset</code> avec, et revient sans recharger la page. <code class="k">data-signed-image</code> <code class="k">data-image-urls</code></p>
@@ -760,83 +854,15 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="page-tools"><button class="btn is-icon" type="button" aria-label="Modifier les infos" title="Infos"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg></button><button class="btn is-icon" type="button" aria-label="Dupliquer" title="Dupliquer"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button><button class="btn is-icon is-danger" type="button" aria-label="Supprimer" title="Supprimer"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></button></div>
       <div class="hero-in"><h3 class="hero-t">Claire &amp; Hugo</h3><p class="hero-meta">12 septembre 2026 · 248 photos</p></div>
     </section>
-    <h2 class="cat" data-cat="site">Pour un site</h2>
+    <h2 class="cat" data-cat="site">Pour un site<small>Ce que le site alexispaoleschi.com assemble.</small></h2>
     <div class="card is-ruled"><h3 class="ct">Pour un site</h3>
       <div class="row"><span class="badge">Réservations ouvertes</span><span class="badge is-bad">Complet</span><span class="badge is-soft">Bientôt</span><span class="badge is-done">Terminé</span></div>
       <div class="row" style="margin-top: var(--s-10)"><a class="btn" href="#">← Événements</a><button class="btn is-act" type="button">Instagram</button><button class="btn is-danger" type="button">Retirer</button></div>
       <header class="section-head" style="margin-top: var(--s-24)"><h2>The venue</h2><p class="section-sub">Every room made to inspire</p></header>
       <footer class="site-footer"><p>© 2026 Alexis Paoleschi</p><nav><a href="#">alexispaoleschi.com</a></nav></footer>
     </div>
-    <h2 class="cat" data-cat="reste">Tout le reste<small>Chaque autre classe du design system, pour qu’aucune ne manque.</small></h2>
-    <div class="card" id="rest-demo"><h3 class="ct">Le reste, pièce par pièce</h3>
-      <h4 class="sect">Petits ajustements</h4>
-      <p class="spec-k">Un drapeau devant un nom, une colonne plus discrète, une note sous une case ou après elle <code>.flag</code> <code>.is-quiet</code> <code>.cell-note</code></p>
-      <div class="tbl-wrap"><table class="tbl"><tbody><tr><td><span class="flag">🇫🇷</span>Léa</td><td class="is-quiet">Courses</td><td>2 jours<small class="cell-note">prévu 28 nov.</small></td><td>12 jours<small class="cell-note is-inline">· à publier</small></td></tr></tbody></table></div>
-      <p class="spec-k">Une ligne dont le lieu passe dessous <code>.row-break</code></p>
-      <ul class="rows"><li><span class="row-title">Séance photo<small>14h – 16h</small></span><span class="tag">Katline</span><i class="row-break" aria-hidden="true"></i><span class="row-place">Studio de Lyon</span></li></ul>
-      <p class="spec-k">Une ligne coupée de «&nbsp;…&nbsp;» qui garde ses lettres, ici celle d’une ligne et sa seconde ligne <code>.one-line</code></p>
-      <ul class="rows"><li><span class="row-title"><span class="one-line">Voyage en Égypte : Gizeh, Louxor, Assouan, puis la croisière sur le Nil jusqu’à Abou Simbel</span><small class="one-line">12 jours · 3 villes · 2 vols · 1 croisière · 4 guides · 248,00€ par jour</small></span><span class="row-value">−2 976,00€</span></li></ul>
-      <h4 class="sect">Des règles, des groupes</h4>
-      <p class="spec-k">Des groupes côte à côte <code>.groups</code></p>
-      <div class="groups"><div><h4 class="sect">BoursoBank</h4><p class="note">Compte joint, Livret A</p></div><div><h4 class="sect">Revolut</h4><p class="note">Compte courant</p></div></div>
-      <p class="spec-k">Une phrase mise à part <code>.apart</code></p>
-      <div class="apart"><p class="lede">Supprimés, ils ne reviennent pas aux prochaines lectures.</p></div>
-      <p class="spec-k">Des règles dans un pli : un nom, où il va, combien ; une règle ignorée, barrée <code>.fold-t</code> <code>.fold-d</code> <code>.pair</code></p>
-      <div class="folds"><details class="fold" open><summary><span class="fold-t">Apprises</span><span class="fold-n">3</span></summary>
-        <p class="fold-d">Apprises de tes choix&nbsp;: la prochaine opération du marchand ira au même endroit.</p>
-        <div class="pair"><span class="pair-k">Super U <small>SUPER U 0412</small></span><span class="pair-v">Courses</span><span class="pair-n">Dépense · 12 opérations</span></div>
-        <div class="pair"><span class="pair-k">Rapprochement</span><a class="pair-v" href="#">48 opérations</a><span class="pair-n is-wide">Deux opérations de même montant entre tes comptes se répondent.</span></div>
-        <div class="pair is-off"><span class="pair-k">Dakar</span><span class="pair-v">Voyages</span><span class="pair-n">ignorée&nbsp;: un lieu seul ne dit pas le commerçant</span></div>
-      </details></div>
-      <p class="spec-k">La seconde ligne d’une opération, sous elle <code>tr.is-cont</code></p>
-      <div class="tbl-wrap"><table class="tbl"><tbody><tr><td>12 nov.</td><td>Carrefour</td><td class="tone is-bad">−42,10€</td></tr><tr class="is-cont"><td></td><td colspan="2"><span class="tone is-gold">à classer</span></td></tr></tbody></table></div>
-      <h4 class="sect">Petites pièces</h4>
-      <p class="spec-k">Une partie et une note à son bout <code>.sect-note</code></p>
-      <h4 class="sect">Actions Air Liquide <span class="sect-note tone is-good">+1,2 % à 17h</span></h4>
-      <p class="spec-k">Deux heures et leur durée sur une ligne&nbsp;: le matin, le soir <code>.figline</code></p>
-      <p class="figline"><span>☀ <b>7h52 → 8h40</b><i>48 min</i></span><span><b>16h10 → 17h02</b><i>52 min</i> ☾</span></p>
-      <p>Les tons d’un mot&nbsp;: <span class="tone is-gold">en attente</span>, <span class="tone is-ink">ce chiffre</span>, <span class="tone is-strong">ce total</span>, <span class="tone is-mid">pas vu</span>.
-        Un lien et sa seconde ligne&nbsp;: <a class="link" href="#">Retour de Lisbonne<small>remboursement</small></a>
-        Les profils d’une personne&nbsp;: <a class="icon-link" href="#" aria-label="Instagram"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg></a><a class="icon-link" href="#" aria-label="Site"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg></a></p>
-      <p class="spec-k">Un voyage en carte&nbsp;: son total, ce qui est remboursé, ses parts <code>.row-line</code> <code>.parts</code> <code>.phone-break</code></p>
-      <ul class="rows is-cards"><li><span class="row-title">Lisbonne<small>3 → 7 mai · 5 jours<span class="phone-break"><span class="sep"> · </span>248,00€ par jour · 12 opérations</span></small></span><span class="row-value">−1 240,00€</span>
-        <span class="row-line tone is-good">Remboursé 120,00€</span>
-        <div class="parts is-ruled"><div class="is-head"><span><i class="swatch" style="--n: var(--c-ciel)" aria-hidden="true"></i>Transport</span><span>−412,00€</span></div>
-          <div class="is-sub"><span>Avion</span><span>−312,00€</span></div><div class="is-sub"><span>Métro</span><span>−100,00€</span></div>
-          <div class="is-head"><span><i class="swatch" style="--n: var(--c-rose)" aria-hidden="true"></i>Logement</span><span>−828,00€</span></div>
-          <div class="is-head is-good"><span>Remboursé</span><span>+120,00€</span></div></div></li></ul>
-      <p class="spec-k">Une barre d’appli serrée&nbsp;: la période, un filtre posé, les réglages, la cloche <code>header.top</code> <code>.filter-pip</code></p>
-      <header class="top"><span class="busy"></span><div class="periodtitle"><span>Novembre 2026</span><span class="chev">▾</span></div>
-        <span style="position: relative; display: inline-flex"><button class="btn is-icon" type="button" aria-label="Filtres"><svg class="ico" aria-hidden="true"><use href="#i-filter"/></svg></button><span class="pip filter-pip" aria-hidden="true" title="Un filtre cache des lignes"></span></span>
-        <button class="btn is-icon" type="button" aria-label="Réglages"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg></button>
-        <a class="topbar-icon" href="#" aria-label="Notifications"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></a></header>
-      <p class="spec-k">Une ligne avec sa vignette, une seconde ligne sous son montant, en retard <code>.row-thumb</code> <code>.row-sub</code> <code>.tag.is-bad</code></p>
-      <ul class="rows"><li><img class="row-thumb" alt="" src="demos/photos/venue-193.jpg"><span class="row-title">Loyer du studio<small>le 1er du mois</small></span><span class="row-value">800€<span class="row-sub">prélevé</span></span><span class="tag is-bad">en retard</span></li></ul>
-      <p class="spec-k">Des cartes côte à côte <code>.grid-cards</code></p>
-      <div class="grid-cards"><div class="card is-raised"><p class="note">Une carte</p></div><div class="card is-raised"><p class="note">et une deuxième</p></div></div>
-      <p class="spec-k">Jamais plus de trois par ligne, chacune plus large que son minimum <code>.grid-cards</code> avec <code>--grid-cols: 3</code></p>
-      <div class="grid-cards" id="demo-cols" style="--grid-min: 160px; --grid-cols: 3"><div class="card is-raised"><p class="note">Une</p></div><div class="card is-raised"><p class="note">deux</p></div><div class="card is-raised"><p class="note">trois</p></div><div class="card is-raised"><p class="note">la quatrième passe dessous</p></div></div>
-      <p class="spec-k">N’importe quels enfants, ici des boîtes vides, au moins <code>--col-s</code> (240px) chacun, plus près <code>--grid-gap</code>&nbsp;; <code>--col-m</code> (320px, par défaut) et <code>--col-l</code> (480px) pour des colonnes plus larges <code>.grid-cards</code></p>
-      <div class="grid-cards" style="--grid-min: var(--col-s); --grid-gap: var(--s-8)"><p class="empty-note is-box">Aucun reçu</p><p class="empty-note is-box">Aucune facture</p><p class="empty-note is-box">Aucun remboursement</p></div>
-      <p class="spec-k">Une colonne et le panneau collé à côté d’elle, qui passe au-dessus sur une tablette et un téléphone <code>.with-aside</code>, plus large <code>.with-aside.is-wide</code></p>
-      <div class="with-aside"><div><p class="note">La colonne principale&nbsp;: ce qu’on regarde, ce qu’on remplit. Elle prend toute la place que le panneau laisse.</p><p class="note">Sur un ordinateur, le panneau reste en vue quand elle défile.</p></div><aside class="card is-raised"><p class="note">Le panneau&nbsp;: la sélection, le résultat d’un calcul.</p></aside></div>
-      <p class="spec-k">Une couverture à déposer, puis la même sans photo pendant l’envoi <code>.dropzone.is-compact</code> <code>.photo-frame</code></p>
-      <div class="dropzone is-compact"><p>Une couverture, à glisser ici</p><div class="dropzone-acts"><button class="btn is-save" type="button">Choisir</button></div></div>
-      <div class="photo-frame" style="margin-top: var(--s-12)"><div class="photo-frame-empty"></div><div class="spinner is-medium on-photo"></div></div>
-      <p class="spec-k">Où en est un envoi <code>.upload-total</code></p>
-      <div class="note is-faint upload-total"><span class="meter" role="progressbar" aria-valuenow="40" aria-label="Envoi"><i style="width: 40%"></i></span><span>2 sur 5</span></div>
-      <p class="spec-k">Une photo prête à partir, qu’on retire d’une croix <code>.thumb-x</code></p>
-      <ul class="rows is-cards"><li style="position: relative"><img class="row-thumb" alt="" src="demos/photos/avatar-399.jpg"><span class="row-title">IMG_0412.jpg</span><button class="thumb-x" type="button" aria-label="Retirer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></li></ul>
-      <p class="spec-k">La barre de la visionneuse, avec ses outils <code>.viewer-bar.is-tools</code></p>
-      <div class="viewer-bar is-tools" style="position: relative; margin-top: var(--s-12); background: var(--overlay-black-strong)"><div class="viewer-tools"><span class="viewer-name">IMG_0412.jpg</span><span class="viewer-count">14 / 248</span><button class="btn is-icon" type="button" aria-label="Choisir"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button></div><p class="viewer-hint">Flèches pour passer d’une photo à l’autre, espace pour choisir.</p></div>
-      <p class="spec-k">Une médiane, un écart d’un mois à l’autre <code>ds.median</code> <code>ds.delta</code></p>
-      <p data-rest="figures"></p>
-      <p class="note"><button class="btn" type="button" data-rest="boot">Voir l’écran de chargement</button> L’écran du premier chargement, son fondu, son échec et son «&nbsp;Réessayer&nbsp;». Il laisse en haut la place de la barre d’une appli&nbsp;; la vitrine n’en a pas, le haut de la page reste donc visible. <code class="k">ds.boot</code></p>
-      <p class="note"><button class="btn" type="button" data-rest="confirm">Renommer</button> une fenêtre qui demande un nom et propose une case <code class="k">ds.confirm</code>&nbsp;; <button class="btn" type="button" data-rest="pick" aria-expanded="false">Choisir un voyage</button> un sélecteur dont une option propose une action <code class="k">ds.picker</code>.</p>
-      <div data-rest="picker" hidden></div>
-    </div>
     <h2 class="cat is-part" data-cat="situations">Mises en situation<small>Les pièces assemblées comme dans les applis.</small></h2>
-    <h2 class="cat" data-cat="bank">Bank</h2>
+    <h2 class="cat" data-cat="bank">Bank<small>Ses opérations, la fiche d’une opération, ses comptes et ses dépenses.</small></h2>
     <div class="card" data-b="ops"><h3 class="ct">Opérations&nbsp;: trier, choisir, ouvrir <span class="ct-tools"><label class="pill is-filter"><span class="pill-value"></span><select aria-label="Compte"><option value="">Tous les comptes</option><option value="revolut">Revolut</option><option value="bourso">BoursoBank</option><option value="fortuneo">Fortuneo</option></select></label></span></h3>
       <div class="pills" style="margin-bottom: var(--s-10)"><label class="pill tbl-sortmenu"><span class="pill-value"></span><select data-b="sortmenu" aria-label="Trier par"><option value="date|0">Récentes d’abord</option><option value="date|1">Anciennes d’abord</option><option value="montant|1">Grosses dépenses d’abord</option><option value="montant|0">Grosses entrées d’abord</option><option value="nom|1">Par nom</option><option value="categorie|1">Par catégorie</option><option value="compte|1">Par compte</option></select></label></div>
       <div class="selbar" hidden><span class="selbar-n"></span><span class="selbar-sum"></span><button class="btn is-icon selbar-x" type="button" data-sel-clear aria-label="Annuler le choix" title="Annuler le choix"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><div class="selbar-acts"><label class="btn is-select"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg><span>Catégorie</span><select data-b="bulkcat" aria-label="Catégorie des opérations choisies"><option value="">Catégorie…</option><optgroup label="Courses"><option>Courses › Supermarché</option><option>Courses › Marché</option></optgroup><optgroup label="Loisirs"><option>Loisirs › Restaurant</option><option>Loisirs › Cinéma</option></optgroup></select></label><button class="btn" type="button" data-b="bulkname"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg>Renommer</button><label class="btn is-select"><svg class="ico" aria-hidden="true"><use href="#i-plane"/></svg><span>Voyage</span><select data-b="bulktrip" aria-label="Voyage des opérations choisies"><option value="">Voyage…</option><option>Naples</option><option>Nouveau voyage…</option></select></label></div></div>
@@ -914,7 +940,15 @@ document.addEventListener("DOMContentLoaded", () => {
         <li><span class="row-title">SNCF Connect</span><span class="row-place">9 opé.</span><span class="row-value">612,80€</span><span class="meter"><i style="width: 20.8%"></i></span></li>
       </ul>
     </div>
-    <h2 class="cat" data-cat="studio">Studio</h2>
+    <div class="card"><h3 class="ct">Le partage</h3>
+      <div class="msg" role="status"><svg class="ico" aria-hidden="true"><use href="#i-transfer"/></svg><div class="txt"><b>Kat doit 412,50€ à Alex</b><small>Ce qui reste (3 180€) se partage en deux&nbsp;: 1 590€ chacun.</small></div></div>
+      <div class="acts"><button class="btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Noter le transfert</button></div>
+      <div class="tbl-wrap"><table class="tbl is-cards"><thead><tr><th></th><th class="is-num">A reçu</th><th class="is-num">A payé</th><th class="is-num">Détient</th></tr></thead><tbody>
+        <tr><td class="tbl-main">Alex</td><td class="is-num" data-label="A reçu">4 200€</td><td class="is-num" data-label="A payé">2 897,50€</td><td class="is-num tbl-end">1 302,50€</td></tr>
+        <tr><td class="tbl-main">Kat</td><td class="is-num" data-label="A reçu">2 950€</td><td class="is-num" data-label="A payé">1 072,50€</td><td class="is-num tbl-end">1 877,50€</td></tr>
+      </tbody></table></div>
+      <p class="spec-k">Ce qu’on en fait, en boutons sous le message plutôt qu’à côté de ses mots, puis le tableau, qui garde son air <code>.msg + .acts</code> <code>.msg + .tbl-wrap</code></p></div>
+    <h2 class="cat" data-cat="studio">Studio<small>Abonnés, revenus, aperçus, personnes et annuaire.</small></h2>
     <div class="card"><h3 class="ct">Abonnés<span data-studio="period"></span></h3>
       <dl class="tiles" style="margin-top: 0">
         <div class="tile" style="--n:var(--c-bleu)"><dt><i></i>Patreon Alexis</dt><dd>1 240<span class="tile-unit">payants</span><span class="tile-delta is-good">+18 en 7 jours · +52 en 30 jours</span></dd><div data-studio="line" data-from="1188" data-to="1240"></div><span class="tile-note">2 310 membres en tout</span></div>
@@ -948,7 +982,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="card"><h3 class="ct">Ce qui a marché</h3><div data-studio="worked"></div></div>
     <div class="card"><h3 class="ct">Ce qui rapporte · Patreon Alexis</h3><div data-studio="earned"></div></div>
     <div class="card"><h3 class="ct">Stories · Instagram</h3><div data-studio="stories"></div></div>
-    <h2 class="cat" data-cat="selecta">Selecta</h2>
+    <h2 class="cat" data-cat="selecta">Selecta<small>Une galerie de client et ses chiffres.</small></h2>
     <section class="hero is-short is-bottom"><img class="hero-img" alt="" src="demos/photos/wide-129.jpg" width="1920" height="1080">
       <div class="hero-in"><h3 class="hero-t">Mariage Léa et Hugo</h3><p class="hero-meta">12 septembre 2026 · 36 photos</p></div>
     </section>
@@ -958,6 +992,8 @@ document.addEventListener("DOMContentLoaded", () => {
 </template>
 <script>
   const themes = [["atelier", "Atelier", "Les outils\u00a0: Bank, Studio. Sombre, à l’or du site."], ["vitrine", "Vitrine", "Les sites publics\u00a0: alexispaoleschi.com, Selecta. Clair, à l’or du site, aux angles carrés."]];
+  // the template's own parts of each theme: what a demo adds later (a window, a sheet) is neither folded nor counted
+  const BLOCKS = new WeakSet();
   for (const [id, name, what] of themes) {
     const node = document.getElementById("theme").content.cloneNode(true), sec = node.querySelector(".theme");
     sec.dataset.theme = id;
@@ -969,13 +1005,14 @@ document.addEventListener("DOMContentLoaded", () => {
     sec.id = "theme-" + id;
     node.querySelector(".t-name span").textContent = name;
     node.querySelector(".t-name small").textContent = what;
-    for (const t of node.querySelector("[data-swatches]").dataset.swatches.split(" "))
-      node.querySelector("[data-swatches]").insertAdjacentHTML("beforeend", `<div><i style="background:var(${t})"></i><span>${t}</span></div>`);
+    for (const sw of node.querySelectorAll("[data-swatches]"))
+      for (const t of sw.dataset.swatches.split(" ")) sw.insertAdjacentHTML("beforeend", `<div><i style="background:var(${t})"></i><span>${t}</span></div>`);
     for (const [r, words] of node.querySelector("[data-roles]").dataset.roles.match(/[a-z0-9-]+:[^:]+?(?= [a-z0-9-]+:|$)/g).map(x => x.split(":")))
       node.querySelector("[data-roles]").insertAdjacentHTML("beforeend", `<div><code>${r}</code><span class="role-x" style="font: var(--type-${r}-weight) var(--type-${r}-size)/var(--lh-tight) var(--type-${r}-font); letter-spacing: var(--type-${r}-ls); text-transform: var(--type-${r}-case)">${words}</span></div>`);
     for (const n of node.querySelector("[data-sp]").dataset.sp.split(" "))
       node.querySelector("[data-sp]").insertAdjacentHTML("beforeend", `<div><code>--s-${n}</code><span class="bar" style="width:calc(var(--s-${n}) * 4)"></span></div>`);
     sec.style.setProperty("--rows", sec.children.length);
+    for (const c of sec.children) BLOCKS.add(c);
     document.getElementById("themes").append(node);
   }
   document.querySelectorAll("#themes > .theme > .cat").forEach(h => { h.id = "cat-" + (h.closest(".theme").dataset.theme === "vitrine" ? "vitrine-" : "") + h.dataset.cat; });
@@ -988,15 +1025,104 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   let first = (location.search.match(/[?&]theme=(atelier|vitrine|both)\b/) || [])[1];
   if (!first) try { first = localStorage.getItem("ds-showcase-theme"); } catch (e) {}
-  show(first || (matchMedia("(min-width: 1400px)").matches ? "both" : "atelier"));
+  // both themes only where they stand side by side, each at least 680px wide
+  show(first || (box.clientWidth >= 1380 ? "both" : "atelier"));
   picks.forEach(b => b.addEventListener("click", () => { show(b.dataset.themePick); try { localStorage.setItem("ds-showcase-theme", b.dataset.themePick); } catch (e) {} }));
+  // the situations of each app, folded until opened: by a click on their title, the menu, the search or an address
+  const FOLDS = ["bank", "studio", "selecta"];
+  let rulesFold = null;
+  function fold(cat, open, keep) {
+    for (const col of box.querySelectorAll(":scope > .theme")) {
+      const h = col.querySelector(`:scope > .cat[data-cat="${cat}"]`);
+      if (!h) continue;
+      h.setAttribute("aria-expanded", String(open));
+      for (let n = h.nextElementSibling; n && !n.matches(".cat"); n = n.nextElementSibling) if (BLOCKS.has(n)) n.hidden = !open;
+      col.style.setProperty("--rows", [...col.children].filter(c => BLOCKS.has(c) && !c.hidden).length);
+    }
+    if (keep) try { localStorage.setItem("ds-showcase-open:" + cat, open ? "1" : "0"); } catch (e) {}
+    if (open) window.dispatchEvent(new Event("resize"));
+  }
+  // the folded part an element is in, opened
+  function opened(el) {
+    if (el.id === "regles" && rulesFold) rulesFold.open();
+    let h = null;
+    for (let n = el.closest(".theme > *"); n && !h; n = n.previousElementSibling) if (n.matches(".cat")) h = n;
+    if (h && h.getAttribute("aria-expanded") === "false") fold(h.dataset.cat, true, true);
+  }
   function reach() {
     const to = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))), col = to && to.closest(".theme");
     if (col && box.dataset.show !== "both" && box.dataset.show !== col.dataset.theme) show(col.dataset.theme);
-    if (to) to.scrollIntoView();
+    if (to) { opened(to); to.scrollIntoView(); }
   }
   addEventListener("hashchange", reach);
-  if (/^#(cat|theme)-/.test(location.hash)) addEventListener("load", reach);
+  if (/^#(cat-|theme-|regles$)/.test(location.hash)) addEventListener("load", reach);
+  // the menu: always the height it hides, its link to the part on screen lit and kept in view
+  const nav = document.querySelector(".cat-nav"), wide = matchMedia("(min-width: 1280px)");
+  const shown = () => box.querySelector(`:scope > .theme[data-theme="${box.dataset.show === "vitrine" ? "vitrine" : "atelier"}"]`);
+  function navHeight() { document.documentElement.style.setProperty("--nav-h", wide.matches ? "0px" : nav.offsetHeight + "px"); }
+  new ResizeObserver(navHeight).observe(nav);
+  wide.addEventListener("change", navHeight);
+  let lit, ticking = false;
+  function light() {
+    ticking = false;
+    const line = wide.matches ? innerHeight / 3 : nav.getBoundingClientRect().bottom + nav.offsetHeight / 2;
+    let cur = null;
+    for (const h of shown().querySelectorAll(":scope > .cat")) { if (h.getBoundingClientRect().top > line) break; cur = h.matches(".is-part") ? null : h.dataset.cat; }
+    if (cur === lit) return;
+    lit = cur;
+    if (!cur) nav.scrollTo({ left: 0, top: 0 });
+    for (const a of nav.querySelectorAll("a[data-cat]")) {
+      if (a.dataset.cat !== cur) { a.removeAttribute("aria-current"); continue; }
+      a.setAttribute("aria-current", "true");
+      if (wide.matches) nav.scrollTo({ top: a.offsetTop - (nav.clientHeight - a.offsetHeight) / 2 });
+      else nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2 });
+    }
+  }
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(light); } }, { passive: true });
+  addEventListener("resize", () => { lit = undefined; light(); });
+  // the same link touched again still opens what it leads to
+  nav.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute("href") === location.hash) reach(); });
+  // once every demo is drawn, open or not: a demo measures its place
+  document.addEventListener("DOMContentLoaded", () => setTimeout(() => {
+    rulesFold = ds.foldCard(document.getElementById("regles"), "ds-showcase-rules", { open: false });
+    for (const cat of FOLDS) {
+      let on = null;
+      try { on = localStorage.getItem("ds-showcase-open:" + cat); } catch (e) {}
+      for (const h of box.querySelectorAll(`:scope > .theme > .cat[data-cat="${cat}"]`)) {
+        h.setAttribute("role", "button");
+        h.tabIndex = 0;
+        h.firstChild.after(ds.ico("chevron-down", "cat-chev"));
+        h.addEventListener("click", () => fold(cat, h.getAttribute("aria-expanded") !== "true", true));
+        h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); } });
+      }
+      fold(cat, on === "1", false);
+    }
+    // the search: a category or a piece by its name, a class or a function by its name or the words of its line, an icon
+    const at = box.querySelector(':scope > .theme[data-theme="atelier"]'), items = [], seen = new Set();
+    const name = h => { const c = h.cloneNode(true); c.querySelectorAll(".ct-tools, button, [data-studio], small, svg").forEach(x => x.remove()); return c.textContent.replace(/\s+/g, " ").trim(); };
+    const catOf = el => { for (let n = el.closest(".theme > *"); n; n = n.previousElementSibling) if (n.matches(".cat:not(.is-part)")) return name(n); return ""; };
+    at.querySelectorAll(":scope > .cat:not(.is-part)").forEach(h => items.push({ value: "c " + h.dataset.cat, label: name(h), group: "Catégories" }));
+    at.querySelectorAll("h3.ct").forEach((h, i) => items.push({ value: "p " + i, label: name(h), sub: catOf(h), group: "Pièces" }));
+    at.querySelectorAll("code").forEach((k, i) => {
+      const t = k.textContent.trim(), card = k.closest(".card"), h = card && card.querySelector("h3.ct");
+      if (!t || seen.has(t)) return;
+      seen.add(t);
+      items.push({ value: "k " + i, label: t, sub: h ? name(h) : catOf(k), group: "Classes et fonctions", keywords: (k.closest("p.spec-k") || {}).textContent || "" });
+    });
+    at.querySelectorAll("[data-icons] .icons > div").forEach((d, i) =>
+      items.push({ value: "i " + i, label: d.textContent.trim(), sub: "Icône · " + d.parentElement.previousElementSibling.textContent.replace(/ · \d+$/, ""), group: "Icônes" }));
+    ds.picker(document.querySelector("[data-find]"), items, { first: [], limit: 10, hideEmpty: true, start: true, label: "Chercher dans le design system",
+      placeholder: "Chercher une pièce, une classe, une icône…", empty: "Rien ne porte ce nom.",
+      onPick: x => {
+        const [kind, k] = x.value.split(" "), col = shown();
+        const el = kind === "c" ? col.querySelector(`:scope > .cat[data-cat="${k}"]`) : kind === "p" ? col.querySelectorAll("h3.ct")[k]
+          : kind === "k" ? col.querySelectorAll("code")[k] : col.querySelectorAll("[data-icons] .icons > div")[k];
+        if (!el) return;
+        opened(el);
+        el.scrollIntoView({ block: kind === "c" || kind === "p" ? "start" : "center" });
+      } });
+    light();
+  }));
   document.addEventListener("submit", e => {
     if (!e.target.matches("[data-demo-form]") || !e.target.dataset.confirmed) return;
     e.preventDefault();
@@ -1037,7 +1163,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(s.id.slice(2));
     }
-    const html = [...groups].map(([g, names]) => `<h4 class="icons-g">${g} · ${names.length}</h4><div class="icons">` +
+    // in the sprite's order of groups, each group's names from A to Z
+    const html = [...groups].map(([g, names]) => (names.sort(), `<h4 class="icons-g">${g} · ${names.length}</h4><div class="icons">`) +
       names.map(n => `<div><svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>${n}</div>`).join("") + "</div>").join("");
     for (const box of document.querySelectorAll("[data-icons]")) box.innerHTML = html;
   });

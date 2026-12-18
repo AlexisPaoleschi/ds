@@ -1,5 +1,13 @@
 # Changelog
 
+## 11.1.1 · 18 décembre 2026
+
+Les icônes sont rangées par sens, et la vitrine se parcourt plus vite.
+
+- Les 214 icônes du sprite vont dans 13 groupes : aller et naviguer, chercher et ranger, modifier et partager, états et sécurité, personnes et messages, fichiers, photo et vidéo, agenda et ateliers, chiffres et graphiques, argent, catégories de dépenses, thème et réglages, réseaux et services (Instagram, X et Bluesky y sont). Aucune ne change de nom ni de dessin.
+- La vitrine : le menu sous le titre, collé en haut sur un téléphone et une tablette, la catégorie à l’écran en or ; une recherche (une catégorie, une pièce, une classe, une fonction, une icône) ; les règles, Bank, Studio et Selecta repliés à la première visite ; les couleurs en deux groupes, le sens et la palette ; « Tout le reste » rangé dans ses catégories, avec deux nouvelles, « Fenêtres et fiches » et « Gestes et outils » ; une phrase sous chaque catégorie.
+- Vérifié dans `checks/showcase.js`.
+
 ## 11.1.0 · 18 décembre 2026
 
 Chaque champ de recherche a sa croix, même quand la page ne l’écrit pas : la recherche des règles de Bank n’en avait pas.

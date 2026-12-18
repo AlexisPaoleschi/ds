@@ -26,12 +26,21 @@ function pin(shift) {
   Object.defineProperty(Real.prototype, 'constructor', { value: Pinned, writable: true, configurable: true });
   globalThis.Date = Pinned;
 }
+// every check sees the vitrine's folded parts open, as before they folded; a page asked with ?folded keeps them as a
+// visitor first finds them
+function unfold() {
+  try {
+    if (/[?&]folded\b/.test(location.search)) return;
+    for (const k of ['ds-showcase-open:bank', 'ds-showcase-open:studio', 'ds-showcase-open:selecta', 'ds-fold:ds-showcase-rules'])
+      if (localStorage.getItem(k) == null) localStorage.setItem(k, '1');
+  } catch (e) {}
+}
 async function launch() {
   const { chromium } = require('playwright');
   const b = await (process.env.DS_BROWSER ? chromium.connect(process.env.DS_BROWSER) : chromium.launch());
   const shift = day - Date.now(), context = b.newContext.bind(b);
   // browser.newPage goes through newContext too
-  b.newContext = async options => { const c = await context(options); await c.addInitScript(pin, shift); return c; };
+  b.newContext = async options => { const c = await context(options); await c.addInitScript(pin, shift); await c.addInitScript(unfold); return c; };
   return b;
 }
 async function still(page, most = 4000) {
