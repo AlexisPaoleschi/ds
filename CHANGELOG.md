@@ -1,5 +1,12 @@
 # Changelog
 
+## 11.0.0 · 18 décembre 2026
+
+Le cartouche vert d'une photo, retiré : Studio a enlevé ce qui disait quelle photo devrait marcher, et plus aucune appli ne s'en sert. Majeure : une classe et un jeton disparaissent.
+
+- Retiré : `.tile-marks.is-good`, le jeton `--on-good`, leur démo dans « Photos déposées » de la vitrine et leur vérification.
+- Rien d'autre ne change : le cartouche des posts (`.tile-marks`) reste tel quel.
+
 ## 10.5.0 · 17 décembre 2026
 
 Le cartouche vert d'une photo qui devrait marcher. Demandé par Alexis pour « Vérifier avant de poster » de Studio, où les photos jamais postées qui marchent quelque part passent en tête : « on peut mélanger à poster et jamais postées ».

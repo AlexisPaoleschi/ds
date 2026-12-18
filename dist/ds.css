@@ -1,4 +1,4 @@
-/* ds 10.5.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 11.0.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   @font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/ibm-plex-sans-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -89,7 +89,6 @@
   --accent-text: var(--accent);
   --on-accent: var(--night-800);
   --good: var(--green-400); --bad: var(--red-400); --mid: var(--yellow-400);
-  --on-good: var(--night-800);
   --soft-mix: 12%; --line-mix: 35%;
   --tint-ink: 100%;
   --display: var(--font-archivo); --body: var(--font-plex); --mono: var(--font-plex-mono);
@@ -175,7 +174,6 @@
   --accent: var(--gold-500); --accent-soft: color-mix(in srgb, var(--gold-500) 5%, transparent); --accent-line: var(--gold-500); --accent-strong: var(--gold-600);
   --accent-text: var(--accent); --on-accent: var(--white);
   --good: var(--gold-600); --bad: var(--wine-600); --mid: var(--rust-600); --soft-mix: 8%;
-  --on-good: var(--ink);
   --switch-off: color-mix(in srgb, var(--coal-900) 45%, transparent); --switch-on: var(--accent); --switch-knob: var(--white); --switch-knob-r: 0;
   --tint-ink: 55%;
   --display: var(--font-gilda); --body: var(--font-urbanist); --mono: var(--font-plex-mono);
@@ -1797,7 +1795,6 @@
     padding: var(--s-4) var(--s-6); overflow: hidden; color: var(--white); background: var(--overlay-black-medium); border-radius: var(--r-l); pointer-events: none; }
   .tile-marks .ico { flex: none; width: var(--ico-s); height: var(--ico-s); }
   .tile-marks:has(> .tile-marks-date) { flex-wrap: wrap; align-items: center; background: var(--veil); }
-  .tile-marks.is-good, .tile-marks.is-good:has(> .tile-marks-date) { color: var(--on-good); background: var(--good); }
   .tile-marks-date { flex: none; white-space: nowrap; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); font-variant-numeric: tabular-nums; }
   .photo-frame { position: relative; min-width: 0; }
   .photo-frame > img, .photo-frame > .photo-frame-empty { display: block; width: 100%; height: var(--photo-frame-h); object-fit: cover; border: 1px solid var(--line); border-radius: var(--r-l); }

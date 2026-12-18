@@ -1,5 +1,5 @@
 {
- "version": "10.5.0",
+ "version": "11.0.0",
  "widths": [
   480,
   768,
@@ -228,7 +228,6 @@
   "--o-muted",
   "--o-off",
   "--on-accent",
-  "--on-good",
   "--overlay-black-medium",
   "--overlay-black-soft",
   "--overlay-black-strong",

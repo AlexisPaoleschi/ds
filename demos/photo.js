@@ -42,13 +42,11 @@
     // a showcase column is narrower than a page: a smaller first size keeps two columns on a phone
     ds.photogrid(grid, { sizes: [120, 140, 190, 240, 300], size: 120, key: "ds-demo-zoom-" + theme, slider: col.querySelector('[data-photo="zoom"]') });
     var seen = col.querySelector('[data-photo="seen"]');
-    // a drop's photos as Studio's Vérifier: the logos of where each was posted, in green where one never posted should work
-    // (10.5.0), nothing otherwise, and its cross
+    // a drop's photos as Studio's Vérifier: the logos of where each was posted, nothing when it never was, and its cross
     var drop = col.querySelector('[data-photo="drop"]'), NETS = { patreon: "Patreon", xlogo: "X", bsky: "Bluesky", ig: "Instagram" };
-    var names = function (list) { var where = list.map(function (n) { return NETS[n]; }); return where.length > 1 ? where.slice(0, -1).join(", ") + " et " + where[where.length - 1] : where[0]; };
-    [["IMG_0412", ["patreon", "xlogo", "ig"]], ["IMG_0413", [], ["patreon", "xlogo"]], ["IMG_0414", ["bsky"]], ["IMG_0415", []]].forEach(function (p, i) {
-      var name = p[0], w = 300, h = i % 2 ? 400 : 225, tile = document.createElement("div"), x = document.createElement("button"), good = p[2] || [];
-      var said = p[1].length ? "postée sur " + names(p[1]) : "jamais postée" + (good.length ? " · marche sur " + names(good) : "");
+    [["IMG_0412", ["patreon", "xlogo", "ig"]], ["IMG_0413", []], ["IMG_0414", ["bsky"]], ["IMG_0415", []]].forEach(function (p, i) {
+      var name = p[0], w = 300, h = i % 2 ? 400 : 225, tile = document.createElement("div"), x = document.createElement("button");
+      var where = p[1].map(function (n) { return NETS[n]; }), said = where.length ? "postée sur " + (where.length > 1 ? where.slice(0, -1).join(", ") + " et " + where[where.length - 1] : where[0]) : "jamais postée";
       // the whole tile opens it, its logos too, all but its cross
       tile.setAttribute("data-src", scene(30 + i, w * 4, h * 4));
       tile.setAttribute("data-caption", name + ".jpg · " + said);
@@ -59,7 +57,6 @@
         p[1].forEach(function (n) { marks.append(ds.ico(n)); });
         tile.append(marks);
       }
-      if (good.length) tile.append(ds.h("span", { class: "tile-marks is-good", role: "img", "aria-label": "Marche sur " + names(good) }, good.map(function (n) { return ds.ico(n); })));
       x.type = "button"; x.className = "tile-remove"; x.setAttribute("aria-label", "Retirer " + name + ".jpg"); x.append(ds.ico("close"));
       x.addEventListener("click", function () {
         var at = tile.nextSibling;

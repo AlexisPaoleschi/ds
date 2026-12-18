@@ -385,20 +385,6 @@ function stylesheets() {
     const t = [...ul.querySelectorAll('.thumb-strip > li')]; const out = { tops: t.map(x => Math.round(x.getBoundingClientRect().top)), rules: t.map(x => getComputedStyle(x).borderTopWidth) };
     ul.remove(); return out; });
   assert(new Set(inRow.tops).size === 1 && inRow.rules.every(w => w === '0px'), 'ds.viewer.strip dans une ligne de liste : ses vignettes côte à côte, au même haut, sans trait ' + JSON.stringify(inRow));
-  // « on peut mélanger à poster et jamais postées » (Studio's Vérifier, 10.5.0): where a photo never posted should work,
-  // the same cartouche on the success colour, its logos readable on it in both themes
-  const GO = await show.evaluate(() => ['atelier', 'vitrine'].map(th => {
-    const col = document.getElementById('theme-' + th), g = col.querySelector('[data-photo="drop"] .tile-marks.is-good'), plain = col.querySelector('[data-photo="drop"] .tile-marks:not(.is-good)');
-    const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), px = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data]; };
-    const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
-    const probe = ds.h('i', { style: 'color: var(--good)' }); col.append(probe); const good = getComputedStyle(probe).color; probe.remove();
-    const r = e => e.getBoundingClientRect(), tile = g.parentElement, a = lum(px(getComputedStyle(g).color)), b = lum(px(getComputedStyle(g).backgroundColor));
-    return { th, ground: getComputedStyle(g).backgroundColor === good, read: Math.round((Math.max(a, b) + .05) / (Math.min(a, b) + .05) * 10) / 10,
-      at: [Math.round(r(g).left - r(tile).left), Math.round(r(tile).bottom - r(g).bottom)], high: Math.round(r(g).height) === Math.round(r(plain).height),
-      icons: [...g.querySelectorAll('.ico')].length, named: g.getAttribute('role') === 'img' && g.getAttribute('aria-label') === 'Marche sur Patreon et X', quiet: getComputedStyle(g).pointerEvents === 'none' };
-  }));
-  assert(GO.every(g => g.ground && g.read >= 4.5 && g.at.join() === '8,8' && g.high && g.icons === 2 && g.named && g.quiet),
-    'la vitrine, Atelier et Vitrine : le cartouche vert d’une photo qui devrait marcher (.tile-marks.is-good) sur --good, ses logos lisibles dessus (4,5:1), à la place et à la hauteur du cartouche des posts, son nom lu (10.5.0) ' + JSON.stringify(GO));
   const lk = () => show.evaluate(() => { const v = document.querySelector('.viewer.is-open'), l = v && v.querySelector('.viewer-links'), n = v && v.querySelector('.viewer-name');
     return v ? { hidden: l.hidden, count: v.querySelector('.viewer-count').textContent, under: l.getBoundingClientRect().top >= n.getBoundingClientRect().bottom, bar: Math.round(v.querySelector('.viewer-bar').getBoundingClientRect().height),
       a: [...l.querySelectorAll('a, button')].map(a => [a.className, a.textContent, a.getAttribute('href'), a.target, a.rel, (a.querySelector('svg.ico use') || { getAttribute: () => null }).getAttribute('href')]),

@@ -85,9 +85,6 @@
   /* the day it was posted after the logos, in place of a caption (Studio's « Images postées », 9.1.0): beside them while
      it holds, whole under them otherwise, never cut; on a white photo, 12px white text reads 4:1 at 50% black, 4.7:1 at 55% */
   .tile-marks:has(> .tile-marks-date) { flex-wrap: wrap; align-items: center; background: var(--veil); }
-  /* the networks where a photo not posted yet should work (Studio's « Vérifier avant de poster », 10.5.0): the same
-     cartouche on the success colour, its logos in --on-good, with or without a date */
-  .tile-marks.is-good, .tile-marks.is-good:has(> .tile-marks-date) { color: var(--on-good); background: var(--good); }
   .tile-marks-date { flex: none; white-space: nowrap; font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); font-variant-numeric: tabular-nums; }
   .photo-frame { position: relative; min-width: 0; }
   .photo-frame > img, .photo-frame > .photo-frame-empty { display: block; width: 100%; height: var(--photo-frame-h); object-fit: cover; border: 1px solid var(--line); border-radius: var(--r-l); }
