@@ -1,4 +1,4 @@
-/* ds 11.0.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 11.1.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -209,11 +209,11 @@
   var _ = window.ds._, english = _.english, h = window.ds.h;
   var LIFE = { good: 4000, info: 5000, busy: 0, bad: 0 };
   var WORDS = _.table({
-    fr: { confirm: "Confirmer",
+    fr: { confirm: "Confirmer", clear: "Effacer la recherche",
           never: "jamais", today: "aujourd'hui", yesterday: "hier", tomorrow: "demain", on: "le ", at: " à ", now: "à l’instant",
           ago: function (x) { return "il y a " + x; }, soon: "dans un instant", in: function (x) { return "dans " + x; },
           restart: "Le serveur redémarre (mise à jour en cours).", offline: "Le serveur ne répond pas : réessaie dans un instant." },
-    en: { confirm: "Confirm",
+    en: { confirm: "Confirm", clear: "Clear the search",
           never: "never", today: "today", yesterday: "yesterday", tomorrow: "tomorrow", on: "on ", at: " at ", now: "just now",
           ago: function (x) { return x + " ago"; }, soon: "in a moment", in: function (x) { return "in " + x; },
           restart: "The server is restarting (an update is on its way).", offline: "The server does not answer: try again in a moment." }
@@ -669,6 +669,25 @@
     field.dispatchEvent(new Event("input", { bubbles: true }));
     field.focus();
   });
+  function crossOf(input) {
+    var field = input.parentNode, typing = document.activeElement === input;
+    if (!field || input.type !== "search") return;
+    if (!field.classList.contains("search-field")) {
+      field = h("span", { class: "search-field" });
+      input.parentNode.insertBefore(field, input);
+      field.appendChild(input);
+      if (typing) input.focus();
+    }
+    if (field.querySelector(":scope > .search-clear")) return;
+    if (!input.hasAttribute("placeholder")) input.setAttribute("placeholder", " ");
+    var x = h("button", { type: "button", class: "search-clear", "aria-label": words().clear }, [window.ds.ico("close")]);
+    field.insertBefore(x, field.querySelector(":scope > .search-info") || input.nextSibling);
+  }
+  function crosses(root) {
+    if (root.nodeType !== 1) return;
+    if (root.matches('input[type="search"]')) crossOf(root);
+    root.querySelectorAll('input[type="search"]').forEach(crossOf);
+  }
   function searchHelp(info, on) {
     var help = info && info.parentNode.querySelector(".search-help");
     if (!help) return;
@@ -779,8 +798,10 @@
     holder();
     fold(); arrivals(); cameBack(); fitAllFigures();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAllFigures);
+    crosses(document.body);
     new MutationObserver(function (changes) {
       shrinking(changes).forEach(fitFigures);
+      changes.forEach(function (m) { m.addedNodes.forEach(crosses); });
     }).observe(document.body, { childList: true, subtree: true });
   });
 
@@ -2785,4 +2806,4 @@
   window.ds.switch = settingSwitch; window.ds.conn = conn; window.ds.conns = conns; window.ds.fields = fields; window.ds.notifications = notifications;
   window.ds.aboutLine = aboutLine;
 })();
-window.ds.release = "11.0.0";
+window.ds.release = "11.1.0";

@@ -1,5 +1,13 @@
 # Changelog
 
+## 11.1.0 · 18 décembre 2026
+
+Chaque champ de recherche a sa croix, même quand la page ne l’écrit pas : la recherche des règles de Bank n’en avait pas.
+
+- `ds.js` met un `input type="search"` seul dans un `.search-field` et lui ajoute sa `.search-clear` (« Effacer la recherche »), au chargement et dans ce que la page dessine ensuite ; un `.search-field` sans croix en reçoit une.
+- Une croix déjà écrite par la page reste la seule ; le champ déplacé garde son focus ; sans texte d’attente, le champ en reçoit un vide, pour que la croix se cache quand il est vide.
+- Vérifié dans `checks/behaviours.js`.
+
 ## 11.0.0 · 18 décembre 2026
 
 Le cartouche vert d'une photo, retiré : Studio a enlevé ce qui disait quelle photo devrait marcher, et plus aucune appli ne s'en sert. Majeure : une classe et un jeton disparaissent.

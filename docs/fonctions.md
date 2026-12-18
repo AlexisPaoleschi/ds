@@ -55,6 +55,8 @@ Les plus utilisées :
 * `ds.foldCard(card, key, {open})` fait du titre d’une carte le bouton qui la plie ; l’appareil s’en souvient comme d’un `details.fold`.
 * `ds.stepper(holder, {value, min, max, of, label, less, more, onChange})` (8.18.0) : un compte entre `min` (0) et `max`, choisi avec − et +, « sur 6 » après lui avec `of: true` ; les flèches du clavier le bougent aussi, Début et Fin vont aux bouts. Il rend `{get(), set(n)}`.
 
+Chaque champ de recherche (`input type="search"`) a sa croix qui le vide (11.1.0) : `ds.js` la pose lui-même, au chargement et dans ce que la page dessine ensuite. Un champ seul est mis dans un `.search-field`, qui reçoit sa `.search-clear` s’il n’en a pas ; une page qui l’écrit déjà garde la sienne, et le champ garde son focus.
+
 Tant que `ds.confirm` est ouverte, Tab tourne à l’intérieur et la page derrière ne répond plus (`inert`).
 Une fenêtre (`ds.confirm`, `ds.sheet`, la visionneuse, `ds.pop`) ne se ferme d’un clic autour d’elle que si l’appui et le relâché sont tous deux dehors (8.23.0) : un appui dedans relâché dehors la laisse ouverte. Elles le prennent de `ds._.aroundClick(el, autour, fermer)`.
 Avec `check: {label, checked}`, une case paraît sous le champ et la réponse est `{value, checked}`.

@@ -886,6 +886,27 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   clear.goneByCode = !(await p.isVisible('#sf .search-clear'));
   await p.evaluate(() => document.getElementById('sf').remove());
   assert(Object.values(clear).every(Boolean), 'la croix d’un champ de recherche : visible quand il y a du texte, elle le vide, prévient la page et rend le focus ; cachée quand la page vide le champ ' + JSON.stringify(clear));
+  // a page that writes no cross gets one (11.1.0): a bare field drawn later, a .search-field without its button
+  await p.evaluate(() => {
+    const bare = document.createElement('input');
+    bare.type = 'search'; bare.id = 'bare'; bare.value = 'Epinette';
+    document.body.prepend(bare); bare.focus();
+    document.body.insertAdjacentHTML('afterbegin', '<span class="search-field" id="half"><input type="search" placeholder="Chercher"></span>');
+  });
+  await p.waitForTimeout(50);
+  const own = await p.evaluate(() => {
+    const bare = document.getElementById('bare'), field = bare.parentNode;
+    return { wrapped: field.matches('span.search-field'), focus: document.activeElement === bare, crosses: field.querySelectorAll('.search-clear').length,
+             half: document.querySelectorAll('#half > .search-clear').length, said: field.querySelector('.search-clear').getAttribute('aria-label'),
+             pickers: [...document.querySelectorAll('.picker .search-field, .search-field')].every(f => f.querySelectorAll(':scope > .search-clear').length === 1) };
+  });
+  own.shown = await p.isVisible('#bare + .search-clear');
+  await p.click('#bare + .search-clear');
+  own.emptied = await p.evaluate(() => document.getElementById('bare').value === '');
+  own.hidden = !(await p.isVisible('#bare + .search-clear'));
+  await p.evaluate(() => { document.getElementById('bare').parentNode.remove(); document.getElementById('half').remove(); });
+  assert(own.wrapped && own.focus && own.crosses === 1 && own.half === 1 && own.said === 'Effacer la recherche' && own.pickers && own.shown && own.emptied && own.hidden,
+    'un champ de recherche que la page écrit sans croix en reçoit une, et une seule, qui marche pareil ; le champ garde son focus ' + JSON.stringify(own));
   // Bank's Opérations tab made 386 formatters each time it opened (4.2.1)
   const quick = await p.evaluate(async () => {
     let made = 0;
