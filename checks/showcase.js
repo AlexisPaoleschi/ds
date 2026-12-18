@@ -102,6 +102,8 @@ async function page(b, base) {
   assert(release[0] && release[0] === release[1] && release[2] === 'version ' + release[0] && release[3].length === 3 && release[3][0] === release[0]
     && release[4].every(x => x.length > 10 && /\.$/.test(x)) && /CHANGELOG\.md$/.test(release[5]),
     'vitrine : le titre dit la version chargée, celle du haut du CHANGELOG, et « Nouveautés » ses trois dernières, chacune par sa première phrase, puis l’historique', release);
+  const boot = await p.evaluate(() => [!document.getElementById('boot'), !!document.querySelector('.boot[data-loading]'), document.querySelector('[data-news]').hidden]);
+  assert(boot.join() === 'true,false,false', 'vitrine : l’écran de chargement couvre la page jusqu’à ce qu’elle soit entière, nouveautés comprises, puis s’en va', boot);
   let r = await state();
   assert(r.bank[0] === 'false' && r.bank[1] && r.bank[2] > 3 && r.studio[0] === 'false' && r.rules && !r.lit && !r.reste,
     'vitrine : Bank, Studio et Selecta repliées à la première visite, les règles aussi, plus de « Tout le reste »', r);

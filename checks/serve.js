@@ -44,6 +44,8 @@ async function launch() {
   return b;
 }
 async function still(page, most = 4000) {
+  // the showcase's first load gone
+  await page.waitForFunction(() => !document.querySelector('.boot[data-loading]'), null, { timeout: 10000 }).catch(() => {});
   await page.waitForFunction(() => document.fonts.status === 'loaded' && !document.getAnimations().some(a => a.playState === 'running'
     && a.effect && a.effect.getComputedTiming().endTime !== Infinity), null, { timeout: most, polling: 'raf' }).catch(() => {});
   await page.evaluate(most => new Promise(ok => {

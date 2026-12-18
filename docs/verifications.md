@@ -26,8 +26,8 @@ lignes de chacune quand elle finit, puis celles qui échouent. Il sort en erreur
 
 Une ligne `ok` par point vérifié, `ÉCHEC` sinon. Les pages `checks/*.html` sont celles qu’elles ouvrent.
 
-Elles attendent une page au repos (`still` de `checks/serve.js` : ses polices chargées, aucune transition en cours,
-rien qui défile) ou ce qu’elles vérifient, jamais un temps fixé ; une pause ne reste que quand le temps est ce qu’on
+Elles attendent une page au repos (`still` de `checks/serve.js` : l’écran du premier chargement de la vitrine parti, ses
+polices chargées, aucune transition en cours, rien qui défile) ou ce qu’elles vérifient, jamais un temps fixé ; une pause ne reste que quand le temps est ce qu’on
 vérifie (la roue de l’en-tête, une bulle qui attend, le verrou du menu du site).
 
 ## Sur GitHub

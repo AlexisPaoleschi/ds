@@ -210,6 +210,8 @@ document.addEventListener("DOMContentLoaded", () => {
   /* the version this page has loaded, by its title, and the last ones under it */
   .page > h1 .tag { margin-left: var(--s-8); vertical-align: middle; }
   .page > .news { margin: var(--s-12) 0 var(--s-16); }
+  /* the first load covers the whole screen, the menu too; the demo of the screen then shows it under an app's bar */
+  .boot[data-loading] { --boot-top: 0px; z-index: var(--z-dialog); }
   .rules ul { margin: 0; padding-left: var(--s-20); }
   .rules li { margin: var(--s-4) 0; color: var(--dim); }
   .rules b { color: var(--ink); }
@@ -218,6 +220,10 @@ document.addEventListener("DOMContentLoaded", () => {
 </style>
 </head>
 <body>
+<!-- the page shows once whole: its menu, its search, its folds and its news in place -->
+<div class="boot" id="boot" role="status" aria-live="polite" data-loading>
+  <div><div class="boot-progress" aria-hidden="true"><i class="spin"></i></div><p class="boot-title">Chargement du design system…</p><p class="boot-text"></p></div>
+</div>
 <div class="page">
   <h1>Design system <span class="tag" data-release></span></h1>
   <section class="card news" data-news hidden><h2 class="ct">Nouveautés</h2>
@@ -1091,6 +1097,7 @@ document.addEventListener("DOMContentLoaded", () => {
   nav.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute("href") === location.hash) reach(); });
   // the version the page has loaded (ds.release) by the title, and the last three of the CHANGELOG served beside it,
   // each by its first sentence: nothing to write here when a version is published
+  let newsReady = Promise.resolve();
   document.addEventListener("DOMContentLoaded", () => {
     const v = ds.release, tag = document.querySelector("[data-release]"), news = document.querySelector("[data-news]");
     if (v) tag.textContent = "version " + v; else tag.remove();
@@ -1099,7 +1106,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return k < 0 ? null : m[3] + "-" + String(k + 1).padStart(2, "0") + "-" + m[1].padStart(2, "0"); };
     // the gist: the first sentence, up to its colon
     const gist = t => { const one = t.split(/(?<=\.)\s/)[0].split(/[\s\u00a0]:\s/)[0].trim(); return /[.!?]$/.test(one) ? one : one + "."; };
-    fetch("CHANGELOG.md").then(r => r.ok ? r.text() : "").then(t => {
+    newsReady = fetch("CHANGELOG.md").then(r => r.ok ? r.text() : "").then(t => {
       const rows = [...t.matchAll(/^## (\S+) · ([^\n]+)\n\n([^\n]+)/gm)].slice(0, 3);
       if (!rows.length) return;
       news.querySelector("[data-news-rows]").replaceChildren(...rows.map(([, n, when, first]) => { const d = day(when);
@@ -1147,6 +1154,14 @@ document.addEventListener("DOMContentLoaded", () => {
         el.scrollIntoView({ block: kind === "c" || kind === "p" ? "start" : "center" });
       } });
     light();
+    // the page shows once its news and its fonts are in, or after 8 s whatever is missing
+    const boot = document.getElementById("boot");
+    let ready = false;
+    const whole = () => { if (ready) return; ready = true;
+      const gone = () => boot.hidden ? boot.remove() : setTimeout(gone, 50);
+      ds.boot.done().then(gone); };
+    Promise.all([newsReady, document.fonts.ready]).then(whole, whole);
+    setTimeout(whole, 8000);
   }));
   document.addEventListener("submit", e => {
     if (!e.target.matches("[data-demo-form]") || !e.target.dataset.confirmed) return;
