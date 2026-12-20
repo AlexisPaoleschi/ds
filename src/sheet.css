@@ -78,6 +78,9 @@
   @keyframes sheet-up { from { transform: translateY(100%); } }
 @media (max-width: 768px) {
   .sheet { align-items: flex-end; justify-content: stretch; padding: 0; }
+  /* the keyboard hides the phone's bottom bar: no room kept for it */
+  .sheet.is-typing > .sheet-panel { padding-bottom: var(--sheet-pad); }
+  .sheet.is-typing:not(.is-list) > .sheet-panel > .sheet-acts { --sheet-acts-under: var(--sheet-pad); }
   .sheet.is-list .sheet-list { margin-right: calc(-1 * (var(--sheet-pad) + var(--safe-right))); margin-bottom: calc(-1 * (var(--sheet-pad) + var(--safe-bottom)));
     padding-right: calc(var(--sheet-pad) + var(--safe-right)); padding-bottom: calc(var(--sheet-pad) + var(--safe-bottom)); }
   .sheet.is-list .sheet-list:has(~ .sheet-acts) { margin-bottom: 0; padding-bottom: 0; }
@@ -89,6 +92,10 @@
   /* one left open in a hidden view does not hold the page */
   :root:has(.sheet:not([hidden]):not([hidden] *)) { overflow: hidden; }
 }
+  /* a touch screen's keyboard up: the sheet holds to what is left above it (its top and height set by ds.sheet), its
+     panel scrolling inside; after the phone's sizes, which it overrides (« le clavier se met au milieu », 11.3.0) */
+  .sheet.is-typing { bottom: auto; top: var(--sheet-seen-top, 0px); height: var(--sheet-seen-h, 100%); }
+  .sheet.is-typing > .sheet-panel { max-height: calc(100% - var(--s-12)); }
 @media (prefers-reduced-motion: reduce) {
   .sheet, .sheet > .sheet-panel { animation: none; }
 }

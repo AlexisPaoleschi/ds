@@ -1,5 +1,13 @@
 # Changelog
 
+## 11.3.0 · 20 décembre 2026
+
+Sur un téléphone, une fiche s’ouvre sans clavier et ne passe plus jamais dessous.
+
+- `ds.sheet` : sur un écran tactile, un champ que la page donne à la fiche en l’ouvrant rend le focus avant que le clavier ne monte ; un champ ne le prend que touché. `{typing: true}` garde le focus pour une fiche qu’on ne fait que taper.
+- Tant que le clavier est là, la fiche tient dans ce qui reste au-dessus de lui (`.sheet.is-typing`), son contenu défile, et le champ touché reste en vue. Un zoom n’est pas pris pour un clavier.
+- Aucune page n’a rien à changer : les fiches de toutes les applis le font d’elles-mêmes.
+
 ## 11.2.0 · 20 décembre 2026
 
 Une ligne de tableau qui s’ouvre peut porter la flèche dorée de « Ouvrir » après son nom.

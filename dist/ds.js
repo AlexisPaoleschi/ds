@@ -1,4 +1,4 @@
-/* ds 11.2.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 11.3.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -2302,6 +2302,9 @@
 (function () {
   "use strict";
   var _ = window.ds._;
+  var TYPING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=range])" +
+    ":not([type=color]):not([type=file]):not([type=hidden]), textarea, select, [contenteditable]";
+  var coarse = window.matchMedia("(pointer: coarse)"), vv = window.visualViewport;
   function sheet(el, opts) {
     el = _.find(el);
     if (!el) return null;
@@ -2320,6 +2323,10 @@
       panel.scrollTop = 0;
       panel.focus({ preventScroll: true });
       if (s.opts.onOpen) s.opts.onOpen(s);
+      if (coarse.matches && !s.opts.typing) Promise.resolve().then(function () {
+        var at = document.activeElement;
+        if (s.isOpen && at && at !== panel && panel.contains(at) && at.matches(TYPING)) panel.focus({ preventScroll: true });
+      });
       return s;
     };
     s.close = function () {
@@ -2327,6 +2334,7 @@
       s.isOpen = false;
       el.hidden = true;
       _.unlayer(cover);
+      follow();
       var back = s.before;
       s.before = null;
       _.giveBack(back);
@@ -2365,6 +2373,16 @@
     }
     panel.addEventListener("touchend", function () { letGo(true); });
     panel.addEventListener("touchcancel", function () { letGo(false); });
+    function follow() {
+      var covered = s.isOpen && vv && vv.scale < 1.01 ? window.innerHeight - vv.height - vv.offsetTop : 0, up = covered > 80;
+      el.classList.toggle("is-typing", up);
+      if (!up) { el.style.removeProperty("--sheet-seen-top"); el.style.removeProperty("--sheet-seen-h"); return; }
+      el.style.setProperty("--sheet-seen-top", vv.offsetTop + "px");
+      el.style.setProperty("--sheet-seen-h", vv.height + "px");
+      var at = document.activeElement;
+      if (at && at !== panel && panel.contains(at)) at.scrollIntoView({ block: "nearest" });
+    }
+    if (vv) { vv.addEventListener("resize", follow); vv.addEventListener("scroll", follow); }
     return s;
   }
   var lists = 0;
@@ -2806,4 +2824,4 @@
   window.ds.switch = settingSwitch; window.ds.conn = conn; window.ds.conns = conns; window.ds.fields = fields; window.ds.notifications = notifications;
   window.ds.aboutLine = aboutLine;
 })();
-window.ds.release = "11.2.0";
+window.ds.release = "11.3.0";

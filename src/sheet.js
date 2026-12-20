@@ -1,6 +1,10 @@
 (function () {
   "use strict";
   var _ = window.ds._;
+  // what brings a touch screen's keyboard up, or its wheel
+  var TYPING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=range])" +
+    ":not([type=color]):not([type=file]):not([type=hidden]), textarea, select, [contenteditable]";
+  var coarse = window.matchMedia("(pointer: coarse)"), vv = window.visualViewport;
   function sheet(el, opts) {
     el = _.find(el);
     if (!el) return null;
@@ -20,6 +24,13 @@
       panel.scrollTop = 0;
       panel.focus({ preventScroll: true });
       if (s.opts.onOpen) s.opts.onOpen(s);
+      // 20 December 2026: « Sur mob qd je clique sur une formule je la vois pas car le clavier se met au milieu ». On a
+      // touch screen it opens without its keyboard: a field the page focuses while opening it gives the focus back, before
+      // the keyboard shows; a field takes it when tapped. opts.typing keeps it, for a sheet that is only typed in.
+      if (coarse.matches && !s.opts.typing) Promise.resolve().then(function () {
+        var at = document.activeElement;
+        if (s.isOpen && at && at !== panel && panel.contains(at) && at.matches(TYPING)) panel.focus({ preventScroll: true });
+      });
       return s;
     };
     s.close = function () {
@@ -27,6 +38,7 @@
       s.isOpen = false;
       el.hidden = true;
       _.unlayer(cover);
+      follow();
       var back = s.before;
       s.before = null;
       // what opened it may have been drawn again while the sheet was open
@@ -67,6 +79,18 @@
     }
     panel.addEventListener("touchend", function () { letGo(true); });
     panel.addEventListener("touchcancel", function () { letGo(false); });
+    // while a touch screen's keyboard is up, it holds to what is left above it, and the field typed in stays in sight
+    // (« le clavier se met au milieu »); a zoom, which shrinks what is seen too, is not a keyboard
+    function follow() {
+      var covered = s.isOpen && vv && vv.scale < 1.01 ? window.innerHeight - vv.height - vv.offsetTop : 0, up = covered > 80;
+      el.classList.toggle("is-typing", up);
+      if (!up) { el.style.removeProperty("--sheet-seen-top"); el.style.removeProperty("--sheet-seen-h"); return; }
+      el.style.setProperty("--sheet-seen-top", vv.offsetTop + "px");
+      el.style.setProperty("--sheet-seen-h", vv.height + "px");
+      var at = document.activeElement;
+      if (at && at !== panel && panel.contains(at)) at.scrollIntoView({ block: "nearest" });
+    }
+    if (vv) { vv.addEventListener("resize", follow); vv.addEventListener("scroll", follow); }
     return s;
   }
   var lists = 0;

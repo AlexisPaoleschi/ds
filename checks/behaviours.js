@@ -729,6 +729,38 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(layers.sheetTab && layers.windowTop && layers.windowTab && layers.order.join(',') === 'window,sheet' && layers.empty,
     'les couches : Échap ferme la fenêtre posée sur la fiche, puis la fiche ; Tab reste dans chacune ' + JSON.stringify(layers));
 
+  // 11.3.0, « le clavier se met au milieu »: on a touch screen a sheet opens without its keyboard (typing keeps the field
+  // the page gives it), and while the keyboard is up it holds to what is left above it
+  const keyboard = await p.evaluate(async () => {
+    const tick = () => new Promise(r => setTimeout(r, 0)), out = { coarse: matchMedia('(pointer: coarse)').matches };
+    const make = typing => {
+      const el = document.createElement('div'); el.className = 'sheet'; el.hidden = true;
+      el.innerHTML = '<div class="sheet-panel" role="dialog" aria-modal="true"><button class="sheet-close">×</button><p>Fiche</p><input class="kb-in" value="Nom"></div>';
+      document.body.append(el);
+      const s = ds.sheet(el, typing ? { typing: true } : undefined);
+      s.open(); el.querySelector('.kb-in').focus();
+      return { el, s, panel: el.querySelector('.sheet-panel'), input: el.querySelector('.kb-in') };
+    };
+    let t = make(false); await tick();
+    out.dropped = document.activeElement === t.panel;
+    t.input.focus();
+    const vv = window.visualViewport, seen = 400;
+    Object.defineProperty(vv, 'height', { configurable: true, get: () => seen });
+    vv.dispatchEvent(new Event('resize'));
+    out.typing = t.el.classList.contains('is-typing');
+    // by layout, not by box: the panel may still be sliding up
+    out.above = Math.round(t.el.getBoundingClientRect().top + t.panel.offsetTop + t.panel.offsetHeight) <= Math.round(vv.offsetTop + seen);
+    delete vv.height; vv.dispatchEvent(new Event('resize'));
+    out.back = !t.el.classList.contains('is-typing');
+    t.s.close(); t.el.remove();
+    t = make(true); await tick();
+    out.kept = document.activeElement === t.input;
+    t.s.close(); t.el.remove();
+    return out;
+  });
+  assert(keyboard.coarse && keyboard.dropped && keyboard.kept && keyboard.typing && keyboard.above && keyboard.back,
+    'sur un écran tactile, une fiche s’ouvre sans clavier (typing le garde) et tient au-dessus du clavier ' + JSON.stringify(keyboard));
+
   await p.evaluate(() => {
     const el = document.createElement('div');
     el.className = 'sheet'; el.id = 'around'; el.hidden = true;
