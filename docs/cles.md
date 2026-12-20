@@ -35,3 +35,5 @@ Exemples :
 * Une clé qui ne sert plus se supprime le jour même ; une clé d'essai (`perso-essai-local`) se supprime après l'essai.
 * Une clé ne s'écrit jamais dans un dépôt, un message ou un journal : elle ne vit que dans son lieu.
 * Le `docs/configuration.md` de chaque appli dit le nom de chacune de ses clés et la variable où elle va.
+* Une connexion Notion porte le nom de son appli, celui de son adresse : `bank`, `bio`, `studio`, `workshop`. Notion
+  montre ce nom sur chaque page qu'elle lit, et elle ne vit que dans un seul lieu, Render (20 décembre 2026).
