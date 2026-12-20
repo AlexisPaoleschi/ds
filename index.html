@@ -593,12 +593,12 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <div class="card"><h3 class="ct">Un formulaire dans sa fenêtre <button class="btn is-act ct-tools" type="button" data-studio="formopen">Ajouter une entrée</button></h3>
       <p class="spec-k"><code>.sheet</code> <code>.sheet-acts</code></p>
-      <p class="note">La fenêtre garde sa taille, quel que soit son formulaire&nbsp;: ses boutons restent collés en bas, et le vide passe au-dessus d’eux. Plus long que la fenêtre, le formulaire défile sous ses boutons, qui restent en vue.</p>
+      <p class="note">La fenêtre garde sa taille, quel que soit son formulaire&nbsp;: ses boutons restent collés en bas, et le vide passe au-dessus d’eux. Plus long que la fenêtre, le formulaire défile sous ses boutons, qui restent en vue. Dans la note vide, Tab écrit sa suggestion grisée (<code class="k">data-fill</code>)&nbsp;; un champ que la page ouvre déjà rempli met son curseur après le texte.</p>
       <div class="sheet" data-studio="formsheet" hidden><div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Nouvelle entrée"><button class="sheet-close" type="button" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
         <p class="sheet-sub">Corse 2027 · Entrées</p><h2 class="sheet-t">Nouvelle entrée</h2>
         <div class="field-group"><label class="field-label" for="form-client">Client</label><input id="form-client" type="text" placeholder="Prénom Nom"></div>
         <div class="field-group"><label class="field-label" for="form-amount">Montant</label><span class="field-with-unit"><input id="form-amount" type="text" inputmode="decimal" value="400" aria-describedby="form-u"><span class="field-unit" id="form-u">€</span></span></div>
-        <div class="field-group"><label class="field-label" for="form-note">Note</label><textarea id="form-note" rows="2" placeholder="Acompte de la formule 1:1"></textarea></div>
+        <div class="field-group"><label class="field-label" for="form-note">Note</label><textarea id="form-note" rows="2" placeholder="Acompte de la formule 1:1" data-fill></textarea></div>
         <div class="sheet-acts"><button class="btn" type="button" data-studio="formclose">Annuler</button><button class="btn is-save" type="button" data-studio="formclose">Ajouter</button></div>
       </div></div>
     </div>

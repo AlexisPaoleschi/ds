@@ -1,5 +1,13 @@
 # Changelog
 
+## 11.4.0 · 20 décembre 2026
+
+Tab écrit la suggestion grisée d’un champ, et un champ ouvert déjà rempli met son curseur après son texte.
+
+- `data-fill` sur un champ : dans le champ vide, Tab y écrit son placeholder, et un second Tab passe au suivant. Un placeholder que le champ ne prend pas (un mot dans un champ de chiffres) laisse passer le Tab. Seulement sur les champs marqués : la plupart des placeholders disent quoi écrire, pas quoi garder.
+- Un champ texte rempli que la page focalise, comme le premier champ d’une fiche qui s’ouvre, a son curseur après le texte : le navigateur le laissait avant la première lettre. Un clic dans le champ ou sur son étiquette, ou un Tab qui sélectionne tout, garde le sien.
+- Aucune page n’a rien à changer pour le curseur ; `data-fill` se pose champ par champ.
+
 ## 11.3.0 · 20 décembre 2026
 
 Sur un téléphone, une fiche s’ouvre sans clavier et ne passe plus jamais dessous.

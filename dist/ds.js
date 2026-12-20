@@ -1,4 +1,4 @@
-/* ds 11.3.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 11.4.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -1299,6 +1299,34 @@
     if (holder) { holder.textContent = ""; holder.appendChild(box); }
     return { el: box, get: function () { return n; }, set: function (to) { n = Math.min(max, Math.max(min, Math.floor(to))); show(); } };
   }
+
+  var CARET = "input:not([type]), input[type=text], input[type=search], input[type=url], input[type=tel], textarea";
+  var pressedOn = null;
+  document.addEventListener("pointerdown", function (e) { pressedOn = e.target; }, true);
+  document.addEventListener("pointerup", function () { setTimeout(function () { pressedOn = null; }, 0); }, true);
+  document.addEventListener("focusin", function (e) {
+    var f = e.target;
+    if (!f.matches || !f.matches(CARET) || !f.value) return;
+    var by = pressedOn;
+    if (by && (f.contains(by) || [].some.call(f.labels || [], function (l) { return l.contains(by); }))) return;
+    requestAnimationFrame(function () {
+      if (document.activeElement !== f || f.selectionStart !== 0 || f.selectionEnd !== 0) return;
+      try { f.setSelectionRange(f.value.length, f.value.length); } catch (x) {  }
+    });
+  }, true);
+
+  document.addEventListener("keydown", function (e) {
+    var f = e.target;
+    if (e.key !== "Tab" || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+    if (!f.matches || !f.matches("[data-fill]") || f.value !== "" || f.readOnly || f.disabled) return;
+    var ph = (f.getAttribute("placeholder") || "").trim();
+    if (!ph) return;
+    f.value = ph;
+    if (f.value === "") return;
+    e.preventDefault();
+    try { f.setSelectionRange(f.value.length, f.value.length); } catch (x) {  }
+    f.dispatchEvent(new Event("input", { bubbles: true }));
+  });
 
   ds.rows = rows; ds.password = password; ds.autosave = autosave; ds.stepper = stepper;
 })();
@@ -2824,4 +2852,4 @@
   window.ds.switch = settingSwitch; window.ds.conn = conn; window.ds.conns = conns; window.ds.fields = fields; window.ds.notifications = notifications;
   window.ds.aboutLine = aboutLine;
 })();
-window.ds.release = "11.3.0";
+window.ds.release = "11.4.0";

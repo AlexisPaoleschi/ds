@@ -154,5 +154,40 @@
     return { el: box, get: function () { return n; }, set: function (to) { n = Math.min(max, Math.max(min, Math.floor(to))); show(); } };
   }
 
+  // 20 December 2026: « quand je clique sur accompagnant j'arrive au début du champ pour écrire ». A field a script
+  // focuses (a form opening on its first field) gets its caret after its text: the browser leaves it before the first
+  // letter. A press in the field or on its label, or a Tab that selects it all, keeps the caret it gives.
+  var CARET = "input:not([type]), input[type=text], input[type=search], input[type=url], input[type=tel], textarea";
+  var pressedOn = null;
+  document.addEventListener("pointerdown", function (e) { pressedOn = e.target; }, true);
+  document.addEventListener("pointerup", function () { setTimeout(function () { pressedOn = null; }, 0); }, true);
+  document.addEventListener("focusin", function (e) {
+    var f = e.target;
+    if (!f.matches || !f.matches(CARET) || !f.value) return;
+    var by = pressedOn;
+    if (by && (f.contains(by) || [].some.call(f.labels || [], function (l) { return l.contains(by); }))) return;
+    requestAnimationFrame(function () {
+      if (document.activeElement !== f || f.selectionStart !== 0 || f.selectionEnd !== 0) return;
+      try { f.setSelectionRange(f.value.length, f.value.length); } catch (x) { /* a field without a caret */ }
+    });
+  }, true);
+
+  // 20 December 2026: « qd y'a un place holder, je veux pouvoir appuyer sur tab et que ça écrive le placeholder dans le
+  // champ ». Only on a field marked data-fill: most placeholders say what to write (« Nom du client »), not what to keep.
+  // A second Tab goes on, the field being filled.
+  document.addEventListener("keydown", function (e) {
+    var f = e.target;
+    if (e.key !== "Tab" || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+    if (!f.matches || !f.matches("[data-fill]") || f.value !== "" || f.readOnly || f.disabled) return;
+    var ph = (f.getAttribute("placeholder") || "").trim();
+    if (!ph) return;
+    f.value = ph;
+    // a placeholder this field does not take as a value (a word in a number field) lets the Tab go on
+    if (f.value === "") return;
+    e.preventDefault();
+    try { f.setSelectionRange(f.value.length, f.value.length); } catch (x) { /* a field without a caret */ }
+    f.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+
   ds.rows = rows; ds.password = password; ds.autosave = autosave; ds.stepper = stepper;
 })();

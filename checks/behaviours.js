@@ -986,6 +986,39 @@ const assert = (ok, what) => { if (!ok) { console.log('ÉCHEC', what); process.e
   assert(place.before[0] === place.after[0] && Math.abs(place.before[1] - place.after[1]) <= 1 && place.moved,
     'ds.keepPlace : une liste vidée puis redessinée, des lignes en plus au-dessus, garde à sa place la ligne qu’on lit ' + JSON.stringify(place));
   assert(errors.length === 0, 'aucune erreur dans la page ' + errors.join(' '));
+  // a field a script focuses gets its caret after its text; Tab writes a data-fill field's placeholder (11.4.0)
+  {
+    const q = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    await q.goto(base + '/checks/behaviours.html'); await q.waitForFunction(() => window.ds);
+    await q.evaluate(() => {
+      const box = document.createElement('div');
+      box.innerHTML = '<button class="btn" type="button" id="opener">Ouvrir</button><label for="named">Nom</label><input id="named" value="Accompagnant">' +
+        '<input id="filled" data-fill placeholder="Photographe 2:1"><input id="plain" placeholder="Nom du client">' +
+        '<input id="count" type="number" data-fill placeholder="deux"><input id="after">';
+      document.body.prepend(box);
+      document.getElementById('opener').onclick = () => document.getElementById('named').focus();
+    });
+    const caret = () => q.evaluate(() => { const f = document.activeElement; return [f.id, f.selectionStart, f.selectionEnd, f.value]; });
+    await q.click('#opener'); await q.waitForTimeout(100);
+    let at = await caret();
+    assert(at[0] === 'named' && at[1] === 12 && at[2] === 12, 'un champ rempli qu’un script focalise après un clic ailleurs a son curseur après le texte ' + JSON.stringify(at));
+    await q.evaluate(() => document.getElementById('opener').focus());
+    await q.keyboard.press('Tab'); await q.waitForTimeout(100);
+    at = await caret();
+    assert(at[0] === 'named' && at[1] === 0 && at[2] === 12, 'un Tab dans ce champ garde tout son texte choisi ' + JSON.stringify(at));
+    await q.click('#named', { position: { x: 4, y: 8 } }); await q.waitForTimeout(100);
+    at = await caret();
+    assert(at[0] === 'named' && at[1] === 0 && at[2] === 0, 'un clic au début du champ y laisse le curseur ' + JSON.stringify(at));
+    await q.focus('#filled'); await q.keyboard.press('Tab');
+    at = await caret();
+    assert(at[0] === 'filled' && at[3] === 'Photographe 2:1' && at[1] === 15, 'Tab dans un champ data-fill vide y écrit son placeholder et y reste ' + JSON.stringify(at));
+    await q.keyboard.press('Tab');
+    at = await caret();
+    assert(at[0] === 'plain' && at[3] === '', 'un second Tab passe au champ suivant, et un champ sans data-fill ne reçoit rien ' + JSON.stringify(at));
+    await q.keyboard.press('Tab'); await q.keyboard.press('Tab');
+    assert(await q.evaluate(() => document.activeElement.id === 'after' && document.getElementById('count').value === ''), 'un placeholder que le champ ne prend pas laisse passer le Tab');
+    await q.close();
+  }
   // once a page is loaded, nothing turns on and on unseen: the header's wheel, a gallery's photos' wheels, the site's
   // loader (9.0.10)
   const unseen = {};

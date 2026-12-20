@@ -259,6 +259,8 @@ document.querySelector(".wrap").append(ds.aboutLine({ app: "Bank", version: serv
 | `<template data-toast data-type data-text>` | la bulle laissée par le serveur après une redirection |
 | `details.fold[data-fold]`, `.ct.fold[aria-expanded]` | les sections qui se replient, l’appareil s’en souvenant |
 | `[data-copy]` | un bouton qui copie, sans script à lui |
+| `<input placeholder="…" data-fill>` | Tab, dans le champ vide, y écrit son placeholder ; un second Tab passe au suivant (11.4.0). Seulement sur un champ marqué : la plupart des placeholders disent quoi écrire (« Nom du client »), pas quoi garder |
+| un champ texte rempli que la page focalise | son curseur se met après le texte, et non avant la première lettre (11.4.0) |
 
 ## `ds-tools.js`, pour Bank et Studio
 
