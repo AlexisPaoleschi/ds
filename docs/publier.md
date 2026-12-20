@@ -35,12 +35,16 @@ Une entrée par version, la plus récente en haut, son titre fait du numéro et 
 ```markdown
 ## 5.19.2 · 25 novembre 2026
 
-- Ce qui change, pour qui, et ce qui se voit.
+Ce qui change, en une phrase de tous les jours.
+
+- Le détail : les classes, les jetons, pour qui, et ce qui se voit.
 ```
 
-Sa première phrase dit l’essentiel, en mots de tous les jours : la vitrine montre les trois dernières versions dans
-« Nouveautés », sous son titre, chacune par cette phrase jusqu’à ses deux-points. L’encadré se remplit seul depuis le
-CHANGELOG, et `checks/showcase.js` échoue si sa première ligne n’est pas la version que la page a chargée.
+Sa première phrase dit l’essentiel, en mots de tous les jours, sans nom de classe ni de jeton : la vitrine montre les
+trois dernières versions dans « Nouveautés », sous son titre, chacune par cette phrase jusqu’à ses deux-points. L’encadré
+se remplit seul depuis le CHANGELOG, et `checks/showcase.js` échoue si sa première ligne n’est pas la version que la
+page a chargée. C’est aussi cette phrase que mon téléphone reçoit quand la version est publiée
+(`.github/workflows/tag.yml`).
 
 ## Refaire `dist/` et vérifier
 

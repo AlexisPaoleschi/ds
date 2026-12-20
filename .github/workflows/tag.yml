@@ -40,7 +40,8 @@ jobs:
           fi
           echo "${#first[@]} versions, ${#moved[@]} tags moved or added"
           echo "moved=${moved[*]}" >> "$GITHUB_OUTPUT"
-      # my phone (docs/publier.md): the version just published, quietly, with the first line of its CHANGELOG entry
+      # my phone (docs/publier.md): the version just published, quietly, with the sentence that opens its CHANGELOG entry,
+      # in everyday words; never its first item, which names classes and tokens
       - name: Tell the phone
         if: contains(steps.tags.outputs.moved, format('refs/tags/v{0}', env.VERSION))
         env:
@@ -48,7 +49,7 @@ jobs:
           PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
         run: |
           if [ -z "$PUSHOVER_USER" ] || [ -z "$PUSHOVER_TOKEN" ]; then echo "Pushover n'est pas réglé : rien n'est envoyé"; exit 0; fi
-          line=$(awk '/^## /{n++} n==1 && /^- /{sub(/^- /, ""); print; exit}' CHANGELOG.md | cut -c1-300)
+          line=$(awk '/^## /{n++; next} n==1 && NF && !/^- /{print; exit}' CHANGELOG.md | cut -c1-300)
           curl -sS --retry 2 -o /dev/null -w 'Pushover: %{http_code}\n' https://api.pushover.net/1/messages.json \
             --form-string "token=$PUSHOVER_TOKEN" --form-string "user=$PUSHOVER_USER" \
             --form-string "title=Design system $VERSION publié" --form-string "message=$line" \
