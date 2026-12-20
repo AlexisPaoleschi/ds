@@ -1,4 +1,4 @@
-/* ds 11.4.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 11.5.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   @font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/ibm-plex-sans-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -1089,6 +1089,8 @@
   .tiles.is-compact { background: none; border: 0; border-radius: 0; gap: var(--s-8); overflow: visible; }
   .tiles.is-compact .tile { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-m); padding: var(--s-10) var(--s-12); }
   .tiles.is-compact .tile dt { display: block; margin-bottom: var(--s-6); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); color: var(--faint); }
+  .tile dt > .ico { flex: none; color: var(--accent-text); width: var(--ico-s); height: var(--ico-s); }
+  .tiles.is-compact .tile dt > .ico { margin-right: var(--s-6); vertical-align: calc((1cap - var(--ico-s)) / 2); }
   .tiles.is-compact .tile dd { font: var(--type-title-3-weight) var(--type-title-3-size)/var(--title-lh) var(--type-title-3-font); letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
   [data-theme="vitrine"] .tiles.is-compact .tile dd { font: var(--type-figure-weight) var(--type-figure-size)/var(--title-lh) var(--type-figure-font); letter-spacing: var(--type-figure-ls); text-transform: var(--type-figure-case); }
   .tiles.is-compact .tile .tile-delta { white-space: normal; }

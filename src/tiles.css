@@ -22,6 +22,10 @@
   .tiles.is-compact { background: none; border: 0; border-radius: 0; gap: var(--s-8); overflow: visible; }
   .tiles.is-compact .tile { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-m); padding: var(--s-10) var(--s-12); }
   .tiles.is-compact .tile dt { display: block; margin-bottom: var(--s-6); font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); color: var(--faint); }
+  /* 20 December 2026: « celles de info manquent de couleur »: a tile's title may start with an icon, in gold as a card
+     title's (.ct > .ico); the title keeps its grey and, set inline, its place at the top of its row */
+  .tile dt > .ico { flex: none; color: var(--accent-text); width: var(--ico-s); height: var(--ico-s); }
+  .tiles.is-compact .tile dt > .ico { margin-right: var(--s-6); vertical-align: calc((1cap - var(--ico-s)) / 2); }
   .tiles.is-compact .tile dd { font: var(--type-title-3-weight) var(--type-title-3-size)/var(--title-lh) var(--type-title-3-font); letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
   [data-theme="vitrine"] .tiles.is-compact .tile dd { font: var(--type-figure-weight) var(--type-figure-size)/var(--title-lh) var(--type-figure-font); letter-spacing: var(--type-figure-ls); text-transform: var(--type-figure-case); }
   /* it wraps: on the figure's single line « +142,80€ par rapport à la marge » ended in « … » on a phone */

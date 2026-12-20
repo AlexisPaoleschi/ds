@@ -1,5 +1,12 @@
 # Changelog
 
+## 11.5.0 · 20 décembre 2026
+
+Le titre d’une case peut commencer par une icône, en or comme celle d’un titre de carte.
+
+- `.tile dt > .ico` : l’icône en or (`--accent-text`), à la taille de celle d’un titre de carte, alignée sur le titre, qui garde son gris. Dans `.tiles.is-compact` aussi.
+- La vitrine la montre sur la case « Fin du mois estimée ».
+
 ## 11.4.0 · 20 décembre 2026
 
 Tab écrit la suggestion grisée d’un champ, et un champ ouvert déjà rempli met son curseur après son texte.
