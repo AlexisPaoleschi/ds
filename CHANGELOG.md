@@ -1,5 +1,12 @@
 # Changelog
 
+## 11.2.0 · 20 décembre 2026
+
+Une ligne de tableau qui s’ouvre peut porter la flèche dorée de « Ouvrir » après son nom.
+
+- `a.row-link.is-go` : le nom garde l’encre de la ligne, sans trait dessous, suivi de la flèche dorée du lien « Ouvrir », qui avance quand la souris passe sur la ligne et ne passe jamais seule à la ligne. Une ligne sans `.is-go` ne change pas.
+- Montré dans le tableau de « Cartes, listes et tableaux ».
+
 ## 11.1.1 · 18 décembre 2026
 
 Les icônes sont rangées par sens, et la vitrine se parcourt plus vite.

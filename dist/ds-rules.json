@@ -1,5 +1,5 @@
 {
- "version": "11.1.1",
+ "version": "11.2.0",
  "widths": [
   480,
   768,
@@ -793,6 +793,7 @@
   "is-full",
   "is-future",
   "is-gap",
+  "is-go",
   "is-gold",
   "is-gone",
   "is-good",

@@ -499,12 +499,12 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="tbl-wrap is-card"><table class="tbl is-cards">
         <thead><tr><th>Galerie</th><th class="tbl-wide">Date</th><th>Clients</th><th class="is-num">Photos</th></tr></thead>
         <tbody>
-          <tr class="is-link"><td class="tbl-main"><a class="row-link" href="#">Mariage Léa et Hugo</a> <span class="tag is-faint">deux jours</span><span class="tbl-phone">12/09/2026</span></td><td class="tbl-wide">12/09/2026</td><td data-label="Clients">2</td><td class="tbl-end is-num">412</td></tr>
+          <tr class="is-link"><td class="tbl-main"><a class="row-link is-go" href="#">Mariage Léa et Hugo</a> <span class="tag is-faint">deux jours</span><span class="tbl-phone">12/09/2026</span></td><td class="tbl-wide">12/09/2026</td><td data-label="Clients">2</td><td class="tbl-end is-num">412</td></tr>
           <tr class="is-link is-busy"><td class="tbl-main"><a class="row-link" href="#">Portraits Anaïs</a><span class="tbl-phone">03/10/2026</span></td><td class="tbl-wide">03/10/2026</td><td data-label="Clients">1</td><td class="tbl-end is-num">58</td></tr>
           <tr class="is-link"><td class="tbl-main"><a class="row-link" href="#">Baptême Jules</a><span class="tbl-phone">18/10/2026</span></td><td class="tbl-wide">18/10/2026</td><td data-label="Clients"></td><td class="tbl-end is-num">186</td></tr>
         </tbody>
       </table></div>
-      <p class="note">Une ligne s’ouvre d’un clic n’importe où, son lien gardant le texte de la ligne&nbsp;; la deuxième s’enregistre. Sur un téléphone, les lignes deviennent des cartes, sans le cadre, et une case vide n’y prend pas de ligne (la troisième n’a pas encore de client). <code class="k">.row-link</code> <code class="k">.is-busy</code></p>
+      <p class="note">Une ligne s’ouvre d’un clic n’importe où, son lien gardant le texte de la ligne&nbsp;; la deuxième s’enregistre. Sur un téléphone, les lignes deviennent des cartes, sans le cadre, et une case vide n’y prend pas de ligne (la troisième n’a pas encore de client). La première a la flèche dorée de «&nbsp;Ouvrir&nbsp;» après son nom. <code class="k">.row-link</code> <code class="k">.row-link.is-go</code> <code class="k">.is-busy</code></p>
     </div>
     <div class="card" data-tools="samecols"><h3 class="ct">Deux tableaux alignés</h3>
       <p class="spec-k"><code>ds.sameCols(tables)</code></p>
