@@ -32,14 +32,8 @@
 </header>
 <main class="newsletter-main">
 <section aria-live="polite" class="card is-ruled newsletter-card" data-email="" data-state="anonymous" data-token="" id="newsletter-card">
-<!-- One icon, always: which one a visitor gets never depends on whether
-             they were identified by a link, only on this page ever offering
-             one thing (the newsletter) rather than several. -->
 <svg aria-hidden="true" class="ico newsletter-envelope"><use href="dist/icons.svg#i-mail"></use></svg>
 <p class="newsletter-message" id="newsletter-message">Stay informed about new events, locations and booking openings, straight to your inbox!</p>
-<!-- One field, one button, every state: an identified visitor's address
-             fills it read-only instead of being typed, but nothing about the
-             row itself changes shape depending on how they arrived. -->
 <form class="newsletter-form" id="newsletter-form" novalidate="">
 <div class="newsletter-field">
 <input aria-label="Email address" autocomplete="email" class="newsletter-input" id="newsletter-input" name="email" placeholder="Your email address" required="" type="email" value=""/>
@@ -49,14 +43,7 @@
 <div aria-hidden="true" class="newsletter-honeypot">
 <label for="newsletter-check">Leave this field empty</label> <input autocomplete="off" id="newsletter-check" name="email_address_check" tabindex="-1" type="text"/>
 </div>
-<!-- Where the visitor stands and what a click just did, in the same
-                 words, colours and spacing as the events banner (a form child,
-                 not the card's own centered flex flow). Filled in for an
-                 identified visitor on the very first paint, so they read their
-                 status without pressing anything; newsletter.js only ever
-                 replaces it, never the message or icon above. No aria-live of
-                 its own: the card is already one, and nesting two would
-                 announce every update twice. -->
+<!-- No aria-live of its own: the card is one, and two would announce every update twice. -->
 <p class="field-note is-reserved newsletter-feedback" id="newsletter-feedback"></p>
 </form>
 <div class="newsletter-actions">
@@ -74,5 +61,6 @@
 <script src="dist/ds-site.js"></script>
 
 
-<a class="back-link on-photo showcase-back" href="index.html"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg><span>Design system<small>copie du 1er décembre 2026</small></span></a><script>window.hideLoader && window.hideLoader();</script></body>
+
+<a class="back-link on-photo showcase-back" href="index.html"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg><span>Design system<small>copie du 21 décembre 2026</small></span></a><script>window.hideLoader && window.hideLoader();</script></body>
 </html>

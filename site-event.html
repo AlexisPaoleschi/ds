@@ -35,18 +35,18 @@
 .showcase-back small { display: block; margin-top: var(--s-2); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
 </style></head>
 <body data-event-slug="lyon-2026" data-past=""><!-- the showcase's copy of the site's events/lyon-2026/index.html: made by scripts/site-pages.py, do not edit it -->
-<div aria-hidden="true" class="page-loader is-hidden">
+<div aria-hidden="true" class="page-loader is-hidden" hidden="">
 <div class="spinner is-large"></div>
 </div>
 <a class="back-link on-photo back-button" href="#"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg> Events</a>
-<nav class="topbar is-site sticky-nav has-back"><a class="back-link on-photo topbar-back is-wide" href="#"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg> Events</a><div class="topbar-in"><a class="topbar-brand" href="#">Lyon 2026</a><div class="topbar-nav is-center is-wide"><a class="topbar-link" href="#models">Models</a> <a class="topbar-link" href="#venue">Venue</a> <a class="topbar-link" href="#schedule">Schedule</a> <a class="topbar-link" href="#faq">FAQ</a></div><a class="btn is-save is-wide" href="#">Upcoming Workshops</a><button aria-controls="site-menu" aria-expanded="false" aria-label="Menu" class="mobile-menu-toggle" type="button"><span></span> <span></span> <span></span></button></div></nav><div class="mobile-menu" id="site-menu"><div class="mobile-menu-links"><a class="mobile-menu-link is-back" href="#"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg> All events</a><a class="mobile-menu-link" href="#models">Models</a> <a class="mobile-menu-link" href="#venue">Venue</a> <a class="mobile-menu-link" href="#schedule">Schedule</a> <a class="mobile-menu-link" href="#faq">FAQ</a><a class="mobile-menu-cta" href="#">Upcoming Workshops</a></div></div><div aria-hidden="true" class="mobile-menu-overlay"></div>
+<nav class="topbar is-site sticky-nav has-back"><a class="back-link on-photo topbar-back is-wide" href="#"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg> Events</a><div class="topbar-in"><a class="topbar-brand" href="#">Lyon 2026</a><div class="topbar-nav is-center is-wide"><a class="topbar-link" href="#models">Models</a> <a class="topbar-link" href="#venue">Venue</a> <a class="topbar-link" href="#schedule">Schedule</a> <a class="topbar-link" href="#faq">FAQ</a></div><button aria-controls="site-menu" aria-expanded="false" aria-label="Menu" class="mobile-menu-toggle" type="button"><span></span> <span></span> <span></span></button></div></nav><div class="mobile-menu" id="site-menu"><div class="mobile-menu-links"><a class="mobile-menu-link is-back" href="#"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg> All events</a><a class="mobile-menu-link" href="#models">Models</a> <a class="mobile-menu-link" href="#venue">Venue</a> <a class="mobile-menu-link" href="#schedule">Schedule</a> <a class="mobile-menu-link" href="#faq">FAQ</a></div></div><div aria-hidden="true" class="mobile-menu-overlay"></div>
 <main>
 <section class="hero is-full is-parallax hero-parallax" style='--hero-photo: url("/demos/photos/wide-142.jpg")'>
 <div class="hero-in">
 <h1 class="hero-t">Lyon 2026</h1>
 <p class="hero-sub">Lyon, France</p>
-<p class="hero-meta">June 8–12, 2026</p>
-<div class="hero-acts"><a class="btn is-large is-save" data-past-href="../" data-past-text="Upcoming Workshops" data-sold-out-text="Join the Waiting List" href="#">Upcoming Workshops</a></div>
+<p class="hero-meta" data-past-text="Past workshop · June 8–12, 2026">Past workshop · June 8–12, 2026</p>
+<div class="hero-acts" data-when="open sold-out" hidden=""><a class="btn is-large is-save" data-sold-out-text="Join the Waiting List" href="#booking">Book Your Spot</a></div>
 </div>
 </section>
 <section class="content-section">
@@ -93,9 +93,9 @@
                         We're Alexis and Katline, a couple in life and on set. Alexis has been shooting fine art nude photography
                         in Lyon since 2019, and Katline has been modelling for about ten years.</p>
 <p class="organizer-text">
-                        We love passing on what we know and our love of photography, and bringing people together in
-                        extraordinary places. Every person we work with is chosen with care, both as an artist and as a
-                        human being.</p>
+                        We love sharing our passion for photography, passing on what we know and bringing people
+                        together in extraordinary places. Every person we work with is chosen with care, for their art
+                        as much as for who they are.</p>
 <p class="organizer-text">
                         Lyon 2026 is the first event we organize together!</p>
 <div class="organizer-links">
@@ -244,8 +244,8 @@
 </div>
 </div>
 </div>
-<div class="cta-center">
-<a class="btn is-large is-save" data-past-href="../" data-past-text="Upcoming Workshops" data-sold-out-text="Join the Waiting List" href="#">Upcoming Workshops</a>
+<div class="cta-center" data-when="open sold-out" hidden="">
+<a class="btn is-large is-save" data-sold-out-text="Join the Waiting List" href="#booking">Book Your Spot</a>
 </div>
 </section>
 <section class="content-section" id="venue">
@@ -313,7 +313,7 @@
 </div>
 <div class="location-transport-note">
 <svg aria-hidden="true" class="ico transport-note-icon"><use href="dist/icons.svg#i-check"></use></svg>
-<span>Transport from the train station or airport to the venue is included in the workshop price</span>
+<span>Train station or airport transfers, on arrival and departure, are included in the workshop price</span>
 </div>
 </div>
 </div>
@@ -447,7 +447,7 @@
 </li>
 <li>
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg>
-<span>Transportation from train station or airport to venue</span>
+<span>Train station or airport transfers on arrival and departure</span>
 </li>
 <li>
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg>
@@ -582,7 +582,7 @@
 </div>
 <div class="field-group">
 <label class="field-label is-required" for="request-phone">WhatsApp</label>
-<input autocomplete="tel" data-error="Please enter your WhatsApp number." id="request-phone" name="phone" required="" type="tel"/>
+<input autocomplete="tel" data-error="Please enter your WhatsApp number, 6 to 15 digits." id="request-phone" name="phone" required="" type="tel"/>
 </div>
 <div class="field-group">
 <label class="field-label" for="request-portfolio">Portfolio</label>
@@ -674,12 +674,12 @@
                         stay. </p>
 </div>
 <div class="faq-item">
-<h4 class="faq-question">Is transport from the station or airport included?</h4>
+<h4 class="faq-question">Are station and airport transfers included?</h4>
 <p class="faq-answer">
-                        Yes, transport from Lyon Part-Dieu train station, Lyon Perrache train station, or Lyon
-                        Saint-Exupéry airport to the venue is included in the workshop price. We'll coordinate pickup
-                        times with you before your arrival. If you're driving, free parking is available on-site at the
-                        mansion. </p>
+                        Yes, transfers between the venue and Lyon Part-Dieu train station, Lyon Perrache train station,
+                        or Lyon Saint-Exupéry airport, on arrival and on departure, are included in the workshop price.
+                        We'll coordinate pickup times with you before your arrival. If you're driving, free parking is
+                        available on-site at the mansion. </p>
 </div>
 <div class="faq-item">
 <h4 class="faq-question">Can I use the photos I take for my portfolio?</h4>
@@ -768,5 +768,6 @@
 
 
 
+
 <script src="dist/ds-photo.js"></script>
-<a class="back-link on-photo showcase-back" href="index.html"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg><span>Design system<small>copie du 1er décembre 2026</small></span></a><script>window.hideLoader && window.hideLoader();</script></body></html>
+<a class="back-link on-photo showcase-back" href="index.html"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg><span>Design system<small>copie du 21 décembre 2026</small></span></a><script>window.hideLoader && window.hideLoader();</script></body></html>

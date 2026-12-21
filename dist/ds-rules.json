@@ -1,5 +1,5 @@
 {
- "version": "11.9.1",
+ "version": "12.0.0",
  "widths": [
   480,
   768,
@@ -1258,10 +1258,11 @@
    "event-card-highlight",
    "event-card-highlight-icon",
    "event-card-highlights",
-   "event-card-model",
-   "event-card-model-avatar",
    "event-card-model-name",
+   "event-card-model-names",
    "event-card-models",
+   "event-card-models-label",
+   "event-card-models-more",
    "events-grid",
    "events-hero",
    "events-main",

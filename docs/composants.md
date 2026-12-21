@@ -246,7 +246,7 @@ cloche) prend les mêmes mots et la même flèche :
 | `banners.css` | les bandeaux du pied des pages : réseaux (`.social-banner`), newsletter (`.signup-banner`) |
 | `event.css` | les blocs d’une page d’événement : sections, modèles (`.model-card-full` à quatre photos, ou à cinq : la grande à côté de quatre petites sur deux rangées ; `.photo-credit` dans une photo, le nom de son photographe en bas à droite, repris sous la photo dans la visionneuse), lieu, accès, programme, réservation (son formulaire, l’accompagnant, les façons d’écrire en pastilles au pied du formulaire, `.contact-links`), FAQ, galeries |
 | `home.css` | l’accueil (`<body class="home">`), qui défile écran par écran |
-| `eventslist.css` | la liste des événements, en cartes à couverture ; le pied d’une carte, son bouton à droite, se cale en bas de la carte |
+| `eventslist.css` | la liste des événements, en cartes à couverture ; ses modèles sous un filet doré (`.event-card-models-label`), leurs prénoms centrés (`.event-card-model-names`, un `.event-card-model-name` chacun) et ceux à venir (`.event-card-models-more`) ; le pied d’une carte, son bouton à droite, se cale en bas de la carte |
 | `newsletter.css` | la page de la newsletter |
 | `testimonials.css` | le bandeau des témoignages, chacun dans une carte |
 | `sitetext.css` | le texte courant justifié sur téléphone, sans couper un mot |

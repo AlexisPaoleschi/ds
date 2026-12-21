@@ -1,4 +1,4 @@
-/* ds 11.9.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 12.0.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root { --site-gutter: var(--s-40); }
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) { :root { --site-gutter: var(--s-24); } }
@@ -567,10 +567,15 @@
     font-size: var(--type-smallcaps-size); font-weight: var(--type-smallcaps-weight); line-height: var(--lh-tight); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case);
     color: var(--faint); background: var(--band); border: 1px solid var(--line); }
   .event-card-highlight-icon { flex-shrink: 0; width: var(--ico-sm); height: var(--ico-sm); color: var(--accent); }
-  .event-card-models { display: flex; flex-wrap: wrap; gap: var(--s-20); }
-  .event-card-model { display: flex; align-items: center; gap: var(--s-10); }
-  .event-card-model-avatar { width: 40px; height: 40px; border: 2px solid var(--line); }
-  .event-card-model-name { font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); color: var(--faint); text-transform: var(--type-small-case); }
+  .event-card-models { margin: var(--s-8) 0; text-align: center; }
+  .event-card-models-label, .event-card-models-more { margin: 0; font-family: var(--type-smallcaps-font); font-size: var(--type-smallcaps-size);
+    font-weight: var(--type-smallcaps-weight); line-height: var(--lh-ui); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
+  .event-card-models-label { display: flex; align-items: center; gap: var(--s-12); color: var(--accent); }
+  .event-card-models-label::before, .event-card-models-label::after { content: ""; flex: 1; height: 1px; background: var(--accent); }
+  .event-card-model-names { margin: var(--s-12) 0 0; font-family: var(--type-title-3-font); font-size: var(--type-title-3-size); font-weight: var(--type-title-3-weight);
+    line-height: var(--lh-ui); letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); color: var(--ink); text-wrap: balance; }
+  .event-card-model-name:not(:last-child)::after { content: "\00a0·"; color: var(--accent); }
+  .event-card-models-more { margin-top: var(--s-6); color: var(--faint); }
   .event-card-description { margin-bottom: var(--s-8); font-family: var(--type-text-font); font-weight: var(--type-text-weight); line-height: var(--lh-airy); color: var(--dim); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .event-card-footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-20); margin-top: auto;
     padding-top: var(--s-24); border-top: 1px solid var(--line); }

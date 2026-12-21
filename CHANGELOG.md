@@ -1,5 +1,13 @@
 # Changelog
 
+## 12.0.0 · 21 décembre 2026
+
+Les modèles d'une carte d'événement ne sont plus de petites têtes en noir et blanc : leurs prénoms s'écrivent sous un filet doré « The models », et ceux qui ne sont pas encore annoncés ont leur ligne. Majeure : deux classes disparaissent.
+
+- Nouveau : `.event-card-models-label` (le filet doré, son mot au milieu), `.event-card-model-names` (les prénoms centrés, en lettres de titre, un point doré entre deux, sur des lignes de même longueur quand ils ne tiennent pas sur une) et `.event-card-models-more` (« + 2 to be announced », en petites capitales discrètes).
+- Retiré : `.event-card-model` et `.event-card-model-avatar`. Un prénom reste un `.event-card-model-name`, dans `.event-card-model-names`.
+- La vitrine montre le nouveau bloc sur la carte du kit du site et sur la liste des événements.
+
 ## 11.9.1 · 21 décembre 2026
 
 Une pastille du site qui n’est pas un lien ne bouge plus au survol.

@@ -35,7 +35,7 @@
 .showcase-back small { display: block; margin-top: var(--s-2); font: var(--type-caption-weight) var(--type-caption-size)/var(--lh-tight) var(--type-caption-font); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
 </style></head>
 <body data-event-slug="senegal-2027"><!-- the showcase's copy of the site's events/senegal-2027/index.html: made by scripts/site-pages.py, do not edit it -->
-<div aria-hidden="true" class="page-loader is-hidden">
+<div aria-hidden="true" class="page-loader is-hidden" hidden="">
 <div class="spinner is-large"></div>
 </div>
 <a class="back-link on-photo back-button" href="#"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg> Events</a>
@@ -45,8 +45,8 @@
 <div class="hero-in">
 <h1 class="hero-t">Senegal 2027</h1>
 <p class="hero-sub">Somone, Senegal</p>
-<p class="hero-meta">March 16–24, 2027</p>
-<div class="hero-acts"><a class="btn is-large is-save" data-past-href="../" data-past-text="Upcoming Workshops" data-sold-out-text="Join the Waiting List" href="#booking">Book Your Spot</a></div>
+<p class="hero-meta" data-past-text="Past workshop · March 16–24, 2027">March 16–24, 2027</p>
+<div class="hero-acts" data-when="open sold-out"><a class="btn is-large is-save" data-sold-out-text="Join the Waiting List" href="#booking">Book Your Spot</a></div>
 </div>
 </section>
 <section class="content-section">
@@ -91,9 +91,9 @@
                         We're Alexis and Katline, a couple in life and on set. Alexis has been shooting fine art nude photography
                         in Lyon since 2019, and Katline has been modelling for about ten years.</p>
 <p class="organizer-text">
-                        We love passing on what we know and our love of photography, and bringing people together in
-                        extraordinary places. Every person we work with is chosen with care, both as an artist and as a
-                        human being.</p>
+                        We love sharing our passion for photography, passing on what we know and bringing people
+                        together in extraordinary places. Every person we work with is chosen with care, for their art
+                        as much as for who they are.</p>
 <p class="organizer-text">
                         After a first event in Lyon, we're now taking it abroad, to Senegal! It's a place that means a lot to
                         us, and we can't wait to go back and share it with you.</p>
@@ -216,7 +216,7 @@
 </div>
 <div class="location-transport-note">
 <svg aria-hidden="true" class="ico transport-note-icon"><use href="dist/icons.svg#i-check"></use></svg>
-<span>Transport from the airport to the venue is included in the workshop price</span>
+<span>Airport transfers, on arrival and departure, are included in the workshop price</span>
 </div>
 </div>
 </div>
@@ -568,8 +568,8 @@
 </div>
 </div>
 </div>
-<div class="cta-center">
-<a class="btn is-large is-save" data-past-href="../" data-past-text="Upcoming Workshops" data-sold-out-text="Join the Waiting List" href="#booking">Book Your Spot</a>
+<div class="cta-center" data-when="open sold-out">
+<a class="btn is-large is-save" data-sold-out-text="Join the Waiting List" href="#booking">Book Your Spot</a>
 </div>
 </section>
 <section class="content-section" id="schedule">
@@ -634,7 +634,7 @@
 </li>
 <li>
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg>
-<span>Transportation from the airport to venue</span>
+<span>Airport transfers on arrival and departure</span>
 </li>
 <li>
 <svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-check"></use></svg>
@@ -659,12 +659,6 @@
 </ul>
 </div>
 <div class="info-box is-left">
-<h4 class="info-title">Price on request</h4>
-<p class="section-text">
-                    The price depends on the session you choose, 2:1 or 1:1, and isn't shown on the site: <a href="#booking">send me your application</a> or write to me by email or WhatsApp, and I'll send it
-                    to you with all the details.</p>
-</div>
-<div class="info-box is-left info-box-last">
 <h4 class="info-title">What to bring</h4>
 <ul class="info-list">
 <li>
@@ -684,6 +678,12 @@
 <span>Your creativity and passion for art</span>
 </li>
 </ul>
+</div>
+<div class="info-box is-left info-box-last">
+<h4 class="info-title">Price on request</h4>
+<p class="section-text">
+                    The price depends on the session you choose, 2:1 or 1:1, and isn't shown on the site: <a href="#booking">send me your application</a> or write to me by email or WhatsApp, and I'll send it
+                    to you with all the details.</p>
 </div>
 </div>
 </section>
@@ -784,7 +784,7 @@
 </div>
 <div class="field-group">
 <label class="field-label is-required" for="request-phone">WhatsApp</label>
-<input autocomplete="tel" data-error="Please enter your WhatsApp number." id="request-phone" name="phone" required="" type="tel"/>
+<input autocomplete="tel" data-error="Please enter your WhatsApp number, 6 to 15 digits." id="request-phone" name="phone" required="" type="tel"/>
 </div>
 <div class="field-group">
 <label class="field-label" for="request-portfolio">Portfolio</label>
@@ -815,7 +815,7 @@
 <div class="visually-hidden"></div><button class="btn is-large is-save" data-sold-out-text="Join the waiting list" type="submit">Send my application</button>
 <p aria-live="polite" class="field-note" id="request-feedback"></p>
 <div class="contact-links">
-<p>Prefer to write directly?</p>
+<p>You can also write to me directly</p>
 <a class="btn is-pill" href="#"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-mail"></use></svg>Email</a>
 <a class="btn is-pill" href="#" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-whatsapp"></use></svg>WhatsApp</a>
 </div>
@@ -920,10 +920,11 @@
                         access.</p>
 </div>
 <div class="faq-item">
-<h4 class="faq-question">Is transport from the airport included?</h4>
+<h4 class="faq-question">Are airport transfers included?</h4>
 <p class="faq-answer">
-                        Yes, transport from Dakar-Blaise Diagne International Airport to the venue is included in the
-                        workshop price. We'll coordinate pickup times with you before your arrival.</p>
+                        Yes, transfers between Dakar-Blaise Diagne International Airport and the venue, on arrival and
+                        on departure, are included in the workshop price. We'll coordinate pickup times with you before
+                        your arrival.</p>
 </div>
 <div class="faq-item">
 <h4 class="faq-question">Can I use the photos I take for my portfolio?</h4>
@@ -1013,5 +1014,6 @@
 
 
 
+
 <script src="dist/ds-photo.js"></script>
-<a class="back-link on-photo showcase-back" href="index.html"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg><span>Design system<small>copie du 1er décembre 2026</small></span></a><script>var form = document.getElementById("request-form"); ds.validate(form); form.addEventListener("submit", function (e) { e.preventDefault(); });</script><script>window.hideLoader && window.hideLoader();</script></body></html>
+<a class="back-link on-photo showcase-back" href="index.html"><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-left"></use></svg><span>Design system<small>copie du 21 décembre 2026</small></span></a><script>var form = document.getElementById("request-form"); ds.validate(form); form.addEventListener("submit", function (e) { e.preventDefault(); });</script><script>window.hideLoader && window.hideLoader();</script></body></html>
