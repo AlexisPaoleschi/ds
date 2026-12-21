@@ -241,7 +241,7 @@ cloche) prend les mêmes mots et la même flèche :
 
 | Fichier | Ce qu’il dessine |
 |:--|:--|
-| `sitebase.css` | la base d’une page, l’écran de chargement (`.page-loader`), `.landscape-warning`, `.subtitle`, `.golden-divider-after`, `.pill-link` |
+| `sitebase.css` | la base d’une page, l’écran de chargement (`.page-loader`), `.landscape-warning`, `.subtitle`, `.golden-divider-after`, `.pill-link` (sans `href`, une étiquette qui ne bouge pas au survol) |
 | `sitebar.css` | `.back-button`, la barre qui apparaît après l’en-tête (`.topbar.is-site.sticky-nav`), le menu du téléphone (`.mobile-menu`…) |
 | `banners.css` | les bandeaux du pied des pages : réseaux (`.social-banner`), newsletter (`.signup-banner`) |
 | `event.css` | les blocs d’une page d’événement : sections, modèles (`.model-card-full` à quatre photos, ou à cinq : la grande à côté de quatre petites sur deux rangées ; `.photo-credit` dans une photo, le nom de son photographe en bas à droite, repris sous la photo dans la visionneuse), lieu, accès, programme, réservation (son formulaire, l’accompagnant, les façons d’écrire en pastilles au pied du formulaire, `.contact-links`), FAQ, galeries |

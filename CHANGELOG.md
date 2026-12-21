@@ -1,5 +1,12 @@
 # Changelog
 
+## 11.9.1 · 21 décembre 2026
+
+Une pastille du site qui n’est pas un lien ne bouge plus au survol.
+
+- `.pill-link` sans `href` (une modèle pas encore annoncée, « Coming soon ») : ni montée, ni ombre, ni or plus vif au survol, pour ne pas sembler cliquable. Un lien garde tout.
+- Aucune page n’a rien à changer.
+
 ## 11.9.0 · 21 décembre 2026
 
 Le menu de la barre du site reste au centre de la page, qu’elle ait un bouton ou non, et une photo qui n’est pas de nous porte le nom de son photographe.
