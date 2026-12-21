@@ -1,4 +1,4 @@
-/* ds 11.5.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 11.6.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 /*! Lucide:
    ISC License
 

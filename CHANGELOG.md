@@ -1,5 +1,14 @@
 # Changelog
 
+## 11.6.0 · 21 décembre 2026
+
+Un menu sur la ligne du titre d’une carte est toujours un mot doré, sans boîte, comme le choix de période ; et une grosse tuile lance ce qu’on fait le plus, comme un widget de téléphone.
+
+- `.ct > .pill` et `.ct > .ct-tools > .pill` : le mot en or (`--accent-text`), en petites capitales, avec son chevron, sans bord ni fond, comme « 1 AN ▾ ». Le menu qui trie un tableau sur un téléphone (`.tbl-sortmenu`) le prend aussi.
+- Le mois entre deux flèches (`.periodnav`) garde sa boîte, comme ses flèches.
+- `.shortcuts` et `.shortcut` : une grosse tuile, bouton ou lien, sa grande icône dorée en haut et ses mots en bas, deux par ligne sur un téléphone et quatre sur un ordinateur.
+- Aucune page n’a rien à changer.
+
 ## 11.5.0 · 20 décembre 2026
 
 Le titre d’une case peut commencer par une icône, en or comme celle d’un titre de carte.

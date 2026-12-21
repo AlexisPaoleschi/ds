@@ -107,3 +107,16 @@
   a.big-fig-link { display: block; margin: calc(var(--s-12) - var(--big-fig-pb)) 0 var(--s-16); text-align: center; text-decoration: none;
     font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); color: var(--dim); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   @media (hover: hover) { a.big-fig-link:hover { color: var(--ink); } }
+  /* 21 December 2026: « Je pensais a ce genre de gros bouton », a phone's widget: a big tile that starts what one does
+     most, its icon large and gold at the top, its words at the bottom; two on a phone's line, four on a computer's
+     (11.6.0) */
+  .shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-12); }
+  @media (min-width: 769px) { .shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-16); } }
+  .shortcut { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: var(--s-12);
+    min-width: 0; min-height: calc(var(--btn-h) * 3); margin: 0; padding: var(--s-16); border: 1px solid var(--line); border-radius: var(--r-l);
+    background: var(--panel-2); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer;
+    font: var(--type-title-3-weight) var(--type-title-3-size)/var(--title-lh) var(--type-title-3-font); letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
+  .shortcut > .ico { flex: none; width: calc(var(--ico-l) + var(--s-8)); height: calc(var(--ico-l) + var(--s-8)); color: var(--accent-text); }
+  .shortcut:active { border-color: var(--accent-line); }
+  @media (hover: hover) { .shortcut:hover { border-color: var(--accent-line); } }
+  .shortcut:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); }

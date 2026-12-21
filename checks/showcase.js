@@ -50,7 +50,7 @@ function look() {
           const large = size >= 24 || (size >= 18.66 && +c.fontWeight >= 700);
           if (ratio < (large ? 3 : 4.5)) R.faint.push([own.slice(0, 24), Math.round(ratio * 100) / 100]); }
       }
-      if (el.matches('.btn:not(.is-large), .pill:not(.periodpick-list), input:not([type=checkbox]):not([type=radio]):not([type=range]), select:not(.pill select):not(.is-select select)')
+      if (el.matches('.btn:not(.is-large), .pill:not(.periodpick-list, .ct > .pill, .ct > .ct-tools:not(.periodnav) > .pill), input:not([type=checkbox]):not([type=radio]):not([type=range]), select:not(.pill select):not(.is-select select)')
         && !el.closest('.hero-acts, .hero > .page-tools, .cal-head, .search-field, .topbar.is-site')) R.controls.push(Math.round(r.height));
       if (el.matches('.btn:not(.is-large)') && !el.closest('.topbar.is-site')) R.fonts.push(`${c.fontSize} ${c.fontWeight}`);
       if (el.matches('.btn.is-icon') && Math.abs(r.width - r.height) > 1 && !el.closest('.cal-head')) R.square.push(Math.round(r.width) + 'x' + Math.round(r.height));
