@@ -1,5 +1,12 @@
 # Changelog
 
+## 12.2.1 · 21 décembre 2026
+
+Sur téléphone, un document à signer ou à lire (`body.doc` : conditions, model release) n'est plus justifié : dans ses paragraphes, des espaces devenaient plus larges qu'un mot.
+
+- Ses paragraphes, ses listes et ses encadrés sont alignés à gauche sur téléphone, comme ils l'étaient déjà sur ordinateur.
+- Aucune page n'a rien à changer.
+
 ## 12.2.0 · 21 décembre 2026
 
 Les modèles pas encore annoncés d'une page d'événement ne sont plus des cartes vides : un bloc dit combien il en reste, après les modèles connus.

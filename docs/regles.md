@@ -74,9 +74,9 @@ L’italique a un sens et jamais un rôle de décor : une citation (un témoigna
 le titre d’une œuvre (`<cite>`). `node checks/roles.js` refuse tout autre texte en italique.
 
 Sur un téléphone, le texte courant du site qui se lit depuis la gauche est justifié, sans jamais couper un mot
-(5.18.0, `src/sitetext.css` et les pages légales). Ce qui est centré le reste. Les lignes courtes des cadres (une ligne
-de liste, une étape, un chiffre clé, le cadre de contact) restent alignées à gauche (12.1.1) : avec si peu de mots, ou
-une adresse e-mail qui ne se coupe pas, les espaces devenaient plus larges qu'un mot.
+(5.18.0, `src/sitetext.css`). Ce qui est centré le reste. Les lignes courtes des cadres (une ligne de liste, une étape,
+un chiffre clé, le cadre de contact) restent alignées à gauche (12.1.1) : avec si peu de mots, ou une adresse e-mail qui
+ne se coupe pas, les espaces devenaient plus larges qu'un mot. Les pages légales aussi (12.2.1), pour la même raison.
 
 ## Les écarts entre les lettres
 
