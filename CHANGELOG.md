@@ -1,5 +1,13 @@
 # Changelog
 
+## 12.1.1 · 21 décembre 2026
+
+Sur téléphone, les cadres d'une page d'événement aux lignes courtes ne sont plus justifiés : leurs espaces devenaient plus larges qu'un mot.
+
+- Alignés à gauche : le cadre de contact (`.info-box.is-left p`, dont l'adresse e-mail ne se coupe pas), les listes « What's included » et « What to bring » (`.info-list li span`), les étapes de réservation (`.steps-text`) et les chiffres clés (`.key-facts-text`).
+- Le texte courant reste justifié : présentation, programme, FAQ, témoignages.
+- Aucune page n'a rien à changer.
+
 ## 12.1.0 · 21 décembre 2026
 
 Une sortie prévue pendant les jours de shooting (une plage, un arbre remarquable) se voit dans le programme d'une page d'événement, et plus seulement dans la galerie du lieu.

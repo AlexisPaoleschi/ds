@@ -1,5 +1,5 @@
 {
- "version": "12.1.0",
+ "version": "12.1.1",
  "widths": [
   480,
   768,
@@ -1317,7 +1317,6 @@
    "is-short",
    "is-visible",
    "is-wide",
-   "key-facts-text",
    "landscape-warning",
    "landscape-warning-disabled",
    "landscape-warning-icon",
@@ -1438,7 +1437,6 @@
    "social-label",
    "sold-out-banner",
    "sold-out-label",
-   "steps-text",
    "sticky-nav",
    "subtitle",
    "testimonial-author",
