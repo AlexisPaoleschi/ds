@@ -1,5 +1,13 @@
 # Changelog
 
+## 11.8.0 · 21 décembre 2026
+
+Une fiche de modèle peut avoir cinq photos, pour une modèle sans biographie : la grande photo garde sa hauteur.
+
+- `.model-card-full` avec cinq `.model-gallery-item` : sur un ordinateur, la grande photo à côté de quatre petites sur deux rangées, sous le nom ; sur un téléphone, la grande sur toute la largeur et les quatre autres deux par deux dessous ; sur un téléphone couché, la grande sur deux colonnes et deux rangées.
+- Une fiche à quatre photos ne change pas.
+- Aucune page n’a rien à changer.
+
 ## 11.7.0 · 21 décembre 2026
 
 Une liste de choix qui peut s’allonger reste lisible, et la barre d’une page peut n’avoir aucun bouton.
