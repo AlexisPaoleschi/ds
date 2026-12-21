@@ -1,5 +1,5 @@
 {
- "version": "12.1.1",
+ "version": "12.2.0",
  "widths": [
   480,
   768,
@@ -1357,6 +1357,10 @@
    "model-links",
    "model-name",
    "models-container",
+   "models-more",
+   "models-more-count",
+   "models-more-label",
+   "models-more-text",
    "name",
    "newsletter-actions",
    "newsletter-card",

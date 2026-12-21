@@ -1,4 +1,4 @@
-/* ds 12.1.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 12.2.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root { --site-gutter: var(--s-40); }
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) { :root { --site-gutter: var(--s-24); } }
@@ -320,6 +320,14 @@
   .organizer-links, .model-links { display: flex; gap: var(--s-24); }
   .organizer-links { margin-top: var(--s-16); }
   .model-links { margin-top: var(--s-8); }
+  .models-more { text-align: center; }
+  .models-more-count { margin: 0; font-family: var(--type-display-font); font-size: var(--type-display-size); font-weight: var(--type-display-weight);
+    line-height: var(--lh-tight); letter-spacing: var(--type-display-ls); text-transform: var(--type-display-case); color: var(--accent); }
+  .models-more-label, .models-more-text { margin: 0; font-family: var(--type-smallcaps-font); font-size: var(--type-smallcaps-size);
+    font-weight: var(--type-smallcaps-weight); line-height: var(--lh-ui); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); }
+  .models-more-label { display: flex; align-items: center; gap: var(--s-12); max-width: var(--read-s); margin: var(--s-12) auto 0; color: var(--accent); }
+  .models-more-label::before, .models-more-label::after { content: ""; flex: 1; height: 1px; background: var(--accent); }
+  .models-more-text { margin-top: var(--s-6); color: var(--faint); text-wrap: balance; }
   .organizer-link-icon, .model-link-icon { width: var(--ico-m); height: var(--ico-m); }
   .organizer-portfolio { margin: var(--s-80) 0 0; padding-top: var(--s-60); border-top: 2px solid var(--line); }
   .portfolio-title { margin-bottom: var(--s-12); font-family: var(--type-title-1-font); font-size: var(--type-title-1-size); font-weight: var(--type-title-1-weight); letter-spacing: var(--type-title-1-ls);

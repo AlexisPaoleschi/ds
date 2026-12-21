@@ -1,5 +1,13 @@
 # Changelog
 
+## 12.2.0 · 21 décembre 2026
+
+Les modèles pas encore annoncés d'une page d'événement ne sont plus des cartes vides : un bloc dit combien il en reste, après les modèles connus.
+
+- Nouveau : `.models-more`, centré, avec le nombre en grandes lettres dorées (`.models-more-count`, « +2 »), un filet doré qui porte son mot au milieu (`.models-more-label`, « Models to be announced ») et une ligne en petites capitales (`.models-more-text`).
+- La vitrine le montre après les modèles du kit du site.
+- Aucune page n'a rien à changer.
+
 ## 12.1.1 · 21 décembre 2026
 
 Sur téléphone, les cadres d'une page d'événement aux lignes courtes ne sont plus justifiés : leurs espaces devenaient plus larges qu'un mot.
