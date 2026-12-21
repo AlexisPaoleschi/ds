@@ -1,4 +1,4 @@
-/* ds 12.0.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 12.1.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root { --site-gutter: var(--s-40); }
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) { :root { --site-gutter: var(--s-24); } }
@@ -149,7 +149,7 @@
   .content-section { max-width: var(--page-site); margin: 0 auto; padding: var(--s-80) var(--site-gutter); background-color: var(--white); }
   .dark-section { background: var(--band); }
   .elegant-box { padding: var(--s-80) var(--s-48); background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
-  .section-text, .model-bio, .organizer-text, .day-description, .schedule-list li, .day-note, .info-list li, .faq-answer, .location-transport-note span, .location-dest-name { font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
+  .section-text, .model-bio, .organizer-text, .day-description, .schedule-list li, .day-note, .schedule-outing-note, .info-list li, .faq-answer, .location-transport-note span, .location-dest-name { font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .section-text { margin-bottom: var(--s-32); font-family: var(--type-text-font); font-weight: var(--type-text-weight); line-height: var(--lh-airy); text-align: justify;
     text-align-last: left; color: var(--dim); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .section-text a { font-weight: var(--type-strong-weight); text-decoration: underline; color: var(--accent); transition: color var(--t-fast) ease; }
@@ -261,6 +261,14 @@
   .schedule-list { margin: var(--s-16) 0; padding-left: 0; list-style: none; }
   .schedule-list li { position: relative; padding: var(--s-8) 0; padding-left: var(--s-24); color: var(--dim); }
   .day-note { margin-top: var(--s-12); color: var(--faint); }
+  .schedule-outing { display: flex; align-items: center; gap: var(--s-16); margin-top: var(--s-20); padding: var(--s-12); background: var(--white);
+    border: 1px solid var(--line); }
+  .schedule-outing-photo { flex-shrink: 0; width: calc(var(--s-40) * 2); height: calc(var(--s-40) * 2); object-fit: cover; }
+  .schedule-outing-when { margin: 0; font-family: var(--type-smallcaps-font); font-size: var(--type-smallcaps-size); font-weight: var(--type-smallcaps-weight);
+    line-height: var(--lh-ui); letter-spacing: var(--type-smallcaps-ls); text-transform: var(--type-smallcaps-case); color: var(--accent); }
+  .schedule-outing-name { margin: var(--s-4) 0 0; font-family: var(--type-title-3-font); font-size: var(--type-title-3-size); font-weight: var(--type-title-3-weight);
+    line-height: var(--lh-ui); letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); color: var(--ink); }
+  .schedule-outing-note { margin: var(--s-4) 0 0; color: var(--faint); }
   .info-box { margin-bottom: var(--s-32); padding: var(--s-40); background: var(--accent-soft); border: 1px solid var(--line); }
   .info-box-last { margin-bottom: 0; }
   .info-box p { margin-bottom: 0; }
@@ -343,7 +351,7 @@
     .highlight-text { display: none; }
     .highlight-list { display: flex; }
     .highlight-separator { display: none; }
-    .section-text, .model-bio, .organizer-text, .day-description, .schedule-list li, .day-note, .info-list li, .faq-answer, .location-transport-note span, .location-dest-name { line-height: var(--lh-loose); }
+    .section-text, .model-bio, .organizer-text, .day-description, .schedule-list li, .day-note, .schedule-outing-note, .info-list li, .faq-answer, .location-transport-note span, .location-dest-name { line-height: var(--lh-loose); }
     .section-text { text-align: left; }
     .models-container { gap: var(--s-60); }
     .model-card-full { display: flex; flex-direction: column; gap: var(--s-32); }

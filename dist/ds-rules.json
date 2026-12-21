@@ -1,5 +1,5 @@
 {
- "version": "12.0.0",
+ "version": "12.1.0",
  "widths": [
   480,
   768,
@@ -1396,6 +1396,11 @@
    "schedule-container",
    "schedule-day",
    "schedule-list",
+   "schedule-outing",
+   "schedule-outing-name",
+   "schedule-outing-note",
+   "schedule-outing-photo",
+   "schedule-outing-when",
    "scroll-arrow",
    "scroll-container",
    "scroll-dot",

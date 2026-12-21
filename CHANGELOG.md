@@ -1,5 +1,13 @@
 # Changelog
 
+## 12.1.0 · 21 décembre 2026
+
+Une sortie prévue pendant les jours de shooting (une plage, un arbre remarquable) se voit dans le programme d'une page d'événement, et plus seulement dans la galerie du lieu.
+
+- Nouveau : `.schedule-outing`, une bande dans un jour du programme, avec la photo du lieu (`.schedule-outing-photo`), quand on y va en petites capitales dorées (`.schedule-outing-when`), son nom en lettres de titre (`.schedule-outing-name`) et comment on y va (`.schedule-outing-note`).
+- La vitrine la montre dans le programme du kit du site.
+- Aucune page n'a rien à changer.
+
 ## 12.0.0 · 21 décembre 2026
 
 Les modèles d'une carte d'événement ne sont plus de petites têtes en noir et blanc : leurs prénoms s'écrivent sous un filet doré « The models », et ceux qui ne sont pas encore annoncés ont leur ligne. Majeure : deux classes disparaissent.
