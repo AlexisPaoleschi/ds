@@ -50,6 +50,10 @@
   .choice:has(> input:disabled) > .choice-text { color: var(--faint); }
   .choices:has(> .choice > input[aria-invalid="true"]) { border-color: var(--bad-line); }
   .choices.is-short > .choice { min-height: calc(var(--control-h) - 2px); padding-block: 0; }
+  /* a list that can grow (the events of a year): one under the other on every screen, its words on the left */
+  .choices.is-list { grid-auto-flow: row; grid-auto-columns: auto; }
+  .choices.is-list > .choice { align-items: flex-start; text-align: left; }
+  .choices.is-list > .choice + .choice { border-left: 0; border-top: 1px solid var(--field-line); }
   @media (max-width: 768px) {
     .choices:not(.is-short) { grid-auto-flow: row; grid-auto-columns: auto; }
     .choices:not(.is-short) > .choice + .choice { border-left: 0; border-top: 1px solid var(--field-line); }

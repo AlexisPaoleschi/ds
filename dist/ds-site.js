@@ -1,4 +1,4 @@
-/* ds 11.6.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 11.7.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -245,6 +245,7 @@
     if (!target) return;
     var links = JSON.parse(target.dataset.links || "[]");
     var ctaHref = esc(target.dataset.ctaHref || "#booking"), ctaLabel = esc(target.dataset.ctaLabel || "Book Now");
+    var cta = target.dataset.ctaLabel !== "";
     var navLinks = links.map(function (l) { return '<a class="topbar-link" href="' + esc(l.href) + '">' + esc(l.label) + "</a>"; }).join(" ");
     var menuLinks = links.map(function (l) { return '<a class="mobile-menu-link" href="' + esc(l.href) + '">' + esc(l.label) + "</a>"; }).join(" ");
     var way = document.getElementById("back-button"), wayBar = "", wayMenu = "";
@@ -258,12 +259,12 @@
       '<nav class="topbar is-site sticky-nav' + (way ? " has-back" : "") + '">' + wayBar + '<div class="topbar-in">' +
       '<a class="topbar-brand" href="#">' + esc(target.dataset.title || "") + "</a>" +
       '<div class="topbar-nav is-center is-wide">' + navLinks + "</div>" +
-      '<a class="btn is-save is-wide" href="' + ctaHref + '">' + ctaLabel + "</a>" +
+      (cta ? '<a class="btn is-save is-wide" href="' + ctaHref + '">' + ctaLabel + "</a>" : "") +
       '<button type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu" class="mobile-menu-toggle">' +
       '<span></span> <span></span> <span></span></button>' +
       "</div></nav>" +
       '<div class="mobile-menu" id="site-menu"><div class="mobile-menu-links">' + wayMenu + menuLinks +
-      '<a class="mobile-menu-cta" href="' + ctaHref + '">' + ctaLabel + "</a></div></div>" +
+      (cta ? '<a class="mobile-menu-cta" href="' + ctaHref + '">' + ctaLabel + "</a>" : "") + "</div></div>" +
       '<div aria-hidden="true" class="mobile-menu-overlay"></div>';
   }
 

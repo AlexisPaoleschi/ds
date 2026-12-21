@@ -1,5 +1,14 @@
 # Changelog
 
+## 11.7.0 · 21 décembre 2026
+
+Une liste de choix qui peut s’allonger reste lisible, et la barre d’une page peut n’avoir aucun bouton.
+
+- `.choices.is-list` : les choix l’un sous l’autre sur tout écran, leurs mots à gauche, pour une liste qui grandit (les événements d’une année). Sans `.is-list`, les choix restent côte à côte sur un ordinateur.
+- La barre du site (`<div id="nav">`) : un `data-cta-label` vide n’y met aucun bouton, ni dans la barre ni dans le menu du téléphone, comme sur la page d’un événement passé.
+- La vitrine montre `.choices.is-list` dans son formulaire.
+- Aucune page n’a rien à changer.
+
 ## 11.6.0 · 21 décembre 2026
 
 Un menu sur la ligne du titre d’une carte est toujours un mot doré, sans boîte, comme le choix de période ; et une grosse tuile lance ce qu’on fait le plus, comme un widget de téléphone.

@@ -311,7 +311,7 @@ Sans `ds.js`, la visionneuse n’a pas de bulle pour dire qu’une photo n’a p
 
 | Balisage ou fonction | Ce qu’il fait |
 |:--|:--|
-| `<div id="nav" data-title data-links data-cta-href data-cta-label>` | devient la barre et son menu de téléphone ; un lien vers `#…` y descend en douceur |
+| `<div id="nav" data-title data-links data-cta-href data-cta-label>` | devient la barre et son menu de téléphone ; un lien vers `#…` y descend en douceur ; un `data-cta-label` vide n’y met aucun bouton (11.7.0) |
 | `<div id="back-button" data-href data-label data-menu-label>` | devient le lien retour, sur la photo, dans la barre et en tête du menu |
 | les galeries d’une page d’événement | s’ouvrent dans la visionneuse quand `ds-photo.js` est là, d’un clic, d’Entrée ou d’Espace |
 | `ds.icon(name, cls)` | une icône du fichier `icons-X.Y.Z.svg` posé à côté |
