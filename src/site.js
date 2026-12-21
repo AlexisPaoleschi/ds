@@ -147,7 +147,9 @@
       items = Array.prototype.filter.call(items, function (item) { return !!item.querySelector("img"); });
       var photos = items.map(function (item) {
         var img = item.querySelector("img");
-        return { src: img.dataset.full || img.src, alt: img.alt, thumb: img.currentSrc || img.src, el: item };
+        // a photographer's credit on the photo, under it in the viewer
+        var credit = item.querySelector(".photo-credit");
+        return { src: img.dataset.full || img.src, alt: img.alt, thumb: img.currentSrc || img.src, el: item, caption: credit ? credit.textContent.trim() : "" };
       });
       items.forEach(function (item, i) {
         var open = function () { window.ds.viewer(null, photos, { start: i, from: item, label: label }); };

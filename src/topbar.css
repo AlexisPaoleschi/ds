@@ -1,6 +1,11 @@
   .topbar { position: relative; z-index: var(--z-bar); background: var(--topbar-bg); border-bottom: 1px solid var(--line); box-shadow: var(--topbar-shadow);
     backdrop-filter: var(--topbar-blur); -webkit-backdrop-filter: var(--topbar-blur); }
   .topbar.is-site { --topbar-max: var(--page-site); }
+  /* the site's menu on the page's centre, with a button or without; narrower, the centre could run into the name, so it
+     sits between the name and the button */
+@media (min-width: 1280px) {
+  .topbar.is-site .topbar-nav.is-center { position: absolute; top: var(--safe-top); bottom: 0; left: 50%; transform: translateX(-50%); }
+}
   .topbar.is-solid { --topbar-bg: var(--panel); --topbar-blur: none; }
   .topbar-in { display: flex; align-items: center; justify-content: space-between; gap: var(--topbar-gap); max-width: var(--topbar-max, var(--page-max)); margin: 0 auto;
     padding: calc(var(--topbar-py) + var(--safe-top)) max(var(--topbar-px), var(--safe-right)) var(--topbar-py) max(var(--topbar-px), var(--safe-left)); }

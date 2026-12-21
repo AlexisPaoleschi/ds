@@ -1,4 +1,4 @@
-/* ds 11.8.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 11.9.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -346,7 +346,8 @@
       items = Array.prototype.filter.call(items, function (item) { return !!item.querySelector("img"); });
       var photos = items.map(function (item) {
         var img = item.querySelector("img");
-        return { src: img.dataset.full || img.src, alt: img.alt, thumb: img.currentSrc || img.src, el: item };
+        var credit = item.querySelector(".photo-credit");
+        return { src: img.dataset.full || img.src, alt: img.alt, thumb: img.currentSrc || img.src, el: item, caption: credit ? credit.textContent.trim() : "" };
       });
       items.forEach(function (item, i) {
         var open = function () { window.ds.viewer(null, photos, { start: i, from: item, label: label }); };

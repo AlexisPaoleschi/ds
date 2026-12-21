@@ -1,5 +1,15 @@
 # Changelog
 
+## 11.9.0 · 21 décembre 2026
+
+Le menu de la barre du site reste au centre de la page, qu’elle ait un bouton ou non, et une photo qui n’est pas de nous porte le nom de son photographe.
+
+- `.topbar.is-site .topbar-nav.is-center` : à partir de 1280 px, le menu est centré sur la page et non plus entre le nom et le bouton. Sans bouton, comme sur la page d’un événement passé, il ne glisse plus vers la droite.
+- Plus étroit, il reste entre le nom et le bouton, pour ne jamais passer sur le nom.
+- `.photo-credit` dans une photo d’une galerie du site (`.model-gallery-item`, `.portfolio-item`, `.gallery-item`) : « © Prénom Nom » en petites capitales blanches en bas à droite, comme dans le guide d’un atelier ; la visionneuse le reprend sous la photo.
+- La vitrine les montre dans le kit du site, sur une fiche de modèle à cinq photos.
+- Aucune page n’a rien à changer.
+
 ## 11.8.0 · 21 décembre 2026
 
 Une fiche de modèle peut avoir cinq photos, pour une modèle sans biographie : la grande photo garde sa hauteur.

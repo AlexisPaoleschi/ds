@@ -1,5 +1,5 @@
 {
- "version": "11.8.0",
+ "version": "11.9.0",
  "widths": [
   480,
   768,
@@ -1381,6 +1381,7 @@
    "organizer-text",
    "page-loader",
    "parallax-section",
+   "photo-credit",
    "pill-link",
    "portfolio-grid",
    "portfolio-image",

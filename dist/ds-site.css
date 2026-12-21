@@ -1,4 +1,4 @@
-/* ds 11.8.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 11.9.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root { --site-gutter: var(--s-40); }
   @media (max-width: 768px), (max-width: 956px) and (orientation: landscape) { :root { --site-gutter: var(--s-24); } }
@@ -321,6 +321,10 @@
   .portfolio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-16); }
   .portfolio-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-24); margin-bottom: var(--s-32); }
   .portfolio-item { position: relative; aspect-ratio: 3/4; box-shadow: var(--shadow-card); }
+  .model-gallery-item { position: relative; }
+  .photo-credit { position: absolute; right: var(--s-8); bottom: var(--s-8); left: var(--s-8); color: var(--white); text-align: right; pointer-events: none;
+    font: var(--type-smallcaps-weight) var(--type-smallcaps-size)/var(--lh-tight) var(--type-smallcaps-font); letter-spacing: var(--type-smallcaps-ls);
+    text-transform: var(--type-smallcaps-case); text-shadow: var(--text-shadow-sm); }
   .venue-gallery { margin-top: var(--s-80); padding-top: var(--s-60); border-top: 2px solid var(--line); }
   .gallery-heading { margin-bottom: var(--s-16); font-family: var(--type-display-font); font-size: var(--type-display-size); font-weight: var(--type-display-weight); letter-spacing: var(--type-display-ls);
     text-align: center; text-transform: var(--type-display-case); color: var(--ink); }
