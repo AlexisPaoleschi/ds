@@ -1,5 +1,11 @@
 # Changelog
 
+## 13.0.1 · 22 décembre 2026
+
+Une page à signer, comme une model release, tient sur une seule feuille A4 quand on l'imprime.
+
+- Sur papier seulement, une page de document qui a un bloc de signatures (`.doc-sign`) prend le petit texte (environ 10 pt, la taille d'un contrat), des titres de section plus petits (le rôle titre 3), des espacements plus serrés et des marges de 1 cm (`@page sign`). À l'écran rien ne change, et une page sans signatures s'imprime comme avant.
+
 ## 13.0.0 · 22 décembre 2026
 
 Le programme d'un événement se lit session par session, et une journée de shooting heure par heure, repas et repos compris.

@@ -36,3 +36,21 @@
     body.doc .doc-notice { background: none; }
     body.doc :is(.doc-sub, .doc-notice, .doc-sign-label, .doc-sign-field, .doc-foot p) { color: var(--black); }
   }
+  /* a document to sign (it has a signature block) on one A4 sheet, on paper only: the small text role (about 10 pt, as a
+     contract), smaller section titles, tighter spacing and 1 cm margins (13.0.1) */
+  body.doc.is-legal:has(.doc-sign) { page: sign; }
+  @page sign { margin: 10mm 12mm; }
+  @media print {
+    body.doc:has(.doc-sign) main p { margin-bottom: var(--s-8);
+      font: var(--type-small-weight) var(--type-small-size)/var(--lh-ui) var(--type-small-font); letter-spacing: var(--type-small-ls); }
+    body.doc:has(.doc-sign) main h2 { margin: var(--s-12) 0 var(--s-6); padding-bottom: var(--s-4);
+      font: var(--type-title-3-weight) var(--type-title-3-size)/var(--head-lh) var(--type-title-3-font); letter-spacing: var(--type-title-3-ls); text-transform: var(--type-title-3-case); }
+    body.doc:has(.doc-sign) .doc-head { margin-bottom: var(--s-12); }
+    body.doc:has(.doc-sign) .doc-notice { margin: var(--s-12) 0; }
+    body.doc:has(.doc-sign) .doc-section { margin-bottom: var(--s-8); }
+    body.doc:has(.doc-sign) .doc-sign { gap: var(--s-24); margin-top: var(--s-12); }
+    body.doc:has(.doc-sign) .doc-sign-party { padding-top: var(--s-10); }
+    body.doc:has(.doc-sign) .doc-sign-line { height: var(--s-24); margin-bottom: var(--s-4); }
+    body.doc:has(.doc-sign) .doc-foot { margin-top: var(--s-12); padding-top: var(--s-6); }
+    body.doc:has(.doc-sign) .doc-foot p { margin: 0; }
+  }
