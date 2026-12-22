@@ -26,7 +26,7 @@ strip="node scripts/strip.js"
 { echo "$head"; cat $tools_controls $tools_surfaces $tools_data $states | $strip css; } > dist/ds-tools.css
 # the sheet, the search picker and a settings page's pieces too, so that Selecta and the site have them (4.25.0)
 # its own number last, which ds.aboutLine writes under a settings page (10.3.0)
-{ echo "$head"; cat src/core.js src/ds.js src/kit.js src/build.js src/forms.js src/validate.js src/gestures.js src/selection.js src/images.js src/sheet.js src/pick.js src/settings.js | $strip js; echo "window.ds.release = \"$version\";"; } > dist/ds.js
+{ echo "$head"; cat src/core.js src/ds.js src/kit.js src/build.js src/forms.js src/panels.js src/validate.js src/gestures.js src/selection.js src/images.js src/sheet.js src/pick.js src/settings.js | $strip js; echo "window.ds.release = \"$version\";"; } > dist/ds.js
 { echo "$head"; cat $js_tools | $strip js; } > dist/ds-tools.js
 # its values written plainly: a mail client reads no CSS variable
 cp src/mail.json dist/ds-mail.json
@@ -35,7 +35,7 @@ cp src/mail.html dist/ds-mail.html
 { echo "$head"; $strip js < src/icons.js; } > dist/ds-icons.js
 { echo "$head"; cat src/core.js $js_photo | $strip js; } > dist/ds-photo.js
 { echo "$head"; cat $css_site | $strip css; } > dist/ds-site.css
-{ echo "$head"; cat src/core.js $js_site src/validate.js | $strip js; } > dist/ds-site.js
+{ echo "$head"; cat src/core.js $js_site src/panels.js src/validate.js | $strip js; } > dist/ds-site.js
 { echo '<svg xmlns="http://www.w3.org/2000/svg">'; echo "<!-- ds $version · github.com/AlexisPaoleschi/ds · the icons of src/icons.js -->";
   sed -n '/var sprite = `/,/^`;$/p' src/icons.js | sed '1d;$d'; echo '</svg>'; } > dist/icons.svg
 node scripts/rules.js "$version"

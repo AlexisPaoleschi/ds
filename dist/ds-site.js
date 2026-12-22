@@ -1,4 +1,4 @@
-/* ds 12.3.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 13.0.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -522,6 +522,35 @@
   window.ds.images = images;
   window.ds.ready = ready;
   window.ds.screens = screens;
+})();
+(function () {
+  "use strict";
+  var _ = window.ds._;
+
+  function choicePanels(holder) {
+    holder = _.find(holder);
+    if (!holder || holder._dsPanels) return holder;
+    holder._dsPanels = true;
+    var radios = Array.prototype.slice.call(holder.querySelectorAll(":scope > .choices input[type=radio]"));
+    var panels = Array.prototype.slice.call(holder.querySelectorAll(":scope > .choice-panel"));
+    function show() {
+      var at = -1;
+      radios.forEach(function (r, i) { if (r.checked && at < 0) at = i; });
+      if (at < 0 && radios.length) { radios[0].checked = true; at = 0; }
+      panels.forEach(function (p, i) { p.hidden = i !== at; });
+    }
+    radios.forEach(function (r) { r.addEventListener("change", show); });
+    show();
+    return holder;
+  }
+
+  function wire() {
+    document.querySelectorAll(".choice-panels").forEach(function (h) { window.ds.choicePanels(h); });
+  }
+
+  window.ds.choicePanels = choicePanels;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+  else wire();
 })();
 (function () {
   "use strict";

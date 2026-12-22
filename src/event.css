@@ -1,7 +1,7 @@
   .content-section { max-width: var(--page-site); margin: 0 auto; padding: var(--s-80) var(--site-gutter); background-color: var(--white); }
   .dark-section { background: var(--band); }
   .elegant-box { padding: var(--s-80) var(--s-48); background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
-  .section-text, .model-bio, .organizer-text, .day-description, .schedule-list li, .day-note, .schedule-outing-note, .info-list li, .faq-answer, .location-transport-note span, .location-dest-name { font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
+  .section-text, .model-bio, .organizer-text, .day-description, .day-note, .schedule-outing-note, .info-list li, .faq-answer, .location-transport-note span, .location-dest-name { font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .section-text { margin-bottom: var(--s-32); font-family: var(--type-text-font); font-weight: var(--type-text-weight); line-height: var(--lh-airy); text-align: justify;
     text-align-last: left; color: var(--dim); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .section-text a { font-weight: var(--type-strong-weight); text-decoration: underline; color: var(--accent); transition: color var(--t-fast) ease; }
@@ -21,7 +21,7 @@
   .highlight-list { display: none; flex-direction: column; gap: var(--s-12); margin: 0; padding: 0; list-style: none; }
   .highlight-list li { position: relative; padding: var(--s-8) 0; padding-left: var(--s-24); font-size: var(--type-caps-size);
     font-family: var(--type-caps-font); font-weight: var(--type-caps-weight); letter-spacing: var(--type-caps-ls); text-transform: var(--type-caps-case); color: var(--accent); }
-  :is(.highlight-list, .schedule-list) li > .ico { position: absolute; left: 0; top: calc(var(--s-8) + (1lh - 14px) / 2); width: var(--ico-sm); height: var(--ico-sm); color: var(--accent); }
+  .highlight-list li > .ico { position: absolute; left: 0; top: calc(var(--s-8) + (1lh - 14px) / 2); width: var(--ico-sm); height: var(--ico-sm); color: var(--accent); }
   .cta-center { margin-top: var(--s-48); text-align: center; }
   .models-container { display: flex; flex-direction: column; gap: var(--s-80); max-width: var(--page-site); margin: 0 auto; }
   /* her words start where the small photos under them do (« ça serait plus beau si la photo était alignée avec le texte
@@ -118,9 +118,21 @@
   .day-title { margin-bottom: var(--s-20); font-family: var(--type-title-2-font); font-size: var(--type-title-2-size); font-weight: var(--type-title-2-weight); letter-spacing: var(--type-title-2-ls);
     color: var(--accent); text-transform: var(--type-title-2-case); }
   .day-description { margin-bottom: var(--s-16); font-family: var(--type-text-font); font-weight: var(--type-text-weight); line-height: var(--lh-airy); color: var(--dim); font-size: var(--type-text-size); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
-  .schedule-list { margin: var(--s-16) 0; padding-left: 0; list-style: none; }
-  .schedule-list li { position: relative; padding: var(--s-8) 0; padding-left: var(--s-24); color: var(--dim); }
   .day-note { margin-top: var(--s-12); color: var(--faint); }
+  /* a shooting day hour by hour: the time, an icon, what happens; meals and rest quieter than the shoots (13.0.0) */
+  .day-timeline { display: grid; grid-template-columns: max-content max-content 1fr; column-gap: var(--s-16); margin: var(--s-24) 0; padding: 0;
+    list-style: none; }
+  .day-timeline > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; padding: var(--s-10) 0;
+    border-top: 1px solid var(--line); }
+  .day-timeline > li:first-child { border-top: 0; }
+  .day-timeline-time { font-family: var(--type-text-font); font-size: var(--type-text-size); font-weight: var(--type-text-weight);
+    letter-spacing: var(--type-text-ls); font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap; }
+  .day-timeline > li > .ico { align-self: center; width: var(--ico-m); height: var(--ico-m); color: var(--accent); }
+  .day-timeline-what { font-family: var(--type-strong-font); font-size: var(--type-text-size); font-weight: var(--type-strong-weight);
+    letter-spacing: var(--type-strong-ls); color: var(--ink); }
+  .day-timeline > li.is-pause :is(.day-timeline-time, .ico) { color: var(--faint); }
+  .day-timeline > li.is-pause .day-timeline-what { font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls);
+    color: var(--dim); }
   /* an outing during the shooting days: the place's photo, when (in gold), its name and how we get there */
   .schedule-outing { display: flex; align-items: center; gap: var(--s-16); margin-top: var(--s-20); padding: var(--s-12); background: var(--white);
     border: 1px solid var(--line); }
@@ -227,7 +239,7 @@
     .highlight-text { display: none; }
     .highlight-list { display: flex; }
     .highlight-separator { display: none; }
-    .section-text, .model-bio, .organizer-text, .day-description, .schedule-list li, .day-note, .schedule-outing-note, .info-list li, .faq-answer, .location-transport-note span, .location-dest-name { line-height: var(--lh-loose); }
+    .section-text, .model-bio, .organizer-text, .day-description, .day-note, .schedule-outing-note, .info-list li, .faq-answer, .location-transport-note span, .location-dest-name { line-height: var(--lh-loose); }
     .section-text { text-align: left; }
     .models-container { gap: var(--s-60); }
     .model-card-full { display: flex; flex-direction: column; gap: var(--s-32); }
@@ -294,10 +306,6 @@
     .location-map-connector { display: block; }
     .location-info-map { margin: var(--s-40) 0 0; padding: var(--s-48) var(--s-40); }
   }
-  .section-subtitle { margin-bottom: var(--s-48); font-family: var(--type-subtitle-font); font-size: var(--type-subtitle-size); font-weight: var(--type-subtitle-weight); letter-spacing: var(--type-subtitle-ls);
-    text-align: center; text-transform: var(--type-subtitle-case); color: var(--accent); }
-  .section-subtitle.session-title { margin-bottom: var(--s-24); }
-  .schedule-container + .session-title { margin-top: var(--s-48); }
   .info-box.is-left p { text-align: left; }
   /* the doubled class keeps it above the gallery-grid media queries */
   .gallery-grid.gallery-grid-duo { grid-template-columns: repeat(2, 1fr); margin-top: var(--s-32); }

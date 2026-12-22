@@ -51,10 +51,10 @@ Les scripts :
 
 | Fichier de `dist/` | Ses sources, dans l’ordre |
 |:--|:--|
-| `ds.js` | `core.js`, `ds.js`, `kit.js`, `build.js`, `forms.js`, `validate.js`, `gestures.js`, `selection.js`, `images.js`, `sheet.js`, `pick.js`, `settings.js` |
+| `ds.js` | `core.js`, `ds.js`, `kit.js`, `build.js`, `forms.js`, `panels.js`, `validate.js`, `gestures.js`, `selection.js`, `images.js`, `sheet.js`, `pick.js`, `settings.js` |
 | `ds-tools.js` | `tools.js`, `query.js`, `table.js`, `calendar.js`, `chart.js`, `figures.js`, `reorder.js`, `datepick.js`, `live.js` (sans noyau : il a besoin de `ds.js`) |
 | `ds-photo.js` | `core.js`, `viewer.js`, `photogrid.js`, `photokit.js` |
-| `ds-site.js` | `core.js`, `site.js`, `validate.js` |
+| `ds-site.js` | `core.js`, `site.js`, `panels.js`, `validate.js` |
 | `ds-icons.js` et `icons.svg` | `icons.js` |
 | `ds-mail.json` et `ds-mail.html` | `mail.json` et `mail.html`, copiés tels quels |
 | `ds-rules.json` | `rules.json` (les largeurs, les jetons qu’une page peut régler) et ce que `scripts/rules.js` lit dans les feuilles de style de `dist/` |

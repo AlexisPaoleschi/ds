@@ -577,8 +577,12 @@
 <div class="section-head">
 <h2>Schedule &amp; Practical Information</h2>
 </div>
-<h3 class="section-subtitle session-title">2:1 Session<span class="phone-break"><span class="sep"> — </span>March 16 to 20, 2027</span></h3>
-<div class="schedule-container">
+<div class="choice-panels">
+<div aria-label="Session" class="choices" role="radiogroup">
+<label class="choice"><input checked name="schedule-session" type="radio" value="1"> <span class="choice-title">2:1 session</span> <span class="choice-text">March 16–20</span></label>
+<label class="choice"><input name="schedule-session" type="radio" value="2"> <span class="choice-title">1:1 session</span> <span class="choice-text">March 20–24</span></label>
+</div>
+<div class="choice-panel schedule-container">
 <div class="schedule-day">
 <h3 class="day-title">Day 1<span class="phone-break"><span class="sep"> – </span>March 16, 2027</span></h3>
 <p class="day-description">Arrival day. Check-in, welcome dinner, and orientation. Discover the
@@ -586,13 +590,15 @@
 </div>
 <div class="schedule-day highlight-day">
 <h3 class="day-title">Days 2-4<span class="phone-break"><span class="sep"> – </span>March 17-19, 2027</span></h3>
-<p class="day-description">Three full days of shooting in 2:1 format (2 photographers per model),
-                        with three sessions each day:</p>
-<ul class="schedule-list">
-<li><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-right"></use></svg><strong>Morning Session</strong> — 9h30 - 11h30</li>
-<li><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-right"></use></svg><strong>Early Afternoon</strong> — 14h30 - 16h30</li>
-<li><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-right"></use></svg><strong>Golden Hour</strong> — 17h30 - 19h30</li>
-</ul>
+<p class="day-description">Three full days of shooting in 2:1 format (2 photographers per model):</p>
+<ol class="day-timeline">
+    <li class="is-pause"><span class="day-timeline-time">8h30</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-coffee"></use></svg><span class="day-timeline-what">Breakfast</span></li>
+    <li><span class="day-timeline-time">9h30 – 11h30</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-cam"></use></svg><span class="day-timeline-what">Morning session</span></li>
+    <li class="is-pause"><span class="day-timeline-time">12h00 – 14h30</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-food"></use></svg><span class="day-timeline-what">Lunch, then rest</span></li>
+    <li><span class="day-timeline-time">14h30 – 16h30</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-cam"></use></svg><span class="day-timeline-what">Early afternoon</span></li>
+    <li><span class="day-timeline-time">17h30 – 19h30</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-cam"></use></svg><span class="day-timeline-what">Golden hour</span></li>
+    <li class="is-pause"><span class="day-timeline-time">≈ 20h30</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-wine"></use></svg><span class="day-timeline-what">Dinner</span></li>
+</ol>
 <div class="schedule-outing">
 <img alt="" class="schedule-outing-photo" loading="lazy" src="demos/photos/venue-77.jpg"/>
 <div>
@@ -609,8 +615,7 @@
 <p class="day-description">Departure day. Breakfast and checkout.</p>
 </div>
 </div>
-<h3 class="section-subtitle session-title">1:1 Session<span class="phone-break"><span class="sep"> — </span>March 20 to 24, 2027</span></h3>
-<div class="schedule-container">
+<div class="choice-panel schedule-container">
 <div class="schedule-day">
 <h3 class="day-title">Day 1<span class="phone-break"><span class="sep"> – </span>March 20, 2027</span></h3>
 <p class="day-description">Arrival day. Check-in, welcome dinner, and orientation. Discover the
@@ -618,13 +623,15 @@
 </div>
 <div class="schedule-day highlight-day">
 <h3 class="day-title">Days 2-4<span class="phone-break"><span class="sep"> – </span>March 21-23, 2027</span></h3>
-<p class="day-description">Three full days of shooting in 1:1 format (1 photographer per model),
-                        with three sessions each day:</p>
-<ul class="schedule-list">
-<li><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-right"></use></svg><strong>Morning Session</strong> — 9h30 - 11h30</li>
-<li><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-right"></use></svg><strong>Early Afternoon</strong> — 14h30 - 16h30</li>
-<li><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-arrow-right"></use></svg><strong>Golden Hour</strong> — 17h30 - 19h30</li>
-</ul>
+<p class="day-description">Three full days of shooting in 1:1 format (1 photographer per model):</p>
+<ol class="day-timeline">
+    <li class="is-pause"><span class="day-timeline-time">8h30</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-coffee"></use></svg><span class="day-timeline-what">Breakfast</span></li>
+    <li><span class="day-timeline-time">9h30 – 11h30</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-cam"></use></svg><span class="day-timeline-what">Morning session</span></li>
+    <li class="is-pause"><span class="day-timeline-time">12h00 – 14h30</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-food"></use></svg><span class="day-timeline-what">Lunch, then rest</span></li>
+    <li><span class="day-timeline-time">14h30 – 16h30</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-cam"></use></svg><span class="day-timeline-what">Early afternoon</span></li>
+    <li><span class="day-timeline-time">17h30 – 19h30</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-cam"></use></svg><span class="day-timeline-what">Golden hour</span></li>
+    <li class="is-pause"><span class="day-timeline-time">≈ 20h30</span><svg aria-hidden="true" class="ico"><use href="dist/icons.svg#i-wine"></use></svg><span class="day-timeline-what">Dinner</span></li>
+</ol>
 <div class="schedule-outing">
 <img alt="" class="schedule-outing-photo" loading="lazy" src="demos/photos/venue-124.jpg"/>
 <div>
@@ -639,6 +646,7 @@
 <div class="schedule-day">
 <h3 class="day-title">Day 5<span class="phone-break"><span class="sep"> – </span>March 24, 2027</span></h3>
 <p class="day-description">Departure day. Breakfast and checkout.</p>
+</div>
 </div>
 </div>
 <div class="info-box is-left">

@@ -46,6 +46,9 @@
   .choice:has(> input:checked) > .choice-text { color: var(--on-accent); }
   .choice:has(> input:focus-visible) { outline: var(--focus); outline-offset: calc(-1 * var(--s-4)); }
   .choice:has(> input:checked:focus-visible) { outline-color: var(--on-accent); }
+  /* choices that show one panel each, by their rank (ds.choicePanels): a schedule's sessions, for one */
+  .choice-panels > .choices { margin-bottom: var(--s-32); }
+  .choice-panel[hidden] { display: none; }
   .choice:has(> input:disabled) { color: var(--faint); background: var(--band); cursor: not-allowed; }
   .choice:has(> input:disabled) > .choice-text { color: var(--faint); }
   .choices:has(> .choice > input[aria-invalid="true"]) { border-color: var(--bad-line); }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 13.0.0 · 22 décembre 2026
+
+Le programme d'un événement se lit session par session, et une journée de shooting heure par heure, repas et repos compris.
+
+- `.choice-panels` : des choix comme ceux d'un formulaire (`.choices`), suivis d'un `.choice-panel` par choix, dans le même ordre. Le choix coché montre le sien et cache les autres ; le premier se montre tant que rien n'est coché. `ds.choicePanels(holder)` les branche, ceux de la page dès le chargement (dans `ds.js` et `ds-site.js`).
+- `ol.day-timeline` : une journée ligne par ligne, l'heure (`.day-timeline-time`), une icône et ce qu'on fait (`.day-timeline-what`). Les séances sont en clair, l'icône dorée ; les repas et le repos (`li.is-pause`) plus discrets.
+- Retirés, parce qu'ils ne servent plus : `.schedule-list`, la liste des séances, que `ol.day-timeline` remplace, et `.section-subtitle.session-title`, le titre de chaque session, que les choix remplacent (`.section-subtitle` ne servait qu'à lui). Une page qui s'en sert passe à ces deux pièces.
+
 ## 12.3.1 · 22 décembre 2026
 
 À côté de la photo des organisateurs, les liens (le bouton Instagram) tombent au ras du bas de la photo quand le texte est plus court qu'elle, au lieu de flotter plus haut ou plus bas selon la longueur du texte.

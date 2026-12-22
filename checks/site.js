@@ -163,8 +163,8 @@ function stylesheets() {
   await phone.emulateMedia({ reducedMotion: 'no-preference' });
   assert(Math.abs(venueTop.top - (venueTop.bar - 1)) <= 2, 'a link to #2026 lands just below the bar, at once when the device asks for less motion ' + JSON.stringify(venueTop));
 
-  const arrow = await phone.evaluate(() => { const i = document.querySelector('.schedule-list .ico'), b = i.getBBox(), r = i.getBoundingClientRect(); return [b.width > 0, Math.round(r.width), getComputedStyle(i).position]; });
-  assert(arrow[0] && arrow[1] === 14 && arrow[2] === 'absolute', 'a schedule line opens with the sprite\'s arrow, 14px, drawn from the file');
+  const day = await phone.evaluate(() => { const i = document.querySelector('.day-timeline .ico'), b = i.getBBox(), r = i.getBoundingClientRect(); return [b.width > 0, Math.round(r.width), document.querySelectorAll('.day-timeline > li.is-pause').length > 0]; });
+  assert(day[0] && day[1] === 16 && day[2], 'a shooting day hour by hour: each line with its 16px icon drawn from the file, meals and rest among them ' + JSON.stringify(day));
   assert(errors.length === 0, 'no error on the page ' + errors.join(' | '));
 
   const screens = await browser.newPage({ viewport: { width: 390, height: 600 } });
@@ -294,6 +294,19 @@ function stylesheets() {
   assert(wideBoxes.across && wideBoxes.row && !wideBoxes.column && wideBoxes.round && phoneBoxes.column && phoneBoxes.full && !phoneBoxes.row
     && JSON.stringify(wideBoxes.said) === JSON.stringify({ lines: 1, words: 'Please choose a session.', invalid: true, red: true, quiet: true, gold: true }),
     'des cases à choisir : sur toute la largeur d’un formulaire large, côte à côte, l’une sous l’autre sur un téléphone ; une seule ligne pour dire qu’il faut choisir, tue dès qu’on choisit ' + JSON.stringify([wideBoxes, phoneBoxes]));
+
+  {
+    // the schedule's sessions as choices: the chosen one shows its own days, the other is hidden (13.0.0)
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(base + '/site-senegal.html', { waitUntil: 'networkidle' });
+    const shown = () => page.evaluate(() => [...document.querySelectorAll('.choice-panels > .choice-panel')].map(p => !p.hidden && p.offsetHeight > 0));
+    const first = await shown();
+    await page.locator('.choice-panels > .choices .choice').nth(1).click();
+    const second = await shown();
+    await page.close();
+    assert(JSON.stringify(first) === '[true,false]' && JSON.stringify(second) === '[false,true]',
+      'des sessions en choix : la première se montre seule, et un clic sur la seconde montre la sienne à sa place ' + JSON.stringify([first, second]));
+  }
 
   await browser.close();
   server.close();
