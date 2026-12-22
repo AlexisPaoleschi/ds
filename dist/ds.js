@@ -1,4 +1,4 @@
-/* ds 12.3.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 12.3.1 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
 (function () {
   "use strict";
   if (window.ds && window.ds._) return;
@@ -2852,4 +2852,4 @@
   window.ds.switch = settingSwitch; window.ds.conn = conn; window.ds.conns = conns; window.ds.fields = fields; window.ds.notifications = notifications;
   window.ds.aboutLine = aboutLine;
 })();
-window.ds.release = "12.3.0";
+window.ds.release = "12.3.1";

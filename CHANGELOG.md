@@ -1,5 +1,12 @@
 # Changelog
 
+## 12.3.1 · 22 décembre 2026
+
+À côté de la photo des organisateurs, les liens (le bouton Instagram) tombent au ras du bas de la photo quand le texte est plus court qu'elle, au lieu de flotter plus haut ou plus bas selon la longueur du texte.
+
+- `.organizer-bio` va jusqu'au bas de la photo, et `.organizer-links` s'y pose (`margin-top: auto`). Un texte plus long que la photo garde ses liens juste en dessous, avec le même écart qu'avant ; sur téléphone, rien ne change.
+- Aucune page n'a rien à changer.
+
 ## 12.3.0 · 22 décembre 2026
 
 Un drapeau se voit aussi sur Windows, qui n'en a pas dans ses polices et écrivait « FR » ou « IT » à la place.
