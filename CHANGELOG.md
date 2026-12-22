@@ -1,5 +1,12 @@
 # Changelog
 
+## 12.3.0 · 22 décembre 2026
+
+Un drapeau se voit aussi sur Windows, qui n'en a pas dans ses polices et écrivait « FR » ou « IT » à la place.
+
+- Nouveau : `fonts/flags.woff2` (76 Ko), une police qui n'a que les drapeaux, nommée dans les cinq familles de polices (`--font-…`). Un navigateur ne la prend que sur une page qui montre un drapeau, et seulement si l'appareil n'a pas les siens : un iPhone ou un Mac gardent leurs drapeaux.
+- Aucune page n'a rien à changer : un drapeau s'affiche partout où il est écrit, avec ou sans `.flag`. L'appli copie la police avec les autres.
+
 ## 12.2.1 · 21 décembre 2026
 
 Sur téléphone, un document à signer ou à lire (`body.doc` : conditions, model release) n'est plus justifié : dans ses paragraphes, des espaces devenaient plus larges qu'un mot.

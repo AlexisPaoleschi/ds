@@ -92,6 +92,8 @@ aucune page ne les demande à Google.
 python3 scripts/fonts.py
 ```
 
+Les drapeaux (`flags.woff2`) n’en viennent pas : c’est la police de [country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill) 0.1.10, dessinée par [Twemoji](https://github.com/twitter/twemoji) (licence CC BY 4.0), que le script laisse en place.
+
 ## La vitrine
 
 En ligne sur [alexispaoleschi-ds.onrender.com](https://alexispaoleschi-ds.onrender.com). Ses pages lisent `dist/`.

@@ -1,5 +1,6 @@
 archivo-var-latin-ext.woff2
 archivo-var-latin.woff2
+flags.woff2
 gilda-display-400-latin-ext.woff2
 gilda-display-400-latin.woff2
 ibm-plex-mono-400-latin-ext.woff2
