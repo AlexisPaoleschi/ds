@@ -1,5 +1,11 @@
 # Changelog
 
+## 13.0.2 · 22 décembre 2026
+
+Une page à signer imprimée garde sa place pour le texte.
+
+- Sur papier, l'encadré d'une page à signer (`.doc-notice`) tient sur une ligne : moins de marge intérieure et un interligne serré. Le texte reprend l'interligne « texte » (`--lh-text`), et l'en-tête (`h1`, `.doc-sub`) se resserre un peu : la page tient toujours sur une feuille A4.
+
 ## 13.0.1 · 22 décembre 2026
 
 Une page à signer, comme une model release, tient sur une seule feuille A4 quand on l'imprime.
