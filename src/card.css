@@ -86,8 +86,12 @@
 /* a list's foot on one line: Studio's « Voir 120 de plus » sat over its note (9.0.2) */
   .acts > .note { flex: 1 1 auto; min-width: 0; margin: 0; }
   .acts > .note + * { margin-left: auto; }
+/* what closes a row at its right, like « Tout retirer » after the copies (13.1.0); on its own line under them on a phone,
+   far enough that its finger's target never covers them */
+  .acts > .is-end { margin-left: auto; }
 @media (max-width: 480px) {
   .acts { gap: var(--s-6); }
+  .acts > .is-end { flex-basis: 100%; margin: var(--s-6) 0 0; }
   .acts > .btn { flex: 1 1 0; min-width: max-content; gap: var(--s-4); padding-inline: var(--s-4); }
   .acts:has(> .note) > .btn { flex: none; padding-inline: var(--btn-px); }
 }

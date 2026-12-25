@@ -4,6 +4,9 @@
   .dropzone-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8); }
   .dropzone > .dropzone-acts > .btn { flex: 1 1 auto; }
   .dropzone.is-over { border-color: var(--accent); background: var(--accent-soft); }
+/* at work on the files dropped: its sentence becomes the wheel and the words that count them, centred together, so that
+   no line is added under it (13.1.0); the page changes the words alone, the wheel turning on without starting over */
+  .dropzone.is-busy p { display: flex; align-items: center; justify-content: center; gap: var(--s-8); }
   .dropzone p { margin: 0; color: var(--faint); font-size: var(--type-text-size); font-family: var(--type-text-font); font-weight: var(--type-text-weight); letter-spacing: var(--type-text-ls); text-transform: var(--type-text-case); }
   .dropzone.is-compact { gap: var(--s-12); padding: var(--space-md); }
   .dropzone.is-compact p { font-size: inherit; }

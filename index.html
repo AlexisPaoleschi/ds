@@ -850,6 +850,10 @@ document.addEventListener("DOMContentLoaded", () => {
       <p class="spec-k">Une couverture à déposer, puis la même sans photo pendant l’envoi <code>.dropzone.is-compact</code> <code>.photo-frame</code></p>
       <div class="dropzone is-compact"><p>Une couverture, à glisser ici</p><div class="dropzone-acts"><button class="btn is-save" type="button">Choisir</button></div></div>
       <div class="photo-frame" style="margin-top: var(--s-12)"><div class="photo-frame-empty"></div><div class="spinner is-medium on-photo"></div></div>
+      <p class="spec-k">Un dépôt au travail sur les photos reçues&nbsp;: sa phrase devient la roue et le compte, sans ligne de plus <code>.dropzone.is-busy</code></p>
+      <div class="dropzone is-compact is-busy"><p><i class="spinner"></i><span>Empreintes&nbsp;: 3 sur 8 photos…</span></p><div class="dropzone-acts"><button class="btn is-save" type="button">Choisir des fichiers</button></div></div>
+      <p class="spec-k">Une rangée de boutons fermée à droite par «&nbsp;Tout retirer&nbsp;», qui passe dessous sur un téléphone <code>.acts &gt; .is-end</code></p>
+      <div class="acts"><button class="btn is-save" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>Copier les jamais postées</button><button class="btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>Copier les déjà postées</button><button class="go-link is-quiet is-end" type="button"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg>Tout retirer</button></div>
       <p class="spec-k">Où en est un envoi <code>.upload-total</code></p>
       <div class="note is-faint upload-total"><span class="meter" role="progressbar" aria-valuenow="40" aria-label="Envoi"><i style="width: 40%"></i></span><span>2 sur 5</span></div>
       <p class="spec-k">Une photo prête à partir, qu’on retire d’une croix <code>.thumb-x</code></p>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 13.1.0 · 25 décembre 2026
+
+Un dépôt de photos dit où en est sa lecture sans ajouter de ligne, et une rangée de boutons se ferme à droite.
+
+- `.dropzone.is-busy` : pendant que la page lit les photos reçues, la phrase du dépôt devient la roue (`.spinner`) et le compte, centrés ensemble («&nbsp;Empreintes : 3 sur 8 photos…&nbsp;»). Rien ne s'ajoute sous le dépôt, la page ne bouge pas. La page ne change que les mots : la roue continue de tourner sans repartir à zéro.
+- `.acts > .is-end` : ce qui ferme une rangée de boutons à sa droite, comme «&nbsp;Tout retirer&nbsp;» après les copies. Sur un téléphone, il passe sur sa propre ligne, dessous.
+- Aucune page n'a rien à changer.
+
 ## 13.0.2 · 22 décembre 2026
 
 Une page à signer imprimée garde sa place pour le texte.
