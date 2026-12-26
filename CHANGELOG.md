@@ -1,5 +1,13 @@
 # Changelog
 
+## 13.2.0 · 26 décembre 2026
+
+Le logo de Reddit rejoint les logos des réseaux, et une case peut porter un choix à sa droite.
+
+- `#i-reddit` : le logo de Reddit, pris chez Simple Icons comme les autres logos de marque, dans le groupe « Réseaux et services ». La planche compte 215 icônes.
+- `.check-pick` : une case (`.check`), sa ligne (`.check-hint`) et, à leur droite, un choix qui tient à côté des deux, comme un `.btn.is-select`. Studio s'en sert pour le réseau de chaque cadeau de Patreon.
+- Aucune page n'a rien à changer.
+
 ## 13.1.0 · 25 décembre 2026
 
 Un dépôt de photos dit où en est sa lecture sans ajouter de ligne, et une rangée de boutons se ferme à droite.

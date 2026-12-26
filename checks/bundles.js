@@ -76,8 +76,8 @@ function iconSizes() {
     'dist/ sans les commentaires de src/ : le même code, au signe près ; la ligne de tête et les licences des icônes gardées ; chaque script se lit ' + JSON.stringify({ differ, broken, kept: kept.length }));
   const ids = t => [...t.matchAll(/<symbol id="(i-[\w-]+)"/g)].map(m => m[1]);
   const inJs = ids(read('dist/ds-icons.js')), inSvg = ids(read('dist/icons.svg'));
-  assert(!/<symbol/.test(read('dist/ds.js')) && inJs.length === 214 && inJs.join() === inSvg.join(),
-    'les icônes hors de ds.js : les 214, les mêmes dans ds-icons.js et dans icons.svg ' + JSON.stringify([inJs.length, inSvg.length]));
+  assert(!/<symbol/.test(read('dist/ds.js')) && inJs.length === 215 && inJs.join() === inSvg.join(),
+    'les icônes hors de ds.js : les 215, les mêmes dans ds-icons.js et dans icons.svg ' + JSON.stringify([inJs.length, inSvg.length]));
   const has = (dist, src) => read('dist/' + dist).includes(stripped('src/' + src).trim());
   const toolsCss = ['period', 'periodpick', 'datepick', 'reorder', 'live', 'panel', 'status', 'figures', 'chart', 'calendar'].map(n => n + '.css');
   const toolsJs = ['tools', 'table', 'calendar', 'chart', 'figures', 'reorder', 'datepick', 'live'].map(n => n + '.js');
@@ -150,7 +150,7 @@ function iconSizes() {
         return Math.abs(r.width - r.height) < 0.5 && Math.abs(r.height - row.height) < 0.5; }),
       fns: ['calendar', 'chart', 'sheet', 'drawer', 'busy', 'datePick', 'picker', 'sortable'].filter(n => typeof ds[n] === 'function' || (ds[n] && typeof ds[n] === 'object')).length };
   });
-  assert(tools.symbols === 214 && tools.wallet > 0 && tools.fns === 8, 'une page de Bank : les 214 icônes mises dans la page par ds-icons.js, dessinées ; les outils de ds-tools.js ' + JSON.stringify([tools.symbols, tools.wallet, tools.fns]));
+  assert(tools.symbols === 215 && tools.wallet > 0 && tools.fns === 8, 'une page de Bank : les 215 icônes mises dans la page par ds-icons.js, dessinées ; les outils de ds-tools.js ' + JSON.stringify([tools.symbols, tools.wallet, tools.fns]));
   assert(tools.site > 0, 'le fichier icons.svg, sans script, comme sur le site : l’icône est dessinée');
   assert(tools.cal.map(x => x.href).join() === '#i-chevron-left,#i-chevron-right' && tools.dp.map(x => x.href).join() === '#i-chevron-left,#i-chevron-right'
       && tools.cal.concat(tools.dp).every(x => x.w > 0) && !tools.text && tools.square.every(Boolean),

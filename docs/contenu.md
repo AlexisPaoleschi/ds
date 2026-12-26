@@ -24,7 +24,7 @@ Les deux thèmes partagent les composants et leur comportement. Chacun remplit l
 | `ds.css` | les fondations, les composants communs, les pièces publiques, les tableaux | toutes les applis et le site |
 | `ds.js` | le noyau, la bulle, la fenêtre, les formulaires, les dates et les chiffres, le serveur | Bank, Studio, l’outil des workshops, Selecta |
 | `ds-tools.css`, `ds-tools.js` | les outils : périodes, choix de dates, poignée, nouvelle version, filtres, état des sources, classements, graphiques, calendrier | Bank, Studio, l’outil des workshops |
-| `ds-icons.js` | les 214 icônes, posées en haut de la page par leur propre script | Bank, Studio, l’outil des workshops |
+| `ds-icons.js` | les 215 icônes, posées en haut de la page par leur propre script | Bank, Studio, l’outil des workshops |
 | `icons.svg` | les mêmes icônes, visées sans script | Selecta, le site |
 | `ds-photo.js` | la visionneuse, la grille de photos et le kit photo, avec le noyau | les pages qui montrent des photos |
 | `ds-site.css`, `ds-site.js` | le kit du site, avec le noyau | alexispaoleschi.com seulement |
@@ -76,7 +76,7 @@ Un client mail ne lit pas les variables CSS : le kit mail écrit donc ses couleu
 
 ## Les icônes
 
-* 214 icônes, une seule planche de traits sur une grille de 24, dans `src/icons.js`.
+* 215 icônes, une seule planche de traits sur une grille de 24, dans `src/icons.js`.
 * Elles viennent de Lucide, et de Simple Icons pour les logos des marques.
 * `.ico` leur donne le trait et sa couleur. Une croix est l’icône `#i-close`, jamais la lettre « × ».
 

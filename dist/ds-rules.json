@@ -1,5 +1,5 @@
 {
- "version": "13.1.0",
+ "version": "13.2.0",
  "widths": [
   480,
   768,
@@ -623,6 +623,7 @@
   "chart-tip",
   "check",
   "check-hint",
+  "check-pick",
   "checks",
   "chev",
   "chip",

@@ -32,6 +32,10 @@
   .checks { display: flex; flex-direction: column; gap: var(--s-8); min-width: 0; margin: 0; padding: 0; border: 0; }
   .checks > legend { margin-bottom: var(--s-6); padding: 0; }
   .checks > .field-note { margin: calc(-1 * var(--s-4)) 0 0; padding-left: calc(var(--check-box) + var(--s-8)); }
+  /* a box and its hint with a choice at their right, beside both lines, like a gift's network in Studio (13.2.0) */
+  .check-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s-12); }
+  .check-pick > :is(.check, .check-hint) { grid-column: 1; }
+  .check-pick > :not(.check, .check-hint) { grid-column: 2; grid-row: 1 / span 2; }
   /* the radio out of sight but there, for the keyboard and a screen reader */
   .choices { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--field-line); border-radius: var(--r-m);
     background: var(--field-bg); overflow: hidden; transition: border-color var(--t-fast) ease; }
