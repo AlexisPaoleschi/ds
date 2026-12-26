@@ -1,5 +1,13 @@
 # Changelog
 
+## 13.3.0 · 26 décembre 2026
+
+L'icône-lien devient aussi un bouton, pour copier ce qui est écrit au bout d'une ligne.
+
+- `button.icon-link` : la même icône discrète que `a.icon-link`, sur un bouton. Avec `data-copy`, elle copie un pseudo, un numéro ou une adresse, et la bulle dit ce qui a été copié. Studio s'en sert dans la fiche d'une personne de l'Annuaire.
+- Une icône-lien qui termine une ligne de liste (`ul.rows`) reste à sa droite, même quand la ligne passe à la ligne. Sur un écran tactile, sa cible s'élargit à l'écart qui la précède et à la hauteur de sa ligne, sans couvrir un lien ni la ligne voisine.
+- Aucune page n'a rien à changer.
+
 ## 13.2.0 · 26 décembre 2026
 
 Le logo de Reddit rejoint les logos des réseaux, et une case peut porter un choix à sa droite.

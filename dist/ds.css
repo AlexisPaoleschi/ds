@@ -1,4 +1,4 @@
-/* ds 13.2.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
+/* ds 13.3.0 · github.com/AlexisPaoleschi/ds · do not edit this copy, change the ds repo */
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   @font-face { font-family: "Archivo"; font-style: normal; font-weight: 600 800; font-display: swap; src: url("fonts/archivo-var-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   @font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/ibm-plex-sans-var-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -283,10 +283,11 @@
   a.link { color: inherit; text-decoration: none; }
   @media (hover: hover) { a.link:hover { color: var(--accent-text); } }
   a.link > small { display: block; color: var(--faint); font-size: var(--type-caption-size); font-family: var(--type-caption-font); font-weight: var(--type-caption-weight); letter-spacing: var(--type-caption-ls); text-transform: var(--type-caption-case); }
-  a.icon-link { display: inline-flex; margin-block: calc(-1 * var(--s-2)); padding: var(--s-2); border-radius: var(--r-s); color: var(--faint); }
-  a.icon-link:focus-visible { color: var(--accent); background: var(--accent-soft); }
-  @media (hover: hover) { a.icon-link:hover { color: var(--accent); background: var(--accent-soft); } }
-  a.icon-link .ico { width: var(--ico-sm); height: var(--ico-sm); }
+  :is(a, button).icon-link { display: inline-flex; margin-block: calc(-1 * var(--s-2)); padding: var(--s-2); border-radius: var(--r-s); color: var(--faint); }
+  button.icon-link { flex: none; border: 0; background: none; cursor: pointer; font: inherit; }
+  :is(a, button).icon-link:focus-visible { color: var(--accent); background: var(--accent-soft); }
+  @media (hover: hover) { :is(a, button).icon-link:hover { color: var(--accent); background: var(--accent-soft); } }
+  :is(a, button).icon-link .ico { width: var(--ico-sm); height: var(--ico-sm); }
   :where([data-theme="vitrine"]) :where(input:not([type=checkbox]):not([type=radio]), select, textarea) { transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease; }
   :where([data-theme="vitrine"]) input:not([type=checkbox]):not([type=radio]):focus, :where([data-theme="vitrine"]) select:focus, :where([data-theme="vitrine"]) textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--field-halo); }
   :where([data-theme="vitrine"]) p { color: var(--dim); }
@@ -582,13 +583,14 @@
 }
 .btn[aria-pressed="true"], [data-theme="vitrine"] .btn[aria-pressed="true"] { color: var(--on-accent); background: var(--accent-strong); border-color: var(--accent-strong); }
 @media (pointer: coarse) {
-  :where(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label, .tile-acts .btn, .go-link.is-quiet) { position: relative; }
-  :is(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label, .tile-acts .btn, .go-link.is-quiet)::before { content: ""; position: absolute;
+  :where(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label, .tile-acts .btn, .go-link.is-quiet, ul.rows li > .icon-link) { position: relative; }
+  :is(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label, .tile-acts .btn, .go-link.is-quiet, ul.rows li > .icon-link)::before { content: ""; position: absolute;
     inset-block: max(calc(-1 * var(--touch-y, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2)));
     inset-inline: max(calc(-1 * var(--touch-x, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2))); }
   .tabs { --touch-x: calc(var(--s-4) / 2); --touch-y: calc(var(--s-4) + var(--s-6) / 2); }
   :is(.acts, .card-foot, .page-tools, header.top, .pills, .sheet-acts, .dialog-b, .ct-tools) { --touch-x: calc(var(--s-6) / 2); --touch-y: calc(var(--s-6) / 2); }
   .tile-acts { --touch-x: calc(var(--s-6) / 2); }
+  ul.rows li > .icon-link { --touch-x: var(--s-10); --touch-y: calc(var(--row-py, var(--s-8)) + var(--s-2)); }
   .sheet-title-row { --touch-x: calc(var(--s-8) / 2); }
   @media (hover: hover) { .tile-acts { --touch-y: calc(var(--s-8) / 2); } }
   .go-link.is-quiet { --touch-y: var(--touch-target); }
@@ -1317,6 +1319,7 @@
   ul.rows { list-style: none; padding: 0; }
   ul.rows li, .rank li, .facts > div, :where(.settings) :is(.job, .conn, .field) { border-top: 1px solid var(--line); padding-block: var(--row-py, var(--s-8)); }
   ul.rows li { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-10); }
+  ul.rows li > .icon-link:last-child { margin-left: auto; }
   ul.rows li:first-child { border-top: none; padding-top: 0; }
   :is(h4.sect.is-ruled + ul.rows, .sheet-head:has(> h4.sect.is-ruled:last-child) + .sheet-list > ul.rows:first-child):not(.is-cards) > li:first-child:not(.rows-head) { padding-top: var(--row-py, var(--s-8)); }
   .row-title { flex: 1 1 150px; font-size: var(--type-strong-size); font-weight: var(--type-strong-weight); min-width: 0; overflow-wrap: anywhere; text-decoration: none; font-family: var(--type-strong-font); letter-spacing: var(--type-strong-ls); text-transform: var(--type-strong-case); }

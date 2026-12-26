@@ -1,6 +1,8 @@
   ul.rows { list-style: none; padding: 0; }
   ul.rows li, .rank li, .facts > div, :where(.settings) :is(.job, .conn, .field) { border-top: 1px solid var(--line); padding-block: var(--row-py, var(--s-8)); }
   ul.rows li { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-10); }
+  /* an icon that ends a line stays on its right, even when the line wraps (13.3.0) */
+  ul.rows li > .icon-link:last-child { margin-left: auto; }
   ul.rows li:first-child { border-top: none; padding-top: 0; }
   /* the first row keeps its room above the line (« l'écart en haut de la première ligne est vraiment trop petit », 23
      November 2026) */

@@ -62,8 +62,8 @@
 .btn[aria-pressed="true"], [data-theme="vitrine"] .btn[aria-pressed="true"] { color: var(--on-accent); background: var(--accent-strong); border-color: var(--accent-strong); }
 /* a finger's 44px around a small target, by an unseen box, so that nothing moves */
 @media (pointer: coarse) {
-  :where(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label, .tile-acts .btn, .go-link.is-quiet) { position: relative; }
-  :is(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label, .tile-acts .btn, .go-link.is-quiet)::before { content: ""; position: absolute;
+  :where(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label, .tile-acts .btn, .go-link.is-quiet, ul.rows li > .icon-link) { position: relative; }
+  :is(.btn.is-icon, .btn.is-pill, .toast-close, .sheet-close, .tabs button, .tabs > a, .tabs > label, .tile-acts .btn, .go-link.is-quiet, ul.rows li > .icon-link)::before { content: ""; position: absolute;
     inset-block: max(calc(-1 * var(--touch-y, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2)));
     inset-inline: max(calc(-1 * var(--touch-x, var(--touch-target))), min(0px, calc((100% - var(--touch-target)) / 2))); }
   /* no further than half the gap to a neighbour, so that no target covers another */
@@ -71,6 +71,8 @@
   :is(.acts, .card-foot, .page-tools, header.top, .pills, .sheet-acts, .dialog-b, .ct-tools) { --touch-x: calc(var(--s-6) / 2); --touch-y: calc(var(--s-6) / 2); }
   /* every button on a photo, not its pills alone (9.0.3): side by side on a touch screen, stacked with a mouse */
   .tile-acts { --touch-x: calc(var(--s-6) / 2); }
+  /* the icon that ends a line: the gap before it and the height of its line, so that it covers neither a link nor the next line (13.3.0) */
+  ul.rows li > .icon-link { --touch-x: var(--s-10); --touch-y: calc(var(--row-py, var(--s-8)) + var(--s-2)); }
   /* a name's buttons, 8px apart (10.4.0) */
   .sheet-title-row { --touch-x: calc(var(--s-8) / 2); }
   @media (hover: hover) { .tile-acts { --touch-y: calc(var(--s-8) / 2); } }

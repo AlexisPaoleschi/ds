@@ -230,6 +230,14 @@ async function tools(b, base) {
         end: at(ib.left - 12, r.top + r.height / 2) === name, icon: icon.contains(mid(icon)) }; }));
     assert(whole.length === 4 && whole.every(w => w.line === 'none' && w.tag && w.small && w.end && w.icon),
       `${opts.viewport.width}px, une ligne qui s’ouvre en entier par le lien de son nom, son icône à part ` + JSON.stringify(whole));
+    // « un petit bouton à côté de chaque ligne de réseau », pour copier (13.3.0): at the right of its line, its target wider on a touch screen
+    const copy = await q.evaluate(() => [...document.querySelectorAll('[id^="g-copy-"] > li')].filter(li => li.getBoundingClientRect().height).map(li => {
+      li.scrollIntoView({ block: 'center' });
+      const b = li.querySelector(':scope > button.icon-link'), r = b.getBoundingClientRect(), l = li.getBoundingClientRect();
+      return { right: Math.round(l.right - parseFloat(getComputedStyle(li).paddingRight) - r.right), last: li.lastElementChild === b,
+        wide: document.elementFromPoint(r.left - 8, r.top + r.height / 2) === b, tall: document.elementFromPoint(r.left + r.width / 2, r.top - 6) === b }; }));
+    assert(copy.length >= 2 && copy.every(c => Math.abs(c.right) <= 1 && c.last && c.wide === !!opts.hasTouch && c.tall === !!opts.hasTouch),
+      `${opts.viewport.width}px, le bouton qui copie au bout de sa ligne, à droite, sa cible élargie sur un écran tactile ` + JSON.stringify(copy));
     const tags = await q.evaluate(() => [...document.querySelectorAll('ul.rows[data-whole] .row-title > .row-tags')].filter(t => t.getBoundingClientRect().height).map(t => {
       const n = t.parentElement.querySelector(':scope > a').getBoundingClientRect(), ts = [...t.children].map(x => x.getBoundingClientRect());
       return { under: ts[0].top >= n.bottom - 1, oneLine: ts.every(b => Math.abs(b.top - ts[0].top) < 2) }; }));
