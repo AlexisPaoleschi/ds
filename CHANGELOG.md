@@ -1,5 +1,12 @@
 # Changelog
 
+## 13.3.1 · 28 décembre 2026
+
+La croix qui retire une photo d'une grille devient un petit carré aux coins arrondis.
+
+- `.tile-remove` : un carré sombre de 32px aux coins arrondis et sa croix dorée, comme les autres boutons, à la place du disque rond. Sa cible reste de 44px, dans le coin en haut à droite de la case, et le survol le dore toujours.
+- Aucune page n'a rien à changer.
+
 ## 13.3.0 · 26 décembre 2026
 
 L'icône-lien devient aussi un bouton, pour copier ce qui est écrit au bout d'une ligne.

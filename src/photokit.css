@@ -68,16 +68,19 @@
   :is(.photogrid > *, .photo-frame):not(.is-busy) > .spinner { animation: none; }
   .is-busy > .tile-acts, .is-busy > button.box.on-photo { opacity: 0; pointer-events: none; }
   /* « Retirer » in the middle of a tile was in the way of the finger that opens the photo (Studio, 9.0.5): a cross in its
-     corner, a finger's size, the look of .thumb-x on a phone; dark in every theme, a photo being no page */
-  .tile-remove { --tile-remove-disc: var(--overlay-black-strong); position: absolute; top: 0; right: 0; z-index: calc(var(--z-raise) + 1); display: grid; place-items: center;
-    width: var(--touch-target); height: var(--touch-target); padding: 0; border: 0; border-radius: 50%; color: var(--accent); cursor: pointer;
-    background: radial-gradient(circle at center, var(--tile-remove-disc) 0 calc(var(--thumb-x-r) - 1px), var(--overlay-white-light) calc(var(--thumb-x-r) - 1px) var(--thumb-x-r), transparent var(--thumb-x-r)); }
+     corner, a finger's size; dark in every theme, a photo being no page. A small square with rounded corners, as the
+     other buttons, in place of the round disc (Alexis, 13.3.1): drawn inside the finger's target, which stays 44px */
+  .tile-remove { --tile-remove-disc: var(--overlay-black-medium); position: absolute; top: 0; right: 0; z-index: calc(var(--z-raise) + 1); display: grid; place-items: center;
+    width: var(--touch-target); height: var(--touch-target); padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; }
+  .tile-remove::before { content: ""; position: absolute; inset: calc((var(--touch-target) - var(--tile-remove-box)) / 2); z-index: -1;
+    border: 1px solid var(--overlay-white-light); border-radius: var(--r-s); background: var(--tile-remove-disc); }
   .tile-remove .ico { width: var(--ico-s); height: var(--ico-s); }
   /* where a pointer hovers, only on the tile it is over or under the keyboard: a cross on every photo was a crowd (Alexis, 9.0.5) */
   @media (hover: hover) {
     .tile-remove { opacity: 0; transition: opacity var(--t-mid) ease; }
     :hover > .tile-remove, .tile-remove:focus-visible { opacity: 1; }
     .tile-remove:hover { --tile-remove-disc: var(--accent); color: var(--on-accent); }
+    .tile-remove:hover::before { border-color: var(--accent); }
   }
   .is-busy > .tile-remove { opacity: 0; pointer-events: none; }
   /* where a photo was posted, as logos in place of a caption (Studio, 9.0.5): read on any photo, and a finger on them

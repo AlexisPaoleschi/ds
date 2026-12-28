@@ -68,7 +68,7 @@
   --dialog-w: 420px;
   /* so that nothing moves when the loading goes */
   --boot-top: 72px;
-  --upload-meter-w: 120px; --photo-frame-h: 220px; --tile-act-w: 170px; --pick-ring: 1px; --thumb-x-r: 11px; --caption-veil: color-mix(in srgb, var(--black) 82%, transparent);
+  --upload-meter-w: 120px; --photo-frame-h: 220px; --tile-act-w: 170px; --pick-ring: 1px; --thumb-x-r: 11px; --tile-remove-box: 32px; --caption-veil: color-mix(in srgb, var(--black) 82%, transparent);
   /* read by fixed elements, so 100% is the screen's width; 8px from each edge whatever the views, so that the bar
      stands in the same place in every app */
   --tabbar-w: min(calc(100% - var(--s-16)), 480px);

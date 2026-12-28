@@ -765,7 +765,7 @@ function stylesheets() {
       const at = (px, py) => document.elementFromPoint(px, py), cx = xb.left + xb.width / 2, cy = xb.top + xb.height / 2, icons = [...m.querySelectorAll('.ico')].map(r), ic = icons[0];
       const under = at(ic.left + ic.width / 2, ic.top + ic.height / 2);
       return { size: [Math.round(xb.width), Math.round(xb.height)], corner: [Math.round(xb.top - box.top), Math.round(box.right - xb.right)], rest: getComputedStyle(x).opacity, reach: getComputedStyle(x).display !== 'none' && getComputedStyle(x).visibility === 'visible' && x.tabIndex === 0,
-        disc: 2 * parseFloat(getComputedStyle(x).getPropertyValue('--thumb-x-r')), finger: [at(cx, cy), at(cx - 20, cy), at(cx, cy + 20), at(cx + 20, cy), at(cx, cy - 20)].every(e => e && e.closest('.tile-remove') === x),
+        box: [parseFloat(getComputedStyle(x, '::before').width), getComputedStyle(x, '::before').borderTopLeftRadius], finger: [at(cx, cy), at(cx - 20, cy), at(cx, cy + 20), at(cx + 20, cy), at(cx, cy - 20)].every(e => e && e.closest('.tile-remove') === x),
         marks: [Math.round(mb.left - box.left), Math.round(box.bottom - mb.bottom)], icons: icons.map(i => Math.round(i.width)).join(), apart: mb.right <= xb.left || mb.top >= xb.bottom,
         through: !!under && one.contains(under) && !m.contains(under), quiet: getComputedStyle(m).pointerEvents === 'none' && !m.textContent.trim() && getComputedStyle(m).backgroundColor !== 'rgba(0, 0, 0, 0)',
         bare: !one.querySelector('.tile-caption') && !two.querySelector('.tile-marks, .tile-caption') && mb.width < box.width / 2, at: [Math.round(cx), Math.round(cy), Math.round(ic.left + ic.width / 2), Math.round(ic.top + ic.height / 2)] };
@@ -943,8 +943,8 @@ function stylesheets() {
   assert(cached.every(n => n === 1920), 'ds.viewer : une photo déjà ouverte (la grande dans le cache du navigateur) s’ouvre en grand chaque fois, et non à la taille de sa vignette ' + JSON.stringify(cached));
   assert(plain.texts === 'Patreon, 18 févr. 2025 | Patreon, 18 févr. 2025' && plain.widths[0] === plain.widths[1] && plain.logo === 'none' && plain.tips === 'Patreon, 18 févr. 2025|',
     'à 1280px, un post avec son logo s’écrit comme un lien sans : son nom, sa date, sans logo, aussi large ; son nom et sa date aussi sous le pointeur (9.0.7) ' + JSON.stringify(plain));
-  assert(TI.every(t => t.size.join() === '44,44' && t.corner.join() === '0,0' && t.reach && t.disc >= 22 && t.disc <= 28 && t.finger && t.removed.removed === '91' && !t.removed.open),
-    'à 390px et à 1280px, la croix d’une case (.tile-remove) dans son coin en haut à droite, dans l’ordre de tabulation, un disque de 22 à 28px et une cible de 44px ; la toucher la retire sans ouvrir la visionneuse ' + JSON.stringify(TI.map(t => [t.size, t.corner, t.reach, t.disc, t.finger, t.removed])));
+  assert(TI.every(t => t.size.join() === '44,44' && t.corner.join() === '0,0' && t.reach && t.box[0] >= 28 && t.box[0] <= 34 && t.box[1] !== '50%' && parseFloat(t.box[1]) < t.box[0] / 4 && t.finger && t.removed.removed === '91' && !t.removed.open),
+    'à 390px et à 1280px, la croix d’une case (.tile-remove) dans son coin en haut à droite, dans l’ordre de tabulation, un carré aux coins arrondis de 28 à 34px (13.3.1) et une cible de 44px ; la toucher la retire sans ouvrir la visionneuse ' + JSON.stringify(TI.map(t => [t.size, t.corner, t.reach, t.disc, t.finger, t.removed])));
   assert(TI[0].rest === '1' && TI[1].rest === '0' && TI[1].hover === '1' && TI[1].away === '0' && TI[1].focus[0] === '1' && TI[1].focus[1],
     'la croix d’une case toujours visible à 390px au doigt ; à 1280px à la souris, cachée au repos, montrée au survol de la case et au focus du clavier ' + JSON.stringify(TI.map(t => [t.rest, t.hover, t.away, t.focus])));
   assert(TI.every(t => t.marks.join() === '8,8' && t.icons === '12,12,12' && t.apart && t.through && t.quiet && t.bare && t.named === 1 && t.opened.caption === 'Photo 91'),
