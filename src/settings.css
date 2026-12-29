@@ -29,12 +29,15 @@
   :where(.settings) .job-parts { display: grid; gap: var(--s-6); list-style: none; margin: var(--s-2) 0 0; padding: 0; }
   :where(.settings) .job-parts li { align-items: baseline; display: grid; gap: var(--s-4) var(--s-10); grid-template-columns: auto minmax(0, 20em) minmax(0, 1fr); }
   :where(.settings) .job-parts li:has(> label.switch) { grid-template-columns: auto auto minmax(0, 20em) minmax(0, 1fr); }
-  :where(.settings) .job-parts .sync-dot { align-self: center; height: 6px; width: 6px; }
-  :where(.settings) .job-parts li > label.switch { align-self: center; }
+  /* on the first line of the text, however many lines an error takes (« même s'il y a plusieurs lignes dans l'erreur, faut
+     pas que ce soit comme ça », 29 December 2026) */
+  :where(.settings) .job-parts { --part-line: calc(var(--type-small-size) * var(--text-lh)); }
+  :where(.settings) .job-parts .sync-dot { align-self: start; height: 6px; width: 6px; margin-top: calc((var(--part-line) - 6px) / 2); }
+  :where(.settings) .job-parts li > label.switch { align-self: start; margin-top: calc((var(--part-line) - 20px) / 2); }
   :where(.settings) .job-parts li.is-off :is(.job-part-name, .job-part-every, .job-part-when) { color: var(--faint); }
-  :where(.settings) .job-part-name { color: var(--ink); font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-strong-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  :where(.settings) .job-part-name { color: var(--ink); font-family: var(--type-small-font); font-size: var(--type-small-size); line-height: var(--text-lh); font-weight: var(--type-strong-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   :where(.settings) .job-part-every { color: var(--dim); font-weight: var(--type-small-weight); }
-  :where(.settings) .job-part-when { color: var(--dim); font-family: var(--type-small-font); font-size: var(--type-small-size); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
+  :where(.settings) .job-part-when { color: var(--dim); font-family: var(--type-small-font); font-size: var(--type-small-size); line-height: var(--text-lh); font-weight: var(--type-small-weight); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case); }
   :where(.settings) .job-parts li.is-bad .job-part-when { color: var(--bad); }
   :where(.settings) .job .acts { align-items: center; display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-10); margin-top: var(--s-2); }
   :where(.settings) .job .acts .btns { display: flex; gap: var(--s-8); margin-left: auto; }

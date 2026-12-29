@@ -1,5 +1,12 @@
 # Changelog
 
+## 13.4.1 · 29 décembre 2026
+
+L'interrupteur et le point d'une ligne de synchro restent sur sa première ligne.
+
+- `.job-parts` : quand l'erreur d'une ligne, ou son nom, tient sur plusieurs lignes, l'interrupteur et le point restent en face de la première au lieu de se centrer sur toute la hauteur. Le nom et ce qui est dit de la ligne prennent l'interligne du texte, qu'ils avaient déjà par héritage.
+- Aucune page n'a rien à changer.
+
 ## 13.4.0 · 29 décembre 2026
 
 Un choix parmi des étiquettes de couleur, pour dire où en est une personne.
