@@ -1,5 +1,12 @@
 # Changelog
 
+## 13.4.0 · 29 décembre 2026
+
+Un choix parmi des étiquettes de couleur, pour dire où en est une personne.
+
+- `.tag-choices` et `.tag-choice` : des boutons radio dans leurs étiquettes, côte à côte et sur plusieurs lignes s'il le faut. Chacune a sa couleur (`--a`, comme `.tag`) et son point, celle choisie est remplie de sa couleur. L'outil des workshops s'en sert pour le statut d'un participant, avec les couleurs de Notion.
+- Aucune page n'a rien à changer.
+
 ## 13.3.1 · 28 décembre 2026
 
 La croix qui retire une photo d'une grille devient un petit carré aux coins arrondis.

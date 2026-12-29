@@ -1,5 +1,5 @@
 {
- "version": "13.3.1",
+ "version": "13.4.0",
  "widths": [
   480,
   768,
@@ -1111,6 +1111,8 @@
   "tabs",
   "tabs-line",
   "tag",
+  "tag-choice",
+  "tag-choices",
   "tbl",
   "tbl-ck",
   "tbl-colgroup-start",

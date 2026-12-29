@@ -31,6 +31,21 @@
   .tag.is-mid { --a: var(--mid); }
   .tag.is-faint { --a: var(--faint); }
   .tag .ico { width: var(--ico-s); height: var(--ico-s); }
+  /* a choice among coloured tags (where a person stands, for one): each option in its own colour, the one chosen
+     filled with it (« des pastilles de couleur », option C, 29 December 2026). Radios inside labels: no script */
+  .tag-choices { display: flex; flex-wrap: wrap; gap: var(--s-8); }
+  .tag-choice { --a: var(--faint); position: relative; display: inline-flex; align-items: center; gap: var(--s-6); box-sizing: border-box;
+    min-height: var(--control-h); padding: 0 var(--s-12); cursor: pointer;
+    font: var(--type-small-weight) var(--type-small-size)/var(--lh-tight) var(--type-small-font); letter-spacing: var(--type-small-ls); text-transform: var(--type-small-case);
+    color: color-mix(in oklab, var(--a) var(--tint-ink), var(--ink)); background: transparent;
+    border: 1px solid color-mix(in srgb, var(--a) var(--line-mix), transparent); border-radius: var(--r-m);
+    transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease; }
+  .tag-choice::before { content: ""; flex: none; width: var(--s-8); height: var(--s-8); border-radius: 50%; background: var(--a); }
+  .tag-choice > input { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); opacity: 0; }
+  @media (hover: hover) { .tag-choice:not(:has(> input:checked)):hover { border-color: var(--a); } }
+  .tag-choice:has(> input:checked) { color: var(--ink); background: color-mix(in srgb, var(--a) var(--line-mix), transparent); border-color: var(--a);
+    font-weight: var(--type-strong-weight); }
+  .tag-choice:has(> input:focus-visible) { outline: var(--focus); outline-offset: var(--focus-offset); }
   /* more than a space from the name (« trop collé le badge au texte », 7 December 2026) */
   :is(.tbl-main, .row-title) > .tag { margin-inline-start: var(--s-6); }
   /* together, never one alone under the name; on a phone always on their own line (« sur mobile, toujours les mettre
